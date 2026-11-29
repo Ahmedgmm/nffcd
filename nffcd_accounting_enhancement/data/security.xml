@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_budget_overrun_approver" model="res.groups">
+        <field name="name">اعتماد تجاوز الموازنة</field>
+        <field name="comment">يسمح للمستخدم باعتماد أمر شراء يتجاوز الموازنة المتاحة حتى يمكن تأكيده.</field>
+    </record>
+</odoo>

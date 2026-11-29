@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_warehouse_access" model="ir.ui.view">
+        <field name="name">res.users.form.nffcd.warehouse.access</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='access_rights']" position="after">
+                <page name="nffcd_warehouses" string="المخازن" groups="stock.group_stock_manager">
+                    <group>
+                        <field name="nffcd_warehouse_restricted"/>
+                        <field name="nffcd_allowed_warehouse_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="nffcd_managed_warehouse_ids" widget="many2many_tags" readonly="1"/>
+                    </group>
+                    <div class="text-muted">
+                        لتقييد المستخدم أضفه إلى مجموعة «مقيد بمخازنه» في صلاحيات الوصول. مسؤول المخزن يرى مخزنه دائما.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

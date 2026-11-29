@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+doc_article_reader,System guide: read,nffcd.doc.article,base.group_user,r,
+doc_article_editor,System guide: edit,nffcd.doc.article,nffcd_system_docs.group_docs_editor,crud,
+doc_article_company_rule,System guide: companies,nffcd.doc.article,,crud,"['|', ('company_ids', '=', False), ('company_ids', 'in', company_ids)]"

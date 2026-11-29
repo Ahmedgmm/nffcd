@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warehouse_form_access" model="ir.ui.view">
+        <field name="name">stock.warehouse.form.nffcd.access</field>
+        <field name="model">stock.warehouse</field>
+        <field name="inherit_id" ref="citadel_authority.view_warehouse_form_citadel_authority"/>
+        <field name="arch" type="xml">
+            <field name="citadel_receipt_manager_id" position="after">
+                <field name="nffcd_allowed_user_ids" widget="many2many_tags" options="{'no_create': True}"
+                       groups="stock.group_stock_manager"/>
+            </field>
+        </field>
+    </record>
+</odoo>

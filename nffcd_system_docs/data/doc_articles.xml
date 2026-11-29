@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- noupdate: edits made by editors in the app survive module upgrades. -->
+<odoo noupdate="1">
+
+    <!-- ===================== الجذر ===================== -->
+    <record id="doc_root" model="nffcd.doc.article">
+        <field name="name">دليل النظام</field>
+        <field name="icon">📘</field>
+        <field name="sequence">0</field>
+        <field name="summary">كل أقسام النظام</field>
+        <field name="body" type="html"><p>اختار القسم من القائمة على اليمين.</p></field>
+    </record>
+
+
+    <record id="doc_start" model="nffcd.doc.article">
+        <field name="name">ابدأ من هنا</field>
+        <field name="icon">👋</field>
+        <field name="sequence">1</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">إزاي تستخدم الدليل</field>
+        <field name="body" type="html">
+<p>الدليل ده بيشرح كل جزء في نظام المؤسسة بكلام بسيط.</p>
+<ul>
+<li>اختار القسم من القائمة على اليمين (المشتريات، المخازن، التصنيع، المحاسبة...).</li>
+<li>أو اكتب كلمة في خانة البحث فوق، والنظام هيدور في العناوين وفي المحتوى.</li>
+<li>دوس على أي مقالة عشان تفتحها، وفي آخرها هتلاقي «اقرأ أيضاً».</li>
+</ul>
+<p><b>قاعدة عامة:</b> لو ظهرت لك رسالة خطأ، اقرأ سطر «الحل» فيها؛ هو بيقولك تعمل إيه بالظبط.</p>
+        </field>
+    </record>
+
+    <!-- ===================== المشتريات ===================== -->
+    <record id="doc_purchase" model="nffcd.doc.article">
+        <field name="name">المشتريات والاعتمادات</field>
+        <field name="icon">🛒</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">من طلب الشراء لحد سداد المورد</field>
+        <field name="body" type="html">
+<p>دورة الشراء كلها بتمشي باعتمادات إلكترونية ولجان، والنظام بينفذ الخطوة اللي بعدها لوحده لما آخر واحد يعتمد.</p>
+<p>الخطوات: طلب الشراء ← لجنة التسعير (اختياري) ← مقارنة العروض والترسية ← اعتماد الطلب (يتأكد لوحده) ← الاستلام بلجنة الفحص ← فاتورة المورد ← الدفع.</p>
+        </field>
+    </record>
+
+    <record id="doc_purchase_cycle" model="nffcd.doc.article">
+        <field name="name">طلب الشراء خطوة بخطوة</field>
+        <field name="icon">📝</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_purchase"/>
+        <field name="summary">إزاي تعمل طلب شراء وتبعته للاعتماد</field>
+        <field name="body" type="html">
+<ol>
+<li>افتح <b>المشتريات ← الطلبات</b> ودوس <b>جديد</b>.</li>
+<li>اختار المورد. «القسم الطالب للشراء» بيتملى لوحده من إدارتك.</li>
+<li>اكتب الغرض من الشراء واختار طريقة الشراء.</li>
+<li>ضيف الأصناف والكميات. لو السعر مش معروف، ممكن تعمل لجنة تسعير.</li>
+<li>لو المخزن له مسؤول، دوس <b>لجنة الفحص والاستلام</b> واختار ٣ أعضاء.</li>
+<li>دوس <b>طلب اعتماد</b>. الطلب يظهر عليه «بانتظار: ...» باسم اللي عليه الدور.</li>
+<li>بعد آخر اعتماد، الطلب <b>بيتأكد لوحده</b> وإذن الاستلام بيتعمل. محدش يدوس «تأكيد الطلب».</li>
+</ol>
+<p>للطباعة: <b>طباعة ← طلب شراء</b> (النموذج الرسمي بالترويسة والتوقيعات).</p>
+        </field>
+    </record>
+
+    <record id="doc_authority" model="nffcd.doc.article">
+        <field name="name">الاعتمادات (الصلاحيات)</field>
+        <field name="icon">✅</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_purchase"/>
+        <field name="summary">مين بيعتمد إيه، وإزاي تعتمد أو ترفض</field>
+        <field name="body" type="html">
+<p>تطبيق <b>الصلاحيات</b> هو محرك الاعتمادات لكل المستندات: طلبات الشراء والبيع، الفواتير، القيود، الدفعات، أذونات الاستلام ومقارنات العروض.</p>
+<h3>لو أنت معتمد</h3>
+<ol>
+<li>افتح <b>الصلاحيات ← بانتظار اعتمادي</b>.</li>
+<li>افتح المستند وراجعه، ثم دوس <b>اعتماد</b> أو <b>رفض</b> (اكتب السبب).</li>
+</ol>
+<h3>لو أنت مدير الصلاحيات</h3>
+<ul>
+<li><b>السياسات</b>: لكل نوع مستند وشركة، بتحدد المستويات بالترتيب (مثلاً: مدير المشتريات ← مدير المركز).</li>
+<li><b>الأدوار</b>: اسم وظيفة (مثلاً «مدير الحسابات») وتحته المستخدم.</li>
+<li><b>التفويض</b>: لو حد في إجازة، فوّض غيره لفترة محددة.</li>
+<li>الشاشة الرئيسية بتعرض السياسة كرسم واضح لخط سير الاعتماد.</li>
+</ul>
+<p>طلبات الشراء وأذونات الاستلام بتتنفذ لوحدها بعد آخر اعتماد. باقي المستندات (الفواتير، الدفعات، القيود) بيرحّلها مدير الحسابات بنفسه بعد الاعتماد.</p>
+        </field>
+    </record>
+
+    <record id="doc_pricing_committee" model="nffcd.doc.article">
+        <field name="name">لجنة التسعير</field>
+        <field name="icon">💲</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_purchase"/>
+        <field name="summary">لما السعر مش معروف قبل الشراء</field>
+        <field name="body" type="html">
+<ol>
+<li>في طلب الشراء دوس الزرار <b>لجنة التسعير</b>.</li>
+<li>اختار ٣ أعضاء على الأقل من نفس الشركة وحدد رئيس اللجنة.</li>
+<li>اكتب سعر الوحدة التقديري لكل سطر، واحفظ واطبع المحضر.</li>
+<li>بعد التوقيع ارفع صورة المحضر الموقّع.</li>
+</ol>
+<p>اللجنة اختيارية، لكن لو اتعملت لازم المحضر الموقّع والأسعار قبل ما الطلب يكمل.</p>
+        </field>
+    </record>
+
+    <record id="doc_alternatives" model="nffcd.doc.article">
+        <field name="name">مقارنة العروض والترسية</field>
+        <field name="icon">⚖️</field>
+        <field name="sequence">40</field>
+        <field name="parent_id" ref="doc_purchase"/>
+        <field name="summary">مقارنة أسعار الموردين واختيار الأفضل</field>
+        <field name="body" type="html">
+<ol>
+<li>في الطلب دوس <b>مقارنة العروض</b> واختار ٣ أعضاء (والرئيس) ثم <b>إنشاء المقارنة</b>.</li>
+<li>ضيف الموردين، وتحت كل مورد اختار شروط الدفع.</li>
+<li>ممكن تضيف عمود «لجنة تسعير (استرشادي)» للمقارنة بس؛ مش بيدخل في الترسية.</li>
+<li>اكتب أسعار كل مورد. النظام بيعلّم أحسن سعر ويجمع إجمالي كل مورد.</li>
+<li>اكتب الرأي الفني، واطبع <b>كشف التفريغ</b> والمحضر للتوقيع.</li>
+<li>ارفع المحضر الموقّع، واختار القرار: <b>ترسية</b> على مورد واحد، أو <b>توزيع الكميات</b> على أكتر من مورد.</li>
+</ol>
+<p><b>الوضع الورقي</b> (الافتراضي): المحضر الموقّع ورقياً هو الاعتماد، والقرار بيتطبق على طول. لو الشركة فعّلت «اعتماد اللجنة إلكترونياً» من إعدادات المشتريات، القرار بيروح للاعتماد الأول.</p>
+<p>لو اتعملت لجنة، الطلب مش هيكمل غير بعد تطبيق القرار والمحضر الموقّع، أو بزرار <b>حذف المقارنة</b>.</p>
+        </field>
+    </record>
+
+    <record id="doc_receipt_committee" model="nffcd.doc.article">
+        <field name="name">الاستلام بلجنة الفحص</field>
+        <field name="icon">📥</field>
+        <field name="sequence">50</field>
+        <field name="parent_id" ref="doc_purchase"/>
+        <field name="summary">إزاي البضاعة تدخل المخزن بعد فحص اللجنة</field>
+        <field name="body" type="html">
+<ol>
+<li><b>مسؤول المخزن</b> يفتح إذن الاستلام ويكتب الكمية المستلمة (ورقم اللوط/السيريال لو الصنف متتبع).</li>
+<li>يدوس <b>طلب اعتماد الاستلام</b> (هو بس اللي يشوف الزرار).</li>
+<li>أعضاء اللجنة يعتمدوا من <b>بانتظار اعتمادي</b> بأي ترتيب.</li>
+<li>بعد آخر عضو، الاستلام <b>بيترحّل لوحده</b> باسم مسؤول المخزن. محدش يدوس «تصديق».</li>
+<li>اطبع <b>محضر الفحص والاستلام</b>.</li>
+</ol>
+<p>لو الكميات اتغيرت بعد الطلب، لازم اعتماد جديد. الباقي من الكمية بيعمل إذن متأخر بيستنى المسؤول.</p>
+<p>مسؤول المخزن مينفعش يبقى عضو في اللجنة.</p>
+        </field>
+    </record>
+
+    <record id="doc_bills_payments" model="nffcd.doc.article">
+        <field name="name">فاتورة المورد والدفع</field>
+        <field name="icon">🧾</field>
+        <field name="sequence">60</field>
+        <field name="parent_id" ref="doc_purchase"/>
+        <field name="summary">تسجيل الفاتورة واعتمادها ثم السداد</field>
+        <field name="body" type="html">
+<ol>
+<li>المحاسب يفتح الطلب المستلم ← <b>إنشاء فاتورة</b>، ويكتب رقم فاتورة المورد ويرفع صورتها.</li>
+<li>يدوس <b>تأكيد</b>: الفاتورة تفضل مسودة وتروح للاعتماد.</li>
+<li>بعد الاعتماد، <b>مدير الحسابات</b> يدوس تأكيد بنفسه فتترحّل.</li>
+<li>الدفع بنفس الطريقة: «تسجيل الدفع» يعمل دفعة مسودة للاعتماد، ومدير الحسابات يرحّلها، والنظام يسوّيها مع الفاتورة.</li>
+</ol>
+<p>لو جهة مانحة سددت للمورد مباشرة: قيد في يومية «تسويات سداد الجهات المانحة» (مدين الموردين / دائن إيرادات منح مؤجلة) ثم تسويته مع الفاتورة.</p>
+        </field>
+    </record>
+
+    <!-- ===================== المخازن ===================== -->
+    <record id="doc_warehouse" model="nffcd.doc.article">
+        <field name="name">المخازن</field>
+        <field name="icon">📦</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">المخازن ومين يشوف أنهي مخزن</field>
+        <field name="body" type="html">
+<p>كل شركة ليها مخازنها. لكل مخزن ممكن يتحدد <b>مسؤول المخزن</b>؛ ساعتها الاستلام بيمشي بلجنة الفحص.</p>
+        </field>
+    </record>
+
+    <record id="doc_warehouse_restrict" model="nffcd.doc.article">
+        <field name="name">قصر المستخدم على مخازنه</field>
+        <field name="icon">🔒</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_warehouse"/>
+        <field name="summary">أمين مخزن يشوف مخزنه بس</field>
+        <field name="body" type="html">
+<ol>
+<li>افتح المستخدم من <b>الإعدادات ← المستخدمون</b>.</li>
+<li>ضيفه لمجموعة <b>«مقيد بمخازنه»</b>.</li>
+<li>من تبويب <b>المخازن</b> اختار المخازن المسموح له بيها.</li>
+</ol>
+<ul>
+<li>المستخدم هيشوف ويشتغل بس على مخازنه، والمخازن اللي هو مسؤولها.</li>
+<li>التحويل بين مخزنين بيظهر للطرفين.</li>
+<li>اللي مش في المجموعة (المدير، المحاسبين) بيشوفوا كل المخازن.</li>
+<li>لو المستخدم له «مخزن افتراضي»، لازم يكون من ضمن المسموح.</li>
+</ul>
+<p>من شاشة المخزن نفسه: تبويب «المستخدمون المسموح لهم».</p>
+        </field>
+    </record>
+
+    <record id="doc_warehouse_asmarat" model="nffcd.doc.article">
+        <field name="name">مخازن الأسمرات الثلاثة</field>
+        <field name="icon">🏭</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_warehouse"/>
+        <field name="summary">الخامات، الورشة، المنتج التام</field>
+        <field name="body" type="html">
+<table class="table table-bordered">
+<tr><th>المخزن</th><th>الاستخدام</th></tr>
+<tr><td>مخزن الخامات (AMRF)</td><td>المشتريات بتستلم فيه</td></tr>
+<tr><td>الورشة (AMFG)</td><td>أوامر التصنيع بتسحب منه</td></tr>
+<tr><td>مخزن المنتج التام (AMFP)</td><td>المبيعات بتسلّم منه (المخزن الافتراضي للبيع)</td></tr>
+</table>
+<p>لو المنتج مش موجود وقت البيع، النظام بيعمل أمر تصنيع في الورشة وتحويل للمنتج التام لوحده.</p>
+        </field>
+    </record>
+
+    <!-- ===================== التصنيع ===================== -->
+    <record id="doc_mrp" model="nffcd.doc.article">
+        <field name="name">التصنيع</field>
+        <field name="icon">🪚</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">أوامر التصنيع والتكلفة وسعر البيع</field>
+        <field name="body" type="html">
+<p>كل منتج تام ليه <b>قائمة مواد</b> (الخامات والكميات). أمر التصنيع بيسحب الخامات وبيطلّع المنتج بتكلفته.</p>
+        </field>
+    </record>
+
+    <record id="doc_mrp_flow" model="nffcd.doc.article">
+        <field name="name">أمر التصنيع والخامات</field>
+        <field name="icon">⚙️</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_mrp"/>
+        <field name="summary">منين بتيجي الخامات لما تصنّع</field>
+        <field name="body" type="html">
+<ol>
+<li>أمر التصنيع بياخد الخامات من الورشة الأول.</li>
+<li>لو ناقص، بيعمل تحويل من مخزن الخامات للورشة لوحده.</li>
+<li>لو مخزن الخامات كمان ناقص، بيعمل <b>طلب عرض سعر مسودة</b> للمورد، وبعدين يمشي دورة الشراء العادية.</li>
+<li>المنتج التام بيتنقل لمخزن المنتج التام بعد التصنيع.</li>
+</ol>
+        </field>
+    </record>
+
+    <record id="doc_mrp_percent" model="nffcd.doc.article">
+        <field name="name">تكاليف بالنسبة (ضميمية ومصنعيات)</field>
+        <field name="icon">％</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_mrp"/>
+        <field name="summary">تكلفة إضافية كنسبة من الخامات</field>
+        <field name="body" type="html">
+<p>في خدمات بتتحسب نسبة من تكلفة الخامات، زي <b>الضميمية ٦٪</b> و<b>المصنعيات ١٥٪</b>.</p>
+<ul>
+<li>الخدمة بيتعلّم عليها «تكلفة نسبة في قائمة المواد» وتتكتب النسبة.</li>
+<li>تضاف لقائمة المواد، والنظام يحسبها في إجمالي التكلفة وفي «حساب السعر من قائمة المواد» وفي تقييم المنتج التام.</li>
+<li>بتظهر كسطر في «تكاليف إضافية» في نظرة عامة أمر التصنيع وطباعته.</li>
+</ul>
+        </field>
+    </record>
+
+    <record id="doc_mrp_margin" model="nffcd.doc.article">
+        <field name="name">سعر البيع من هامش الربح</field>
+        <field name="icon">🏷️</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_mrp"/>
+        <field name="summary">السعر = التكلفة × (١ + الهامش)</field>
+        <field name="body" type="html">
+<ul>
+<li>اكتب هامش الربح على المنتج نفسه، أو على فئته (أو فئة أعلى منها).</li>
+<li>كل ما التكلفة تتغير (شراء، تصنيع، حساب من قائمة المواد) سعر البيع بيتحدث لوحده.</li>
+<li>لو مفيش هامش في أي مكان، السعر بيفضل يدوي.</li>
+</ul>
+<p>مثال: تكلفة ٢٬٤٠١ وهامش ٢٥٪ ← سعر بيع ٣٬٠٠١٫٢٥.</p>
+        </field>
+    </record>
+
+    <!-- ===================== المحاسبة ===================== -->
+    <record id="doc_accounting" model="nffcd.doc.article">
+        <field name="name">المحاسبة</field>
+        <field name="icon">📊</field>
+        <field name="sequence">40</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">الخزائن، التسويات، الشيكات، التقارير</field>
+        <field name="body" type="html">
+<p>القيود بتتسجل في كل شركة تابعة لوحدها، والتجميع بيتم على مستوى القطاع ثم المؤسسة.</p>
+<p>في القائمة: «العملاء» اسمها <b>الإيرادات</b> و«الموردين» اسمها <b>المصروفات</b>.</p>
+        </field>
+    </record>
+
+    <record id="doc_cash_funds" model="nffcd.doc.article">
+        <field name="name">الخزائن وتصنيف الأموال</field>
+        <field name="icon">💰</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_accounting"/>
+        <field name="summary">قبض وصرف وتحويل بين الخزائن</field>
+        <field name="body" type="html">
+<ol>
+<li>افتح <b>المحاسبة ← إدارة الخزائن</b>.</li>
+<li>اختار <b>قبض</b> أو <b>صرف</b> أو <b>تحويل داخلي</b>.</li>
+<li>اختار تصنيف المال (كل خزينة فيها تصنيف «عام» تلقائي، وممكن تضيف غيره).</li>
+<li>لو المبلغ لأكتر من تصنيف، دوس <b>توزيع المبلغ</b>.</li>
+</ol>
+<ul>
+<li>التحويل الداخلي بيعمل دفعتين (صادرة وواردة) مترابطتين؛ إلغاء واحدة بيلغي الاتنين.</li>
+<li>التحويل لازم يكون في نفس الشركة ونفس العملة.</li>
+<li>الأرصدة والتقارير بتحسب القيود المرحّلة بس، مش المسودات.</li>
+</ul>
+        </field>
+    </record>
+
+    <record id="doc_settlement" model="nffcd.doc.article">
+        <field name="name">يوميات التسويات وميزانها</field>
+        <field name="icon">🔁</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_accounting"/>
+        <field name="summary">قيود التسوية وميزان المراجعة بالتسويات</field>
+        <field name="body" type="html">
+<ol>
+<li>مدير المحاسبة ينشئ يومية نوعها <b>يوميات التسويات</b>.</li>
+<li>من <b>قيود التسويات</b> سجّل القيد واكتب مرجع يوضح السبب (٨ حروف على الأقل).</li>
+<li>افتح <b>ميزان المراجعة بالتسويات</b> واختار الشركات والفترة.</li>
+</ol>
+<p>التقرير ٤ مجموعات (مدين/دائن): أول المدة، الحركة، التسويات، آخر المدة. <b>نوع اليومية وحده</b> اللي بيحدد إن القيد تسوية. التصدير Excel وPDF.</p>
+        </field>
+    </record>
+
+    <record id="doc_pdc" model="nffcd.doc.article">
+        <field name="name">الشيكات الآجلة</field>
+        <field name="icon">🏦</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_accounting"/>
+        <field name="summary">تسجيل الشيك وتحصيله أو ارتجاعه</field>
+        <field name="body" type="html">
+<ol>
+<li>افتح <b>الشيكات الآجلة</b>، أو من فاتورة مرحّلة اختار <b>تسجيل شيك آجل</b>.</li>
+<li>اختار وارد أو صادر، واكتب الطرف ورقم الشيك والبنك والقيمة والتواريخ، ثم <b>تسجيل الشيك</b>.</li>
+<li>عند تقديمه للبنك: <b>إيداع للتحصيل</b>، وبعد الصرف: <b>تأكيد الصرف</b>.</li>
+<li>لو رجع: <b>ارتجاع دون صرف</b>. لإعادة فتح رصيد الفاتورة: ألغِ الشيك.</li>
+</ol>
+<p>حسابات كل مرحلة بتتحدد من إعدادات دفتر اليومية ← «إعدادات الشيكات الآجلة».</p>
+        </field>
+    </record>
+
+    <record id="doc_reports" model="nffcd.doc.article">
+        <field name="name">لوحة المحاسبة والتقارير</field>
+        <field name="icon">📈</field>
+        <field name="sequence">40</field>
+        <field name="parent_id" ref="doc_accounting"/>
+        <field name="summary">الأرقام المهمة والتقارير المالية</field>
+        <field name="body" type="html">
+<ul>
+<li><b>لوحة المحاسبة</b>: كروت لكل يومية (بنك، خزينة، مبيعات، مشتريات) بالأرصدة والمسودات. كل شركة بتشوف يومياتها بس.</li>
+<li><b>التقارير</b>: ميزان المراجعة، الأرباح والخسائر، الميزانية العمومية، دفتر الأستاذ، أعمار الديون. افتح التقرير واختار الفترة والشركات، وممكن تصدّره Excel أو PDF.</li>
+<li>دوس على أي رقم في التقرير عشان تشوف القيود اللي وراه.</li>
+</ul>
+        </field>
+    </record>
+
+    <!-- ===================== الموازنة ===================== -->
+    <record id="doc_budget" model="nffcd.doc.article">
+        <field name="name">الموازنة ومراكز التكلفة</field>
+        <field name="icon">🎯</field>
+        <field name="sequence">50</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">منع الصرف فوق الموازنة وتوزيع التكاليف</field>
+        <field name="body" type="html">
+<p>الموازنة بتحدد أقصى مبلغ لكل حساب في الفترة. النظام بيمنع أي شراء أو فاتورة تتخطاها إلا باعتماد خاص.</p>
+        </field>
+    </record>
+
+    <record id="doc_budget_overrun" model="nffcd.doc.article">
+        <field name="name">تجاوز الموازنة واعتماده</field>
+        <field name="icon">⛔</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_budget"/>
+        <field name="summary">لما طلب الشراء أو فاتورة المورد أكبر من المتاح</field>
+        <field name="body" type="html">
+<p>الموازنة الجديدة بتبقى على وضع <b>«منع»</b> تلقائياً. المنع بيشتغل على <b>طلبات الشراء</b> وعلى <b>فواتير الموردين اللي من غير طلب شراء</b>.</p>
+<h3>اللي هيحصل</h3>
+<ol>
+<li>لو طلب الشراء أو الفاتورة أكبر من المتاح، هيظهر <b>شريط أحمر</b> فيه الحساب والمتاح والمطلوب.</li>
+<li>مش هينفع تأكد الطلب، ومش هينفع ترحّل الفاتورة (المنع بيحصل عند «ترحيل»). الرسالة بتقولك «المشكلة» و«الحل».</li>
+<li>المستخدم اللي في مجموعة <b>«اعتماد تجاوز الموازنة»</b> يدوس زرار <b>اعتماد تجاوز الموازنة</b> (نفس الزرار في الطلب والفاتورة).</li>
+<li>بعد كده تقدر تأكد الطلب أو ترحّل الفاتورة عادي.</li>
+</ol>
+<h3>مع دورة الاعتمادات</h3>
+<ul>
+<li>لو طلب الشراء فوق الموازنة، حتى بعد آخر اعتماد في الصلاحيات <b>هيفضل مسودة</b> ومش هيتأكد لوحده.</li>
+<li>هيظهر في سجل الطلب ملاحظة بتشرح السبب (يتجاوز الموازنة المتاحة).</li>
+<li>أول ما المعتمد يدوس <b>اعتماد تجاوز الموازنة</b>، الطلب يتأكد عادي.</li>
+<li>نصيحة: اعتمد التجاوز بدري، قبل ما الطلب يلف على اللجان.</li>
+</ul>
+<h3>مهم</h3>
+<ul>
+<li>الاعتماد صالح لحد المبلغ اللي اتعتمد (قبل الضريبة). لو زوّدت المبلغ بعد الاعتماد، المستند <b>يتمنع تاني</b> ومحتاج اعتماد جديد.</li>
+<li>فاتورة المورد اللي جاية من طلب شراء مش بتتراجع تاني؛ الطلب نفسه هو اللي اتراجع.</li>
+<li>إلغاء الطلب بيمسح الاعتماد.</li>
+<li>اسم اللي اعتمد والتاريخ والمبلغ بيتسجلوا في المستند وفي السجل.</li>
+</ul>
+<p>لإضافة مستخدم: الإعدادات ← المستخدمون ← مجموعة «اعتماد تجاوز الموازنة».</p>
+        </field>
+    </record>
+
+    <record id="doc_analytic" model="nffcd.doc.article">
+        <field name="name">الإدارات والبرامج والمشروعات</field>
+        <field name="icon">🧩</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_budget"/>
+        <field name="summary">الخطط التحليلية (مراكز التكلفة)</field>
+        <field name="body" type="html">
+<p>في ٣ خطط تحليلية عشان تعرف المصروف راح فين:</p>
+<ul>
+<li><b>الإدارات</b>: الإدارة اللي صرفت.</li>
+<li><b>البرامج</b>: البرنامج أو النشاط.</li>
+<li><b>المشروعات</b>: المشروع الممول.</li>
+</ul>
+<p>دلوقتي اختيارها <b>مش إجباري</b>. لما قائمة الإدارات والبرامج تتعتمد من المالية، هتبقى إجبارية في سطور الفواتير والقيود.</p>
+        </field>
+    </record>
+
+    <!-- ===================== الشركات ===================== -->
+    <record id="doc_companies" model="nffcd.doc.article">
+        <field name="name">هيكل الشركات</field>
+        <field name="icon">🏢</field>
+        <field name="sequence">60</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">المؤسسة، القطاعات، الوحدات التابعة</field>
+        <field name="body" type="html">
+<p>النظام فيه <b>٣٦ شركة</b>: المؤسسة ← ١١ قطاع ← ٢٤ وحدة تابعة.</p>
+<ul>
+<li>كل الحركات (شراء، بيع، قيود) بتتسجل في <b>الوحدة التابعة</b>.</li>
+<li>التقارير بتتجمع على مستوى القطاع ثم المؤسسة.</li>
+<li>غيّر الشركة الحالية من فوق على اليمين قبل ما تشتغل. اللي بتعمله بيتسجل في الشركة دي.</li>
+<li>كل شركتين بينهم حسابات مستحقات/مدفوعات مخصوصة للتعامل بين الشركات.</li>
+<li>ترويسة المطبوعات بتتاخد من الشركة الأم لو الشركة مش كاتبة ترويستها (تبويب «ترويسة المستندات»).</li>
+</ul>
+        </field>
+    </record>
+
+    <!-- ===================== الإدارة ===================== -->
+    <record id="doc_admin" model="nffcd.doc.article">
+        <field name="name">الإدارة والصلاحيات</field>
+        <field name="icon">🛠️</field>
+        <field name="sequence">70</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">للمدير: المجموعات المهمة وإدارة الدليل</field>
+        <field name="body" type="html">
+<p>القسم ده لمدير النظام.</p>
+        </field>
+    </record>
+
+    <record id="doc_admin_groups" model="nffcd.doc.article">
+        <field name="name">المجموعات المهمة</field>
+        <field name="icon">👥</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_admin"/>
+        <field name="summary">أهم صلاحيات تديها للمستخدمين</field>
+        <field name="body" type="html">
+<table class="table table-bordered">
+<tr><th>المجموعة</th><th>بتعمل إيه</th></tr>
+<tr><td>مستخدم الصلاحيات</td><td>يطلب ويعتمد المستندات</td></tr>
+<tr><td>مدير الصلاحيات</td><td>يعمل السياسات والأدوار والتفويض</td></tr>
+<tr><td>مقيد بمخازنه</td><td>يشوف مخازنه بس</td></tr>
+<tr><td>اعتماد تجاوز الموازنة</td><td>يعتمد الشراء فوق الموازنة</td></tr>
+<tr><td>محرر دليل النظام</td><td>يعدل مقالات الدليل ده</td></tr>
+</table>
+<p>كل مستخدم لازم يبقى مربوط بموظف (عشان يتختار في اللجان)، والشركات المسموح له بيها متحددة.</p>
+        </field>
+    </record>
+
+    <record id="doc_admin_errors" model="nffcd.doc.article">
+        <field name="name">رسائل الخطأ</field>
+        <field name="icon">⚠️</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_admin"/>
+        <field name="summary">«المشكلة» و«الحل»</field>
+        <field name="body" type="html">
+<p>كل رسائل النظام مكتوبة على شكلين:</p>
+<ul>
+<li><b>المشكلة:</b> إيه اللي منع العملية.</li>
+<li><b>الحل:</b> تعمل إيه بالظبط.</li>
+</ul>
+<p>لو الحل محتاج صلاحية مش عندك، ابعت صورة الرسالة لمديرك أو لمدير النظام.</p>
+        </field>
+    </record>
+
+    <record id="doc_admin_edit_guide" model="nffcd.doc.article">
+        <field name="name">تعديل الدليل</field>
+        <field name="icon">✏️</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_admin"/>
+        <field name="summary">إزاي تضيف أو تعدل مقالة</field>
+        <field name="body" type="html">
+<ol>
+<li>لازم تكون في مجموعة <b>«محرر دليل النظام»</b> (مدير النظام عنده تلقائياً).</li>
+<li>افتح المقالة وعدّل العنوان أو المحتوى مباشرة، واحفظ.</li>
+<li>لمقالة جديدة: من عرض القائمة دوس <b>جديد</b> واختار «القسم الأعلى».</li>
+<li>لو المقالة لشركة معينة بس، اختار الشركة في «الشركات»؛ فاضية = لكل الشركات.</li>
+</ol>
+<p>تعديلاتك بتفضل محفوظة حتى بعد تحديث النظام.</p>
+        </field>
+    </record>
+
+</odoo>

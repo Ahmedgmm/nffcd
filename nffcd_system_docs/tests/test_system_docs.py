@@ -1,0 +1,98 @@
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged('post_install', '-at_install')
+class TestSystemDocs(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Article = cls.env['nffcd.doc.article']
+        cls.root = cls.env.ref('nffcd_system_docs.doc_root')
+        cls.company_a = cls.env.company
+        cls.company_b = cls.env['res.company'].create({'name': 'Docs Test Co B'})
+        cls.reader = cls.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Docs Reader', 'login': 'docs.reader.test',
+            'company_id': cls.company_a.id, 'company_ids': [(6, 0, [cls.company_a.id])],
+            'group_ids': [(6, 0, [cls.env.ref('base.group_user').id])],
+        })
+        cls.editor = cls.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Docs Editor', 'login': 'docs.editor.test',
+            'company_id': cls.company_a.id, 'company_ids': [(6, 0, [cls.company_a.id])],
+            'group_ids': [(6, 0, [cls.env.ref('nffcd_system_docs.group_docs_editor').id])],
+        })
+
+    def test_seeded_tree_arabic(self):
+        sections = self.root.child_ids.mapped('name')
+        for name in ['المشتريات والاعتمادات', 'المخازن', 'التصنيع', 'المحاسبة',
+                     'الموازنة ومراكز التكلفة', 'هيكل الشركات', 'الإدارة والصلاحيات', 'ابدأ من هنا']:
+            self.assertIn(name, sections)
+        self.assertEqual(self.root.name, 'دليل النظام')
+        self.assertGreaterEqual(self.Article.search_count([]), 25)
+        for art in self.Article.search([]):
+            self.assertTrue(art.body, art.name)
+        self.assertTrue(self.root.child_ids[0].parent_path.startswith(self.root.parent_path))
+
+    def test_sections_and_order(self):
+        purchase = self.env.ref('nffcd_system_docs.doc_purchase')
+        cycle = self.env.ref('nffcd_system_docs.doc_purchase_cycle')
+        self.assertEqual(cycle.section_id, purchase)
+        self.assertEqual(purchase.section_id, purchase)
+        self.assertFalse(self.root.section_id)
+        ordered = self.Article.search([('id', 'in', (self.root | purchase | cycle | self.env.ref('nffcd_system_docs.doc_warehouse')).ids)])
+        self.assertEqual(ordered.mapped('depth'), [0, 1, 2, 1])
+        cycle.sequence = 99
+        self.assertTrue(cycle.sort_key.endswith('/00099'))
+
+    def test_budget_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_budget_overrun')
+        self.assertEqual(art.complete_name,
+                         'دليل النظام / الموازنة ومراكز التكلفة / تجاوز الموازنة واعتماده')
+        for text in ['منع', 'شريط أحمر', 'اعتماد تجاوز الموازنة', 'يتمنع تاني',
+                     'من غير طلب شراء', 'ترحيل', 'هيفضل مسودة', 'سجل الطلب']:
+            self.assertIn(text, str(art.body))
+        analytic = str(self.env.ref('nffcd_system_docs.doc_analytic').body)
+        for text in ['الإدارات', 'البرامج', 'المشروعات', 'مش إجباري']:
+            self.assertIn(text, analytic)
+
+    def test_search_in_body(self):
+        found = self.Article.with_user(self.reader).search([('body', 'ilike', 'طلب اعتماد الاستلام')])
+        self.assertIn(self.env.ref('nffcd_system_docs.doc_receipt_committee'), found)
+
+    def test_reader_is_read_only(self):
+        art = self.env.ref('nffcd_system_docs.doc_pdc').with_user(self.reader)
+        self.assertTrue(art.name)
+        self.assertFalse(art.is_editor)
+        with self.assertRaises(AccessError):
+            art.write({'name': 'x'})
+        with self.assertRaises(AccessError):
+            self.Article.with_user(self.reader).create({'name': 'x'})
+        with self.assertRaises(AccessError):
+            art.unlink()
+
+    def test_editor_and_admin_can_edit(self):
+        art = self.Article.with_user(self.editor).create({
+            'name': 'مقالة اختبار', 'parent_id': self.root.id, 'body': '<p>نص</p>'})
+        self.assertTrue(art.is_editor)
+        art.write({'name': 'مقالة معدلة'})
+        self.assertEqual(art.complete_name, 'دليل النظام / مقالة معدلة')
+        self.assertTrue(self.env.ref('base.user_admin').has_group('nffcd_system_docs.group_docs_editor'))
+        art.unlink()
+
+    def test_company_restriction(self):
+        only_b = self.Article.create({'name': 'خاص بشركة ب', 'company_ids': [(6, 0, [self.company_b.id])]})
+        only_a = self.Article.create({'name': 'خاص بشركة أ', 'company_ids': [(6, 0, [self.company_a.id])]})
+        visible = self.Article.with_user(self.reader).search([('id', 'in', (only_a | only_b).ids)])
+        self.assertEqual(visible, only_a)
+
+    def test_no_parent_loop(self):
+        child = self.env.ref('nffcd_system_docs.doc_purchase')
+        with self.assertRaises(UserError):
+            self.root.parent_id = child
+
+    def test_views_load(self):
+        for vtype in ('kanban', 'list', 'form', 'search'):
+            self.Article.with_user(self.reader).get_views([(False, vtype)])
+        menu = self.env.ref('nffcd_system_docs.menu_doc_root')
+        self.assertEqual(menu.with_context(lang='ar_001').name, 'دليل النظام')

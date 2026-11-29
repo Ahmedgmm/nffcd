@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_doc_article_search" model="ir.ui.view">
+        <field name="name">nffcd.doc.article.search</field>
+        <field name="model">nffcd.doc.article</field>
+        <field name="arch" type="xml">
+            <search string="ابحث في الدليل">
+                <field name="name" string="العنوان"/>
+                <field name="body" string="داخل المحتوى"/>
+                <filter name="archived" string="المؤرشف" domain="[('active', '=', False)]"/>
+                <searchpanel>
+                    <field name="section_id" string="الأقسام" icon="fa-book" hierarchize="0" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_doc_article_kanban" model="ir.ui.view">
+        <field name="name">nffcd.doc.article.kanban</field>
+        <field name="model">nffcd.doc.article</field>
+        <field name="arch" type="xml">
+            <kanban action="action_open_article" type="object" create="0" class="o_kanban_mobile">
+                <field name="child_count"/>
+                <field name="depth"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fs-3" t-if="record.icon.raw_value"><field name="icon"/></span>
+                            <field name="name" class="fw-bold fs-5"/>
+                            <span t-if="record.depth.raw_value == 1" class="badge text-bg-primary ms-auto">قسم</span>
+                        </div>
+                        <field name="summary" class="text-muted"/>
+                        <div class="text-muted small mt-1" t-if="record.child_count.raw_value">
+                            <i class="fa fa-folder-open-o"/> <field name="child_count"/> مقالات
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_doc_article_list" model="ir.ui.view">
+        <field name="name">nffcd.doc.article.list</field>
+        <field name="model">nffcd.doc.article</field>
+        <field name="arch" type="xml">
+            <list string="دليل النظام">
+                <field name="sequence" widget="handle"/>
+                <field name="complete_name"/>
+                <field name="summary"/>
+                <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_doc_article_form" model="ir.ui.view">
+        <field name="name">nffcd.doc.article.form</field>
+        <field name="model">nffcd.doc.article</field>
+        <field name="arch" type="xml">
+            <form string="مقالة">
+                <field name="is_editor" invisible="1"/>
+                <sheet>
+                    <widget name="web_ribbon" title="مؤرشف" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="text-muted small" invisible="not parent_id">
+                        <field name="parent_id" readonly="not is_editor" options="{'no_create': True}"/>
+                    </div>
+                    <h1 class="d-flex gap-2">
+                        <field name="icon" class="o_text_overflow" style="max-width: 3em;" readonly="not is_editor" placeholder="📘"/>
+                        <field name="name" readonly="not is_editor" placeholder="عنوان المقالة"/>
+                    </h1>
+                    <field name="summary" class="text-muted" readonly="not is_editor" placeholder="سطر واحد يشرح المقالة"/>
+                    <field name="body" readonly="not is_editor" class="mt-3" options="{'collaborative': false}"/>
+                    <div invisible="not child_ids" class="mt-4">
+                        <h3>اقرأ أيضاً</h3>
+                        <field name="child_ids" readonly="1" nolabel="1">
+                            <list create="0" delete="0" open_form_view="1">
+                                <field name="icon" string=" "/>
+                                <field name="name"/>
+                                <field name="summary"/>
+                            </list>
+                        </field>
+                    </div>
+                    <group string="إعدادات المحرر" invisible="not is_editor">
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_doc_article" model="ir.actions.act_window">
+        <field name="name">دليل النظام</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_doc_article_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد مقالات بعد</p>
+            <p>اختر قسماً من اليمين أو اكتب كلمة في البحث.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_doc_root" name="دليل النظام" action="action_doc_article"
+              web_icon="nffcd_system_docs,static/description/icon.png" sequence="1"/>
+</odoo>

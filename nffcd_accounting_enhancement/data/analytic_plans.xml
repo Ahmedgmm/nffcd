@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+    <!-- P1 cost centres: Department / Program, plus Odoo's existing Project plan. -->
+    <record id="analytic_plan_departments" model="account.analytic.plan">
+        <field name="name">Departments</field>
+        <field name="sequence">1</field>
+        <field name="default_applicability">optional</field>
+    </record>
+    <record id="analytic_plan_programs" model="account.analytic.plan">
+        <field name="name">Programs</field>
+        <field name="sequence">2</field>
+        <field name="default_applicability">optional</field>
+    </record>
+    </data>
+    <!-- Arabic names are forced on every install/upgrade (functions outside noupdate). -->
+    <function model="account.analytic.plan" name="write" context="{'lang': 'ar_001'}">
+        <value eval="[ref('analytic_plan_departments')]"/>
+        <value eval="{'name': 'الإدارات'}"/>
+    </function>
+    <function model="account.analytic.plan" name="write" context="{'lang': 'ar_001'}">
+        <value eval="[ref('analytic_plan_programs')]"/>
+        <value eval="{'name': 'البرامج'}"/>
+    </function>
+    <function model="account.analytic.plan" name="write" context="{'lang': 'ar_001'}">
+        <value eval="[ref('analytic.analytic_plan_projects')]"/>
+        <value eval="{'name': 'المشروعات'}"/>
+    </function>
+</odoo>

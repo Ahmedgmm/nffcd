@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_warehouse_restricted" model="res.groups">
+        <field name="name">مقيد بمخازنه</field>
+        <field name="comment">يرى المستخدم ويعمل فقط على المخازن المسموح بها له والمخازن التي هو مسؤولها. المستخدمون خارج هذه المجموعة يرون كل مخازن شركاتهم.</field>
+    </record>
+</odoo>
