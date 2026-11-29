@@ -1,12 +1,12 @@
 {
     'name': 'NFFCD Accounting Enhancement',
-    'version': '20.0.1.3.0',
+    'version': '20.0.1.4.0',
     'summary': 'Safe classifications, split allocations, fund statements and internal transfers',
     'category': 'Accounting/Accounting',
     'author': 'NFFCD',
     'license': 'LGPL-3',
     'icon': '/nffcd_accounting_enhancement/static/description/icon.svg',
-    'depends': ['account', 'purchase', 'eh_account_budget_pro'],
+    'depends': ['account', 'purchase', 'sale_stock', 'stock_account', 'eh_account_budget_pro', 'citadel_authority'],
     'data': [
         'data/security.xml',
         'security/ir.access.csv',
@@ -16,6 +16,7 @@
         'views/account_views.xml',
         'views/menu_views.xml',
         'views/purchase_budget_views.xml',
+        'views/sister_support_views.xml',
         'wizard/wizard_views.xml',
         'report/statement.xml',
     ],

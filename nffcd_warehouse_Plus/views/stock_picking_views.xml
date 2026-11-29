@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inventory Overview: restricted users see only their warehouses' cards. -->
+    <record id="stock.stock_picking_type_action" model="ir.actions.act_window">
+        <field name="domain">[('nffcd_in_my_overview', '=', True)]</field>
+    </record>
+
+    <!-- Transfer form: locations follow the operation; storekeepers cannot change the fixed side. -->
+    <record id="view_picking_form_nffcd_locations" model="ir.ui.view">
+        <field name="name">stock.picking.form.nffcd.locations</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group/group/field[@name='picking_type_id']" position="before">
+                <field name="nffcd_lock_locations" invisible="1"/>
+                <field name="nffcd_lock_picking_type" invisible="1"/>
+                <field name="nffcd_allowed_source_location_ids" invisible="1"/>
+                <field name="nffcd_allowed_dest_location_ids" invisible="1"/>
+            </xpath>
+            <xpath expr="//sheet/group/group/field[@name='picking_type_id']" position="attributes">
+                <attribute name="readonly">state in ('done', 'cancel') or nffcd_lock_picking_type</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//sheet/group/group/field[@name='location_id'][@groups='stock.group_stock_multi_locations']" position="attributes">
+                <attribute name="domain">nffcd_lock_locations and [('id', 'in', nffcd_allowed_source_location_ids)] or []</attribute>
+                <attribute name="readonly">state == 'done' or (nffcd_lock_locations and picking_type_code in ('internal', 'outgoing'))</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//sheet/group/group/field[@name='location_dest_id'][@groups='stock.group_stock_multi_locations']" position="attributes">
+                <attribute name="domain">nffcd_lock_locations and [('id', 'in', nffcd_allowed_dest_location_ids)] or []</attribute>
+                <attribute name="readonly">state == 'done' or (nffcd_lock_locations and picking_type_code == 'incoming')</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

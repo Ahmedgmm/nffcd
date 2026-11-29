@@ -246,8 +246,8 @@ msgstr "مصدر الهامش"
 
 #. module: nffcd_manufacturing_Plus
 #: model:ir.module.module,shortdesc:base.module_nffcd_manufacturing_Plus
-msgid "NFFCD Product Profit Margin"
-msgstr "هامش ربح المنتجات"
+msgid "NFFCD Manufacturing Plus"
+msgstr "التصنيع المطور"
 
 #. module: nffcd_manufacturing_Plus
 #: model:ir.model.fields,field_description:nffcd_manufacturing_Plus.field_product_category__nffcd_has_margin

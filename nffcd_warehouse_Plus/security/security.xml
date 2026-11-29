@@ -4,4 +4,20 @@
         <field name="name">مقيد بمخازنه</field>
         <field name="comment">يرى المستخدم ويعمل فقط على المخازن المسموح بها له والمخازن التي هو مسؤولها. المستخدمون خارج هذه المجموعة يرون كل مخازن شركاتهم.</field>
     </record>
+
+    <record id="group_show_cost" model="res.groups">
+        <field name="name">إظهار التكلفة</field>
+        <field name="comment">يرى تكلفة الأصناف وقيمة المخزون. من غيرها أمين المخزن يشوف الكميات بس.</field>
+    </record>
+
+    <!-- Managers and accountants always see costs. -->
+    <record id="stock.group_stock_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_show_cost'))]"/>
+    </record>
+    <record id="account.group_account_readonly" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_show_cost'))]"/>
+    </record>
+    <record id="purchase.group_purchase_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_show_cost'))]"/>
+    </record>
 </odoo>

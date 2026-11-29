@@ -50,11 +50,25 @@ class TestSystemDocs(TransactionCase):
         self.assertEqual(art.complete_name,
                          'دليل النظام / الموازنة ومراكز التكلفة / تجاوز الموازنة واعتماده')
         for text in ['منع', 'شريط أحمر', 'اعتماد تجاوز الموازنة', 'يتمنع تاني',
-                     'من غير طلب شراء', 'ترحيل', 'هيفضل مسودة', 'سجل الطلب']:
+                     'من غير طلب شراء', 'ترحيل', 'ولن يُرسل للاعتماد',
+                     'قبل ما أي لجنة', 'طلب اعتماد</b> تاني', 'هيفضل مسودة']:
             self.assertIn(text, str(art.body))
         analytic = str(self.env.ref('nffcd_system_docs.doc_analytic').body)
         for text in ['الإدارات', 'البرامج', 'المشروعات', 'مش إجباري']:
             self.assertIn(text, analytic)
+
+    def test_budget_howto_articles(self):
+        section = self.env.ref('nffcd_system_docs.doc_budget')
+        names = section.child_ids.sorted('sequence').mapped('name')
+        self.assertEqual(names[:3], ['إنشاء موازنة جديدة', 'ربط طلب الشراء بالموازنة', 'تجاوز الموازنة واعتماده'])
+        create = str(self.env.ref('nffcd_system_docs.doc_budget_create').body)
+        for text in ['التخطيط والتكاليف ← الميزانيات', 'سياسة التجاوز', 'الحساب التحليلي',
+                     'المبلغ المخصص في الميزانية', 'تأكيد', 'إنشاء إصدار جديد']:
+            self.assertIn(text, create)
+        link = str(self.env.ref('nffcd_system_docs.doc_budget_po').body)
+        for text in ['حساب النفقات', 'الوصول المتوقع', 'التوزيع التحليلي', 'مش هيراجع الموازنة']:
+            self.assertIn(text, link)
+        self.assertIn('المبلغ المتاح', str(self.env.ref('nffcd_system_docs.doc_budget_follow').body))
 
     def test_search_in_body(self):
         found = self.Article.with_user(self.reader).search([('body', 'ilike', 'طلب اعتماد الاستلام')])
@@ -96,3 +110,50 @@ class TestSystemDocs(TransactionCase):
             self.Article.with_user(self.reader).get_views([(False, vtype)])
         menu = self.env.ref('nffcd_system_docs.menu_doc_root')
         self.assertEqual(menu.with_context(lang='ar_001').name, 'دليل النظام')
+
+    def test_sister_support_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_sister_support')
+        self.assertEqual(art.complete_name,
+                         'دليل النظام / المحاسبة / الدعم المؤسسي بين المؤسسات الشقيقة')
+        for text in ['112401', '533201', '456001', 'المحاسبة ← الدعم المؤسسي ← إرسال دعم نقدي',
+                     'دعم نقدي وارد', 'دعم عيني وارد', 'تحويل لمؤسسة شقيقة', 'إلغاء الدعم غير المستلم',
+                     'دائم (عند الفوترة)', 'تقرير الدعم المؤسسي', 'مش بتقدر تلغي']:
+            self.assertIn(text, str(art.body))
+
+    def test_warehouse_plus_articles(self):
+        restrict = self.env.ref('nffcd_system_docs.doc_warehouse_restrict')
+        for text in ['الإعدادات ← المستخدمون والشركات ← المستخدمون', 'قصر على مخازن', 'تطبيق',
+                     'إلغاء القصر', 'المخزون ← نظرة عامة', 'إظهار التكلفة']:
+            self.assertIn(text, str(restrict.body))
+        lock = self.env.ref('nffcd_system_docs.doc_warehouse_transfer_lock')
+        self.assertEqual(lock.parent_id, self.env.ref('nffcd_system_docs.doc_warehouse'))
+        for text in ['مقفول', 'بيبدأ فاضي', 'عبور بين المخازن', 'مدير المخزن بس']:
+            self.assertIn(text, str(lock.body))
+        cost = self.env.ref('nffcd_system_docs.doc_warehouse_cost')
+        for text in ['إظهار التكلفة', 'مدير المخزن، المحاسبين، مدير المشتريات', 'الإخفاء في الشاشة بس']:
+            self.assertIn(text, str(cost.body))
+
+    def test_warehouse_issue_articles(self):
+        warehouse = self.env.ref('nffcd_system_docs.doc_warehouse')
+        issue = self.env.ref('nffcd_system_docs.doc_warehouse_issue')
+        setup = self.env.ref('nffcd_system_docs.doc_warehouse_issue_setup')
+        self.assertEqual((issue | setup).parent_id, warehouse)
+        for text in ['طلبات الصرف ← طلب جديد', 'إرسال للاعتماد', 'طلبات فريقي', 'المخزون ← نظرة عامة',
+                     'تصديق', 'المدير المباشر', 'طلب عرض سعر', 'مركز تكلفة الإدارة', 'حساب المصروفات']:
+            self.assertIn(text, str(issue.body))
+        for text in ['طالب صرف', 'الموظفون ← الأقسام', 'موقع الاستهلاك', 'مركز التكلفة', 'مصفوفة الصلاحيات']:
+            self.assertIn(text, str(setup.body))
+        for text in ['للتجهيز والصرف', 'تم الصرف']:
+            self.assertNotIn(text, str(issue.body))
+        for text in ['مفيش إعداد يدوي', 'مخزن واحد بسيط باسم الجهة', 'مخزن الخامات / المخزون',
+                     'قاعدة إعادة تزويد تلقائية', 'حساب المصروفات الافتراضي للجهة']:
+            self.assertIn(text, str(setup.body))
+        self.assertNotIn('مرة واحدة لكل جهة', str(setup.summary))
+
+    def test_mfg_enable_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_mrp_enable')
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_mrp'))
+        for text in ['التصنيع ← التهيئة ← تفعيل التصنيع للجهة', 'تفعيل', 'مخزن الخامات', 'الورشة',
+                     'مخزن المنتج التام', 'خامات التصنيع', 'منتجات تامة الصنع', 'طلبات الصرف',
+                     'التصنيع مفعّل بالفعل لهذه الجهة', 'المخزون ← التهيئة ← المنتجات ← الفئات']:
+            self.assertIn(text, str(art.body))

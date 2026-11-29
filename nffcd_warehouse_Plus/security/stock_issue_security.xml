@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Every employee can request materials: no extra setup per user. -->
+    <record id="group_issue_requester" model="res.groups">
+        <field name="name">طالب صرف</field>
+        <field name="comment">كل موظف: يطلب مواد لإدارته من تطبيق «طلبات الصرف»، ويرى طلباته وطلبات فريقه فقط.</field>
+    </record>
+    <!-- base.group_user is noupdate: write it with a function so every employee gets «طالب صرف». -->
+    <function model="res.groups" name="write">
+        <value eval="[ref('base.group_user')]"/>
+        <value eval="{'implied_ids': [(4, ref('group_issue_requester'))]}"/>
+    </function>
+
+    <!-- Requests: own, my team's (I manage the requester or the department), or waiting for my approval. -->
+    <record id="access_issue_picking_requester" model="ir.access">
+        <field name="name">طلبات الصرف: الطالب وفريقه والمعتمد</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">cru</field>
+        <field name="domain">[('nffcd_is_issue', '=', True), '|', '|', ('nffcd_requester_id', '=', user.id),
+            ('nffcd_team_user_ids', 'in', [user.id]),
+            ('citadel_authority_request_id.step_ids.eligible_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="access_issue_picking_requester_unlink" model="ir.access">
+        <field name="name">طلبات الصرف: حذف مسودة الطالب</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">d</field>
+        <field name="domain">[('nffcd_is_issue', '=', True), ('nffcd_requester_id', '=', user.id), ('state', '=', 'draft'),
+            ('nffcd_issue_approved', '=', False)]</field>
+    </record>
+    <record id="access_issue_move_requester" model="ir.access">
+        <field name="name">طلبات الصرف: أصناف الطلب</field>
+        <field name="model_id" ref="stock.model_stock_move"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">crud</field>
+        <field name="domain">[('picking_id.nffcd_is_issue', '=', True), '|', '|', ('picking_id.nffcd_requester_id', '=', user.id),
+            ('picking_id.nffcd_team_user_ids', 'in', [user.id]),
+            ('picking_id.citadel_authority_request_id.step_ids.eligible_user_ids', 'in', [user.id])]</field>
+    </record>
+
+    <!-- Until approved, a request belongs to the requester's side only: the store does not see drafts. -->
+    <record id="restrict_issue_picking_unapproved" model="ir.access">
+        <field name="name">طلبات الصرف: غير المعتمد لا يظهر للمخزن</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="operation">crud</field>
+        <field name="domain">['|', '|', '|', '|', ('nffcd_is_issue', '=', False), ('nffcd_issue_approved', '=', True),
+            ('nffcd_requester_id', '=', user.id), ('nffcd_team_user_ids', 'in', [user.id]),
+            ('citadel_authority_request_id.step_ids.eligible_user_ids', 'in', [user.id])]</field>
+    </record>
+
+    <record id="access_issue_product_requester" model="ir.access">
+        <field name="name">طلبات الصرف: قراءة الأصناف</field>
+        <field name="model_id" ref="product.model_product_product"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">r</field>
+    </record>
+    <record id="access_issue_product_tmpl_requester" model="ir.access">
+        <field name="name">طلبات الصرف: قراءة قوالب الأصناف</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">r</field>
+    </record>
+    <record id="access_issue_lot_requester" model="ir.access">
+        <field name="name">طلبات الصرف: قراءة التشغيلات</field>
+        <field name="model_id" ref="stock.model_stock_lot"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">r</field>
+    </record>
+
+    <!-- Approving a request without the «الصلاحيات» app: only the stock_issue approval records. -->
+    <record id="access_issue_authority_request" model="ir.access">
+        <field name="name">طلبات الصرف: قراءة طلب الاعتماد</field>
+        <field name="model_id" ref="citadel_authority.model_citadel_authority_request"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">r</field>
+        <field name="domain">[('document_type', '=', 'stock_issue')]</field>
+    </record>
+    <record id="access_issue_authority_step" model="ir.access">
+        <field name="name">طلبات الصرف: قراءة مراحل الاعتماد</field>
+        <field name="model_id" ref="citadel_authority.model_citadel_authority_request_step"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">r</field>
+        <field name="domain">[('request_id.document_type', '=', 'stock_issue')]</field>
+    </record>
+    <record id="access_issue_authority_vote" model="ir.access">
+        <field name="name">طلبات الصرف: قراءة قرارات الاعتماد</field>
+        <field name="model_id" ref="citadel_authority.model_citadel_authority_vote"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">r</field>
+        <field name="domain">[('step_id.request_id.document_type', '=', 'stock_issue')]</field>
+    </record>
+    <record id="access_issue_authority_log" model="ir.access">
+        <field name="name">طلبات الصرف: قراءة سجل الاعتماد</field>
+        <field name="model_id" ref="citadel_authority.model_citadel_authority_log"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">r</field>
+        <field name="domain">[('request_id.document_type', '=', 'stock_issue')]</field>
+    </record>
+    <record id="access_issue_authority_reject" model="ir.access">
+        <field name="name">طلبات الصرف: رفض الطلب</field>
+        <field name="model_id" ref="citadel_authority.model_citadel_authority_reject_wizard"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">crud</field>
+        <field name="domain">[('request_id.document_type', '=', 'stock_issue')]</field>
+    </record>
+</odoo>

@@ -91,6 +91,25 @@ class PurchaseOrder(models.Model):
             order.nffcd_budget_overrun_detail = order._nffcd_violation_text(violations) if violations else False
             order.nffcd_overrun_approved = bool(violations) and order._nffcd_overrun_approval_valid()
 
+    def button_confirm(self):
+        """Stop over-budget orders at «إرسال للاعتماد», before any committee works on them.
+
+        Runs above citadel_authority (dependency), so the requester sees the
+        overrun at submission. The final confirm is still gated by
+        _eh_check_block_policy in case the budget changed meanwhile.
+        """
+        for order in self.filtered(lambda o: o.state in ('draft', 'sent')):
+            if order._nffcd_overrun_approval_valid():
+                continue
+            violations = order._nffcd_budget_violations()
+            if violations:
+                raise UserError(_(
+                    "المشكلة: أمر الشراء %(po)s يتجاوز الموازنة المتاحة، ولن يُرسل للاعتماد.\n%(detail)s\n\n"
+                    "الحل: يضغط مستخدم له صلاحية «اعتماد تجاوز الموازنة» زر «اعتماد تجاوز الموازنة» في الأمر، "
+                    "أو يُخفَّض المبلغ، ثم أعد الإرسال.",
+                    po=order.display_name, detail=order._nffcd_violation_text(violations)))
+        return super().button_confirm()
+
     def _eh_check_block_policy(self):
         self.ensure_one()
         if self._nffcd_overrun_approval_valid():

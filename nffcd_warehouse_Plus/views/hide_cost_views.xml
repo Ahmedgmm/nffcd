@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Costs and stock values are shown only to «إظهار التكلفة» (managers and accountants get it automatically). -->
+    <record id="product_template_form_hide_cost" model="ir.ui.view">
+        <field name="name">product.template.form.nffcd.hide.cost</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//label[@for='standard_price']" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </xpath>
+            <xpath expr="//div[@name='standard_price_uom']" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_list_hide_cost" model="ir.ui.view">
+        <field name="name">product.template.list.nffcd.hide.cost</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="standard_price" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_variant_list_hide_cost" model="ir.ui.view">
+        <field name="name">product.product.list.nffcd.hide.cost</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_product_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="standard_price" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_stock_list_hide_cost" model="ir.ui.view">
+        <field name="name">product.product.stock.list.nffcd.hide.cost</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="stock_account.product_product_stock_tree_inherit_stock_account"/>
+        <field name="arch" type="xml">
+            <field name="cost_method" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </field>
+            <field name="avg_cost" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </field>
+            <field name="total_value" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="stock_move_list_hide_cost" model="ir.ui.view">
+        <field name="name">stock.move.list.nffcd.hide.cost</field>
+        <field name="model">stock.move</field>
+        <field name="inherit_id" ref="stock_account.stock_move_view_list"/>
+        <field name="arch" type="xml">
+            <field name="value" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </field>
+            <field name="remaining_value" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="stock_quant_list_hide_cost" model="ir.ui.view">
+        <field name="name">stock.quant.list.nffcd.hide.cost</field>
+        <field name="model">stock.quant</field>
+        <field name="inherit_id" ref="stock_account.view_stock_quant_tree_inherit"/>
+        <field name="arch" type="xml">
+            <field name="value" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="stock_quant_editable_list_hide_cost" model="ir.ui.view">
+        <field name="name">stock.quant.editable.list.nffcd.hide.cost</field>
+        <field name="model">stock.quant</field>
+        <field name="inherit_id" ref="stock_account.view_stock_quant_tree_editable_inherit"/>
+        <field name="arch" type="xml">
+            <field name="value" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="stock_lot_form_hide_cost" model="ir.ui.view">
+        <field name="name">stock.lot.form.nffcd.hide.cost</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock_account.view_production_lot_form_stock_account"/>
+        <field name="arch" type="xml">
+            <field name="total_value" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </field>
+            <field name="standard_price" position="attributes">
+                <attribute name="groups">nffcd_warehouse_Plus.group_show_cost</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Valuation screens open only for cost viewers. -->
+    <record id="stock_account.stock_move_valuation_action" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(4, ref('nffcd_warehouse_Plus.group_show_cost'))]"/>
+    </record>
+    <record id="stock_account.stock_avco_report_action" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(4, ref('nffcd_warehouse_Plus.group_show_cost'))]"/>
+    </record>
+    <record id="stock_account.product_value_action" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(4, ref('nffcd_warehouse_Plus.group_show_cost'))]"/>
+    </record>
+    <record id="stock_account.product_value_list_action" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(4, ref('nffcd_warehouse_Plus.group_show_cost'))]"/>
+    </record>
+    <record id="stock_account.stock_move_action_adjust_valuation" model="ir.actions.server">
+        <field name="group_ids" eval="[(4, ref('nffcd_warehouse_Plus.group_show_cost'))]"/>
+    </record>
+</odoo>

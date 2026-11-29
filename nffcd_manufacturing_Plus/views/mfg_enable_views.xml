@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="nffcd_mfg_enable_wizard_form" model="ir.ui.view">
+        <field name="name">nffcd.mfg.enable.wizard.form</field>
+        <field name="model">nffcd.mfg.enable.wizard</field>
+        <field name="arch" type="xml">
+            <form string="تفعيل التصنيع للجهة">
+                <field name="already" invisible="1"/>
+                <group>
+                    <field name="company_id" options="{'no_open': True}"/>
+                </group>
+                <div invisible="result or already">
+                    <p>زرار واحد يجهّز الجهة للتصنيع:</p>
+                    <ul>
+                        <li><b>مخزن الخامات</b>: المخزن الحالي للجهة (المشتريات وطلبات الصرف بتفضل عليه).</li>
+                        <li><b>الورشة</b>: أوامر التصنيع بتسحب الخامات وتطلّع المنتج فيها.</li>
+                        <li><b>مخزن المنتج التام</b>: المبيعات بتسلّم منه (المخزن الافتراضي للبيع).</li>
+                        <li>فئتين للمنتجات: <b>خامات التصنيع</b> و<b>منتجات تامة الصنع</b>، وكل الحركة بينهم بتتعمل لوحدها.</li>
+                    </ul>
+                    <p class="text-muted">تقدر تدوس تاني في أي وقت، مش هيكرر حاجة.</p>
+                </div>
+                <div class="alert alert-success" role="status" invisible="result or not already">
+                    التصنيع مفعّل بالفعل لهذه الجهة.
+                </div>
+                <div class="alert alert-info" role="status" invisible="not result">
+                    <field name="result" nolabel="1"/>
+                </div>
+                <footer>
+                    <button name="action_enable" type="object" string="تفعيل" class="btn-primary"
+                            invisible="result or already"/>
+                    <button string="إغلاق" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_nffcd_mfg_enable_wizard" model="ir.actions.act_window">
+        <field name="name">تفعيل التصنيع للجهة</field>
+        <field name="res_model">nffcd.mfg.enable.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_nffcd_mfg_enable" name="تفعيل التصنيع للجهة"
+              parent="mrp.menu_mrp_configuration" action="action_nffcd_mfg_enable_wizard"
+              groups="mrp.group_mrp_manager" sequence="1"/>
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_nffcd_mfg_enable_wizard_mrp,nffcd.mfg.enable.wizard mrp manager,nffcd.mfg.enable.wizard,mrp.group_mrp_manager,crud,
+access_nffcd_mfg_enable_wizard_stock,nffcd.mfg.enable.wizard stock manager,nffcd.mfg.enable.wizard,stock.group_stock_manager,crud,

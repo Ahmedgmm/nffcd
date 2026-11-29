@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Request form: only what a department employee needs ============ -->
+    <record id="view_nffcd_issue_form" model="ir.ui.view">
+        <field name="name">nffcd.stock.issue.form</field>
+        <field name="model">stock.picking</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="طلب صرف مواد">
+                <header>
+                    <button name="action_nffcd_issue_submit" type="object" string="إرسال للاعتماد" class="btn-primary"
+                            invisible="nffcd_issue_state not in ('draft', 'rejected')"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد" class="btn-primary"
+                            invisible="nffcd_issue_state != 'pending' or not citadel_authority_can_approve"/>
+                    <button name="action_citadel_reject" type="object" string="رفض"
+                            invisible="nffcd_issue_state != 'pending' or not citadel_authority_can_approve"/>
+                    <field name="nffcd_issue_state" widget="statusbar" statusbar_visible="draft,pending,approved,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_nffcd_issue_open_rfqs" type="object" class="oe_stat_button" icon="fa-shopping-cart"
+                                groups="purchase.group_purchase_user" invisible="nffcd_issue_rfq_count == 0">
+                            <field name="nffcd_issue_rfq_count" widget="statinfo" string="طلب الشراء"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1" invisible="not id"/></h1>
+                    </div>
+                    <field name="nffcd_is_issue" invisible="1"/>
+                    <field name="nffcd_issue_approved" invisible="1"/>
+                    <field name="nffcd_issue_single_type" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="state" invisible="1"/>
+                    <field name="location_id" invisible="1" force_save="1"/>
+                    <field name="location_dest_id" invisible="1" force_save="1"/>
+                    <group>
+                        <group>
+                            <field name="nffcd_requester_id" readonly="1" options="{'no_open': True}"/>
+                            <field name="nffcd_department_id" options="{'no_create': True, 'no_open': True}" required="1"
+                                   readonly="nffcd_issue_state not in ('draft', 'rejected')"/>
+                        </group>
+                        <group>
+                            <field name="picking_type_id" string="المخزن" options="{'no_create': True, 'no_open': True}"
+                                   domain="[('nffcd_is_issue', '=', True), ('company_id', '=', company_id)]"
+                                   invisible="nffcd_issue_single_type" readonly="nffcd_issue_state not in ('draft', 'rejected')"/>
+                            <field name="citadel_authority_next_approval" string="بانتظار"
+                                   invisible="nffcd_issue_state != 'pending'"/>
+                        </group>
+                    </group>
+                    <field name="move_ids" mode="list" readonly="nffcd_issue_state not in ('draft', 'rejected')"
+                           context="{'default_picking_type_id': picking_type_id, 'default_location_id': location_id, 'default_location_dest_id': location_dest_id, 'default_company_id': company_id}">
+                        <list editable="bottom" create="1" delete="1">
+                            <field name="company_id" column_invisible="1"/>
+                            <field name="state" column_invisible="1"/>
+                            <field name="picking_type_id" column_invisible="1"/>
+                            <field name="location_id" column_invisible="1"/>
+                            <field name="location_dest_id" column_invisible="1"/>
+                            <field name="product_id" string="الصنف" required="1" options="{'no_create': True, 'no_open': True}"
+                                   domain="[('is_storable', '=', True)]"/>
+                            <field name="product_uom_qty" string="الكمية"/>
+                            <field name="uom_id" string="الوحدة" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="nffcd_availability" widget="badge"
+                                   decoration-success="nffcd_availability == 'enough'"
+                                   decoration-warning="nffcd_availability == 'partial'"
+                                   decoration-danger="nffcd_availability == 'none'"/>
+                            <field name="nffcd_free_qty"/>
+                            <field name="nffcd_incoming_qty"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="ملاحظة (اختياري)"/>
+                    <field name="citadel_authority_approval_timeline" invisible="nffcd_issue_state in ('draft',)" nolabel="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_nffcd_issue_list" model="ir.ui.view">
+        <field name="name">nffcd.stock.issue.list</field>
+        <field name="model">stock.picking</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="طلبات الصرف" create="1">
+                <field name="name" string="رقم الطلب"/>
+                <field name="create_date" string="التاريخ" widget="date"/>
+                <field name="nffcd_requester_id"/>
+                <field name="nffcd_department_id"/>
+                <field name="picking_type_id" string="المخزن" optional="hide"/>
+                <field name="nffcd_issue_state" widget="badge"
+                       decoration-info="nffcd_issue_state in ('draft', 'pending')"
+                       decoration-warning="nffcd_issue_state == 'approved'"
+                       decoration-success="nffcd_issue_state == 'done'"
+                       decoration-danger="nffcd_issue_state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_nffcd_issue_search" model="ir.ui.view">
+        <field name="name">nffcd.stock.issue.search</field>
+        <field name="model">stock.picking</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search string="طلبات الصرف">
+                <field name="name" string="رقم الطلب"/>
+                <field name="nffcd_requester_id"/>
+                <field name="nffcd_department_id"/>
+                <field name="product_id" string="الصنف"/>
+                <filter name="to_approve" string="تنتظر اعتمادي"
+                        domain="[('citadel_authority_request_id.state', '=', 'pending'), ('citadel_authority_request_id.step_ids', 'any', [('state', '=', 'current'), ('eligible_user_ids', 'in', [uid])])]"/>
+                <filter name="open" string="مفتوحة" domain="[('state', 'not in', ('done', 'cancel'))]"/>
+                <filter name="done" string="تم الصرف" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="group_department" string="الإدارة" context="{'group_by': 'nffcd_department_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============ Actions ============ -->
+    <record id="action_nffcd_issue_new" model="ir.actions.act_window">
+        <field name="name">طلب جديد</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_nffcd_issue_form"/>
+        <field name="target">current</field>
+        <field name="context">{'nffcd_issue_new': 1}</field>
+    </record>
+
+    <record id="action_nffcd_issue_mine" model="ir.actions.act_window">
+        <field name="name">طلباتي</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('nffcd_is_issue', '=', True), ('nffcd_requester_id', '=', uid)]</field>
+        <field name="context">{'nffcd_issue_new': 1, 'nffcd_issue_app': 1}</field>
+        <field name="search_view_id" ref="view_nffcd_issue_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_nffcd_issue_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_nffcd_issue_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد طلبات بعد</p>
+            <p>اضغط «جديد»، اختر الأصناف والكميات، ثم «إرسال للاعتماد».</p>
+        </field>
+    </record>
+
+    <record id="action_nffcd_issue_team" model="ir.actions.act_window">
+        <field name="name">طلبات فريقي</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('nffcd_is_issue', '=', True), ('nffcd_requester_id', '!=', uid), '|',
+            ('nffcd_team_user_ids', 'in', [uid]),
+            ('citadel_authority_request_id.step_ids.eligible_user_ids', 'in', [uid])]</field>
+        <field name="context">{'create': 0, 'search_default_to_approve': 1, 'nffcd_issue_app': 1}</field>
+        <field name="search_view_id" ref="view_nffcd_issue_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_nffcd_issue_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_nffcd_issue_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد طلبات من فريقك</p>
+            <p>طلبات موظفيك تظهر هنا. امسح الفلتر «تنتظر اعتمادي» لترى كل طلباتهم.</p>
+        </field>
+    </record>
+
+    <!-- ============ The app: requesters and their managers only ============ -->
+    <menuitem id="menu_nffcd_issue_root" name="طلبات الصرف" sequence="45"
+              web_icon="nffcd_warehouse_Plus,static/description/issue_icon.png"
+              groups="group_issue_requester"/>
+    <menuitem id="menu_nffcd_issue_new" name="طلب جديد" parent="menu_nffcd_issue_root" sequence="10"
+              action="action_nffcd_issue_new"/>
+    <menuitem id="menu_nffcd_issue_mine" name="طلباتي" parent="menu_nffcd_issue_root" sequence="20"
+              action="action_nffcd_issue_mine"/>
+    <menuitem id="menu_nffcd_issue_team" name="طلبات فريقي" parent="menu_nffcd_issue_root" sequence="30"
+              action="action_nffcd_issue_team"/>
+
+    <!-- ============ Store keeper: standard Inventory screens show who asked ============ -->
+    <record id="view_picking_form_nffcd_issue" model="ir.ui.view">
+        <field name="name">stock.picking.form.nffcd.issue</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <field name="picking_type_id" position="before">
+                <field name="nffcd_is_issue" invisible="1"/>
+                <field name="nffcd_requester_id" readonly="1" invisible="not nffcd_is_issue" options="{'no_open': True}"/>
+                <field name="nffcd_department_id" readonly="1" invisible="not nffcd_is_issue" options="{'no_open': True}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="vpicktree_nffcd_issue" model="ir.ui.view">
+        <field name="name">stock.picking.list.nffcd.issue</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="nffcd_department_id" optional="show" string="الإدارة الطالبة"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- ============ Setup fields (stock manager) ============ -->
+    <record id="view_department_form_nffcd_issue" model="ir.ui.view">
+        <field name="name">hr.department.form.nffcd.issue</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id" ref="hr.view_department_form"/>
+        <field name="arch" type="xml">
+            <field name="manager_id" position="after">
+                <field name="nffcd_consumption_location_id" groups="stock.group_stock_manager"/>
+                <field name="nffcd_analytic_account_id" groups="stock.group_stock_manager,account.group_account_manager"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_picking_type_form_nffcd_issue" model="ir.ui.view">
+        <field name="name">stock.picking.type.form.nffcd.issue</field>
+        <field name="model">stock.picking.type</field>
+        <field name="inherit_id" ref="stock.view_picking_type_form"/>
+        <field name="arch" type="xml">
+            <field name="sequence_code" position="after">
+                <field name="nffcd_is_issue" invisible="code != 'internal'"/>
+            </field>
+        </field>
+    </record>
+</odoo>

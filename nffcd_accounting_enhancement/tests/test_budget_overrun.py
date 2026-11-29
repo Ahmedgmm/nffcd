@@ -128,3 +128,9 @@ class TestBudgetOverrunApproval(TransactionCase):
         self._bill(700.0).action_post()
         bill = self._bill(400.0)
         self.assertTrue(bill.nffcd_budget_overrun)
+
+    def test_overrun_stops_at_submission_with_authority_message(self):
+        po = self._po(1500.0)
+        with self.assertRaisesRegex(UserError, 'لن يُرسل للاعتماد'):
+            po.button_confirm()
+        self.assertEqual(po.state, 'draft')

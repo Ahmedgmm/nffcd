@@ -7,13 +7,26 @@
         <field name="arch" type="xml">
             <xpath expr="//page[@name='access_rights']" position="after">
                 <page name="nffcd_warehouses" string="المخازن" groups="stock.group_stock_manager">
+                    <div class="mb-3">
+                        <button name="action_nffcd_restrict_warehouses" type="object" string="قصر على مخازن"
+                                class="btn-primary"/>
+                        <button name="action_nffcd_unrestrict_warehouses" type="object" string="إلغاء القصر"
+                                class="btn-secondary ms-2" invisible="not nffcd_warehouse_restricted"
+                                confirm="المستخدم هيشوف كل مخازن شركاته. متأكد؟"/>
+                    </div>
                     <group>
-                        <field name="nffcd_warehouse_restricted"/>
-                        <field name="nffcd_allowed_warehouse_ids" widget="many2many_tags" options="{'no_create': True}"/>
-                        <field name="nffcd_managed_warehouse_ids" widget="many2many_tags" readonly="1"/>
+                        <field name="nffcd_warehouse_restricted" invisible="1"/>
+                        <div colspan="2" class="alert alert-info mb-2" role="status" invisible="nffcd_warehouse_restricted">
+                            المستخدم بيشوف كل مخازن شركاته.
+                        </div>
+                        <field name="nffcd_allowed_warehouse_ids" string="مقصور على" widget="many2many_tags" readonly="1"
+                               invisible="not nffcd_warehouse_restricted"/>
+                        <field name="nffcd_managed_warehouse_ids" widget="many2many_tags" readonly="1"
+                               invisible="not nffcd_managed_warehouse_ids"/>
+                        <field name="nffcd_show_cost"/>
                     </group>
                     <div class="text-muted">
-                        لتقييد المستخدم أضفه إلى مجموعة «مقيد بمخازنه» في صلاحيات الوصول. مسؤول المخزن يرى مخزنه دائما.
+                        لتغيير المخازن دوس «قصر على مخازن». مسؤول المخزن بيشوف مخزنه دايما.
                     </div>
                 </page>
             </xpath>
