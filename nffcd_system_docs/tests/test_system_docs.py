@@ -157,3 +157,59 @@ class TestSystemDocs(TransactionCase):
                      'مخزن المنتج التام', 'خامات التصنيع', 'منتجات تامة الصنع', 'طلبات الصرف',
                      'التصنيع مفعّل بالفعل لهذه الجهة', 'المخزون ← التهيئة ← المنتجات ← الفئات']:
             self.assertIn(text, str(art.body))
+
+    def test_funding_articles(self):
+        section = self.env.ref('nffcd_system_docs.doc_funding')
+        self.assertEqual(section.parent_id, self.root)
+        for text in ['نسبة العائد ثابتة', 'الرصيد المتناقص', '113001', '457001', '457002']:
+            self.assertIn(text, str(section.body))
+        contract = self.env.ref('nffcd_system_docs.doc_funding_contract')
+        for text in ['تمويل الجمعيات ← عقود التمويل', 'احتساب الأقساط', 'إرسال للاعتماد', 'اعتماد',
+                     'رجوع للمسودة للتعديل', 'صرف دفعة', 'دفعات الصرف']:
+            self.assertIn(text, str(contract.body))
+        collect = self.env.ref('nffcd_system_docs.doc_funding_collect')
+        for text in ['تسجيل سداد', 'إنشاء المدفوعات', 'أيام سماح', 'نسبة سنوية × أيام التأخير',
+                     'مبلغ ثابت مرة واحدة', 'تمويل الجمعيات ← غرامات التأخير']:
+            self.assertIn(text, str(collect.body))
+        resched = self.env.ref('nffcd_system_docs.doc_funding_reschedule')
+        for text in ['ضم المتأخرات للأصل', 'نسبة العائد السنوية الجديدة %', 'الجدول الجديد', 'السجل']:
+            self.assertIn(text, str(resched.body))
+        setup = self.env.ref('nffcd_system_docs.doc_funding_setup')
+        for text in ['موظف التمويل', 'مدير التمويل', 'مصفوفة الصلاحيات', 'تمويل الجمعيات ← الإعدادات']:
+            self.assertIn(text, str(setup.body))
+        self.assertEqual((contract | collect | resched | setup).parent_id, section)
+
+    def test_social_care_articles(self):
+        section = self.env.ref('nffcd_system_docs.doc_care')
+        self.assertEqual(section.parent_id, self.root)
+        for text in ['الجهة التابعة', 'الصلاحيات', 'التقييم %', 'الأعداد ونسبة الإشغال']:
+            self.assertIn(text, str(section.body))
+        inst = self.env.ref('nffcd_system_docs.doc_care_institution')
+        for text in ['الرعاية الاجتماعية ← المؤسسات', 'التراخيص والمستندات', 'خطة الإشراف', 'طلب اعتماد',
+                     'رجوع للمسودة للتعديل', 'إيقاف', 'تقرير الأداء']:
+            self.assertIn(text, str(inst.body))
+        visit = self.env.ref('nffcd_system_docs.doc_care_visit')
+        for text in ['نموذج التقييم', 'بدء الاستطلاع', 'تسجيل الموقع', 'إنهاء الزيارة', 'اعتماد التقرير', 'تم التنفيذ',
+                     'تنتظر الاعتماد']:
+            self.assertIn(text, str(visit.body))
+        ben = self.env.ref('nffcd_system_docs.doc_care_beneficiary')
+        for text in ['الرعاية الاجتماعية ← المستفيدين', 'الرقم القومي', 'دراسة الحالة', 'خروج من المؤسسة']:
+            self.assertIn(text, str(ben.body))
+        setup = self.env.ref('nffcd_system_docs.doc_care_setup')
+        for text in ['لوحة المتابعة', 'نماذج التقييم', 'مصفوفة الصلاحيات', 'اعتماد مؤسسة رعاية']:
+            self.assertIn(text, str(setup.body))
+        self.assertEqual((inst | visit | ben | setup).parent_id, section)
+
+    def test_legal_articles(self):
+        section = self.env.ref('nffcd_system_docs.doc_legal')
+        self.assertEqual(section.parent_id, self.root)
+        for text in ['60 يوم', 'إحالة للقانونية', 'تسجيل مخالفة', '15 يوم', 'المدير التنفيذي', 'فاتورة واحدة', '113001']:
+            self.assertIn(text, str(section.body))
+        how = self.env.ref('nffcd_system_docs.doc_legal_violation')
+        for text in ['الشئون القانونية ← المخالفات', 'إرسال إنذار', 'انتهت المهلة', 'تمت التسوية', 'طلب فسخ',
+                     'اعتماد الفسخ', 'رجوع للمراجعة', 'الملف القانوني']:
+            self.assertIn(text, str(how.body))
+        setup = self.env.ref('nffcd_system_docs.doc_legal_setup')
+        for text in ['موظف الشئون القانونية', 'مدير الشئون القانونية', 'قرار فسخ / إنهاء تعاقد', 'مهلة الإنذار (يوم)']:
+            self.assertIn(text, str(setup.body))
+        self.assertEqual((how | setup).parent_id, section)

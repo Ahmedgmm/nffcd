@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_funding" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.nffcd.funding</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="تمويل الجمعيات" string="تمويل الجمعيات" name="nffcd_funding"
+                     groups="base.group_system">
+                    <block title="الحسابات" name="nffcd_funding_accounts">
+                        <setting string="حسابات التمويل" company_dependent="1"
+                                 help="تتعبأ تلقائياً أول مرة (113001 / 457001 / 457002). غيّرها فقط بعد موافقة المالية.">
+                            <div class="content-group">
+                                <div class="row mt8"><label for="nffcd_funding_loans_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_loans_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_interest_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_interest_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_penalty_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_penalty_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_journal_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_journal_id"/></div>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="غرامة التأخير (القيمة الافتراضية للعقود الجديدة)" name="nffcd_funding_penalty">
+                        <setting string="غرامة التأخير" company_dependent="1">
+                            <div class="content-group">
+                                <div class="row mt8"><label for="nffcd_funding_penalty_type" class="col-lg-5"/>
+                                    <field name="nffcd_funding_penalty_type"/></div>
+                                <div class="row"><label for="nffcd_funding_penalty_rate" class="col-lg-5"/>
+                                    <field name="nffcd_funding_penalty_rate"/></div>
+                                <div class="row"><label for="nffcd_funding_penalty_amount" class="col-lg-5"/>
+                                    <field name="nffcd_funding_penalty_amount"/></div>
+                                <div class="row"><label for="nffcd_funding_grace_days" class="col-lg-5"/>
+                                    <field name="nffcd_funding_grace_days"/></div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_funding_settings" model="ir.actions.act_window">
+        <field name="name">الإعدادات</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'nffcd_funding'}</field>
+    </record>
+</odoo>

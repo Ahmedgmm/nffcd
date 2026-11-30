@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+legal_violation_user,Legal violation: user,nffcd.legal.violation,nffcd_legal.group_legal_user,crud,
+legal_warning_user,Legal warning: user,nffcd.legal.warning,nffcd_legal.group_legal_user,crud,
+legal_violation_exec,Legal violation: executive,nffcd.legal.violation,nffcd_legal.group_legal_executive,r,
+legal_warning_exec,Legal warning: executive,nffcd.legal.warning,nffcd_legal.group_legal_executive,r,
+legal_funding_contract_read,Funding contract: legal read,nffcd.funding.contract,nffcd_legal.group_legal_user,r,
+legal_funding_line_read,Funding line: legal read,nffcd.funding.line,nffcd_legal.group_legal_user,r,
+legal_funding_contract_exec,Funding contract: executive read,nffcd.funding.contract,nffcd_legal.group_legal_executive,r,
+legal_purchase_read,Purchase order: legal read,purchase.order,nffcd_legal.group_legal_user,r,
+legal_violation_company,Legal violation: allowed companies,nffcd.legal.violation,,crud,"[('company_id', 'in', company_ids)]"
+legal_warning_company,Legal warning: allowed companies,nffcd.legal.warning,,crud,"[('company_id', 'in', company_ids)]"

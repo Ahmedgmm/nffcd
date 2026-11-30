@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_legal_violation_form" model="ir.ui.view">
+        <field name="name">nffcd.legal.violation.form</field>
+        <field name="model">nffcd.legal.violation</field>
+        <field name="arch" type="xml">
+            <form string="ملف مخالفة">
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <button name="action_send_warning" type="object" string="إرسال إنذار" class="oe_highlight"
+                            invisible="state != 'new'" groups="nffcd_legal.group_legal_user"/>
+                    <button name="action_request_termination" type="object" string="طلب فسخ" class="oe_highlight"
+                            invisible="state != 'expired'" groups="nffcd_legal.group_legal_user"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد الفسخ" class="btn-success"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_back_to_review" type="object" string="رجوع للمراجعة"
+                            invisible="state != 'pending' or citadel_authority_state == 'pending'"
+                            groups="nffcd_legal.group_legal_user"/>
+                    <button name="action_settle" type="object" string="تمت التسوية"
+                            invisible="state not in ('new', 'warned', 'expired')" groups="nffcd_legal.group_legal_user"
+                            confirm="إغلاق الملف لأن الطرف التزم أو تمت التسوية؟"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,warned,expired,pending,terminated"/>
+                </header>
+                <sheet>
+                    <group invisible="not citadel_authority_request_id" col="1">
+                        <field name="citadel_authority_request_id" invisible="1"/>
+                        <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state not in ('new',)"/>
+                            <field name="source" readonly="state not in ('new',)"/>
+                            <field name="funding_contract_id" readonly="1" invisible="not funding_contract_id"/>
+                            <field name="purchase_order_id" readonly="state != 'new'" invisible="source != 'vendor'"
+                                   domain="[('partner_id', '=', partner_id)]"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="grace_end" invisible="not grace_end"
+                                   decoration-danger="state == 'expired'"/>
+                            <field name="overdue_amount" invisible="not funding_contract_id"
+                                   decoration-danger="overdue_amount &gt; 0"/>
+                            <field name="remaining_principal" invisible="not funding_contract_id"/>
+                            <field name="claim_amount" invisible="not claim_amount"/>
+                            <field name="decision_date" invisible="not decision_date"/>
+                            <field name="termination_invoice_id" invisible="not termination_invoice_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group col="1">
+                        <field name="description" placeholder="إيه المخالفة؟ (تتكتب تلقائياً في إحالة التمويل)"
+                               readonly="state not in ('new', 'warned', 'expired')"/>
+                        <field name="recommendation" invisible="state == 'new'"
+                               readonly="state not in ('warned', 'expired')"
+                               placeholder="سبب الفسخ والمطلوب من الطرف — لازم قبل «طلب فسخ»"/>
+                    </group>
+                    <notebook>
+                        <page string="الإنذارات" name="warnings" invisible="not warning_ids">
+                            <field name="warning_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="grace_end"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="خيارات" name="options">
+                            <group>
+                                <field name="grace_days" readonly="state != 'new'"/>
+                                <field name="date" readonly="state != 'new'"/>
+                                <field name="company_id" groups="base.group_multi_company" readonly="state != 'new'"/>
+                                <field name="requested_by_id" invisible="not requested_by_id"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_legal_violation_list" model="ir.ui.view">
+        <field name="name">nffcd.legal.violation.list</field>
+        <field name="model">nffcd.legal.violation</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'expired'" decoration-muted="state in ('closed', 'terminated')">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="source"/>
+                <field name="funding_contract_id" optional="show"/>
+                <field name="purchase_order_id" optional="hide"/>
+                <field name="grace_end" optional="show"/>
+                <field name="user_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-danger="state == 'expired'"
+                       decoration-warning="state in ('warned', 'pending')" decoration-info="state == 'new'"
+                       decoration-success="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_legal_violation_search" model="ir.ui.view">
+        <field name="name">nffcd.legal.violation.search</field>
+        <field name="model">nffcd.legal.violation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="funding_contract_id"/>
+                <filter name="open" string="مفتوحة" domain="[('state', 'in', ('new', 'warned', 'expired', 'pending'))]"/>
+                <filter name="expired" string="انتهت المهلة" domain="[('state', '=', 'expired')]"/>
+                <filter name="terminated" string="مفسوخة" domain="[('state', '=', 'terminated')]"/>
+                <separator/>
+                <filter name="funding" string="تعثر تمويل" domain="[('source', '=', 'funding')]"/>
+                <filter name="vendor" string="مخالفة مورد" domain="[('source', '=', 'vendor')]"/>
+                <filter name="mine" string="ملفاتي" domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_state" string="الحالة" context="{'group_by': 'state'}"/>
+                    <filter name="group_source" string="المصدر" context="{'group_by': 'source'}"/>
+                    <filter name="group_company" string="الجهة" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_legal_violation" model="ir.actions.act_window">
+        <field name="name">المخالفات</field>
+        <field name="res_model">nffcd.legal.violation</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد ملفات مخالفات مفتوحة</p>
+            <p>تعثر التمويل بيتحول هنا لوحده. مخالفة مورد: من أمر الشراء أو المورد ← ⚙ ← «تسجيل مخالفة».</p>
+        </field>
+    </record>
+</odoo>

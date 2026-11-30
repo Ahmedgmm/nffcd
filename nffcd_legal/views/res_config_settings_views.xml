@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_legal" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.nffcd.legal</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="الشئون القانونية" string="الشئون القانونية" name="nffcd_legal"
+                     groups="nffcd_legal.group_legal_manager">
+                    <block title="المخالفات" name="nffcd_legal_violations">
+                        <setting string="الإحالة والإنذار" company_dependent="1"
+                                 help="الافتراضي: إحالة بعد 60 يوم تأخير، ومهلة إنذار 15 يوم.">
+                            <div class="content-group">
+                                <div class="row mt8"><label for="nffcd_legal_referral_days" class="col-lg-6"/>
+                                    <field name="nffcd_legal_referral_days"/></div>
+                                <div class="row"><label for="nffcd_legal_grace_days" class="col-lg-6"/>
+                                    <field name="nffcd_legal_grace_days"/></div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_legal_settings" model="ir.actions.act_window">
+        <field name="name">الإعدادات</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'nffcd_legal'}</field>
+    </record>
+</odoo>

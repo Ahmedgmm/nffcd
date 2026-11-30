@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_care_beneficiary_form" model="ir.ui.view">
+        <field name="name">nffcd.care.beneficiary.form</field>
+        <field name="model">nffcd.care.beneficiary</field>
+        <field name="arch" type="xml">
+            <form string="مستفيد">
+                <header>
+                    <button name="action_leave" type="object" string="خروج من المؤسسة" invisible="state != 'active'"
+                            confirm="تسجيل خروج المستفيد؟"/>
+                    <button name="action_return" type="object" string="رجوع للمؤسسة" invisible="state != 'left'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="اسم المستفيد"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="institution_id" options="{'no_create': True}"/>
+                            <field name="national_id"/>
+                            <field name="birth_date"/>
+                            <field name="age" invisible="not birth_date"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="entry_date"/>
+                            <field name="exit_date" invisible="not exit_date"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="دراسة الحالة" name="case">
+                            <field name="case_study" placeholder="الظروف الأسرية والاجتماعية والصحية والتعليمية..."/>
+                        </page>
+                        <page string="الاحتياجات" name="needs">
+                            <field name="needs" placeholder="الاحتياجات والخدمات المطلوبة..."/>
+                        </page>
+                        <page string="البرامج" name="programs">
+                            <field name="enrolment_ids">
+                                <list editable="bottom">
+                                    <field name="program_plan_id" column_invisible="1"/>
+                                    <field name="program_id" options="{'no_create': True}"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="result"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="المستندات" name="files">
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_care_beneficiary_list" model="ir.ui.view">
+        <field name="name">nffcd.care.beneficiary.list</field>
+        <field name="model">nffcd.care.beneficiary</field>
+        <field name="arch" type="xml">
+            <list string="المستفيدين" decoration-muted="state == 'left'">
+                <field name="name"/>
+                <field name="institution_id"/>
+                <field name="age" optional="show"/>
+                <field name="gender" optional="show"/>
+                <field name="entry_date" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_care_beneficiary_search" model="ir.ui.view">
+        <field name="name">nffcd.care.beneficiary.search</field>
+        <field name="model">nffcd.care.beneficiary</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="national_id"/>
+                <field name="institution_id"/>
+                <filter name="active_b" string="نشط" domain="[('state', '=', 'active')]"/>
+                <filter name="left" string="خرج" domain="[('state', '=', 'left')]"/>
+                <group>
+                    <filter name="by_institution" string="المؤسسة" context="{'group_by': 'institution_id'}"/>
+                    <filter name="by_gender" string="النوع" context="{'group_by': 'gender'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_care_beneficiary" model="ir.actions.act_window">
+        <field name="name">المستفيدين</field>
+        <field name="res_model">nffcd.care.beneficiary</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active_b': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">سجّل أول مستفيد</p>
+            <p>بيانات المستفيدين بتفضل جوه المؤسسة بس؛ إدارة الرعاية بتشوف الأعداد مش الأسماء.</p>
+        </field>
+    </record>
+</odoo>

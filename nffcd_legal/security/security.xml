@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_legal_user" model="res.groups">
+        <field name="name">موظف الشئون القانونية</field>
+        <field name="comment">يتابع ملفات المخالفات: يرسل الإنذار، يكتب التوصية، ويطلب الفسخ.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_legal_manager" model="res.groups">
+        <field name="name">مدير الشئون القانونية</field>
+        <field name="comment">أول معتمد لقرار الفسخ (السياسة الافتراضية) ويضبط إعدادات الشئون القانونية.</field>
+        <field name="implied_ids" eval="[(4, ref('group_legal_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+    <record id="group_legal_executive" model="res.groups">
+        <field name="name">المدير التنفيذي - القرارات القانونية</field>
+        <field name="comment">المعتمد الأخير لقرار الفسخ (السياسة الافتراضية). يرى ملفات المخالفات قراءة فقط.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+</odoo>

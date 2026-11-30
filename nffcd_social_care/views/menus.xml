@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_care_root" name="الرعاية الاجتماعية" sequence="46"
+              web_icon="nffcd_social_care,static/description/icon.png"
+              groups="nffcd_social_care.group_care_visitor,nffcd_social_care.group_care_institution"/>
+    <menuitem id="menu_care_dashboard" name="لوحة المتابعة" parent="menu_care_root"
+              action="action_care_dashboard" sequence="5" groups="nffcd_social_care.group_care_officer"/>
+    <menuitem id="menu_care_institutions" name="المؤسسات" parent="menu_care_root"
+              action="action_care_institution" sequence="10"/>
+    <menuitem id="menu_care_visits" name="الزيارات" parent="menu_care_root"
+              action="action_care_visit" sequence="20" groups="nffcd_social_care.group_care_visitor"/>
+    <menuitem id="menu_care_recommendations" name="التوصيات" parent="menu_care_root"
+              action="action_care_recommendation" sequence="30"/>
+    <menuitem id="menu_care_beneficiaries" name="المستفيدين" parent="menu_care_root"
+              action="action_care_beneficiary" sequence="40" groups="nffcd_social_care.group_care_institution"/>
+    <menuitem id="menu_care_reports" name="التقارير" parent="menu_care_root" sequence="50"
+              groups="nffcd_social_care.group_care_officer"/>
+    <menuitem id="menu_care_report_performance" name="أداء المؤسسات" parent="menu_care_reports"
+              action="action_care_report_performance" sequence="10"/>
+    <menuitem id="menu_care_report_quality" name="جودة الخدمات" parent="menu_care_reports"
+              action="action_care_report_quality" sequence="20"/>
+    <menuitem id="menu_care_report_compliance" name="الالتزام بالتوصيات" parent="menu_care_reports"
+              action="action_care_report_compliance" sequence="30"/>
+    <menuitem id="menu_care_config" name="الإعدادات" parent="menu_care_root" sequence="90"
+              groups="nffcd_social_care.group_care_manager"/>
+    <menuitem id="menu_care_config_types" name="أنواع المؤسسات" parent="menu_care_config"
+              action="action_care_type" sequence="10"/>
+    <menuitem id="menu_care_config_doctypes" name="أنواع التراخيص والمستندات" parent="menu_care_config"
+              action="action_care_doctype" sequence="20"/>
+    <menuitem id="menu_care_config_services" name="الخدمات" parent="menu_care_config"
+              action="action_care_service" sequence="30"/>
+    <menuitem id="menu_care_config_surveys" name="نماذج التقييم" parent="menu_care_config"
+              action="action_care_surveys" sequence="40"/>
+</odoo>

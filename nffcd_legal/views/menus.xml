@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_legal_root" name="الشئون القانونية" sequence="46"
+              web_icon="nffcd_legal,static/description/icon.png"
+              groups="nffcd_legal.group_legal_user,nffcd_legal.group_legal_executive"/>
+    <menuitem id="menu_legal_violations" name="المخالفات" parent="menu_legal_root"
+              action="action_legal_violation" sequence="10"/>
+    <menuitem id="menu_legal_settings" name="الإعدادات" parent="menu_legal_root"
+              action="action_legal_settings" sequence="90" groups="nffcd_legal.group_legal_manager"/>
+</odoo>

@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_care_visit_form" model="ir.ui.view">
+        <field name="name">nffcd.care.visit.form</field>
+        <field name="model">nffcd.care.visit</field>
+        <field name="arch" type="xml">
+            <form string="زيارة إشراف">
+                <header>
+                    <field name="survey_done" invisible="1"/>
+                    <button name="action_open_survey" type="object" string="نموذج التقييم" class="btn-primary"
+                            invisible="state != 'planned' or survey_done or not survey_title"/>
+                    <button name="action_open_survey" type="object" string="عرض النموذج" class="btn-secondary"
+                            invisible="not survey_done"/>
+                    <button name="action_done" type="object" string="إنهاء الزيارة" class="oe_highlight"
+                            invisible="state != 'planned'"/>
+                    <button name="action_approve" type="object" string="اعتماد التقرير" class="oe_highlight"
+                            invisible="state != 'done'" groups="nffcd_social_care.group_care_officer"/>
+                    <button name="action_reopen" type="object" string="إعادة فتح" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="institution_id" options="{'no_create': True}" readonly="state != 'planned'"/>
+                            <field name="date" readonly="state != 'planned'"/>
+                            <field name="visitor_id" options="{'no_create': True}" readonly="state != 'planned'"
+                                   context="{'nffcd_care_pick_any': True}"/>
+                            <field name="gps_location" widget="nffcd_gps" readonly="state != 'planned'"/>
+                        </group>
+                        <group>
+                            <field name="survey_title" invisible="not survey_title"/>
+                            <field name="survey_id" groups="nffcd_social_care.group_care_manager"
+                                   readonly="state != 'planned'" options="{'no_create': True}"/>
+                            <field name="score" widget="progressbar" invisible="state == 'planned'"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="الصور والملاحظات" name="notes">
+                            <field name="photo_ids" widget="many2many_binary" readonly="state == 'approved'"/>
+                            <field name="notes" placeholder="اكتب ملاحظاتك عن الزيارة..." readonly="state == 'approved'"/>
+                        </page>
+                        <page string="التوصيات" name="recommendations">
+                            <field name="recommendation_ids" context="{'default_institution_id': institution_id}">
+                                <list editable="bottom" decoration-danger="is_late">
+                                    <field name="name"/>
+                                    <field name="owner_id" options="{'no_create': True}" context="{'nffcd_care_pick_any': True}"/>
+                                    <field name="due_date"/>
+                                    <field name="is_late" column_invisible="1"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'done'"
+                                           decoration-info="state == 'progress'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_care_visit_list" model="ir.ui.view">
+        <field name="name">nffcd.care.visit.list</field>
+        <field name="model">nffcd.care.visit</field>
+        <field name="arch" type="xml">
+            <list string="زيارات الإشراف" decoration-muted="state == 'approved'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="institution_id"/>
+                <field name="visitor_id" widget="many2one_avatar_user"/>
+                <field name="score" widget="progressbar"/>
+                <field name="state" widget="badge" decoration-info="state == 'planned'"
+                       decoration-warning="state == 'done'" decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_care_visit_search" model="ir.ui.view">
+        <field name="name">nffcd.care.visit.search</field>
+        <field name="model">nffcd.care.visit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="institution_id"/>
+                <field name="visitor_id"/>
+                <filter name="mine" string="زياراتي" domain="[('visitor_id', '=', uid)]"/>
+                <separator/>
+                <filter name="planned" string="مخططة" domain="[('state', '=', 'planned')]"/>
+                <filter name="to_approve" string="تنتظر الاعتماد" domain="[('state', '=', 'done')]"/>
+                <filter name="late" string="متأخرة"
+                        domain="[('state', '=', 'planned'), ('date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="date" string="التاريخ" date="date"/>
+                <group>
+                    <filter name="by_institution" string="المؤسسة" context="{'group_by': 'institution_id'}"/>
+                    <filter name="by_type" string="نوع المؤسسة" context="{'group_by': 'type_id'}"/>
+                    <filter name="by_month" string="الشهر" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_care_visit_calendar" model="ir.ui.view">
+        <field name="name">nffcd.care.visit.calendar</field>
+        <field name="model">nffcd.care.visit</field>
+        <field name="arch" type="xml">
+            <calendar string="الزيارات" date_start="date" color="visitor_id" mode="month" quick_create="0">
+                <field name="institution_id"/>
+                <field name="visitor_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_care_visit_pivot" model="ir.ui.view">
+        <field name="name">nffcd.care.visit.pivot</field>
+        <field name="model">nffcd.care.visit</field>
+        <field name="arch" type="xml">
+            <pivot string="جودة الخدمات">
+                <field name="institution_id" type="row"/>
+                <field name="date" interval="quarter" type="col"/>
+                <field name="score" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_care_visit_graph" model="ir.ui.view">
+        <field name="name">nffcd.care.visit.graph</field>
+        <field name="model">nffcd.care.visit</field>
+        <field name="arch" type="xml">
+            <graph string="جودة الخدمات" type="line">
+                <field name="date" interval="month"/>
+                <field name="score" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_care_visit" model="ir.actions.act_window">
+        <field name="name">زيارات الإشراف</field>
+        <field name="res_model">nffcd.care.visit</field>
+        <field name="view_mode">list,calendar,form,pivot,graph</field>
+        <field name="context">{'search_default_mine': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش زيارات</p>
+            <p>الزيارات الدورية بتتعمل لوحدها للمؤسسات المعتمدة. لزيارة دلوقتي: افتح المؤسسة ودوس «زيارة جديدة».</p>
+        </field>
+    </record>
+
+    <record id="action_care_report_quality" model="ir.actions.act_window">
+        <field name="name">جودة الخدمات</field>
+        <field name="res_model">nffcd.care.visit</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('state', 'in', ('done', 'approved'))]</field>
+    </record>
+
+    <!-- ===================== التوصيات ===================== -->
+    <record id="view_care_recommendation_form" model="ir.ui.view">
+        <field name="name">nffcd.care.recommendation.form</field>
+        <field name="model">nffcd.care.recommendation</field>
+        <field name="arch" type="xml">
+            <form string="توصية">
+                <header>
+                    <button name="action_progress" type="object" string="بدء التنفيذ" invisible="state != 'open'"/>
+                    <button name="action_mark_done" type="object" string="تم التنفيذ" class="oe_highlight"
+                            invisible="state == 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="متأخرة" bg_color="text-bg-danger" invisible="not is_late"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="institution_id" options="{'no_create': True}" readonly="visit_id"/>
+                        <field name="visit_id" readonly="1" invisible="not visit_id"/>
+                        <field name="owner_id" options="{'no_create': True}"/>
+                        <field name="due_date"/>
+                        <field name="is_late" invisible="1"/>
+                        <field name="done_note"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_care_recommendation_list" model="ir.ui.view">
+        <field name="name">nffcd.care.recommendation.list</field>
+        <field name="model">nffcd.care.recommendation</field>
+        <field name="arch" type="xml">
+            <list string="التوصيات" decoration-danger="is_late">
+                <field name="institution_id"/>
+                <field name="name"/>
+                <field name="owner_id" widget="many2one_avatar_user"/>
+                <field name="due_date"/>
+                <field name="is_late" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'progress'"/>
+                <button name="action_mark_done" type="object" string="تم التنفيذ" icon="fa-check"
+                        invisible="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_care_recommendation_search" model="ir.ui.view">
+        <field name="name">nffcd.care.recommendation.search</field>
+        <field name="model">nffcd.care.recommendation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="institution_id"/>
+                <field name="owner_id"/>
+                <filter name="mine" string="المطلوبة مني" domain="[('owner_id', '=', uid)]"/>
+                <filter name="not_done" string="غير منفذة" domain="[('state', '!=', 'done')]"/>
+                <filter name="late" string="متأخرة"
+                        domain="[('state', '!=', 'done'), ('due_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="by_institution" string="المؤسسة" context="{'group_by': 'institution_id'}"/>
+                    <filter name="by_state" string="الحالة" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_care_recommendation_pivot" model="ir.ui.view">
+        <field name="name">nffcd.care.recommendation.pivot</field>
+        <field name="model">nffcd.care.recommendation</field>
+        <field name="arch" type="xml">
+            <pivot string="الالتزام بالتوصيات">
+                <field name="institution_id" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_care_recommendation" model="ir.actions.act_window">
+        <field name="name">التوصيات</field>
+        <field name="res_model">nffcd.care.recommendation</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="context">{'search_default_not_done': 1}</field>
+    </record>
+
+    <record id="action_care_report_compliance" model="ir.actions.act_window">
+        <field name="name">الالتزام بالتوصيات</field>
+        <field name="res_model">nffcd.care.recommendation</field>
+        <field name="view_mode">pivot,list</field>
+    </record>
+</odoo>

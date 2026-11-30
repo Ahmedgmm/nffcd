@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== العقد ===================== -->
+    <record id="view_funding_contract_form" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.form</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="arch" type="xml">
+            <form string="عقد تمويل">
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <field name="next_tranche_id" invisible="1"/>
+                    <button name="action_compute_schedule" type="object" string="احتساب الأقساط"
+                            class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_submit" type="object" string="إرسال للاعتماد"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد" class="btn-success"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_back_to_draft" type="object" string="رجوع للمسودة للتعديل"
+                            invisible="state != 'pending' or citadel_authority_state == 'pending'"/>
+                    <button name="action_disburse" type="object" string="صرف دفعة" class="oe_highlight"
+                            invisible="state != 'active' or not next_tranche_id"/>
+                    <button name="action_register_payment" type="object" string="تسجيل سداد" class="oe_highlight"
+                            invisible="state != 'active' or due_amount &lt;= 0"/>
+                    <button name="action_reschedule" type="object" string="إعادة جدولة"
+                            invisible="state != 'active'" groups="nffcd_funding.group_funding_user"/>
+                    <button name="action_cancel" type="object" string="إلغاء" invisible="state not in ('draft', 'pending')"
+                            confirm="إلغاء العقد؟"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,active,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not invoice_count">
+                            <field name="invoice_count" widget="statinfo" string="الفواتير"/>
+                        </button>
+                        <button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="not payment_count">
+                            <field name="payment_count" widget="statinfo" string="المدفوعات"/>
+                        </button>
+                        <button name="action_view_reschedules" type="object" class="oe_stat_button" icon="fa-refresh"
+                                invisible="not reschedule_count">
+                            <field name="reschedule_count" widget="statinfo" string="إعادات الجدولة"/>
+                        </button>
+                    </div>
+                    <group invisible="not citadel_authority_request_id" col="1">
+                        <field name="citadel_authority_request_id" invisible="1"/>
+                        <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state != 'draft'"
+                                   context="{'default_is_company': True, 'default_nffcd_is_association': True}"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="rate" readonly="state != 'draft'"/>
+                            <field name="installment_count" readonly="state != 'draft'"/>
+                            <field name="first_date" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="installment_amount" invisible="not installment_amount"/>
+                            <field name="total_interest" invisible="not installment_amount"/>
+                            <field name="disbursed_amount" invisible="state in ('draft', 'pending')"/>
+                            <field name="paid_amount" invisible="state in ('draft', 'pending')"/>
+                            <field name="due_amount" invisible="state in ('draft', 'pending')"/>
+                            <field name="overdue_amount" invisible="state in ('draft', 'pending')"
+                                   decoration-danger="overdue_amount &gt; 0"/>
+                            <field name="remaining_principal" invisible="state in ('draft', 'pending')"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="الأقساط" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list decoration-danger="state == 'late'" decoration-success="state == 'paid'"
+                                      decoration-muted="state == 'upcoming'">
+                                    <field name="number"/>
+                                    <field name="date"/>
+                                    <field name="installment" sum="الإجمالي"/>
+                                    <field name="principal" sum="الإجمالي"/>
+                                    <field name="interest" sum="الإجمالي"/>
+                                    <field name="closing_balance"/>
+                                    <field name="invoice_id" optional="show"/>
+                                    <field name="residual" optional="show"/>
+                                    <field name="state" widget="badge" decoration-danger="state == 'late'"
+                                           decoration-success="state == 'paid'" decoration-info="state == 'due'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="دفعات الصرف" name="tranches">
+                            <field name="tranche_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="amount" sum="الإجمالي"/>
+                                    <field name="payment_id" readonly="1"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'paid'"
+                                           decoration-warning="state == 'waiting'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <div class="text-muted" invisible="state != 'draft'">
+                                لو مفيش دفعات، النظام بيعمل دفعة واحدة بقيمة العقد عند «إرسال للاعتماد».
+                            </div>
+                        </page>
+                        <page string="الغرامات" name="penalties" invisible="not penalty_ids">
+                            <field name="penalty_ids" readonly="1">
+                                <list>
+                                    <field name="line_id"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <field name="days"/>
+                                    <field name="base_amount"/>
+                                    <field name="amount" sum="الإجمالي"/>
+                                    <field name="invoice_id"/>
+                                    <field name="payment_state" widget="badge"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="السجل" name="history" invisible="not history_line_ids">
+                            <field name="history_line_ids" readonly="1">
+                                <list>
+                                    <field name="version"/>
+                                    <field name="number"/>
+                                    <field name="date"/>
+                                    <field name="installment"/>
+                                    <field name="principal"/>
+                                    <field name="interest"/>
+                                    <field name="invoice_id"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="خيارات" name="options">
+                            <group>
+                                <group string="العقد">
+                                    <field name="date" readonly="state != 'draft'"/>
+                                    <field name="frequency" readonly="state != 'draft'"/>
+                                    <field name="user_id"/>
+                                    <field name="analytic_account_id" readonly="state != 'draft'"/>
+                                </group>
+                                <group string="غرامة التأخير">
+                                    <field name="penalty_type" readonly="state not in ('draft', 'active')"/>
+                                    <field name="penalty_rate" invisible="penalty_type == 'fixed_once'"
+                                           readonly="state not in ('draft', 'active')"/>
+                                    <field name="penalty_amount" invisible="penalty_type != 'fixed_once'"
+                                           readonly="state not in ('draft', 'active')"/>
+                                    <field name="grace_days" readonly="state not in ('draft', 'active')"/>
+                                </group>
+                            </group>
+                            <field name="note" placeholder="ملاحظات..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_funding_contract_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.list</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="arch" type="xml">
+            <list string="عقود التمويل" decoration-muted="state in ('closed', 'cancel')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="rate"/>
+                <field name="installment_count"/>
+                <field name="installment_amount"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"
+                       decoration-info="state == 'pending'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_funding_contract_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.search</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter name="draft" string="مسودة" domain="[('state', '=', 'draft')]"/>
+                <filter name="pending" string="قيد الاعتماد" domain="[('state', '=', 'pending')]"/>
+                <filter name="active" string="ساري" domain="[('state', '=', 'active')]"/>
+                <filter name="closed" string="مغلق" domain="[('state', '=', 'closed')]"/>
+                <filter name="group_partner" string="الجمعية" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_state" string="الحالة" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_funding_contract" model="ir.actions.act_window">
+        <field name="name">عقود التمويل</field>
+        <field name="res_model">nffcd.funding.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">أنشئ أول عقد تمويل</p>
+            <p>اكتب الجمعية وقيمة التمويل ونسبة العائد وعدد الأقساط وتاريخ أول قسط، ثم «احتساب الأقساط» و«إرسال للاعتماد».</p>
+        </field>
+    </record>
+
+    <!-- ===================== الأقساط ===================== -->
+    <record id="view_funding_line_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.line.list</field>
+        <field name="model">nffcd.funding.line</field>
+        <field name="arch" type="xml">
+            <list string="الأقساط" create="0" edit="0" delete="0"
+                  decoration-danger="state == 'late'" decoration-success="state == 'paid'">
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="number"/>
+                <field name="date"/>
+                <field name="installment" sum="الإجمالي"/>
+                <field name="principal" sum="الإجمالي" optional="show"/>
+                <field name="interest" sum="الإجمالي" optional="show"/>
+                <field name="invoice_id" optional="show"/>
+                <field name="residual" sum="الإجمالي"/>
+                <field name="state" widget="badge" decoration-danger="state == 'late'"
+                       decoration-success="state == 'paid'" decoration-info="state == 'due'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_funding_line_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.line.search</field>
+        <field name="model">nffcd.funding.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <filter name="unpaid" string="غير مسدد" domain="[('invoice_id', '!=', False), ('invoice_id.payment_state', 'not in', ('paid', 'in_payment', 'reversed'))]"/>
+                <filter name="this_month" string="مستحق هذا الشهر"
+                        domain="[('date', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d')), ('date', '&lt;', (context_today() + relativedelta(day=1, months=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="group_partner" string="الجمعية" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_month" string="الشهر" context="{'group_by': 'date:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_funding_line" model="ir.actions.act_window">
+        <field name="name">الأقساط</field>
+        <field name="res_model">nffcd.funding.line</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('rescheduled', '=', False), ('contract_id.state', 'in', ('active', 'closed'))]</field>
+        <field name="context">{'search_default_unpaid': 1}</field>
+    </record>
+
+    <!-- ===================== الغرامات ===================== -->
+    <record id="view_funding_penalty_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.penalty.list</field>
+        <field name="model">nffcd.funding.penalty</field>
+        <field name="arch" type="xml">
+            <list string="غرامات التأخير" create="0" edit="0" delete="0">
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="line_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="days"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="invoice_id"/>
+                <field name="payment_state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_funding_penalty" model="ir.actions.act_window">
+        <field name="name">غرامات التأخير</field>
+        <field name="res_model">nffcd.funding.penalty</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

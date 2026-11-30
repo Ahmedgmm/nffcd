@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_care_institution" model="res.groups">
+        <field name="name">أخصائي المؤسسة</field>
+        <field name="comment">يعمل داخل مؤسسة الرعاية: يسجل المستفيدين ودراسة الحالة والبرامج لمؤسسته فقط، وينفذ التوصيات.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_care_visitor" model="res.groups">
+        <field name="name">أخصائي الفرع</field>
+        <field name="comment">ينفذ زيارات الإشراف على المؤسسات: نموذج التقييم والصور والموقع والتوصيات.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_care_officer" model="res.groups">
+        <field name="name">موظف الرعاية الاجتماعية</field>
+        <field name="comment">في إدارة الرعاية: يسجل المؤسسات والتراخيص وخطط الإشراف ويرسل طلب الاعتماد ويتابع التوصيات.</field>
+        <field name="implied_ids" eval="[(4, ref('group_care_visitor'))]"/>
+    </record>
+    <record id="group_care_manager" model="res.groups">
+        <field name="name">مدير الرعاية الاجتماعية</field>
+        <field name="comment">ملف المؤسسات وخطط الإشراف واعتماد المؤسسات والتقارير ونماذج التقييم. يرى أعداد المستفيدين فقط وليس أسماءهم.</field>
+        <field name="implied_ids" eval="[(4, ref('group_care_officer')), (4, ref('survey.group_survey_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

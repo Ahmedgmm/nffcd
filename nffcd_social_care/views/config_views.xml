@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_care_type_list" model="ir.ui.view">
+        <field name="name">nffcd.care.institution.type.list</field>
+        <field name="model">nffcd.care.institution.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" string="أنواع المؤسسات">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="survey_id" options="{'no_create': True}"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_care_type" model="ir.actions.act_window">
+        <field name="name">أنواع المؤسسات</field>
+        <field name="res_model">nffcd.care.institution.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_care_service_list" model="ir.ui.view">
+        <field name="name">nffcd.care.service.list</field>
+        <field name="model">nffcd.care.service</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" string="الخدمات">
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_care_service" model="ir.actions.act_window">
+        <field name="name">الخدمات</field>
+        <field name="res_model">nffcd.care.service</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_care_doctype_list" model="ir.ui.view">
+        <field name="name">nffcd.care.document.type.list</field>
+        <field name="model">nffcd.care.document.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" string="أنواع التراخيص والمستندات">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="required"/>
+                <field name="has_expiry"/>
+                <field name="alert_days" invisible="not has_expiry"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_care_doctype" model="ir.actions.act_window">
+        <field name="name">أنواع التراخيص والمستندات</field>
+        <field name="res_model">nffcd.care.document.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="action_care_surveys" model="ir.actions.act_window">
+        <field name="name">نماذج التقييم</field>
+        <field name="res_model">survey.survey</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

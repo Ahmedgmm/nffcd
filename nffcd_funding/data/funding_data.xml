@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_funding_contract" model="ir.sequence">
+        <field name="name">عقود تمويل الجمعيات</field>
+        <field name="code">nffcd.funding.contract</field>
+        <field name="prefix">FND/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="cron_funding_daily" model="ir.cron">
+        <field name="name">تمويل الجمعيات: فواتير الأقساط المستحقة وغرامات التأخير</field>
+        <field name="model_id" ref="model_nffcd_funding_contract"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_nffcd_funding_daily()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

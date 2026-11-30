@@ -1,0 +1,26 @@
+id,name,model_id,group_id/id,operation,domain
+care_type_user,Care institution type: read,nffcd.care.institution.type,base.group_user,r,
+care_type_manager,Care institution type: manager,nffcd.care.institution.type,nffcd_social_care.group_care_manager,crud,
+care_service_user,Care service: read,nffcd.care.service,base.group_user,r,
+care_service_manager,Care service: manager,nffcd.care.service,nffcd_social_care.group_care_manager,crud,
+care_doctype_user,Care document type: read,nffcd.care.document.type,base.group_user,r,
+care_doctype_manager,Care document type: manager,nffcd.care.document.type,nffcd_social_care.group_care_manager,crud,
+care_institution_inst,Care institution: institution staff,nffcd.care.institution,nffcd_social_care.group_care_institution,r,
+care_institution_visitor,Care institution: visitor,nffcd.care.institution,nffcd_social_care.group_care_visitor,r,
+care_institution_officer,Care institution: officer,nffcd.care.institution,nffcd_social_care.group_care_officer,cru,
+care_institution_manager,Care institution: manager,nffcd.care.institution,nffcd_social_care.group_care_manager,crud,
+care_institution_company,Care institution: allowed companies,nffcd.care.institution,,crud,"['|', ('company_id', 'in', company_ids), ('linked_company_id', 'in', company_ids)]"
+care_document_inst,Care document: institution staff,nffcd.care.document,nffcd_social_care.group_care_institution,r,
+care_document_visitor,Care document: visitor,nffcd.care.document,nffcd_social_care.group_care_visitor,r,
+care_document_officer,Care document: officer,nffcd.care.document,nffcd_social_care.group_care_officer,crud,
+care_document_company,Care document: allowed companies,nffcd.care.document,,crud,"['|', ('company_id', 'in', company_ids), ('institution_id.linked_company_id', 'in', company_ids)]"
+care_visit_visitor,Care visit: visitor,nffcd.care.visit,nffcd_social_care.group_care_visitor,cru,
+care_visit_manager,Care visit: manager,nffcd.care.visit,nffcd_social_care.group_care_manager,crud,
+care_visit_company,Care visit: allowed companies,nffcd.care.visit,,crud,"[('company_id', 'in', company_ids)]"
+care_reco_inst,Care recommendation: institution staff,nffcd.care.recommendation,nffcd_social_care.group_care_institution,ru,
+care_reco_visitor,Care recommendation: visitor,nffcd.care.recommendation,nffcd_social_care.group_care_visitor,crud,
+care_reco_company,Care recommendation: allowed companies,nffcd.care.recommendation,,crud,"['|', ('company_id', 'in', company_ids), ('institution_id.linked_company_id', 'in', company_ids)]"
+care_beneficiary_inst,Care beneficiary: institution staff,nffcd.care.beneficiary,nffcd_social_care.group_care_institution,crud,
+care_beneficiary_company,Care beneficiary: own institution company only,nffcd.care.beneficiary,,crud,"[('company_id', 'in', company_ids)]"
+care_enrolment_inst,Care enrolment: institution staff,nffcd.care.enrolment,nffcd_social_care.group_care_institution,crud,
+care_enrolment_company,Care enrolment: own institution company only,nffcd.care.enrolment,,crud,"[('company_id', 'in', company_ids)]"

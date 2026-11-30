@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_care_institution_form" model="ir.ui.view">
+        <field name="name">nffcd.care.institution.form</field>
+        <field name="model">nffcd.care.institution</field>
+        <field name="arch" type="xml">
+            <form string="مؤسسة رعاية">
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <button name="action_submit" type="object" string="طلب اعتماد" class="oe_highlight"
+                            invisible="state != 'draft'" groups="nffcd_social_care.group_care_officer"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد" class="btn-success"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_back_to_draft" type="object" string="رجوع للمسودة للتعديل"
+                            invisible="state != 'pending' or citadel_authority_state == 'pending'"
+                            groups="nffcd_social_care.group_care_officer"/>
+                    <button name="action_new_visit" type="object" string="زيارة جديدة"
+                            class="btn-secondary" invisible="state == 'suspended'"
+                            groups="nffcd_social_care.group_care_visitor"/>
+                    <button name="%(nffcd_social_care.action_report_care_institution)d" type="action"
+                            string="تقرير الأداء" groups="nffcd_social_care.group_care_officer"/>
+                    <button name="action_suspend" type="object" string="إيقاف" invisible="state != 'accredited'"
+                            groups="nffcd_social_care.group_care_manager" confirm="إيقاف المؤسسة؟"/>
+                    <button name="action_resume" type="object" string="إلغاء الإيقاف" invisible="state != 'suspended'"
+                            groups="nffcd_social_care.group_care_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,accredited"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_visits" type="object" class="oe_stat_button" icon="fa-map-marker">
+                            <field name="visit_count" widget="statinfo" string="الزيارات"/>
+                        </button>
+                        <button name="action_view_recommendations" type="object" class="oe_stat_button" icon="fa-tasks">
+                            <field name="open_recommendation_count" widget="statinfo" string="توصيات مفتوحة"/>
+                        </button>
+                        <button name="action_view_beneficiaries" type="object" class="oe_stat_button" icon="fa-users"
+                                groups="nffcd_social_care.group_care_institution">
+                            <field name="beneficiary_count" widget="statinfo" string="المستفيدين"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="موقوفة" bg_color="text-bg-danger" invisible="state != 'suspended'"/>
+                    <group invisible="not citadel_authority_request_id" col="1">
+                        <field name="citadel_authority_request_id" invisible="1"/>
+                        <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="اسم المؤسسة"/></h1>
+                        <field name="code" readonly="1" class="text-muted"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="type_id" options="{'no_create': True}"/>
+                            <field name="linked_company_id" options="{'no_create': True}" context="{'nffcd_care_pick_any': True}"/>
+                            <field name="partner_id" invisible="linked_company_id"/>
+                            <field name="state_id" options="{'no_create': True}"/>
+                            <field name="capacity"/>
+                            <field name="manager_user_id" options="{'no_create': True}" context="{'nffcd_care_pick_any': True}"/>
+                        </group>
+                        <group>
+                            <field name="beneficiary_count"/>
+                            <field name="occupancy" widget="progressbar"/>
+                            <field name="document_alert" widget="badge" decoration-success="document_alert == 'ok'"
+                                   decoration-warning="document_alert == 'warn'" decoration-danger="document_alert == 'expired'"/>
+                            <field name="last_visit_date"/>
+                            <field name="last_score" widget="progressbar" invisible="not last_visit_date"/>
+                            <field name="accreditation_date" invisible="not accreditation_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="التراخيص والمستندات" name="documents">
+                            <field name="document_ids" readonly="0">
+                                <list editable="bottom" decoration-danger="state == 'expired'" decoration-warning="state == 'warn'">
+                                    <field name="type_id" options="{'no_create': True}"/>
+                                    <field name="number" optional="show"/>
+                                    <field name="issue_date" optional="hide"/>
+                                    <field name="has_expiry" column_invisible="1"/>
+                                    <field name="expiry_date" invisible="not has_expiry"/>
+                                    <field name="attachment" widget="binary"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'valid'"
+                                           decoration-warning="state == 'warn'" decoration-danger="state == 'expired'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="خطة الإشراف" name="plan">
+                            <group>
+                                <group>
+                                    <field name="visitor_user_id" options="{'no_create': True}" context="{'nffcd_care_pick_any': True}"/>
+                                    <field name="visit_frequency"/>
+                                    <field name="next_visit_date"/>
+                                </group>
+                                <group>
+                                    <div class="text-muted" colspan="2">
+                                        بعد الاعتماد النظام بيعمل الزيارة لوحده قبل ميعادها بأسبوع ويكلف أخصائي الفرع بيها.
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="خيارات" name="options">
+                            <group>
+                                <group>
+                                    <field name="service_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                                    <field name="program_plan_id" invisible="1"/>
+                                    <field name="program_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                    <field name="address"/>
+                                    <field name="phone" widget="phone"/>
+                                </group>
+                                <group>
+                                    <field name="user_id" options="{'no_create': True}"/>
+                                    <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                                </group>
+                            </group>
+                            <field name="note" placeholder="ملاحظات..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_care_institution_list" model="ir.ui.view">
+        <field name="name">nffcd.care.institution.list</field>
+        <field name="model">nffcd.care.institution</field>
+        <field name="arch" type="xml">
+            <list string="مؤسسات الرعاية">
+                <field name="code" optional="show"/>
+                <field name="name"/>
+                <field name="type_id"/>
+                <field name="state_id" optional="show"/>
+                <field name="capacity" optional="hide"/>
+                <field name="beneficiary_count" sum="الإجمالي"/>
+                <field name="occupancy" widget="progressbar" optional="show"/>
+                <field name="last_visit_date" optional="show"/>
+                <field name="last_score" widget="progressbar"/>
+                <field name="open_recommendation_count" optional="show"/>
+                <field name="document_alert" widget="badge" decoration-success="document_alert == 'ok'"
+                       decoration-warning="document_alert == 'warn'" decoration-danger="document_alert == 'expired'"/>
+                <field name="state" widget="badge" decoration-success="state == 'accredited'"
+                       decoration-info="state == 'pending'" decoration-danger="state == 'suspended'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_care_institution_kanban" model="ir.ui.view">
+        <field name="name">nffcd.care.institution.kanban</field>
+        <field name="model">nffcd.care.institution</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" group_create="false" group_delete="false" group_edit="false"
+                    records_draggable="false" quick_create="false">
+                <field name="document_alert"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5"/>
+                        <field name="type_id" class="text-muted"/>
+                        <div class="d-flex justify-content-between mt-2">
+                            <span>الإشغال: <field name="occupancy"/> %</span>
+                            <span>التقييم: <field name="last_score"/> %</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>آخر زيارة: <field name="last_visit_date"/></span>
+                            <span>توصيات: <field name="open_recommendation_count"/></span>
+                        </div>
+                        <footer>
+                            <field name="document_alert" widget="badge" decoration-success="document_alert == 'ok'"
+                                   decoration-warning="document_alert == 'warn'" decoration-danger="document_alert == 'expired'"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_care_institution_search" model="ir.ui.view">
+        <field name="name">nffcd.care.institution.search</field>
+        <field name="model">nffcd.care.institution</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="type_id"/>
+                <field name="state_id"/>
+                <filter name="accredited" string="معتمدة" domain="[('state', '=', 'accredited')]"/>
+                <filter name="pending" string="قيد الاعتماد" domain="[('state', '=', 'pending')]"/>
+                <filter name="docs_problem" string="تراخيص منتهية أو ناقصة" domain="[('document_alert', '=', 'expired')]"/>
+                <filter name="docs_warn" string="تراخيص قاربت على الانتهاء" domain="[('document_alert', '=', 'warn')]"/>
+                <filter name="visit_late" string="زيارة متأخرة"
+                        domain="[('state', '=', 'accredited'), ('next_visit_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="archived" string="مؤرشفة" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_type" string="النوع" context="{'group_by': 'type_id'}"/>
+                    <filter name="by_gov" string="المحافظة" context="{'group_by': 'state_id'}"/>
+                    <filter name="by_state" string="الحالة" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_care_institution_pivot" model="ir.ui.view">
+        <field name="name">nffcd.care.institution.pivot</field>
+        <field name="model">nffcd.care.institution</field>
+        <field name="arch" type="xml">
+            <pivot string="أداء المؤسسات">
+                <field name="type_id" type="row"/>
+                <field name="name" type="row"/>
+                <field name="capacity" type="measure"/>
+                <field name="beneficiary_count" type="measure"/>
+                <field name="occupancy" type="measure"/>
+                <field name="last_score" type="measure"/>
+                <field name="open_recommendation_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_care_institution_graph" model="ir.ui.view">
+        <field name="name">nffcd.care.institution.graph</field>
+        <field name="model">nffcd.care.institution</field>
+        <field name="arch" type="xml">
+            <graph string="مقارنة المؤسسات" type="bar">
+                <field name="name"/>
+                <field name="last_score" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_care_institution" model="ir.actions.act_window">
+        <field name="name">مؤسسات الرعاية</field>
+        <field name="res_model">nffcd.care.institution</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">سجّل أول مؤسسة رعاية</p>
+            <p>اكتب الاسم والنوع، واختار «الجهة التابعة» لو المؤسسة جهة على النظام، وارفع التراخيص.</p>
+        </field>
+    </record>
+
+    <record id="action_care_dashboard" model="ir.actions.act_window">
+        <field name="name">لوحة المتابعة</field>
+        <field name="res_model">nffcd.care.institution</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_care_institution_kanban"/>
+    </record>
+
+    <record id="action_care_report_performance" model="ir.actions.act_window">
+        <field name="name">أداء المؤسسات</field>
+        <field name="res_model">nffcd.care.institution</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{'search_default_accredited': 1}</field>
+    </record>
+</odoo>

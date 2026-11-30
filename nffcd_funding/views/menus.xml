@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_funding_root" name="تمويل الجمعيات" sequence="45"
+              web_icon="nffcd_funding,static/description/icon.png"
+              groups="nffcd_funding.group_funding_user"/>
+    <menuitem id="menu_funding_contracts" name="عقود التمويل" parent="menu_funding_root"
+              action="action_funding_contract" sequence="10"/>
+    <menuitem id="menu_funding_lines" name="الأقساط" parent="menu_funding_root"
+              action="action_funding_line" sequence="20"/>
+    <menuitem id="menu_funding_penalties" name="غرامات التأخير" parent="menu_funding_root"
+              action="action_funding_penalty" sequence="30"/>
+    <menuitem id="menu_funding_reschedules" name="إعادات الجدولة" parent="menu_funding_root"
+              action="action_funding_reschedule" sequence="40"/>
+    <menuitem id="menu_funding_settings" name="الإعدادات" parent="menu_funding_root"
+              action="action_funding_settings" sequence="90" groups="base.group_system"/>
+</odoo>

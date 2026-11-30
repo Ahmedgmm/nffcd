@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_funding_contract_form_legal" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.form.legal</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="inherit_id" ref="nffcd_funding.view_funding_contract_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_reschedule']" position="after">
+                <field name="nffcd_legal_open_violation_id" invisible="1"/>
+                <button name="action_refer_legal" type="object" string="إحالة للقانونية"
+                        invisible="state != 'active' or nffcd_legal_open_violation_id"
+                        groups="nffcd_funding.group_funding_user"
+                        confirm="إحالة الجمعية للشئون القانونية بسبب التعثر؟"/>
+                <button name="action_register_payment" type="object" string="تسجيل سداد" class="oe_highlight"
+                        invisible="state != 'terminated' or due_amount &lt;= 0"/>
+            </xpath>
+            <xpath expr="//field[@name='state'][@widget='statusbar']" position="attributes">
+                <attribute name="statusbar_visible">draft,pending,active,closed,terminated</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_legal_files" type="object" class="oe_stat_button" icon="fa-gavel"
+                        invisible="not nffcd_legal_violation_count" groups="nffcd_legal.group_legal_user">
+                    <field name="nffcd_legal_violation_count" widget="statinfo" string="الملف القانوني"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='remaining_principal']" position="after">
+                <field name="nffcd_legal_termination_date" invisible="not nffcd_legal_termination_date"/>
+                <field name="nffcd_legal_termination_invoice_id" invisible="not nffcd_legal_termination_invoice_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

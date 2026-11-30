@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="survey_care_quality" model="survey.survey">
+            <field name="title">نموذج تقييم جودة مؤسسة رعاية (نموذج عام)</field>
+            <field name="survey_type">assessment</field>
+            <field name="access_mode">token</field>
+            <field name="questions_layout">one_page</field>
+            <field name="scoring_type">scoring_without_answers</field>
+            <field name="scoring_success_min">60</field>
+            <field name="is_attempts_limited" eval="False"/>
+            <field name="description" type="html"><p>نموذج عام لزيارة الإشراف. اختار تقدير لكل بند. التقييم % بيتحسب لوحده (ممتاز = 3، جيد = 2، مقبول = 1، ضعيف = 0). مدير الرعاية يقدر يعدّل البنود أو يعمل نموذج لكل نوع مؤسسة.</p></field>
+        </record>
+        <record id="q_clean" model="survey.question">
+            <field name="survey_id" ref="survey_care_quality"/>
+            <field name="sequence">10</field>
+            <field name="title">النظافة العامة للمكان (الغرف، المطبخ، الحمامات)</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="q_clean_a1" model="survey.question.answer">
+            <field name="question_id" ref="q_clean"/>
+            <field name="sequence">1</field>
+            <field name="value">ممتاز</field>
+            <field name="answer_score">3</field>
+            <field name="is_correct" eval="True"/>
+        </record>
+        <record id="q_clean_a2" model="survey.question.answer">
+            <field name="question_id" ref="q_clean"/>
+            <field name="sequence">2</field>
+            <field name="value">جيد</field>
+            <field name="answer_score">2</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_clean_a3" model="survey.question.answer">
+            <field name="question_id" ref="q_clean"/>
+            <field name="sequence">3</field>
+            <field name="value">مقبول</field>
+            <field name="answer_score">1</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_clean_a4" model="survey.question.answer">
+            <field name="question_id" ref="q_clean"/>
+            <field name="sequence">4</field>
+            <field name="value">ضعيف</field>
+            <field name="answer_score">0</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_safety" model="survey.question">
+            <field name="survey_id" ref="survey_care_quality"/>
+            <field name="sequence">20</field>
+            <field name="title">الأمان والسلامة (طفايات، مخارج طوارئ، كهرباء)</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="q_safety_a1" model="survey.question.answer">
+            <field name="question_id" ref="q_safety"/>
+            <field name="sequence">1</field>
+            <field name="value">ممتاز</field>
+            <field name="answer_score">3</field>
+            <field name="is_correct" eval="True"/>
+        </record>
+        <record id="q_safety_a2" model="survey.question.answer">
+            <field name="question_id" ref="q_safety"/>
+            <field name="sequence">2</field>
+            <field name="value">جيد</field>
+            <field name="answer_score">2</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_safety_a3" model="survey.question.answer">
+            <field name="question_id" ref="q_safety"/>
+            <field name="sequence">3</field>
+            <field name="value">مقبول</field>
+            <field name="answer_score">1</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_safety_a4" model="survey.question.answer">
+            <field name="question_id" ref="q_safety"/>
+            <field name="sequence">4</field>
+            <field name="value">ضعيف</field>
+            <field name="answer_score">0</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_files" model="survey.question">
+            <field name="survey_id" ref="survey_care_quality"/>
+            <field name="sequence">30</field>
+            <field name="title">ملفات المستفيدين ودراسات الحالة كاملة ومحدثة</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="q_files_a1" model="survey.question.answer">
+            <field name="question_id" ref="q_files"/>
+            <field name="sequence">1</field>
+            <field name="value">ممتاز</field>
+            <field name="answer_score">3</field>
+            <field name="is_correct" eval="True"/>
+        </record>
+        <record id="q_files_a2" model="survey.question.answer">
+            <field name="question_id" ref="q_files"/>
+            <field name="sequence">2</field>
+            <field name="value">جيد</field>
+            <field name="answer_score">2</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_files_a3" model="survey.question.answer">
+            <field name="question_id" ref="q_files"/>
+            <field name="sequence">3</field>
+            <field name="value">مقبول</field>
+            <field name="answer_score">1</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_files_a4" model="survey.question.answer">
+            <field name="question_id" ref="q_files"/>
+            <field name="sequence">4</field>
+            <field name="value">ضعيف</field>
+            <field name="answer_score">0</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_staff" model="survey.question">
+            <field name="survey_id" ref="survey_care_quality"/>
+            <field name="sequence">40</field>
+            <field name="title">عدد العاملين وكفاءتهم مناسبين لعدد المستفيدين</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="q_staff_a1" model="survey.question.answer">
+            <field name="question_id" ref="q_staff"/>
+            <field name="sequence">1</field>
+            <field name="value">ممتاز</field>
+            <field name="answer_score">3</field>
+            <field name="is_correct" eval="True"/>
+        </record>
+        <record id="q_staff_a2" model="survey.question.answer">
+            <field name="question_id" ref="q_staff"/>
+            <field name="sequence">2</field>
+            <field name="value">جيد</field>
+            <field name="answer_score">2</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_staff_a3" model="survey.question.answer">
+            <field name="question_id" ref="q_staff"/>
+            <field name="sequence">3</field>
+            <field name="value">مقبول</field>
+            <field name="answer_score">1</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_staff_a4" model="survey.question.answer">
+            <field name="question_id" ref="q_staff"/>
+            <field name="sequence">4</field>
+            <field name="value">ضعيف</field>
+            <field name="answer_score">0</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_food" model="survey.question">
+            <field name="survey_id" ref="survey_care_quality"/>
+            <field name="sequence">50</field>
+            <field name="title">التغذية (كمية وجودة ومواعيد الوجبات)</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="q_food_a1" model="survey.question.answer">
+            <field name="question_id" ref="q_food"/>
+            <field name="sequence">1</field>
+            <field name="value">ممتاز</field>
+            <field name="answer_score">3</field>
+            <field name="is_correct" eval="True"/>
+        </record>
+        <record id="q_food_a2" model="survey.question.answer">
+            <field name="question_id" ref="q_food"/>
+            <field name="sequence">2</field>
+            <field name="value">جيد</field>
+            <field name="answer_score">2</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_food_a3" model="survey.question.answer">
+            <field name="question_id" ref="q_food"/>
+            <field name="sequence">3</field>
+            <field name="value">مقبول</field>
+            <field name="answer_score">1</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_food_a4" model="survey.question.answer">
+            <field name="question_id" ref="q_food"/>
+            <field name="sequence">4</field>
+            <field name="value">ضعيف</field>
+            <field name="answer_score">0</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_health" model="survey.question">
+            <field name="survey_id" ref="survey_care_quality"/>
+            <field name="sequence">60</field>
+            <field name="title">الرعاية الصحية والمتابعة الطبية</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="q_health_a1" model="survey.question.answer">
+            <field name="question_id" ref="q_health"/>
+            <field name="sequence">1</field>
+            <field name="value">ممتاز</field>
+            <field name="answer_score">3</field>
+            <field name="is_correct" eval="True"/>
+        </record>
+        <record id="q_health_a2" model="survey.question.answer">
+            <field name="question_id" ref="q_health"/>
+            <field name="sequence">2</field>
+            <field name="value">جيد</field>
+            <field name="answer_score">2</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_health_a3" model="survey.question.answer">
+            <field name="question_id" ref="q_health"/>
+            <field name="sequence">3</field>
+            <field name="value">مقبول</field>
+            <field name="answer_score">1</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_health_a4" model="survey.question.answer">
+            <field name="question_id" ref="q_health"/>
+            <field name="sequence">4</field>
+            <field name="value">ضعيف</field>
+            <field name="answer_score">0</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_activities" model="survey.question">
+            <field name="survey_id" ref="survey_care_quality"/>
+            <field name="sequence">70</field>
+            <field name="title">الأنشطة والبرامج المقدمة للمستفيدين</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="q_activities_a1" model="survey.question.answer">
+            <field name="question_id" ref="q_activities"/>
+            <field name="sequence">1</field>
+            <field name="value">ممتاز</field>
+            <field name="answer_score">3</field>
+            <field name="is_correct" eval="True"/>
+        </record>
+        <record id="q_activities_a2" model="survey.question.answer">
+            <field name="question_id" ref="q_activities"/>
+            <field name="sequence">2</field>
+            <field name="value">جيد</field>
+            <field name="answer_score">2</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_activities_a3" model="survey.question.answer">
+            <field name="question_id" ref="q_activities"/>
+            <field name="sequence">3</field>
+            <field name="value">مقبول</field>
+            <field name="answer_score">1</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_activities_a4" model="survey.question.answer">
+            <field name="question_id" ref="q_activities"/>
+            <field name="sequence">4</field>
+            <field name="value">ضعيف</field>
+            <field name="answer_score">0</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_compliance" model="survey.question">
+            <field name="survey_id" ref="survey_care_quality"/>
+            <field name="sequence">80</field>
+            <field name="title">الالتزام باللوائح والتعليمات المعتمدة</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="q_compliance_a1" model="survey.question.answer">
+            <field name="question_id" ref="q_compliance"/>
+            <field name="sequence">1</field>
+            <field name="value">ممتاز</field>
+            <field name="answer_score">3</field>
+            <field name="is_correct" eval="True"/>
+        </record>
+        <record id="q_compliance_a2" model="survey.question.answer">
+            <field name="question_id" ref="q_compliance"/>
+            <field name="sequence">2</field>
+            <field name="value">جيد</field>
+            <field name="answer_score">2</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_compliance_a3" model="survey.question.answer">
+            <field name="question_id" ref="q_compliance"/>
+            <field name="sequence">3</field>
+            <field name="value">مقبول</field>
+            <field name="answer_score">1</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_compliance_a4" model="survey.question.answer">
+            <field name="question_id" ref="q_compliance"/>
+            <field name="sequence">4</field>
+            <field name="value">ضعيف</field>
+            <field name="answer_score">0</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        <record id="q_notes" model="survey.question">
+            <field name="survey_id" ref="survey_care_quality"/>
+            <field name="sequence">900</field>
+            <field name="title">ملاحظات عامة وأهم التحديات</field>
+            <field name="question_type">text_box</field>
+        </record>
+    </data>
+</odoo>

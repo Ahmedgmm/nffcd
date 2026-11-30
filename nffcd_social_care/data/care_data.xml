@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_care_institution" model="ir.sequence">
+        <field name="name">مؤسسات الرعاية</field>
+        <field name="code">nffcd.care.institution</field>
+        <field name="prefix">CARE/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_care_visit" model="ir.sequence">
+        <field name="name">زيارات الإشراف</field>
+        <field name="code">nffcd.care.visit</field>
+        <field name="prefix">VIS/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="cron_care_daily" model="ir.cron">
+        <field name="name">الرعاية الاجتماعية: تنبيه التراخيص وإنشاء الزيارات الدورية</field>
+        <field name="model_id" ref="model_nffcd_care_institution"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_nffcd_care_daily()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <data noupdate="1">
+        <record id="type_orphans" model="nffcd.care.institution.type"><field name="name">دار رعاية أيتام</field><field name="sequence">10</field></record>
+        <record id="type_elderly" model="nffcd.care.institution.type"><field name="name">دار مسنين</field><field name="sequence">20</field></record>
+        <record id="type_disability" model="nffcd.care.institution.type"><field name="name">مركز تأهيل ذوي الإعاقة</field><field name="sequence">30</field></record>
+        <record id="type_nursery" model="nffcd.care.institution.type"><field name="name">حضانة</field><field name="sequence">40</field></record>
+        <record id="type_training" model="nffcd.care.institution.type"><field name="name">مركز تدريب مهني</field><field name="sequence">50</field></record>
+
+        <record id="service_residence" model="nffcd.care.service"><field name="name">إقامة كاملة</field></record>
+        <record id="service_education" model="nffcd.care.service"><field name="name">تعليم ومتابعة دراسية</field></record>
+        <record id="service_health" model="nffcd.care.service"><field name="name">رعاية صحية</field></record>
+        <record id="service_psych" model="nffcd.care.service"><field name="name">دعم نفسي واجتماعي</field></record>
+        <record id="service_training" model="nffcd.care.service"><field name="name">تدريب مهني</field></record>
+
+        <record id="doctype_licence" model="nffcd.care.document.type">
+            <field name="name">ترخيص مزاولة النشاط</field><field name="sequence">10</field>
+        </record>
+        <record id="doctype_civil_defence" model="nffcd.care.document.type">
+            <field name="name">شهادة الدفاع المدني</field><field name="sequence">20</field>
+        </record>
+        <record id="doctype_registration" model="nffcd.care.document.type">
+            <field name="name">قرار الإشهار / التأسيس</field><field name="sequence">30</field>
+            <field name="has_expiry" eval="False"/>
+        </record>
+        <record id="doctype_premises" model="nffcd.care.document.type">
+            <field name="name">عقد المقر (ملكية / إيجار)</field><field name="sequence">40</field>
+            <field name="required" eval="False"/>
+        </record>
+    </data>
+</odoo>

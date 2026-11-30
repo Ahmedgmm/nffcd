@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_legal_violation" model="ir.sequence">
+        <field name="name">ملفات المخالفات القانونية</field>
+        <field name="code">nffcd.legal.violation</field>
+        <field name="prefix">LEG/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="cron_legal_daily" model="ir.cron">
+        <field name="name">الشئون القانونية: إحالة تعثر التمويل وانتهاء مهلة الإنذار</field>
+        <field name="model_id" ref="model_nffcd_legal_violation"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_nffcd_legal_daily()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+    <!-- «تسجيل مخالفة» from a purchase order / a vendor (gear menu, legal users only). -->
+    <record id="action_po_new_violation" model="ir.actions.server">
+        <field name="name">تسجيل مخالفة</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('group_legal_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = env["nffcd.legal.violation"]._nffcd_legal_new_action(purchase_order=record)</field>
+    </record>
+    <record id="action_partner_new_violation" model="ir.actions.server">
+        <field name="name">تسجيل مخالفة</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('group_legal_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = env["nffcd.legal.violation"]._nffcd_legal_new_action(partner=record)</field>
+    </record>
+</odoo>

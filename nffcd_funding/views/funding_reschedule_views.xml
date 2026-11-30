@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_funding_reschedule_form" model="ir.ui.view">
+        <field name="name">nffcd.funding.reschedule.form</field>
+        <field name="model">nffcd.funding.reschedule</field>
+        <field name="arch" type="xml">
+            <form string="إعادة جدولة">
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <button name="action_submit" type="object" string="إرسال للاعتماد" class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد" class="btn-success"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_back_to_draft" type="object" string="رجوع للمسودة للتعديل"
+                            invisible="state != 'pending' or citadel_authority_state == 'pending'"/>
+                    <button name="action_cancel" type="object" string="إلغاء" invisible="state not in ('draft', 'pending')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,done"/>
+                </header>
+                <sheet>
+                    <group invisible="not citadel_authority_request_id" col="1">
+                        <field name="citadel_authority_request_id" invisible="1"/>
+                        <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="contract_id" readonly="1" options="{'no_create': True}"/>
+                            <field name="partner_id"/>
+                            <field name="include_overdue" readonly="state != 'draft'"/>
+                            <field name="rate" readonly="state != 'draft'"/>
+                            <field name="installment_count" readonly="state != 'draft'"/>
+                            <field name="first_date" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="remaining_principal"/>
+                            <field name="overdue_amount"/>
+                            <field name="new_principal" class="fw-bold"/>
+                            <field name="new_installment" class="fw-bold"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="الجدول الجديد" name="preview" invisible="state == 'done'">
+                            <field name="preview_html" nolabel="1" readonly="1"/>
+                        </page>
+                        <page string="خيارات" name="options">
+                            <group>
+                                <field name="date" readonly="state != 'draft'"/>
+                                <field name="frequency" readonly="state != 'draft'"/>
+                                <field name="version" invisible="not version"/>
+                                <field name="reason" readonly="state != 'draft'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_funding_reschedule_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.reschedule.list</field>
+        <field name="model">nffcd.funding.reschedule</field>
+        <field name="arch" type="xml">
+            <list string="إعادات الجدولة" create="0">
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="rate"/>
+                <field name="installment_count"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'pending'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_funding_reschedule" model="ir.actions.act_window">
+        <field name="name">إعادات الجدولة</field>
+        <field name="res_model">nffcd.funding.reschedule</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p>إعادة الجدولة تبدأ من العقد الساري: زر «إعادة جدولة».</p>
+        </field>
+    </record>
+</odoo>

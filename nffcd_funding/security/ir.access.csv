@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+funding_contract_user,Funding contract: user,nffcd.funding.contract,nffcd_funding.group_funding_user,crud,
+funding_line_user,Funding line: user,nffcd.funding.line,nffcd_funding.group_funding_user,crud,
+funding_tranche_user,Funding tranche: user,nffcd.funding.tranche,nffcd_funding.group_funding_user,crud,
+funding_penalty_user,Funding penalty: user,nffcd.funding.penalty,nffcd_funding.group_funding_user,r,
+funding_reschedule_user,Funding reschedule: user,nffcd.funding.reschedule,nffcd_funding.group_funding_user,crud,
+funding_contract_company,Funding contract: allowed companies,nffcd.funding.contract,,crud,"[('company_id', 'in', company_ids)]"
+funding_line_company,Funding line: allowed companies,nffcd.funding.line,,crud,"[('company_id', 'in', company_ids)]"
+funding_tranche_company,Funding tranche: allowed companies,nffcd.funding.tranche,,crud,"[('company_id', 'in', company_ids)]"
+funding_penalty_company,Funding penalty: allowed companies,nffcd.funding.penalty,,crud,"[('company_id', 'in', company_ids)]"
+funding_reschedule_company,Funding reschedule: allowed companies,nffcd.funding.reschedule,,crud,"[('company_id', 'in', company_ids)]"
