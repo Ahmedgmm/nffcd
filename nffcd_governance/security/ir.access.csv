@@ -34,7 +34,8 @@ gov_policy_reader,Policy: every user reads the active ones,nffcd.gov.policy,base
 gov_policy_member,Policy: board members read the ones on the agenda,nffcd.gov.policy,nffcd_governance.group_gov_member,r,"[('state', '!=', 'draft')]"
 gov_policy_office,Policy: ED office edits,nffcd.gov.policy,nffcd_governance.group_gov_office,crud,
 gov_policy_executive,Policy: executive director,nffcd.gov.policy,nffcd_governance.group_gov_executive,cru,
-gov_policy_company,Policy: own company or a parent company,nffcd.gov.policy,,crud,"['|', ('company_id', 'in', company_ids), ('company_id', 'parent_of', company_ids)]"
+gov_policy_company,Policy: read own company or a parent company,nffcd.gov.policy,,r,"['|', ('company_id', 'in', company_ids), ('company_id', 'parent_of', company_ids)]"
+gov_policy_company_write,Policy: edit own company only,nffcd.gov.policy,,cud,"[('company_id', 'in', company_ids)]"
 gov_deviation_user_read,Deviation: reporter or correction owner reads,nffcd.gov.deviation,base.group_user,r,"['|', ('user_id', '=', user.id), ('owner_id', '=', user.id)]"
 gov_deviation_user_draft,Deviation: reporter edits own draft,nffcd.gov.deviation,base.group_user,cud,"[('user_id', '=', user.id), ('state', '=', 'draft')]"
 gov_deviation_owner,Deviation: owner writes the result,nffcd.gov.deviation,base.group_user,u,"[('owner_id', '=', user.id), ('state', '=', 'correcting')]"

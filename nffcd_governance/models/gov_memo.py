@@ -156,7 +156,7 @@ class NffcdGovMemo(models.Model):
 
     def unlink(self):
         if self.filtered(lambda m: m.state != "draft" or m.name != "/"):
-            raise UserError(_("المشكلة: المذكرة اتسجلت ومينفعش تتحذف."))
+            raise UserError(_("المشكلة: المذكرة اتسجلت ومينفعش تتحذف.\nالحل: المدير التنفيذي يرفضها، أو تتقفل بعد التنفيذ."))
         return super().unlink()
 
     def _nffcd_gov_own_attachments(self):
@@ -233,7 +233,7 @@ class NffcdGovMemo(models.Model):
         Policy = self.env["citadel.authority.policy"]
         for memo in self:
             if not memo.can_submit:
-                raise UserError(_("المشكلة: الإرسال لصاحب المذكرة أو المكتب الفني وهي «مسودة»."))
+                raise UserError(_("المشكلة: الإرسال لصاحب المذكرة أو المكتب الفني وهي «مسودة».\nالحل: اطلب من صاحب المذكرة يضغط «إرسال للمكتب الفني»."))
             if not (memo.body or "").strip() and not memo.attachment_ids:
                 raise UserError(_("المشكلة: المذكرة فاضية.\nالحل: اكتب «نص المذكرة» أو ارفق الملف."))
             vals = {"state": "registered", "decision": False, "decided_by_id": False}
@@ -253,7 +253,7 @@ class NffcdGovMemo(models.Model):
         """«عرض على المدير»: the technical office approves its Authority step."""
         for memo in self:
             if not memo.can_screen:
-                raise UserError(_("المشكلة: المذكرة مش منتظراك في المرحلة دي."))
+                raise UserError(_("المشكلة: المذكرة مش منتظراك في المرحلة دي.\nالحل: افتح «تنتظر قراري» وشوف المذكرات اللي عليك."))
             memo.sudo().citadel_authority_request_id.action_approve()
             memo.sudo()._nffcd_gov_memo_advanced()
         return True
@@ -261,7 +261,7 @@ class NffcdGovMemo(models.Model):
     def _nffcd_gov_check_decide(self):
         for memo in self:
             if not memo.can_decide:
-                raise UserError(_("المشكلة: القرار للمدير التنفيذي (آخر خطوة في الاعتماد) فقط."))
+                raise UserError(_("المشكلة: القرار للمدير التنفيذي (آخر خطوة في الاعتماد) فقط.\nالحل: لو انت المكتب الفني اضغط «عرض على المدير»."))
 
     def action_decide_approve(self):
         self._nffcd_gov_check_decide()
@@ -297,7 +297,7 @@ class NffcdGovMemo(models.Model):
         """«استيضاح»: back to the requester with the question; the Authority request is cancelled."""
         for memo in self:
             if not (memo.can_screen or memo.can_decide):
-                raise UserError(_("المشكلة: الاستيضاح لمن عليه الدور في الاعتماد."))
+                raise UserError(_("المشكلة: الاستيضاح لمن عليه الدور في الاعتماد.\nالحل: اطلب من المكتب الفني أو المدير التنفيذي."))
             question = (memo.decision_note if memo.can_decide else memo.screening_note) or ""
             if not question.strip():
                 field = _("ملاحظة المدير") if memo.can_decide else _("رأي المكتب الفني")
@@ -318,7 +318,7 @@ class NffcdGovMemo(models.Model):
         today = fields.Date.context_today(self)
         for memo in self:
             if not memo.can_close:
-                raise UserError(_("المشكلة: «إغلاق» لمسؤول المتابعة أو المكتب الفني وهي «قيد التنفيذ»."))
+                raise UserError(_("المشكلة: «إغلاق» لمسؤول المتابعة أو المكتب الفني وهي «قيد التنفيذ».\nالحل: مسؤول المتابعة يكتب «نتيجة التنفيذ» ويضغط «إغلاق»."))
             memo.sudo().with_context(nffcd_gov_unlock=True).write(
                 {"state": "closed", "closed_date": today, "close_note": memo.close_note})
             memo.sudo().activity_unlink(["mail.mail_activity_data_todo"])

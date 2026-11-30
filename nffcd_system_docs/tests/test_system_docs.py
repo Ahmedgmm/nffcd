@@ -307,6 +307,15 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, str(art.body))
         self.assertIn('المؤشرات والتقارير', str(self.env.ref('nffcd_system_docs.doc_gov_setup').body))
 
+    def test_governance_final_pass_texts(self):
+        meeting = str(self.env.ref('nffcd_system_docs.doc_gov_meeting').body)
+        for text in ['بنود مؤجلة', 'بند موازنة أو سياسة ما اتقررش', 'الأعضاء الحاليين']:
+            self.assertIn(text, meeting)
+        self.assertIn('بيتنقل لوحده للاجتماع الجاي', str(self.env.ref('nffcd_system_docs.doc_gov_budget').body))
+        policy = str(self.env.ref('nffcd_system_docs.doc_gov_policy').body)
+        self.assertIn('بيتنقل لوحده للاجتماع الجاي', policy)
+        self.assertIn('ميقدرش يعدلها', policy)
+
     def test_demo_tour_and_whats_new(self):
         tour = self.env.ref('nffcd_system_docs.doc_demo_tour')
         self.assertEqual(tour.parent_id, self.env.ref('nffcd_system_docs.doc_root'))

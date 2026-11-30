@@ -153,7 +153,7 @@ class NffcdGovDeviation(models.Model):
 
     def unlink(self):
         if self.filtered(lambda d: d.state != "draft" or d.name != "/"):
-            raise UserError(_("المشكلة: البلاغ اتسجل ومينفعش يتحذف."))
+            raise UserError(_("المشكلة: البلاغ اتسجل ومينفعش يتحذف.\nالحل: المكتب الفني يقفله من «حفظ بدون تصحيح» لو مش محتاج."))
         return super().unlink()
 
     def _nffcd_gov_own_attachments(self):
@@ -191,7 +191,7 @@ class NffcdGovDeviation(models.Model):
         """«تسجيل البلاغ»."""
         for dev in self:
             if not dev.can_report:
-                raise UserError(_("المشكلة: التسجيل لمقدم البلاغ أو المكتب الفني وهو «مسودة»."))
+                raise UserError(_("المشكلة: التسجيل لمقدم البلاغ أو المكتب الفني وهو «مسودة».\nالحل: اطلب من مقدم البلاغ يضغط «تسجيل البلاغ»."))
             if not (dev.description or "").strip() and not dev.attachment_ids:
                 raise UserError(_("المشكلة: البلاغ فاضي.\nالحل: اكتب «وصف الانحراف» أو ارفق التقرير."))
         self._nffcd_gov_register()
@@ -201,7 +201,7 @@ class NffcdGovDeviation(models.Model):
         """«عرض على المدير»: the technical office passes the report to the ED."""
         for dev in self:
             if not dev.can_screen:
-                raise UserError(_("المشكلة: البلاغ مش عند المكتب الفني."))
+                raise UserError(_("المشكلة: البلاغ مش عند المكتب الفني.\nالحل: افتح البلاغ تاني (ممكن يكون اتعرض على المدير قبل كده)."))
             dev.sudo().with_context(nffcd_gov_unlock=True).write({"stage": "executive"})
             dev.sudo().activity_unlink(["mail.mail_activity_data_todo"])
             for user in dev._nffcd_gov_executive_users()[:1]:
@@ -214,7 +214,7 @@ class NffcdGovDeviation(models.Model):
     def _nffcd_gov_check_decide(self):
         for dev in self:
             if not dev.can_decide:
-                raise UserError(_("المشكلة: القرار التصحيحي للمدير التنفيذي فقط، والبلاغ «بلاغ»."))
+                raise UserError(_("المشكلة: القرار التصحيحي للمدير التنفيذي فقط، والبلاغ «بلاغ».\nالحل: اضغط «عرض على المدير» وهو يقرر."))
 
     def action_decide(self):
         """«اعتماد القرار التصحيحي»: owner (chosen or the department manager) + due (chosen or +14 days)."""
@@ -263,7 +263,7 @@ class NffcdGovDeviation(models.Model):
         today = fields.Date.context_today(self)
         for dev in self:
             if not dev.can_close:
-                raise UserError(_("المشكلة: «إغلاق» للمسؤول عن التصحيح أو المكتب الفني وهو «قيد التصحيح»."))
+                raise UserError(_("المشكلة: «إغلاق» للمسؤول عن التصحيح أو المكتب الفني وهو «قيد التصحيح».\nالحل: المسؤول عن التصحيح يكتب «نتيجة التصحيح» ويضغط «إغلاق»."))
             if not (dev.close_note or "").strip():
                 raise UserError(_("المشكلة: ناقص «نتيجة التصحيح».\nالحل: اكتب اللي اتعمل ثم اضغط «إغلاق»."))
             dev.sudo().with_context(nffcd_gov_unlock=True).write(

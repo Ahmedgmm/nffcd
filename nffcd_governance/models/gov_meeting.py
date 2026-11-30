@@ -155,6 +155,9 @@ class NffcdGovMeeting(models.Model):
     def unlink(self):
         if self.filtered(lambda m: m.state not in ("draft", "cancelled")):
             raise UserError(_("المشكلة: لا يُحذف اجتماع بعد إرسال الدعوة.\nالحل: استخدم «إلغاء»."))
+        if any(meeting._nffcd_gov_pending_board_lines() for meeting in self):
+            raise UserError(_("المشكلة: الاجتماع فيه بند موازنة أو سياسة مستني قرار المجلس.\n"
+                              "الحل: استخدم «إلغاء» بدل الحذف، والبند بيتنقل للاجتماع الجاي لوحده."))
         self.calendar_event_id.sudo().unlink()
         return super().unlink()
 
@@ -164,6 +167,58 @@ class NffcdGovMeeting(models.Model):
             if missing:
                 self.env["nffcd.gov.attendance"].create(
                     [{"meeting_id": meeting.id, "user_id": user.id} for user in missing])
+
+    def _nffcd_gov_sync_attendance(self):
+        """Before the invitation: the attendance list follows the board's current members."""
+        for meeting in self:
+            meeting.attendance_ids.filtered(lambda a: a.user_id not in meeting.board_id.member_ids).unlink()
+            meeting._nffcd_gov_fill_attendance()
+
+    def _nffcd_gov_pending_board_lines(self):
+        """Budget / policy lines of this meeting still waiting for a board decision."""
+        self.ensure_one()
+        lines = self.env["nffcd.gov.agenda"]
+        for line in self.sudo().agenda_ids:
+            if line.resolution_ids.filtered(lambda r: r.state in ("issued", "rejected")):
+                continue
+            if line.budget_id and line.budget_id.state == "draft" and line.budget_id.nffcd_gov_agenda_id == line:
+                lines |= line
+            elif line.policy_id and line.policy_id.state == "approval" and line.policy_id.agenda_id == line:
+                lines |= line
+        return lines
+
+    def _nffcd_gov_carry_over(self):
+        """A meeting ended or cancelled without deciding a budget / policy line: the line moves by itself
+        to the board's next draft meeting (a new one if none) so the budget / policy is never stuck."""
+        Meeting = self.env["nffcd.gov.meeting"].sudo()
+        for meeting in self:
+            lines = meeting._nffcd_gov_pending_board_lines()
+            if not lines:
+                continue
+            target = Meeting.search([("board_id", "=", meeting.board_id.id), ("state", "=", "draft"),
+                                     ("id", "!=", meeting.id), ("date_start", ">=", fields.Datetime.now())],
+                                    order="date_start", limit=1) or Meeting.create({"board_id": meeting.board_id.id})
+            for line in lines:
+                new = line.with_context(nffcd_gov_unlock=True).copy(
+                    {"name": line.name, "meeting_id": target.id, "status": "pending", "discussion": False})
+                line.with_context(nffcd_gov_unlock=True).write({"status": "postponed"})
+                document = line.budget_id or line.policy_id
+                if line.budget_id:
+                    line.budget_id.sudo().write({"nffcd_gov_agenda_id": new.id})
+                if line.policy_id:
+                    line.policy_id.sudo().with_context(nffcd_gov_unlock=True).write({"agenda_id": new.id})
+                document.sudo().message_post(
+                    body=_("ما اتقررش في «%(m)s» واتنقل لوحده لـ «%(t)s».", m=meeting.name, t=target.name),
+                    message_type="comment", subtype_xmlid="mail.mt_note")
+            target.activity_schedule(
+                "mail.mail_activity_data_todo", user_id=meeting.board_id.secretary_id.id,
+                summary=_("بنود مؤجلة"),
+                note=_("%(n)s بند اتنقل من «%(m)s» لأنه ما اتقررش. ابعت الدعوة وضيف القرار من البند.",
+                       n=len(lines), m=meeting.name))
+            meeting.message_post(
+                body=_("%(n)s بند (موازنة / سياسة) ما اتقررش واتنقل لوحده لـ «%(t)s».",
+                       n=len(lines), t=target.name),
+                message_type="comment", subtype_xmlid="mail.mt_note")
 
     def _nffcd_gov_event_vals(self):
         self.ensure_one()
@@ -194,7 +249,8 @@ class NffcdGovMeeting(models.Model):
         self._nffcd_gov_check_secretary()
         for meeting in self:
             if meeting.state != "draft":
-                raise UserError(_("المشكلة: الدعوة اتبعتت قبل كده."))
+                raise UserError(_("المشكلة: الدعوة اتبعتت قبل كده.\nالحل: يوم الاجتماع اضغط «بدء الاجتماع»."))
+            meeting._nffcd_gov_sync_attendance()
             if not meeting.agenda_ids:
                 raise UserError(_("المشكلة: جدول الأعمال فاضي.\nالحل: أضف بند واحد على الأقل ثم «إرسال الدعوة»."))
             if not meeting.attendance_ids:
@@ -218,7 +274,7 @@ class NffcdGovMeeting(models.Model):
         self._nffcd_gov_check_secretary()
         for meeting in self:
             if meeting.state != "invited":
-                raise UserError(_("المشكلة: ابعت الدعوة الأول."))
+                raise UserError(_("المشكلة: الدعوة لسه ما اتبعتتش.\nالحل: اضغط «إرسال الدعوة» الأول."))
             meeting._nffcd_gov_fill_attendance()
             meeting.state = "held"
         return True
@@ -227,7 +283,7 @@ class NffcdGovMeeting(models.Model):
         self._nffcd_gov_check_secretary()
         for meeting in self:
             if meeting.state != "held":
-                raise UserError(_("المشكلة: الاجتماع مش منعقد."))
+                raise UserError(_("المشكلة: الاجتماع مش منعقد.\nالحل: اضغط «بدء الاجتماع» الأول."))
             if not meeting.quorum_ok:
                 raise UserError(_("المشكلة: النصاب لم يكتمل (حاضر %(p)s من %(n)s مطلوب).\n"
                                   "الحل: عدّل الحضور، أو «إلغاء» الاجتماع.",
@@ -238,6 +294,7 @@ class NffcdGovMeeting(models.Model):
                                   "الحل: «إغلاق التصويت» لكل قرار، أو احذف القرار المقترح.", len(open_votes)))
             if not meeting.minutes and not meeting.minutes_file:
                 raise UserError(_("المشكلة: المحضر فاضي.\nالحل: اكتب «المحضر» أو ارفع المحضر الموقع."))
+            meeting._nffcd_gov_carry_over()
             meeting.state = "minutes"
             if meeting.board_id.chairman_id:
                 meeting.activity_schedule(
@@ -250,9 +307,9 @@ class NffcdGovMeeting(models.Model):
         user = self.env.user
         for meeting in self:
             if meeting.state != "minutes":
-                raise UserError(_("المشكلة: المحضر مش قيد الاعتماد."))
+                raise UserError(_("المشكلة: المحضر مش قيد الاعتماد.\nالحل: أمين السر يضغط «إنهاء الاجتماع» الأول."))
             if user != meeting.board_id.chairman_id and not user.has_group("nffcd_governance.group_gov_manager"):
-                raise UserError(_("المشكلة: اعتماد المحضر لرئيس «%s» فقط.", meeting.board_id.name))
+                raise UserError(_("المشكلة: اعتماد المحضر لرئيس «%s» فقط.\nالحل: الرئيس يفتح الاجتماع من النشاط ويضغط «اعتماد المحضر».", meeting.board_id.name))
             # The chairman is a member (read-only): the check above is the permission.
             meeting.sudo().write({"state": "approved", "approved_by_id": user.id,
                                   "approved_date": fields.Date.context_today(meeting)})
@@ -265,7 +322,7 @@ class NffcdGovMeeting(models.Model):
         self._nffcd_gov_check_secretary()
         for meeting in self:
             if meeting.state != "minutes":
-                raise UserError(_("المشكلة: المحضر مش قيد الاعتماد."))
+                raise UserError(_("المشكلة: المحضر مش قيد الاعتماد.\nالحل: أمين السر يضغط «إنهاء الاجتماع» الأول."))
             meeting.state = "held"
             meeting.activity_unlink(["mail.mail_activity_data_todo"])
         return True
@@ -274,11 +331,12 @@ class NffcdGovMeeting(models.Model):
         self._nffcd_gov_check_secretary()
         for meeting in self:
             if meeting.state not in ("draft", "invited", "held"):
-                raise UserError(_("المشكلة: لا يُلغى اجتماع بعد كتابة محضره."))
+                raise UserError(_("المشكلة: لا يُلغى اجتماع بعد كتابة محضره.\nالحل: لو المحضر محتاج تعديل اضغط «تعديل المحضر»."))
             if meeting.resolution_ids.filtered(lambda r: r.state != "proposed"):
                 raise UserError(_("المشكلة: الاجتماع فيه قرارات اتصوت عليها.\nالحل: لا يُلغى، كمّل المحضر."))
             if meeting.calendar_event_id:
                 meeting.calendar_event_id.sudo().action_archive()
+            meeting._nffcd_gov_carry_over()
             meeting.state = "cancelled"
         return True
 
@@ -286,7 +344,7 @@ class NffcdGovMeeting(models.Model):
         self._nffcd_gov_check_secretary()
         for meeting in self:
             if meeting.state != "cancelled":
-                raise UserError(_("المشكلة: الاجتماع مش ملغي."))
+                raise UserError(_("المشكلة: الاجتماع مش ملغي.\nالحل: «رجوع لمسودة» للاجتماع الملغي بس."))
             meeting.calendar_event_id.sudo().unlink()
             meeting.state = "draft"
         return True
@@ -376,6 +434,10 @@ class NffcdGovAgenda(models.Model):
 
     def unlink(self):
         self._check_meeting_open(self.meeting_id)
+        for meeting in self.meeting_id:
+            if meeting._nffcd_gov_pending_board_lines() & self:
+                raise UserError(_("المشكلة: البند ده موازنة أو سياسة مستنية قرار المجلس.\n"
+                                  "الحل: سيبه. لو ما اتقررش في الاجتماع بيتنقل للاجتماع الجاي لوحده."))
         return super().unlink()
 
     def action_add_resolution(self):

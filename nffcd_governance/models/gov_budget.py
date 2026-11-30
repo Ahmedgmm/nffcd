@@ -110,9 +110,9 @@ class EhBudgetBoard(models.Model):
         for budget in self:
             budget._eh_require_budget_manager()
             if budget.state != "draft":
-                raise UserError(_("المشكلة: الموازنة اتأكدت قبل كده."))
+                raise UserError(_("المشكلة: الموازنة اتأكدت قبل كده.\nالحل: مفيش حاجة مطلوبة، الموازنة شغالة."))
             if budget.nffcd_gov_board_status not in ("to_submit", "rejected", "changed"):
-                raise UserError(_("المشكلة: الموازنة مرفوعة للمجلس أو مش محتاجة اعتماده."))
+                raise UserError(_("المشكلة: الموازنة مرفوعة للمجلس أو مش محتاجة اعتماده.\nالحل: شوف «اعتماد المجلس» فوق: لو «على جدول أعمال المجلس» استنى القرار."))
             if not budget.line_ids:
                 raise UserError(_("المشكلة: الموازنة فاضية.\nالحل: ضيف البنود ثم «رفع للمجلس»."))
             board = self.env["nffcd.gov.board"]._nffcd_gov_budget_board(budget.company_id)

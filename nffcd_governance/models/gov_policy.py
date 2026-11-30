@@ -126,7 +126,7 @@ class NffcdGovPolicy(models.Model):
 
     def unlink(self):
         if self.filtered(lambda p: p.state != "draft" or p.citadel_authority_request_id or p.resolution_id):
-            raise UserError(_("المشكلة: السياسة اترفعت للاعتماد قبل كده ومينفعش تتحذف."))
+            raise UserError(_("المشكلة: السياسة اترفعت للاعتماد قبل كده ومينفعش تتحذف.\nالحل: المدير التنفيذي يلغيها بـ «إلغاء السياسة» وهي سارية."))
         return super().unlink()
 
     # ------------------------------------------------------------------ board
@@ -240,7 +240,7 @@ class NffcdGovPolicy(models.Model):
         AuthPolicy = self.env["citadel.authority.policy"]
         for policy in self:
             if not policy.can_submit:
-                raise UserError(_("المشكلة: الرفع لمكتب المدير التنفيذي أو المدير وهي «مسودة»."))
+                raise UserError(_("المشكلة: الرفع لمكتب المدير التنفيذي أو المدير وهي «مسودة».\nالحل: اطلب من مكتب المدير التنفيذي يضغط «رفع للاعتماد»."))
             if not policy.file and not (policy.summary or "").strip():
                 raise UserError(_("المشكلة: السياسة فاضية.\nالحل: ارفق «الملف» أو اكتب «ملخص / أهم البنود»."))
             if not self._nffcd_gov_policy_board(policy.company_id):
@@ -260,7 +260,7 @@ class NffcdGovPolicy(models.Model):
         """«موافقة وعرض على المجلس»: the ED approves the last Authority step."""
         for policy in self:
             if not policy.can_decide:
-                raise UserError(_("المشكلة: الموافقة للمدير التنفيذي (آخر خطوة في الاعتماد) فقط."))
+                raise UserError(_("المشكلة: الموافقة للمدير التنفيذي (آخر خطوة في الاعتماد) فقط.\nالحل: استنى قرار المدير التنفيذي."))
             policy.sudo().with_context(nffcd_gov_unlock=True).write({"reject_note": False})
             policy.sudo().citadel_authority_request_id.action_approve()
         return True
@@ -268,7 +268,7 @@ class NffcdGovPolicy(models.Model):
     def action_reject(self):
         for policy in self:
             if not policy.can_decide:
-                raise UserError(_("المشكلة: الرفض للمدير التنفيذي (آخر خطوة في الاعتماد) فقط."))
+                raise UserError(_("المشكلة: الرفض للمدير التنفيذي (آخر خطوة في الاعتماد) فقط.\nالحل: استنى قرار المدير التنفيذي."))
             if not (policy.reject_note or "").strip():
                 raise UserError(_("المشكلة: ناقص سبب الرفض.\nالحل: اكتبه في «سبب الرفض» ثم اضغط «رفض»."))
             policy.sudo().citadel_authority_request_id._citadel_reject(policy.reject_note)
@@ -278,7 +278,7 @@ class NffcdGovPolicy(models.Model):
         """«إصدار جديد»: a draft copy with the next version number, linked to this one."""
         self.ensure_one()
         if not self.can_new_version:
-            raise UserError(_("المشكلة: «إصدار جديد» لمكتب المدير التنفيذي على سياسة سارية مالهاش إصدار مفتوح."))
+            raise UserError(_("المشكلة: «إصدار جديد» لمكتب المدير التنفيذي على سياسة سارية مالهاش إصدار مفتوح.\nالحل: كمّل الإصدار المفتوح من «كل الإصدارات»."))
         last = self.sudo().with_context(active_test=False).search(
             [("company_id", "=", self.company_id.id), ("code", "=", self.code)], order="version desc", limit=1)
         new = self.copy({"name": self.name, "previous_id": self.id, "version": last.version + 1, "file": self.file,
@@ -290,7 +290,7 @@ class NffcdGovPolicy(models.Model):
     def action_cancel(self):
         for policy in self:
             if not policy.can_cancel:
-                raise UserError(_("المشكلة: إلغاء سياسة سارية للمدير التنفيذي فقط."))
+                raise UserError(_("المشكلة: إلغاء سياسة سارية للمدير التنفيذي فقط.\nالحل: اطلب من المدير التنفيذي."))
             if not (policy.cancel_note or "").strip():
                 raise UserError(_("المشكلة: ناقص سبب الإلغاء.\nالحل: اكتبه في «سبب الإلغاء» ثم اضغط «إلغاء السياسة»."))
             policy.with_context(nffcd_gov_unlock=True).write({"state": "cancelled"})

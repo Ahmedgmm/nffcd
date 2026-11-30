@@ -183,28 +183,28 @@ class NffcdGovResolution(models.Model):
                 raise UserError(_("المشكلة: محضر الاجتماع معتمد والقرار مقفول.\n"
                                   "الحل: لا يمكن تعديل القرار بعد اعتماد المحضر."))
             if {"text", "meeting_id", "agenda_id"} & set(vals) and self.filtered(lambda r: r.state != "proposed"):
-                raise UserError(_("المشكلة: نص القرار لا يتغير بعد فتح التصويت."))
+                raise UserError(_("المشكلة: نص القرار لا يتغير بعد فتح التصويت.\nالحل: لو النص غلط، صوتوا «رافض» وضيف قرار جديد من البند."))
         return super().write(vals)
 
     def unlink(self):
         if self.filtered(lambda r: r.state != "proposed" or r.meeting_id.state == "approved"):
-            raise UserError(_("المشكلة: لا يُحذف قرار بعد فتح التصويت."))
+            raise UserError(_("المشكلة: لا يُحذف قرار بعد فتح التصويت.\nالحل: كمّل التصويت واضغط «إغلاق التصويت»."))
         return super().unlink()
 
     # ------------------------------------------------------------------ steps
     def _nffcd_gov_check_manage(self):
         for resolution in self:
             if not resolution.can_manage:
-                raise UserError(_("المشكلة: الخطوة دي لأمين السر أو رئيس «%s» فقط.", resolution.board_id.name))
+                raise UserError(_("المشكلة: الخطوة دي لأمين السر أو رئيس «%s» فقط.\nالحل: اطلب منهم يكملوها.", resolution.board_id.name))
 
     def action_open_voting(self):
         self._nffcd_gov_check_manage()
         for resolution in self:
             meeting = resolution.meeting_id
             if resolution.state != "proposed":
-                raise UserError(_("المشكلة: التصويت اتفتح قبل كده."))
+                raise UserError(_("المشكلة: التصويت اتفتح قبل كده.\nالحل: افتح القرار تاني وكمّل التصويت."))
             if meeting.state != "held":
-                raise UserError(_("المشكلة: التصويت بيتفتح والاجتماع «منعقد» بس."))
+                raise UserError(_("المشكلة: التصويت بيتفتح والاجتماع «منعقد» بس.\nالحل: اضغط «بدء الاجتماع» الأول."))
             if not meeting.quorum_ok:
                 raise UserError(_("المشكلة: النصاب لم يكتمل (حاضر %(p)s من %(n)s مطلوب).\n"
                                   "الحل: عدّل الحضور، ومينفعش تصويت من غير نصاب.",
@@ -228,7 +228,7 @@ class NffcdGovResolution(models.Model):
     def _nffcd_gov_cast(self, vote):
         self.ensure_one()
         if self.state != "voting":
-            raise UserError(_("المشكلة: التصويت مش مفتوح."))
+            raise UserError(_("المشكلة: التصويت مش مفتوح.\nالحل: أمين السر يضغط «فتح التصويت» الأول."))
         mine = self.vote_ids.filtered(lambda v: v.user_id == self.env.user)
         if not mine:
             raise UserError(_("المشكلة: انت مش من الحاضرين في التصويت ده.\nالحل: أمين السر يسجل الصوت."))
@@ -248,7 +248,7 @@ class NffcdGovResolution(models.Model):
         self._nffcd_gov_check_manage()
         for resolution in self:
             if resolution.state != "voting":
-                raise UserError(_("المشكلة: التصويت مش مفتوح."))
+                raise UserError(_("المشكلة: التصويت مش مفتوح.\nالحل: أمين السر يضغط «فتح التصويت» الأول."))
             board = resolution.board_id
             pending = resolution.vote_ids.filtered(lambda v: not v.vote)
             if pending:  # silent members are recorded as «ممتنع»
@@ -282,7 +282,7 @@ class NffcdGovResolution(models.Model):
     def action_mark_done(self):
         for resolution in self:
             if not resolution.can_mark_done:
-                raise UserError(_("المشكلة: «تم التنفيذ» للمسؤول عن التنفيذ أو أمين السر، وبعد صدور القرار."))
+                raise UserError(_("المشكلة: «تم التنفيذ» للمسؤول عن التنفيذ أو أمين السر، وبعد صدور القرار.\nالحل: اطلب من المسؤول عن التنفيذ يضغطها."))
             resolution.sudo().write({"execution_state": "done", "done_date": fields.Date.context_today(resolution),
                                      "done_by_id": self.env.user.id})
             resolution.sudo().activity_unlink(["mail.mail_activity_data_todo"])
@@ -336,7 +336,7 @@ class NffcdGovVote(models.Model):
                 # Secretary recording in the room (the access row already limits it to his boards).
                 for vote in self:
                     if not vote.resolution_id.can_manage:
-                        raise UserError(_("المشكلة: كل عضو يصوت بنفسه من أزرار القرار."))
+                        raise UserError(_("المشكلة: كل عضو يصوت بنفسه من أزرار القرار.\nالحل: افتح القرار واضغط موافق أو رافض أو ممتنع."))
             vals = dict(vals, vote_date=fields.Datetime.now())
         res = super().write(vals)
         if "vote" in vals:
