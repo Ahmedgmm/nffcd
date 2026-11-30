@@ -98,6 +98,15 @@ class PurchaseOrder(models.Model):
         overrun at submission. The final confirm is still gated by
         _eh_check_block_policy in case the budget changed meanwhile.
         """
+        self._nffcd_check_budget_at_submission()
+        return super().button_confirm()
+
+    def action_citadel_request_approval(self):
+        # «طلب اعتماد» is a second way to submit: same budget stop as «تأكيد الطلب».
+        self._nffcd_check_budget_at_submission()
+        return super().action_citadel_request_approval()
+
+    def _nffcd_check_budget_at_submission(self):
         for order in self.filtered(lambda o: o.state in ('draft', 'sent')):
             if order._nffcd_overrun_approval_valid():
                 continue
@@ -108,7 +117,6 @@ class PurchaseOrder(models.Model):
                     "الحل: يضغط مستخدم له صلاحية «اعتماد تجاوز الموازنة» زر «اعتماد تجاوز الموازنة» في الأمر، "
                     "أو يُخفَّض المبلغ، ثم أعد الإرسال.",
                     po=order.display_name, detail=order._nffcd_violation_text(violations)))
-        return super().button_confirm()
 
     def _eh_check_block_policy(self):
         self.ensure_one()

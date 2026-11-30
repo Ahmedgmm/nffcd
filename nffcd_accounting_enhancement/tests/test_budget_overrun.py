@@ -134,3 +134,9 @@ class TestBudgetOverrunApproval(TransactionCase):
         with self.assertRaisesRegex(UserError, 'لن يُرسل للاعتماد'):
             po.button_confirm()
         self.assertEqual(po.state, 'draft')
+
+    def test_overrun_stops_request_approval_button_too(self):
+        po = self._po(1500.0)
+        with self.assertRaisesRegex(UserError, 'لن يُرسل للاعتماد'):
+            po.action_citadel_request_approval()
+        self.assertFalse(po.citadel_authority_request_id)

@@ -213,3 +213,12 @@ class TestSystemDocs(TransactionCase):
         for text in ['موظف الشئون القانونية', 'مدير الشئون القانونية', 'قرار فسخ / إنهاء تعاقد', 'مهلة الإنذار (يوم)']:
             self.assertIn(text, str(setup.body))
         self.assertEqual((how | setup).parent_id, section)
+
+    def test_demo_tour_and_whats_new(self):
+        tour = self.env.ref('nffcd_system_docs.doc_demo_tour')
+        self.assertEqual(tour.parent_id, self.env.ref('nffcd_system_docs.doc_root'))
+        for text in ('بانتظار اعتمادي', 'طلبات فريقي', 'اعتماد تجاوز الموازنة', 'تفعيل التصنيع للجهة',
+                     'احتساب الأقساط', 'طلب فسخ', 'اعتماد التقرير'):
+            self.assertIn(text, str(tour.body))
+        new = self.env.ref('nffcd_system_docs.doc_whats_new_20261130')
+        self.assertIn('عرض سريع للنظام', str(new.body))
