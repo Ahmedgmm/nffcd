@@ -214,6 +214,21 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, str(setup.body))
         self.assertEqual((how | setup).parent_id, section)
 
+    def test_governance_articles(self):
+        section = self.env.ref('nffcd_system_docs.doc_gov')
+        self.assertEqual(section.parent_id, self.root)
+        for text in ['مجلس الأمناء', 'أمين السر', 'أكثر من نصف الأعضاء', 'اعتماد المحضر', 'اجتماع رقم 1']:
+            self.assertIn(text, str(section.body))
+        how = self.env.ref('nffcd_system_docs.doc_gov_meeting')
+        for text in ['الحوكمة ← الاجتماعات', 'إرسال الدعوة', 'بدء الاجتماع', 'بالإنابة', 'إنهاء الاجتماع',
+                     'محاضر تنتظر اعتمادي', 'تعديل المحضر', 'الخطوة الجاية']:
+            self.assertIn(text, str(how.body))
+        setup = self.env.ref('nffcd_system_docs.doc_gov_setup')
+        for text in ['الحوكمة ← الإعدادات ← المجالس واللجان', 'عضو مجلس', 'أمين سر المجلس', 'مدير الحوكمة',
+                     'قاعدة التصويت', 'صوت الرئيس مرجح عند التعادل']:
+            self.assertIn(text, str(setup.body))
+        self.assertEqual((how | setup).parent_id, section)
+
     def test_demo_tour_and_whats_new(self):
         tour = self.env.ref('nffcd_system_docs.doc_demo_tour')
         self.assertEqual(tour.parent_id, self.env.ref('nffcd_system_docs.doc_root'))

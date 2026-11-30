@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Arabic PDFs use the Authority committee print style (letterhead, rtl() digit isolation,
+         one line per table row) because the local wkhtmltopdf (unpatched Qt) cannot wrap Arabic. -->
+    <record id="action_report_gov_agenda" model="ir.actions.report">
+        <field name="name">جدول الأعمال</field>
+        <field name="model">nffcd.gov.meeting</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_governance.report_gov_agenda</field>
+        <field name="print_report_name">'جدول الأعمال - %s' % object.name</field>
+        <field name="paperformat_id" ref="citadel_authority.paperformat_citadel_committee"/>
+        <field name="binding_model_id" ref="model_nffcd_gov_meeting"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_gov_minutes" model="ir.actions.report">
+        <field name="name">محضر الاجتماع</field>
+        <field name="model">nffcd.gov.meeting</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_governance.report_gov_minutes</field>
+        <field name="print_report_name">'محضر - %s' % object.name</field>
+        <field name="paperformat_id" ref="citadel_authority.paperformat_citadel_committee"/>
+        <field name="binding_model_id" ref="model_nffcd_gov_meeting"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_gov_head">
+        <t t-call="citadel_authority.committee_report_style"/>
+        <t t-call="citadel_authority.committee_letterhead"/>
+        <h2 t-out="rtl(title)"/>
+        <div class="o_sub" t-out="rtl(o.name)"/>
+        <table class="o_info">
+            <tr>
+                <td class="lbl">الموعد</td><td><strong t-out="rtl(o._nffcd_gov_report_date())"/></td>
+                <td class="lbl">المكان</td><td><strong t-out="rtl(o.location or '..............................')"/></td>
+            </tr>
+            <tr>
+                <td class="lbl">الرئيس</td><td><strong t-out="rtl(o.chairman_id.name)"/></td>
+                <td class="lbl">أمين السر</td><td><strong t-out="rtl(o.secretary_id.name)"/></td>
+            </tr>
+        </table>
+    </template>
+
+    <template id="report_gov_agenda">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <t t-call="web.basic_layout">
+                    <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+                    <t t-set="title" t-value="'جدول الأعمال'"/>
+                    <div class="page o_citadel_minutes">
+                        <t t-call="nffcd_governance.report_gov_head"/>
+                        <table class="o_grid">
+                            <thead><tr><th style="width: 6%;">م</th><th style="width: 50%;">البند</th>
+                                <th style="width: 26%;">العارض</th><th style="width: 18%;">الوقت (دقيقة)</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.agenda_ids" t-as="a">
+                                    <td class="c" t-out="a_index + 1"/>
+                                    <td t-out="rtl(a.name)"/>
+                                    <td t-out="rtl(a.presenter_id.name or '')"/>
+                                    <td class="c" t-out="a.duration"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="o_text">
+                            <tr><td><strong>المدعوون</strong></td></tr>
+                            <tr t-foreach="o.attendance_ids" t-as="att"><td t-out="rtl(att.user_id.name)"/></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_gov_minutes">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <t t-call="web.basic_layout">
+                    <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+                    <t t-set="title" t-value="'محضر اجتماع'"/>
+                    <div class="page o_citadel_minutes">
+                        <t t-call="nffcd_governance.report_gov_head"/>
+                        <div t-if="o.state != 'approved'" class="o_sub"><strong>مسودة - لم يعتمد بعد</strong></div>
+                        <table class="o_text">
+                            <tr><td><strong>الحضور</strong> <t t-out="rtl('%s حاضر من %s عضو - المطلوب للنصاب %s' % (o.present_count, len(o.attendance_ids), o.quorum_needed))"/></td></tr>
+                        </table>
+                        <table class="o_grid">
+                            <thead><tr><th style="width: 6%;">م</th><th style="width: 40%;">العضو</th>
+                                <th style="width: 18%;">الحضور</th><th style="width: 36%;">ينوب عنه / ملاحظة</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.attendance_ids" t-as="att">
+                                    <td class="c" t-out="att_index + 1"/>
+                                    <td t-out="rtl(att.user_id.name)"/>
+                                    <td class="c" t-out="dict(att._fields['status']._description_selection(env)).get(att.status)"/>
+                                    <td t-out="rtl(att.proxy_id.name or att.note or '')"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="o_grid">
+                            <thead><tr><th style="width: 6%;">م</th><th style="width: 34%;">البند</th>
+                                <th style="width: 14%;">الحالة</th><th style="width: 46%;">ملخص المناقشة</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.agenda_ids" t-as="a">
+                                    <td class="c" t-out="a_index + 1"/>
+                                    <td t-out="rtl(a.name)"/>
+                                    <td class="c" t-out="dict(a._fields['status']._description_selection(env)).get(a.status)"/>
+                                    <td><t t-foreach="o._nffcd_gov_lines(a.discussion, 45)" t-as="dl"><div t-out="rtl(dl)"/></t></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="o_text">
+                            <tr><td><strong>المحضر</strong></td></tr>
+                            <tr t-foreach="o._nffcd_gov_minutes_lines()" t-as="line"><td t-out="rtl(line)"/></tr>
+                        </table>
+                        <table class="o_text" t-if="o.approved_by_id">
+                            <tr><td t-out="rtl('اعتمد المحضر %s بتاريخ %s' % (o.approved_by_id.name, o.approved_date))"/></tr>
+                        </table>
+                        <table class="o_approve">
+                            <tr><td>أمين السر</td><td>رئيس المجلس</td></tr>
+                            <tr><td t-out="rtl(o.secretary_id.name)"/><td t-out="rtl(o.chairman_id.name)"/></tr>
+                            <tr><td>..............................</td><td>..............................</td></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

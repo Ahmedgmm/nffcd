@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_gov_root" name="الحوكمة" sequence="44"
+              web_icon="nffcd_governance,static/description/icon.png"
+              groups="nffcd_governance.group_gov_member"/>
+    <menuitem id="menu_gov_meetings" name="الاجتماعات" parent="menu_gov_root"
+              action="action_gov_meeting" sequence="10"/>
+    <menuitem id="menu_gov_settings" name="الإعدادات" parent="menu_gov_root" sequence="90"
+              groups="nffcd_governance.group_gov_manager"/>
+    <menuitem id="menu_gov_boards" name="المجالس واللجان" parent="menu_gov_settings"
+              action="action_gov_board" sequence="10"/>
+</odoo>

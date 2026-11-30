@@ -1,0 +1,16 @@
+id,name,model_id,group_id/id,operation,domain
+gov_board_member,Board: member reads own boards,nffcd.gov.board,nffcd_governance.group_gov_member,r,"['|', ('member_ids', 'in', [user.id]), ('secretary_id', '=', user.id)]"
+gov_board_manager,Board: manager,nffcd.gov.board,nffcd_governance.group_gov_manager,crud,
+gov_board_company,Board: allowed companies,nffcd.gov.board,,crud,"[('company_id', 'in', company_ids)]"
+gov_meeting_member,Meeting: member reads own boards after invitation,nffcd.gov.meeting,nffcd_governance.group_gov_member,r,"[('board_id.member_ids', 'in', [user.id]), ('state', '!=', 'draft')]"
+gov_meeting_secretary,Meeting: secretary of the board,nffcd.gov.meeting,nffcd_governance.group_gov_secretary,crud,"[('board_id.secretary_id', '=', user.id)]"
+gov_meeting_manager,Meeting: manager,nffcd.gov.meeting,nffcd_governance.group_gov_manager,crud,
+gov_meeting_company,Meeting: allowed companies,nffcd.gov.meeting,,crud,"[('company_id', 'in', company_ids)]"
+gov_agenda_member,Agenda: member,nffcd.gov.agenda,nffcd_governance.group_gov_member,r,"[('meeting_id.board_id.member_ids', 'in', [user.id]), ('meeting_id.state', '!=', 'draft')]"
+gov_agenda_secretary,Agenda: secretary of the board,nffcd.gov.agenda,nffcd_governance.group_gov_secretary,crud,"[('meeting_id.board_id.secretary_id', '=', user.id)]"
+gov_agenda_manager,Agenda: manager,nffcd.gov.agenda,nffcd_governance.group_gov_manager,crud,
+gov_agenda_company,Agenda: allowed companies,nffcd.gov.agenda,,crud,"[('company_id', 'in', company_ids)]"
+gov_attendance_member,Attendance: member,nffcd.gov.attendance,nffcd_governance.group_gov_member,r,"[('meeting_id.board_id.member_ids', 'in', [user.id])]"
+gov_attendance_secretary,Attendance: secretary of the board,nffcd.gov.attendance,nffcd_governance.group_gov_secretary,crud,"[('meeting_id.board_id.secretary_id', '=', user.id)]"
+gov_attendance_manager,Attendance: manager,nffcd.gov.attendance,nffcd_governance.group_gov_manager,crud,
+gov_attendance_company,Attendance: allowed companies,nffcd.gov.attendance,,crud,"[('company_id', 'in', company_ids)]"

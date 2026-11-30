@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gov_meeting_form" model="ir.ui.view">
+        <field name="name">nffcd.gov.meeting.form</field>
+        <field name="model">nffcd.gov.meeting</field>
+        <field name="arch" type="xml">
+            <form string="اجتماع">
+                <header>
+                    <field name="is_chairman" invisible="1"/>
+                    <button name="action_invite" type="object" string="إرسال الدعوة" class="oe_highlight"
+                            invisible="state != 'draft'" groups="nffcd_governance.group_gov_secretary"/>
+                    <button name="action_start" type="object" string="بدء الاجتماع" class="oe_highlight"
+                            invisible="state != 'invited'" groups="nffcd_governance.group_gov_secretary"/>
+                    <button name="action_end" type="object" string="إنهاء الاجتماع" class="oe_highlight"
+                            invisible="state != 'held'" groups="nffcd_governance.group_gov_secretary"/>
+                    <button name="action_approve_minutes" type="object" string="اعتماد المحضر" class="btn-success"
+                            invisible="state != 'minutes' or not is_chairman"
+                            confirm="بعد الاعتماد الاجتماع والمحضر بيتقفلوا ومش هينفع تعديلهم. متأكد؟"/>
+                    <button name="action_approve_minutes" type="object" string="اعتماد المحضر" class="btn-success"
+                            invisible="state != 'minutes' or is_chairman" groups="nffcd_governance.group_gov_manager"
+                            confirm="أنت بتعتمد بدل الرئيس. الاجتماع هيتقفل. متأكد؟"/>
+                    <button name="action_back_to_held" type="object" string="تعديل المحضر"
+                            invisible="state != 'minutes'" groups="nffcd_governance.group_gov_secretary"/>
+                    <button name="action_print_agenda" type="object" string="طباعة جدول الأعمال"
+                            invisible="state in ('draft', 'cancelled')"/>
+                    <button name="action_print_minutes" type="object" string="طباعة المحضر"
+                            invisible="state not in ('minutes', 'approved')"/>
+                    <button name="action_cancel" type="object" string="إلغاء"
+                            invisible="state not in ('draft', 'invited', 'held')" groups="nffcd_governance.group_gov_secretary"
+                            confirm="إلغاء الاجتماع؟ الموعد هيتشال من التقويم."/>
+                    <button name="action_reset_draft" type="object" string="رجوع لمسودة"
+                            invisible="state != 'cancelled'" groups="nffcd_governance.group_gov_secretary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,invited,held,minutes,approved"/>
+                </header>
+                <div class="alert alert-info mb-0 text-center" role="status" invisible="not next_step">
+                    <strong>الخطوة الجاية: </strong><field name="next_step" class="d-inline"/>
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="board_id" readonly="state != 'draft'" options="{'no_create': true}"/>
+                            <field name="date_start" readonly="state not in ('draft', 'invited')"/>
+                            <field name="location" readonly="state not in ('draft', 'invited')"
+                                   placeholder="قاعة الاجتماعات / رابط أونلاين"/>
+                        </group>
+                        <group>
+                            <field name="chairman_id" widget="many2one_avatar_user"/>
+                            <field name="secretary_id" widget="many2one_avatar_user"/>
+                            <label for="present_count" string="الحضور" invisible="state not in ('held', 'minutes', 'approved')"/>
+                            <div invisible="state not in ('held', 'minutes', 'approved')">
+                                <field name="present_count" class="oe_inline"/> حاضر، المطلوب <field name="quorum_needed" class="oe_inline"/>
+                                <span class="badge text-bg-success ms-2" invisible="not quorum_ok">النصاب مكتمل</span>
+                                <span class="badge text-bg-danger ms-2" invisible="quorum_ok">النصاب لم يكتمل</span>
+                            </div>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="approved_date" invisible="not approved_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="جدول الأعمال" name="agenda">
+                            <field name="agenda_ids" readonly="state in ('approved', 'cancelled')"
+                                   context="{'default_meeting_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="presenter_id" widget="many2one_avatar_user" optional="show"/>
+                                    <field name="duration" optional="show"/>
+                                    <field name="attachment_ids" widget="many2many_binary" string="الملفات"/>
+                                    <field name="status" column_invisible="parent.state in ('draft', 'invited')"/>
+                                    <field name="discussion" column_invisible="parent.state in ('draft', 'invited')"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="الحضور" name="attendance" invisible="state in ('draft', 'invited', 'cancelled')">
+                            <field name="attendance_ids" readonly="state != 'held'">
+                                <list editable="bottom" create="0" delete="0"
+                                      decoration-success="status in ('present', 'proxy')" decoration-muted="status == 'absent'">
+                                    <field name="user_id" widget="many2one_avatar_user" readonly="1"/>
+                                    <field name="status"/>
+                                    <field name="proxy_id" invisible="status != 'proxy'" required="status == 'proxy'"/>
+                                    <field name="note" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="المدعوون" name="invited" invisible="state not in ('draft', 'invited')">
+                            <field name="attendance_ids" readonly="1">
+                                <list>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="المحضر" name="minutes" invisible="state in ('draft', 'invited', 'cancelled')">
+                            <field name="minutes" readonly="state not in ('held', 'minutes')"
+                                   placeholder="اكتب ما دار في الاجتماع والقرارات..."/>
+                            <group>
+                                <field name="minutes_file" filename="minutes_filename" readonly="state not in ('held', 'minutes')"/>
+                                <field name="minutes_filename" invisible="1"/>
+                            </group>
+                        </page>
+                        <page string="خيارات" name="options" invisible="state not in ('draft', 'invited')"
+                              groups="nffcd_governance.group_gov_secretary">
+                            <group>
+                                <field name="duration" widget="float_time"/>
+                                <field name="calendar_event_id" invisible="not calendar_event_id"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gov_meeting_list" model="ir.ui.view">
+        <field name="name">nffcd.gov.meeting.list</field>
+        <field name="model">nffcd.gov.meeting</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('approved', 'cancelled')">
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="board_id" optional="hide"/>
+                <field name="location" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state in ('draft', 'invited')"
+                       decoration-warning="state in ('held', 'minutes')" decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gov_meeting_kanban" model="ir.ui.view">
+        <field name="name">nffcd.gov.meeting.kanban</field>
+        <field name="model">nffcd.gov.meeting</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" group_create="0" group_delete="0" group_edit="0" records_draggable="0">
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="date_start"/>
+                        <field name="location" class="text-muted"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_gov_meeting_search" model="ir.ui.view">
+        <field name="name">nffcd.gov.meeting.search</field>
+        <field name="model">nffcd.gov.meeting</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="board_id"/>
+                <filter name="open" string="الجارية" domain="[('state', 'in', ('draft', 'invited', 'held', 'minutes'))]"/>
+                <filter name="approved" string="معتمدة" domain="[('state', '=', 'approved')]"/>
+                <filter name="to_approve" string="محاضر تنتظر اعتمادي"
+                        domain="[('state', '=', 'minutes'), ('board_id.chairman_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_board" string="المجلس / اللجنة" context="{'group_by': 'board_id'}"/>
+                    <filter name="group_state" string="الحالة" context="{'group_by': 'state'}"/>
+                    <filter name="group_year" string="السنة" context="{'group_by': 'year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gov_meeting" model="ir.actions.act_window">
+        <field name="name">الاجتماعات</field>
+        <field name="res_model">nffcd.gov.meeting</field>
+        <field name="view_mode">kanban,list,form,calendar</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد اجتماعات</p>
+            <p>أمين السر: «جديد» ← اختار المجلس والموعد ← أضف بنود جدول الأعمال ← «إرسال الدعوة».</p>
+        </field>
+    </record>
+
+    <record id="view_gov_meeting_calendar" model="ir.ui.view">
+        <field name="name">nffcd.gov.meeting.calendar</field>
+        <field name="model">nffcd.gov.meeting</field>
+        <field name="arch" type="xml">
+            <calendar date_start="date_start" color="board_id" mode="month" quick_create="0">
+                <field name="name"/>
+                <field name="location"/>
+            </calendar>
+        </field>
+    </record>
+</odoo>
