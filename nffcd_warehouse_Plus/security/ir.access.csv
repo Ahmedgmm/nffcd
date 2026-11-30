@@ -6,3 +6,7 @@ nffcd_wh_picking_rule,Warehouse access: transfers,stock.picking,,crud,"[(1, '=',
 nffcd_wh_move_rule,Warehouse access: moves,stock.move,,crud,"[(1, '=', 1)] if not user.nffcd_warehouse_restricted else ['|', '|', ('location_id.warehouse_id', 'in', user.nffcd_effective_warehouse_ids.ids), ('location_dest_id.warehouse_id', 'in', user.nffcd_effective_warehouse_ids.ids), '&', ('location_id.warehouse_id', '=', False), ('location_dest_id.warehouse_id', '=', False)]"
 nffcd_wh_move_line_rule,Warehouse access: move lines,stock.move.line,,crud,"[(1, '=', 1)] if not user.nffcd_warehouse_restricted else ['|', '|', ('location_id.warehouse_id', 'in', user.nffcd_effective_warehouse_ids.ids), ('location_dest_id.warehouse_id', 'in', user.nffcd_effective_warehouse_ids.ids), '&', ('location_id.warehouse_id', '=', False), ('location_dest_id.warehouse_id', '=', False)]"
 access_nffcd_wh_restrict_wizard,nffcd.warehouse.restrict.wizard.manager,nffcd.warehouse.restrict.wizard,stock.group_stock_manager,crud,
+nffcd_stock_count_user,Stock count: user,nffcd.stock.count,stock.group_stock_user,cru,
+nffcd_stock_count_line_user,Stock count line: user,nffcd.stock.count.line,stock.group_stock_user,crud,
+nffcd_stock_count_company,Stock count: allowed companies,nffcd.stock.count,,crud,"[('company_id', 'in', company_ids)]"
+nffcd_stock_count_line_company,Stock count line: allowed companies,nffcd.stock.count.line,,crud,"[('company_id', 'in', company_ids)]"

@@ -9,3 +9,6 @@ legal_funding_contract_exec,Funding contract: executive read,nffcd.funding.contr
 legal_purchase_read,Purchase order: legal read,purchase.order,nffcd_legal.group_legal_user,r,
 legal_violation_company,Legal violation: allowed companies,nffcd.legal.violation,,crud,"[('company_id', 'in', company_ids)]"
 legal_warning_company,Legal warning: allowed companies,nffcd.legal.warning,,crud,"[('company_id', 'in', company_ids)]"
+legal_contract_user,Legal contract: user,nffcd.legal.contract,nffcd_legal.group_legal_user,crud,
+legal_contract_exec,Legal contract: executive,nffcd.legal.contract,nffcd_legal.group_legal_executive,r,
+legal_contract_company,Legal contract: allowed companies,nffcd.legal.contract,,crud,"[('company_id', 'in', company_ids)]"

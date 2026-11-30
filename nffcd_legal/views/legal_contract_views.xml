@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_legal_contract_form" model="ir.ui.view">
+        <field name="name">nffcd.legal.contract.form</field>
+        <field name="model">nffcd.legal.contract</field>
+        <field name="arch" type="xml">
+            <form string="عقد">
+                <header>
+                    <button name="action_renew" type="object" string="تجديد" class="oe_highlight"
+                            invisible="state not in ('expiring', 'expired')"/>
+                    <button name="action_renew" type="object" string="تجديد" class="btn-secondary"
+                            invisible="state != 'running'"/>
+                    <button name="action_end" type="object" string="إنهاء العقد" class="btn-secondary"
+                            invisible="state not in ('running', 'expiring', 'expired')"
+                            confirm="هل تريد إنهاء العقد؟ لن يصلك تنبيه عنه بعد كده."/>
+                    <field name="state" widget="statusbar" statusbar_visible="running,expiring,expired"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="منتهي" bg_color="text-bg-danger" invisible="state != 'expired'"/>
+                    <widget name="web_ribbon" title="قارب على الانتهاء" bg_color="text-bg-warning" invisible="state != 'expiring'"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="subject"/>
+                            <field name="partner_id"/>
+                            <field name="contract_type"/>
+                            <field name="amount"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="alert_days"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+                    <group string="مرتبط بـ (اختياري)">
+                        <group>
+                            <field name="purchase_order_id" options="{'no_create': True}"/>
+                            <field name="funding_contract_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="version" invisible="version == 1"/>
+                            <field name="previous_id" invisible="not previous_id"/>
+                            <field name="next_id" invisible="not next_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="ملاحظات... (ارفع نسخة العقد الموقعة من زر المرفقات)"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_legal_contract_list" model="ir.ui.view">
+        <field name="name">nffcd.legal.contract.list</field>
+        <field name="model">nffcd.legal.contract</field>
+        <field name="arch" type="xml">
+            <list string="سجل العقود" decoration-danger="state == 'expired'" decoration-warning="state == 'expiring'"
+                  decoration-muted="state in ('renewed', 'ended')">
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="partner_id"/>
+                <field name="contract_type"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="user_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'running'"
+                       decoration-warning="state == 'expiring'" decoration-danger="state == 'expired'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_legal_contract_search" model="ir.ui.view">
+        <field name="name">nffcd.legal.contract.search</field>
+        <field name="model">nffcd.legal.contract</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="subject"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter name="current" string="سارية" domain="[('state', 'in', ('running', 'expiring'))]"/>
+                <filter name="expiring" string="قاربت على الانتهاء" domain="[('state', '=', 'expiring')]"/>
+                <filter name="expired" string="منتهية" domain="[('state', '=', 'expired')]"/>
+                <filter name="group_type" string="النوع" context="{'group_by': 'contract_type'}"/>
+                <filter name="group_partner" string="الطرف الآخر" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_state" string="الحالة" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_legal_contract" model="ir.actions.act_window">
+        <field name="name">سجل العقود</field>
+        <field name="res_model">nffcd.legal.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_current': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">سجّل أول عقد</p>
+            <p>اكتب الموضوع والطرف الآخر والنوع والقيمة والتواريخ، وارفع نسخة العقد. النظام هينبّه المسؤول قبل الانتهاء.</p>
+        </field>
+    </record>
+</odoo>

@@ -371,6 +371,7 @@ class NffcdFundingContract(models.Model):
             company_env._create_due_invoices(today)
             company_env.line_ids._create_penalties(today)
         contracts._check_closed()
+        self._nffcd_refresh_aging(today)
         return True
 
     def _check_closed(self):

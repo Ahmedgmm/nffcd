@@ -1,7 +1,7 @@
 {
     "name": "Purchasing Alternatives",
     "summary": "Simple vendor quote comparison without fake RFQs",
-    "version": "20.0.1.15.0",
+    "version": "20.0.1.16.0",
     "category": "Purchase",
     "author": "NFFCD",
     "license": "LGPL-3",
@@ -18,6 +18,7 @@
         "views/purchase_order_views.xml",
         "report/alternative_committee_report.xml",
         "report/alternative_offers_sheet_report.xml",
+        "views/vendor_approval_views.xml",
     ],
     "assets": {
         "web.assets_backend": [

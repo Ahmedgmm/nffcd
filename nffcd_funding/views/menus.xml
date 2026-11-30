@@ -11,6 +11,8 @@
               action="action_funding_penalty" sequence="30"/>
     <menuitem id="menu_funding_reschedules" name="إعادات الجدولة" parent="menu_funding_root"
               action="action_funding_reschedule" sequence="40"/>
+    <menuitem id="menu_funding_aging" name="أعمار المتأخرات" parent="menu_funding_root"
+              action="action_funding_aging_server" sequence="35"/>
     <menuitem id="menu_funding_settings" name="الإعدادات" parent="menu_funding_root"
               action="action_funding_settings" sequence="90" groups="base.group_system"/>
 </odoo>

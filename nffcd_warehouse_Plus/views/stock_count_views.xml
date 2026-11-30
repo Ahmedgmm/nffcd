@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_nffcd_stock_count" model="ir.sequence">
+        <field name="name">الجرد بالاعتماد</field>
+        <field name="code">nffcd.stock.count</field>
+        <field name="prefix">CNT/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="view_nffcd_stock_count_form" model="ir.ui.view">
+        <field name="name">nffcd.stock.count.form</field>
+        <field name="model">nffcd.stock.count</field>
+        <field name="arch" type="xml">
+            <form string="جرد">
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <button name="action_load_stock" type="object" string="تحميل رصيد المخزن" class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_submit" type="object" string="إرسال للاعتماد" class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد" class="oe_highlight"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_back_to_draft" type="object" string="تعديل"
+                            invisible="state != 'pending' or citadel_authority_state == 'pending'"/>
+                    <button name="action_cancel" type="object" string="إلغاء" invisible="state not in ('draft', 'pending')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="location_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="user_id" readonly="state != 'draft'"/>
+                            <field name="diff_count"/>
+                            <field name="diff_value" decoration-danger="diff_value &lt; 0"/>
+                            <field name="citadel_authority_next_approval" invisible="state != 'pending'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                    </group>
+                    <div class="text-muted mb-2" invisible="state != 'draft'">
+                        اضغط «تحميل رصيد المخزن»، وعدّل «الكمية الفعلية» للأصناف المختلفة فقط، ثم «إرسال للاعتماد».
+                    </div>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom" decoration-danger="diff_qty &lt; 0" decoration-info="diff_qty &gt; 0">
+                            <field name="product_id"/>
+                            <field name="location_id" optional="hide"/>
+                            <field name="lot_id" optional="hide"/>
+                            <field name="system_qty"/>
+                            <field name="counted_qty"/>
+                            <field name="product_uom_id" optional="show"/>
+                            <field name="diff_qty"/>
+                            <field name="diff_value" sum="الإجمالي" groups="nffcd_warehouse_Plus.group_show_cost"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="ملاحظات (سبب الفروق)..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_nffcd_stock_count_list" model="ir.ui.view">
+        <field name="name">nffcd.stock.count.list</field>
+        <field name="model">nffcd.stock.count</field>
+        <field name="arch" type="xml">
+            <list string="الجرد بالاعتماد" decoration-muted="state == 'cancel'" decoration-info="state == 'pending'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="location_id"/>
+                <field name="user_id"/>
+                <field name="diff_count"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'pending'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_nffcd_stock_count" model="ir.actions.act_window">
+        <field name="name">الجرد بالاعتماد</field>
+        <field name="res_model">nffcd.stock.count</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">ابدأ جرد جديد</p>
+            <p>اختار المخزن، حمّل الرصيد، اكتب الكميات الفعلية، وابعته لاعتماد مدير المخازن. الفروق تتطبق بعد الاعتماد.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_nffcd_stock_count" name="الجرد بالاعتماد" parent="stock.menu_stock_adjustments"
+              action="action_nffcd_stock_count" sequence="5"/>
+</odoo>

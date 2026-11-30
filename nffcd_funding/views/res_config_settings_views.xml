@@ -34,6 +34,8 @@
                                     <field name="nffcd_funding_penalty_amount"/></div>
                                 <div class="row"><label for="nffcd_funding_grace_days" class="col-lg-5"/>
                                     <field name="nffcd_funding_grace_days"/></div>
+                                <div class="row"><label for="nffcd_funding_default_days" class="col-lg-5"/>
+                                    <field name="nffcd_funding_default_days"/></div>
                             </div>
                         </setting>
                     </block>

@@ -9,3 +9,5 @@ access_purchase_alternative_committee_wizard,Alternatives committee wizard,purch
 access_purchase_alternative_comparison_authority,Comparisons for committee members,purchase.alternative.comparison,citadel_authority.group_citadel_authority_user,r,
 access_purchase_alternative_vendor_authority,Comparison vendors for committee members,purchase.alternative.vendor,citadel_authority.group_citadel_authority_user,r,
 access_purchase_alternative_line_authority,Comparison offers for committee members,purchase.alternative.line,citadel_authority.group_citadel_authority_user,r,
+access_nffcd_vendor_document_user,Vendor documents,nffcd.vendor.document,purchase.group_purchase_user,crud,
+access_nffcd_vendor_document_read,Vendor documents read,nffcd.vendor.document,base.group_user,r,

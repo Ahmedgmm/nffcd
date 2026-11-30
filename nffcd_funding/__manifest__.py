@@ -1,6 +1,6 @@
 {
     "name": "NFFCD Association Funding",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "category": "Accounting/Accounting",
     "summary": "تمويل الجمعيات: عقد بعائد ثابت، أقساط متساوية على الرصيد المتناقص، صرف دفعات، فواتير أقساط تلقائية، غرامة تأخير، إعادة جدولة",
     "author": "NFFCD",
@@ -13,6 +13,7 @@
         "views/funding_contract_views.xml",
         "views/funding_reschedule_views.xml",
         "views/res_config_settings_views.xml",
+        "views/funding_aging_views.xml",
         "views/menus.xml",
     ],
     "application": True,

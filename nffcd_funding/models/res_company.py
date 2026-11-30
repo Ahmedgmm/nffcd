@@ -29,6 +29,9 @@ class ResCompany(models.Model):
     nffcd_funding_penalty_rate = fields.Float(string="نسبة الغرامة %", default=12.0)
     nffcd_funding_penalty_amount = fields.Monetary(string="مبلغ الغرامة الثابت", currency_field="currency_id")
     nffcd_funding_grace_days = fields.Integer(string="أيام السماح", default=15)
+    nffcd_funding_default_days = fields.Integer(
+        string="يُعتبر العقد متعثراً بعد (يوم تأخير)", default=60,
+        help="لو أقدم قسط متأخر عدّى العدد ده من الأيام، العقد يتعلّم «متعثر».")
 
     @api.model
     def _nffcd_funding_shared_account(self, code):
@@ -107,6 +110,7 @@ class ResConfigSettings(models.TransientModel):
     nffcd_funding_penalty_amount = fields.Monetary(
         related="company_id.nffcd_funding_penalty_amount", readonly=False, currency_field="currency_id")
     nffcd_funding_grace_days = fields.Integer(related="company_id.nffcd_funding_grace_days", readonly=False)
+    nffcd_funding_default_days = fields.Integer(related="company_id.nffcd_funding_default_days", readonly=False)
 
 
 class ResPartner(models.Model):

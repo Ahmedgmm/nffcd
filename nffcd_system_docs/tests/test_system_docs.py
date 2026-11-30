@@ -315,3 +315,30 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, str(tour.body))
         new = self.env.ref('nffcd_system_docs.doc_whats_new_20261130')
         self.assertIn('عرض سريع للنظام', str(new.body))
+
+    def test_quick_wins_articles(self):
+        ref = lambda xid: self.env.ref('nffcd_system_docs.' + xid)
+        section = ref('doc_qw_admin_hr')
+        self.assertEqual(section.parent_id, self.root)
+        expected = {
+            'doc_qw_fleet': ('doc_qw_admin_hr', ['الأسطول ← الأسطول ← الأسطول', 'الأسطول ← الأسطول ← الخدمات']),
+            'doc_qw_maintenance': ('doc_qw_admin_hr', ['الصيانة ← الصيانة ← طلبات الصيانة', 'فريق الصيانة', 'متكرر']),
+            'doc_qw_leave': ('doc_qw_admin_hr', ['الإجازات ← إجازاتي ← طلبات الإجازة', 'المدير المباشر',
+                                                 'الإجازات ← الإدارة ← المخصصات', 'موافقة']),
+            'doc_qw_attendance': ('doc_qw_admin_hr', ['الحضور ← حضوري', 'الحضور ← وضع الكشك']),
+            'doc_qw_period_close': ('doc_accounting', ['الفوترة ← المحاسبة ← جاري الإغلاق ← إقفال الفترة',
+                                                       'إقفال الفترة', 'إعادة فتح', 'السنة المالية 2025 و2026']),
+            'doc_qw_bank_import': ('doc_accounting', ['كشف بنك - القالب الموحد', 'استيراد كشف الحساب',
+                                                      'الفوترة ← المحاسبة ← التسوية ← التسوية البنكية']),
+            'doc_qw_scrap_store': ('doc_warehouse', ['مخزن الكهنة', 'تحويل للكهنة', 'مخلفات التصنيع']),
+            'doc_qw_stock_count': ('doc_warehouse', ['المخزون ← العمليات ← التعديلات ← الجرد بالاعتماد',
+                                                     'تحميل رصيد المخزن', 'إرسال للاعتماد', 'مدير المخازن', 'تواتر المخزون']),
+            'doc_qw_vendor_approval': ('doc_purchase', ['اعتماد المورد', 'سجل تجاري', 'بطاقة ضريبية', 'إيقاف المورد']),
+            'doc_qw_funding_aging': ('doc_funding', ['تمويل الجمعيات ← أعمار المتأخرات', 'متعثر', '60 يوم']),
+            'doc_qw_legal_contracts': ('doc_legal', ['الشئون القانونية ← سجل العقود', 'قارب على الانتهاء', 'تجديد', 'إنهاء العقد']),
+        }
+        for xid, (parent, texts) in expected.items():
+            art = ref(xid)
+            self.assertEqual(art.parent_id, ref(parent), xid)
+            for text in texts:
+                self.assertIn(text, str(art.body), '%s: %s' % (xid, text))

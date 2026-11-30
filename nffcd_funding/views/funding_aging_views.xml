@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== أعمار المتأخرات ===================== -->
+    <record id="view_funding_aging_pivot" model="ir.ui.view">
+        <field name="name">nffcd.funding.line.aging.pivot</field>
+        <field name="model">nffcd.funding.line</field>
+        <field name="arch" type="xml">
+            <pivot string="أعمار المتأخرات" disable_linking="0">
+                <field name="partner_id" type="row"/>
+                <field name="nffcd_aging" type="col"/>
+                <field name="nffcd_late_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_funding_aging_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.line.aging.list</field>
+        <field name="model">nffcd.funding.line</field>
+        <field name="arch" type="xml">
+            <list string="أعمار المتأخرات" create="0" edit="0" delete="0" default_order="nffcd_late_days desc">
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="number"/>
+                <field name="date"/>
+                <field name="nffcd_late_days"/>
+                <field name="nffcd_aging" widget="badge" decoration-warning="nffcd_aging in ('0_30', '31_60')"
+                       decoration-danger="nffcd_aging in ('61_90', '90_plus')"/>
+                <field name="nffcd_late_amount" sum="الإجمالي"/>
+                <field name="invoice_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_funding_aging" model="ir.actions.act_window">
+        <field name="name">أعمار المتأخرات</field>
+        <field name="res_model">nffcd.funding.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_funding_aging_pivot')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_funding_aging_list')})]"/>
+        <field name="domain">[('nffcd_late_amount', '>', 0)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش أقساط متأخرة</p>
+        </field>
+    </record>
+
+    <record id="action_funding_aging_server" model="ir.actions.server">
+        <field name="name">أعمار المتأخرات</field>
+        <field name="model_id" ref="model_nffcd_funding_contract"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_aging()</field>
+    </record>
+
+    <!-- Contract: «متعثر» ribbon, filter and column -->
+    <record id="view_funding_contract_form_aging" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.form.aging</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="inherit_id" ref="view_funding_contract_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <widget name="web_ribbon" title="متعثر" bg_color="text-bg-danger" invisible="not nffcd_is_defaulted"/>
+            </xpath>
+            <xpath expr="//field[@name='overdue_amount']" position="after">
+                <field name="nffcd_late_days" invisible="not nffcd_late_days" decoration-danger="nffcd_is_defaulted"/>
+                <field name="nffcd_is_defaulted" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_funding_contract_list_aging" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.list.aging</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="inherit_id" ref="view_funding_contract_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="nffcd_is_defaulted" widget="boolean" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_funding_contract_search_aging" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.search.aging</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="inherit_id" ref="view_funding_contract_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='closed']" position="after">
+                <filter name="defaulted" string="متعثر" domain="[('nffcd_is_defaulted', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
