@@ -2,9 +2,36 @@
 <odoo>
     <menuitem id="menu_gov_root" name="الحوكمة" sequence="44"
               web_icon="nffcd_governance,static/description/icon.png"
-              groups="nffcd_governance.group_gov_member"/>
+              groups="base.group_user"/>
     <menuitem id="menu_gov_meetings" name="الاجتماعات" parent="menu_gov_root"
-              action="action_gov_meeting" sequence="10"/>
+              action="action_gov_meeting" sequence="10" groups="nffcd_governance.group_gov_member"/>
+    <menuitem id="menu_gov_resolutions" name="القرارات" parent="menu_gov_root"
+              action="action_gov_resolution" sequence="20" groups="nffcd_governance.group_gov_member"/>
+    <menuitem id="menu_gov_memos" name="مذكرات العرض" parent="menu_gov_root"
+              action="action_gov_memo" sequence="30"/>
+    <menuitem id="menu_gov_policies" name="السياسات واللوائح" parent="menu_gov_root"
+              action="action_gov_policy" sequence="35"/>
+    <menuitem id="menu_gov_deviations" name="الانحرافات" parent="menu_gov_root"
+              action="action_gov_deviation" sequence="40"/>
+    <menuitem id="menu_gov_kpis" name="المؤشرات" parent="menu_gov_root"
+              action="action_gov_kpi" sequence="50"/>
+    <menuitem id="menu_gov_reports" name="التقارير" parent="menu_gov_root" sequence="60"
+              groups="nffcd_governance.group_gov_office,nffcd_governance.group_gov_executive"/>
+    <menuitem id="menu_gov_dashboard" name="لوحة المدير التنفيذي" parent="menu_gov_reports"
+              action="action_gov_dashboard" sequence="10"/>
+    <menuitem id="menu_gov_report_resolution" name="تنفيذ القرارات" parent="menu_gov_reports"
+              action="action_gov_report_resolution" sequence="20"/>
+    <menuitem id="menu_gov_report_memo" name="حالة المذكرات" parent="menu_gov_reports"
+              action="action_gov_report_memo" sequence="30"/>
+    <menuitem id="menu_gov_report_ed" name="أداء المدير التنفيذي" parent="menu_gov_reports"
+              action="action_gov_report_ed" sequence="40"/>
+    <menuitem id="menu_gov_report_deviation" name="تقرير الانحرافات" parent="menu_gov_reports"
+              action="action_gov_report_deviation" sequence="50"/>
+    <menuitem id="menu_gov_report_kpi" name="تقرير المؤشرات" parent="menu_gov_reports"
+              action="action_gov_report_kpi" sequence="60"/>
+    <menuitem id="menu_gov_report_budget" name="الموازنة مقابل الفعلي" parent="menu_gov_reports"
+              action="eh_account_budget_pro.action_eh_budget_line" sequence="70"
+              groups="eh_account_base.group_eh_user"/>
     <menuitem id="menu_gov_settings" name="الإعدادات" parent="menu_gov_root" sequence="90"
               groups="nffcd_governance.group_gov_manager"/>
     <menuitem id="menu_gov_boards" name="المجالس واللجان" parent="menu_gov_settings"

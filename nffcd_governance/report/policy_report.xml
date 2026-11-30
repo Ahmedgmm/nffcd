@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Policy card in the Authority committee print style; text as clauses (_nffcd_gov_lines). -->
+    <record id="action_report_gov_policy" model="ir.actions.report">
+        <field name="name">سياسة / لائحة</field>
+        <field name="model">nffcd.gov.policy</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_governance.report_gov_policy</field>
+        <field name="print_report_name">'سياسة - %s - إصدار %s' % (object.code, object.version)</field>
+        <field name="paperformat_id" ref="citadel_authority.paperformat_citadel_committee"/>
+        <field name="binding_model_id" ref="model_nffcd_gov_policy"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_gov_policy">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <t t-call="web.basic_layout">
+                    <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+                    <div class="page o_citadel_minutes">
+                        <t t-call="citadel_authority.committee_report_style"/>
+                        <t t-call="citadel_authority.committee_letterhead"/>
+                        <h2 t-out="o._nffcd_gov_label('policy_type')"/>
+                        <div class="o_sub" t-out="rtl(o.name)"/>
+                        <table class="o_info">
+                            <tr>
+                                <td class="lbl">الكود</td><td><strong t-out="o.code"/></td>
+                                <td class="lbl">الإصدار</td><td><strong t-out="o.version"/></td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">الحالة</td><td><strong t-out="o._nffcd_gov_label('state')"/></td>
+                                <td class="lbl">تاريخ السريان</td>
+                                <td><strong t-out="o.date_effective and o.date_effective.strftime('%d/%m/%Y') or '-'"/></td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">قرار الاعتماد</td><td><strong t-out="o.sudo().resolution_id.name or '-'"/></td>
+                                <td class="lbl">الإصدار السابق</td>
+                                <td><strong t-out="o.previous_id and o.previous_id.version or '-'"/></td>
+                            </tr>
+                        </table>
+                        <table class="o_text" t-if="o.summary">
+                            <tr><td><strong>ملخص / أهم البنود</strong></td></tr>
+                            <tr t-foreach="o._nffcd_gov_pdf_lines(o.summary)" t-as="line"><td t-out="rtl(line)"/></tr>
+                        </table>
+                        <table class="o_text" t-if="o.file_name">
+                            <tr><td t-out="rtl('النص الكامل في الملف المرفق ' + o.file_name)"/></tr>
+                        </table>
+                        <table class="o_text" t-if="o.sudo().resolution_id">
+                            <tr><td><strong>قرار المجلس</strong></td></tr>
+                            <tr t-foreach="o._nffcd_gov_pdf_plain(o.sudo().resolution_id.text)" t-as="line"><td t-out="rtl(line)"/></tr>
+                            <tr t-foreach="o._nffcd_gov_pdf_lines(o.sudo().resolution_id.result_note)" t-as="line"><td t-out="rtl(line)"/></tr>
+                        </table>
+                        <table class="o_approve">
+                            <tr><td style="width: 33%;">مكتب المدير التنفيذي</td><td style="width: 33%;">المدير التنفيذي</td>
+                                <td style="width: 34%;">أمين سر المجلس</td></tr>
+                            <tr><td t-out="rtl(o.create_uid.name)"/><td/><td/></tr>
+                            <tr><td>....................</td><td>....................</td><td>....................</td></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_gov_resolution" model="ir.sequence">
+        <field name="name">قرارات المجالس واللجان</field>
+        <field name="code">nffcd.gov.resolution</field>
+        <field name="prefix">BRD/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="cron_gov_resolution_late" model="ir.cron">
+        <field name="name">الحوكمة: القرارات المتأخرة</field>
+        <field name="model_id" ref="model_nffcd_gov_resolution"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_nffcd_gov_late()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="seq_gov_memo" model="ir.sequence">
+        <field name="name">مذكرات العرض</field>
+        <field name="code">nffcd.gov.memo</field>
+        <field name="prefix">MEMO/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="cron_gov_memo_late" model="ir.cron">
+        <field name="name">الحوكمة: مذكرات العرض المتأخرة</field>
+        <field name="model_id" ref="model_nffcd_gov_memo"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_nffcd_gov_memo_late()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="seq_gov_deviation" model="ir.sequence">
+        <field name="name">بلاغات الانحرافات</field>
+        <field name="code">nffcd.gov.deviation</field>
+        <field name="prefix">DEV/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="cron_gov_deviation_late" model="ir.cron">
+        <field name="name">الحوكمة: الانحرافات المتأخرة</field>
+        <field name="model_id" ref="model_nffcd_gov_deviation"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_nffcd_gov_deviation_late()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_gov_kpi_reminder" model="ir.cron">
+        <field name="name">الحوكمة: تذكير إدخال فعلي المؤشرات</field>
+        <field name="model_id" ref="model_nffcd_gov_kpi"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_nffcd_gov_kpi_reminder()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

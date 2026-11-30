@@ -228,6 +228,84 @@ class TestSystemDocs(TransactionCase):
                      'قاعدة التصويت', 'صوت الرئيس مرجح عند التعادل']:
             self.assertIn(text, str(setup.body))
         self.assertEqual((how | setup).parent_id, section)
+        self.assertIn('إضافة قرار', str(how.body))
+
+    def test_governance_resolution_articles(self):
+        section = self.env.ref('nffcd_system_docs.doc_gov')
+        self.assertIn('BRD/2026/0001', str(section.body))
+        vote = self.env.ref('nffcd_system_docs.doc_gov_resolution')
+        for text in ['إضافة قرار', 'فتح التصويت', 'النصاب مكتمل', 'المسؤول عن التنفيذ', 'موعد التنفيذ',
+                     'التصويت مفتوح: اختار صوتك', 'قرارات تنتظر صوتي', 'سجله نيابة عنه', 'إغلاق التصويت',
+                     'صوت الرئيس مرجح عند التعادل', 'الممتنع يُحسب رافض', 'بالإجماع', 'طباعة المحضر']:
+            self.assertIn(text, str(vote.body))
+        follow = self.env.ref('nffcd_system_docs.doc_gov_followup')
+        for text in ['قيد التنفيذ', 'متأخر', 'تم التنفيذ', 'الحوكمة ← القرارات', 'قرارات مسؤول عنها',
+                     'الإدارة المسؤولة']:
+            self.assertIn(text, str(follow.body))
+        self.assertEqual((vote | follow).parent_id, section)
+        self.assertEqual(section.child_ids.sorted('sequence').mapped('sequence')[:3], [10, 20, 30])
+
+    def test_governance_memo_article(self):
+        section = self.env.ref('nffcd_system_docs.doc_gov')
+        self.assertIn('MEMO/2026/0001', str(section.body))
+        memo = self.env.ref('nffcd_system_docs.doc_gov_memo')
+        self.assertEqual(memo.parent_id, section)
+        for text in ['الحوكمة ← مذكرات العرض', 'نوع المذكرة', 'إرسال للمكتب الفني', 'رأي المكتب الفني',
+                     'عرض على المدير', 'اعتماد', 'تحويل إلى إدارة', 'رفض', 'استيضاح', 'ملاحظة المدير',
+                     'مسؤول المتابعة', 'موعد التنفيذ', 'متأخرة', 'نتيجة التنفيذ', 'إغلاق', 'تنتظر قراري',
+                     'مذكراتي', 'متابعتي', 'مطلوب توضيح', 'طباعة المذكرة']:
+            self.assertIn(text, str(memo.body))
+        setup = self.env.ref('nffcd_system_docs.doc_gov_setup')
+        for text in ['مكتب المدير التنفيذي', 'المدير التنفيذي', 'موظف عادي', 'مذكرة عرض']:
+            self.assertIn(text, str(setup.body))
+
+    def test_governance_budget_article(self):
+        section = self.env.ref('nffcd_system_docs.doc_gov')
+        art = self.env.ref('nffcd_system_docs.doc_gov_budget')
+        self.assertEqual(art.parent_id, section)
+        for text in ['يعتمد الموازنة', 'رفع للمجلس', 'بند موازنة جديد', 'إضافة قرار', 'صادر', 'اعتمدها المجلس',
+                     'رفضها المجلس', 'اتغيرت بعد اعتماد المجلس', 'تأكيد', 'قرار المجلس',
+                     'المحاسبة ← المحاسبة ← التخطيط والتكاليف ← الميزانيات']:
+            self.assertIn(text, str(art.body))
+        self.assertIn('رفع للمجلس', str(self.env.ref('nffcd_system_docs.doc_budget_create').body))
+        self.assertIn('يعتمد الموازنة', str(self.env.ref('nffcd_system_docs.doc_gov_setup').body))
+
+    def test_governance_policy_article(self):
+        section = self.env.ref('nffcd_system_docs.doc_gov')
+        self.assertIn('السياسات واللوائح', str(section.body))
+        self.assertNotIn('جاية في المراحل الجاية', str(section.body))
+        art = self.env.ref('nffcd_system_docs.doc_gov_policy')
+        self.assertEqual(art.parent_id, section)
+        for text in ['الحوكمة ← السياسات واللوائح', 'رفع للاعتماد', 'موافقة وعرض على المجلس', 'بند سياسة جديد',
+                     'سبب الرفض', 'إضافة قرار', 'صادر', 'سارية', 'ملغاة', 'إصدار جديد', 'كل الإصدارات',
+                     'الإصدارات الملغاة', 'تنتظر موافقتي', 'إلغاء السياسة', 'تاريخ السريان', 'طباعة']:
+            self.assertIn(text, str(art.body))
+        self.assertIn('سياسة / لائحة', str(self.env.ref('nffcd_system_docs.doc_gov_setup').body))
+
+    def test_governance_deviation_article(self):
+        section = self.env.ref('nffcd_system_docs.doc_gov')
+        self.assertIn('DEV/2026/0001', str(section.body))
+        art = self.env.ref('nffcd_system_docs.doc_gov_deviation')
+        self.assertEqual(art.parent_id, section)
+        for text in ['الحوكمة ← الانحرافات', 'تسجيل البلاغ', 'بلاغ انحراف جديد', 'رأي المكتب الفني', 'عرض على المدير',
+                     'قرار تصحيحي مطلوب', 'القرار التصحيحي', 'اعتماد القرار التصحيحي', 'حفظ بدون تصحيح',
+                     'المسؤول عن التصحيح', 'موعد التصحيح', 'نتيجة التصحيح', 'إغلاق', 'متأخر', 'تأخير',
+                     'بلاغاتي', 'عندي للتصحيح', 'تنتظر قرار المدير', 'عند المكتب الفني']:
+            self.assertIn(text, str(art.body))
+        self.assertIn('مدير', str(self.env.ref('nffcd_system_docs.doc_gov_setup').body))
+        self.assertIn('الانحرافات', str(self.env.ref('nffcd_system_docs.doc_gov_setup').body))
+
+    def test_governance_kpi_article(self):
+        section = self.env.ref('nffcd_system_docs.doc_gov')
+        self.assertIn('لوحة المدير التنفيذي', str(section.body))
+        art = self.env.ref('nffcd_system_docs.doc_gov_kpi')
+        self.assertEqual(art.parent_id, section)
+        for text in ['الحوكمة ← المؤشرات', 'المستهدف السنوي', 'مسؤول الإدخال', 'الفعلي الشهري', 'على المسار',
+                     'تحت الملاحظة', 'متأخر', 'نسخ للسنة الجاية', 'الحوكمة ← التقارير ← لوحة المدير التنفيذي',
+                     'تحديث', 'تنفيذ القرارات', 'حالة المذكرات', 'أداء المدير التنفيذي', 'تقرير الانحرافات',
+                     'تقرير المؤشرات', 'الموازنة مقابل الفعلي', 'طريقة الحساب']:
+            self.assertIn(text, str(art.body))
+        self.assertIn('المؤشرات والتقارير', str(self.env.ref('nffcd_system_docs.doc_gov_setup').body))
 
     def test_demo_tour_and_whats_new(self):
         tour = self.env.ref('nffcd_system_docs.doc_demo_tour')

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Memo PDF in the Authority committee print style; text is printed as clauses
+         (_nffcd_gov_lines) because the local wkhtmltopdf clips Arabic lines with punctuation. -->
+    <record id="action_report_gov_memo" model="ir.actions.report">
+        <field name="name">مذكرة عرض</field>
+        <field name="model">nffcd.gov.memo</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_governance.report_gov_memo</field>
+        <field name="print_report_name">'مذكرة عرض - %s' % object.name</field>
+        <field name="paperformat_id" ref="citadel_authority.paperformat_citadel_committee"/>
+        <field name="binding_model_id" ref="model_nffcd_gov_memo"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_gov_memo">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <t t-call="web.basic_layout">
+                    <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+                    <div class="page o_citadel_minutes">
+                        <t t-call="citadel_authority.committee_report_style"/>
+                        <t t-call="citadel_authority.committee_letterhead"/>
+                        <h2>مذكرة عرض على المدير التنفيذي</h2>
+                        <div class="o_sub" t-out="rtl(o.name)"/>
+                        <table class="o_info">
+                            <tr>
+                                <td class="lbl">التاريخ</td><td><strong t-out="o.date.strftime('%d/%m/%Y')"/></td>
+                                <td class="lbl">النوع</td><td><strong t-out="o._nffcd_gov_label('memo_type')"/></td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">الإدارة</td><td><strong t-out="rtl(o.department_id.name)"/></td>
+                                <td class="lbl">مقدم المذكرة</td><td><strong t-out="rtl(o.user_id.name)"/></td>
+                            </tr>
+                        </table>
+                        <table class="o_text">
+                            <tr><td><strong>الموضوع</strong></td></tr>
+                            <tr t-foreach="o._nffcd_gov_pdf_lines(o.subject)" t-as="line"><td t-out="rtl(line)"/></tr>
+                        </table>
+                        <table class="o_text">
+                            <tr><td><strong>نص المذكرة</strong></td></tr>
+                            <tr t-foreach="o._nffcd_gov_pdf_lines(o.body)" t-as="line"><td t-out="rtl(line)"/></tr>
+                            <tr t-if="o.attachment_ids"><td t-out="rtl('المرفقات %s ملف' % len(o.attachment_ids))"/></tr>
+                        </table>
+                        <table class="o_text" t-if="o.screening_note">
+                            <tr><td><strong>رأي المكتب الفني</strong></td></tr>
+                            <tr t-foreach="o._nffcd_gov_pdf_lines(o.screening_note)" t-as="line"><td t-out="rtl(line)"/></tr>
+                        </table>
+                        <table class="o_grid" t-if="o.decision">
+                            <thead><tr><th style="width: 20%;">القرار</th><th style="width: 40%;">ملاحظة المدير</th>
+                                <th style="width: 40%;">التنفيذ</th></tr></thead>
+                            <tbody><tr>
+                                <td class="c" t-out="o._nffcd_gov_label('decision')"/>
+                                <td><t t-foreach="o._nffcd_gov_pdf_lines(o.decision_note, 40)" t-as="dl"><div t-out="rtl(dl)"/></t></td>
+                                <td>
+                                    <div t-if="o.routed_department_id" t-out="rtl('محولة إلى ' + o.routed_department_id.name)"/>
+                                    <div t-if="o.owner_id" t-out="rtl('المسؤول ' + o.owner_id.name)"/>
+                                    <div t-if="o.date_due" t-out="rtl('الموعد ' + o.date_due.strftime('%d/%m/%Y'))"/>
+                                    <div t-out="o._nffcd_gov_label('state')"/>
+                                </td>
+                            </tr></tbody>
+                        </table>
+                        <table class="o_text" t-if="o.close_note">
+                            <tr><td><strong>نتيجة التنفيذ</strong></td></tr>
+                            <tr t-foreach="o._nffcd_gov_pdf_lines(o.close_note)" t-as="line"><td t-out="rtl(line)"/></tr>
+                        </table>
+                        <table class="o_text" t-if="o.citadel_authority_approved_by">
+                            <tr t-foreach="o._nffcd_gov_pdf_lines('اعتمد ' + o.citadel_authority_approved_by)" t-as="line"><td t-out="rtl(line)"/></tr>
+                        </table>
+                        <table class="o_approve">
+                            <tr><td style="width: 33%;">مقدم المذكرة</td><td style="width: 33%;">المكتب الفني</td>
+                                <td style="width: 34%;">المدير التنفيذي</td></tr>
+                            <tr><td t-out="rtl(o.user_id.name)"/><td/><td t-out="rtl(o.decided_by_id.name or '')"/></tr>
+                            <tr><td>....................</td><td>....................</td><td>....................</td></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

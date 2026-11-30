@@ -44,6 +44,9 @@
                                     <field name="abstain_as_against"/>
                                     <field name="chairman_casting"/>
                                 </group>
+                                <group string="الموازنة">
+                                    <field name="approves_budget"/>
+                                </group>
                             </group>
                         </page>
                     </notebook>

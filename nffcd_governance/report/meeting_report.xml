@@ -108,6 +108,25 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <t t-set="resolutions" t-value="o.resolution_ids.sorted('id')"/>
+                        <table class="o_grid" t-if="resolutions">
+                            <thead><tr><th style="width: 15%;">رقم القرار</th><th style="width: 37%;">القرار</th>
+                                <th style="width: 10%;">النتيجة</th><th style="width: 18%;">الأصوات</th>
+                                <th style="width: 20%;">المسؤول والموعد</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="resolutions" t-as="r">
+                                    <td class="c" t-out="r.name"/>
+                                    <td><t t-foreach="o._nffcd_gov_lines(r.text, 40)" t-as="rl"><div t-out="rtl(rl)"/></t></td>
+                                    <td class="c" t-out="dict(r._fields['state']._description_selection(env)).get(r.state)"/>
+                                    <td><t t-foreach="r._nffcd_gov_pdf_votes().split(' - ')" t-as="vl"><div t-out="rtl(vl)"/></t></td>
+                                    <td>
+                                        <div t-out="rtl(r.owner_id.name or '')"/>
+                                        <div t-if="r.department_id" t-out="rtl(r.department_id.name)"/>
+                                        <div t-if="r.date_due" t-out="r.date_due.strftime('%d/%m/%Y')"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                         <table class="o_text">
                             <tr><td><strong>المحضر</strong></td></tr>
                             <tr t-foreach="o._nffcd_gov_minutes_lines()" t-as="line"><td t-out="rtl(line)"/></tr>

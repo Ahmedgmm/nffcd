@@ -56,6 +56,8 @@ class NffcdGovMeeting(models.Model):
     secretary_id = fields.Many2one(related="board_id.secretary_id", string="أمين السر")
     agenda_ids = fields.One2many("nffcd.gov.agenda", "meeting_id", string="جدول الأعمال", copy=True)
     attendance_ids = fields.One2many("nffcd.gov.attendance", "meeting_id", string="الحضور", copy=False)
+    resolution_ids = fields.One2many("nffcd.gov.resolution", "meeting_id", string="القرارات", copy=False)
+    resolution_count = fields.Integer(string="عدد القرارات", compute="_compute_resolution_count")
     present_count = fields.Integer(string="الحاضرون", compute="_compute_quorum")
     quorum_needed = fields.Integer(string="المطلوب للنصاب", compute="_compute_quorum")
     quorum_ok = fields.Boolean(string="النصاب مكتمل", compute="_compute_quorum")
@@ -98,7 +100,12 @@ class NffcdGovMeeting(models.Model):
             meeting.quorum_needed = quorum_needed(meeting.board_id.quorum_rule, members)
             meeting.quorum_ok = bool(meeting.quorum_needed) and meeting.present_count >= meeting.quorum_needed
 
-    @api.depends("state", "agenda_ids", "minutes", "minutes_file", "quorum_ok")
+    @api.depends("resolution_ids")
+    def _compute_resolution_count(self):
+        for meeting in self:
+            meeting.resolution_count = len(meeting.resolution_ids)
+
+    @api.depends("state", "agenda_ids", "minutes", "minutes_file", "quorum_ok", "resolution_ids.state")
     def _compute_next_step(self):
         for meeting in self:
             if meeting.state == "draft":
@@ -107,7 +114,10 @@ class NffcdGovMeeting(models.Model):
             elif meeting.state == "invited":
                 meeting.next_step = _("يوم الاجتماع: اضغط «بدء الاجتماع» وسجّل الحضور.")
             elif meeting.state == "held":
-                meeting.next_step = (_("اكتب المحضر وملاحظات كل بند ثم اضغط «إنهاء الاجتماع».")
+                open_votes = meeting.resolution_ids.filtered(lambda r: r.state in ("proposed", "voting"))
+                meeting.next_step = (_("كمّل تصويت القرارات المفتوحة ثم «إغلاق التصويت» لكل قرار.")
+                                     if meeting.quorum_ok and open_votes else
+                                     _("لكل بند فيه قرار اضغط «إضافة قرار». اكتب المحضر ثم اضغط «إنهاء الاجتماع».")
                                      if meeting.quorum_ok else
                                      _("النصاب لم يكتمل: عدّل الحضور، أو «إلغاء» الاجتماع."))
             elif meeting.state == "minutes":
@@ -222,6 +232,10 @@ class NffcdGovMeeting(models.Model):
                 raise UserError(_("المشكلة: النصاب لم يكتمل (حاضر %(p)s من %(n)s مطلوب).\n"
                                   "الحل: عدّل الحضور، أو «إلغاء» الاجتماع.",
                                   p=meeting.present_count, n=meeting.quorum_needed))
+            open_votes = meeting.resolution_ids.filtered(lambda r: r.state in ("proposed", "voting"))
+            if open_votes:
+                raise UserError(_("المشكلة: فيه %s قرار لسه مقترح أو التصويت عليه مفتوح.\n"
+                                  "الحل: «إغلاق التصويت» لكل قرار، أو احذف القرار المقترح.", len(open_votes)))
             if not meeting.minutes and not meeting.minutes_file:
                 raise UserError(_("المشكلة: المحضر فاضي.\nالحل: اكتب «المحضر» أو ارفع المحضر الموقع."))
             meeting.state = "minutes"
@@ -261,6 +275,8 @@ class NffcdGovMeeting(models.Model):
         for meeting in self:
             if meeting.state not in ("draft", "invited", "held"):
                 raise UserError(_("المشكلة: لا يُلغى اجتماع بعد كتابة محضره."))
+            if meeting.resolution_ids.filtered(lambda r: r.state != "proposed"):
+                raise UserError(_("المشكلة: الاجتماع فيه قرارات اتصوت عليها.\nالحل: لا يُلغى، كمّل المحضر."))
             if meeting.calendar_event_id:
                 meeting.calendar_event_id.sudo().action_archive()
             meeting.state = "cancelled"
@@ -306,6 +322,12 @@ class NffcdGovMeeting(models.Model):
             lines = [_("المحضر الموقع مرفق بالاجتماع")]
         return lines
 
+    def action_open_resolutions(self):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("nffcd_governance.action_gov_resolution")
+        action.update({"domain": [("meeting_id", "=", self.id)], "context": {"create": False}})
+        return action
+
     def action_print_agenda(self):
         return self.env.ref("nffcd_governance.action_report_gov_agenda").report_action(self)
 
@@ -329,6 +351,10 @@ class NffcdGovAgenda(models.Model):
     discussion = fields.Text(string="ملخص المناقشة")
     status = fields.Selection([("pending", "لم يناقش"), ("discussed", "نوقش"), ("postponed", "مؤجل")],
                               string="حالة البند", default="pending", required=True)
+    resolution_ids = fields.One2many("nffcd.gov.resolution", "agenda_id", string="القرارات")
+    memo_id = fields.Many2one("nffcd.gov.memo", string="مذكرة عرض", ondelete="set null", index=True,
+                              domain="[('state', 'in', ('in_progress', 'closed')), ('company_id', '=', company_id)]",
+                              help="مذكرة عرض معتمدة اتحولت للمجلس (اختياري).")
 
     def _check_meeting_open(self, meetings):
         if meetings.filtered(lambda m: m.state == "approved") and not self.env.context.get("nffcd_gov_unlock"):
@@ -351,6 +377,23 @@ class NffcdGovAgenda(models.Model):
     def unlink(self):
         self._check_meeting_open(self.meeting_id)
         return super().unlink()
+
+    def action_add_resolution(self):
+        """«إضافة قرار» on an agenda line: opens a new resolution for this item (meeting must be held)."""
+        self.ensure_one()
+        meeting = self.meeting_id
+        if meeting.state != "held":
+            raise UserError(_("المشكلة: القرار يتضاف والاجتماع «منعقد» بس.\nالحل: اضغط «بدء الاجتماع» الأول."))
+        meeting._nffcd_gov_check_secretary()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("قرار جديد"),
+            "res_model": "nffcd.gov.resolution",
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "target": "current",
+            "context": {"default_meeting_id": meeting.id, "default_agenda_id": self.id},
+        }
 
     def _nffcd_gov_own_attachments(self):
         """Attach the files to the meeting so every member who sees the meeting can open them."""

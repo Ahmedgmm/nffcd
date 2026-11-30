@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_eh_budget_form_gov" model="ir.ui.view">
+        <field name="name">eh.budget.budget.form.nffcd.gov</field>
+        <field name="model">eh.budget.budget</field>
+        <field name="inherit_id" ref="eh_account_budget_pro.view_eh_budget_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_confirm']" position="before">
+                <button name="action_nffcd_gov_submit_board" type="object" string="رفع للمجلس" class="btn-primary"
+                        groups="eh_account_base.group_eh_manager"
+                        invisible="state != 'draft' or nffcd_gov_board_status not in ('to_submit', 'rejected', 'changed')"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_confirm']" position="attributes">
+                <attribute name="invisible">state != 'draft' or nffcd_gov_board_status not in ('not_needed', 'approved')</attribute>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info mb-0 text-center" role="status"
+                     invisible="state != 'draft' or nffcd_gov_board_status == 'not_needed'">
+                    <strong>اعتماد المجلس: </strong><field name="nffcd_gov_board_status" class="d-inline fw-bold"/>
+                    <span invisible="nffcd_gov_board_status != 'to_submit'"> - اضغط «رفع للمجلس».</span>
+                    <span invisible="nffcd_gov_board_status != 'on_agenda'"> - استنى قرار المجلس.</span>
+                    <span invisible="nffcd_gov_board_status != 'approved'"> - اضغط «تأكيد».</span>
+                    <span invisible="nffcd_gov_board_status not in ('rejected', 'changed')"> - عدّل الموازنة ثم «رفع للمجلس» تاني.</span>
+                </div>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_nffcd_gov_resolution" type="object" class="oe_stat_button" icon="fa-gavel"
+                        invisible="not nffcd_gov_resolution_id" groups="nffcd_governance.group_gov_member">
+                    <span>قرار المجلس</span>
+                </button>
+                <field name="nffcd_gov_resolution_id" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

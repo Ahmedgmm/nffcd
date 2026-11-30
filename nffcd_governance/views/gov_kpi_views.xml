@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gov_kpi_form" model="ir.ui.view">
+        <field name="name">nffcd.gov.kpi.form</field>
+        <field name="model">nffcd.gov.kpi</field>
+        <field name="arch" type="xml">
+            <form string="مؤشر أداء">
+                <header>
+                    <field name="is_office" invisible="1"/>
+                    <button name="action_copy_next_year" type="object" string="نسخ للسنة الجاية"
+                            invisible="not is_office or not id"/>
+                    <field name="status" invisible="1"/>
+                </header>
+                <div class="alert alert-info mb-0 text-center" role="status" invisible="is_office">
+                    <strong>الخطوة الجاية: </strong>اكتب فعلي كل شهر في جدول «الفعلي الشهري» تحت ثم احفظ.
+                </div>
+                <sheet>
+                    <widget name="web_ribbon" title="على المسار" bg_color="text-bg-success" invisible="status != 'green'"/>
+                    <widget name="web_ribbon" title="تحت الملاحظة" bg_color="text-bg-warning" invisible="status != 'yellow'"/>
+                    <widget name="web_ribbon" title="متأخر" bg_color="text-bg-danger" invisible="status != 'red'"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="اسم المؤشر... مثال: عدد الأسر المستفيدة" readonly="not is_office"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="department_id" readonly="not is_office" options="{'no_create': true}"/>
+                            <field name="owner_id" widget="many2one_avatar_user" readonly="not is_office"
+                                   options="{'no_create': true}" placeholder="فاضي = مدير الإدارة"/>
+                            <field name="year" options="{'enable_formatting': false}" readonly="not is_office"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="target" readonly="not is_office"/>
+                            <field name="unit" readonly="not is_office" widget="radio" options="{'horizontal': true}"/>
+                            <field name="direction" readonly="not is_office" widget="radio" options="{'horizontal': true}"/>
+                            <field name="aggregation" readonly="not is_office" groups="nffcd_governance.group_gov_office"/>
+                        </group>
+                    </group>
+                    <group string="النتيجة">
+                        <group>
+                            <field name="actual"/>
+                            <field name="expected"/>
+                        </group>
+                        <group>
+                            <field name="achievement" widget="progressbar"/>
+                            <field name="months_entered"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="الفعلي الشهري" name="values">
+                            <field name="value_ids">
+                                <list editable="bottom" create="false" delete="false"
+                                      decoration-muted="not is_set">
+                                    <field name="month" readonly="1"/>
+                                    <field name="value"/>
+                                    <field name="note"/>
+                                    <field name="is_set" column_invisible="1"/>
+                                    <field name="entered_by_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="طريقة الحساب" name="note">
+                            <field name="note" readonly="not is_office" placeholder="المؤشر بيتحسب إزاي ومنين بنجيب الرقم..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gov_kpi_list" model="ir.ui.view">
+        <field name="name">nffcd.gov.kpi.list</field>
+        <field name="model">nffcd.gov.kpi</field>
+        <field name="arch" type="xml">
+            <list decoration-success="status == 'green'" decoration-warning="status == 'yellow'"
+                  decoration-danger="status == 'red'" decoration-muted="status == 'none'">
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="owner_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="year" options="{'enable_formatting': false}" optional="hide"/>
+                <field name="target" optional="show"/>
+                <field name="actual"/>
+                <field name="achievement" widget="progressbar"/>
+                <field name="months_entered" optional="hide"/>
+                <field name="status" widget="badge" decoration-success="status == 'green'"
+                       decoration-warning="status == 'yellow'" decoration-danger="status == 'red'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gov_kpi_pivot" model="ir.ui.view">
+        <field name="name">nffcd.gov.kpi.pivot</field>
+        <field name="model">nffcd.gov.kpi</field>
+        <field name="arch" type="xml">
+            <pivot string="المؤشرات" disable_linking="0">
+                <field name="department_id" type="row"/>
+                <field name="status" type="col"/>
+                <field name="achievement" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_gov_kpi_search" model="ir.ui.view">
+        <field name="name">nffcd.gov.kpi.search</field>
+        <field name="model">nffcd.gov.kpi</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="owner_id"/>
+                <field name="year"/>
+                <filter name="mine" string="مؤشراتي" domain="[('owner_id', '=', uid)]"/>
+                <filter name="this_year" string="السنة دي"
+                        domain="[('year', '=', context_today().year)]"/>
+                <separator/>
+                <filter name="green" string="على المسار" domain="[('status', '=', 'green')]"/>
+                <filter name="yellow" string="تحت الملاحظة" domain="[('status', '=', 'yellow')]"/>
+                <filter name="red" string="متأخر" domain="[('status', '=', 'red')]"/>
+                <filter name="none" string="لا توجد قيم" domain="[('status', '=', 'none')]"/>
+                <group>
+                    <filter name="group_department" string="الإدارة" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_status" string="الحالة" context="{'group_by': 'status'}"/>
+                    <filter name="group_year" string="السنة" context="{'group_by': 'year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gov_kpi" model="ir.actions.act_window">
+        <field name="name">مؤشرات الأداء</field>
+        <field name="res_model">nffcd.gov.kpi</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_this_year': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش مؤشرات للسنة دي</p>
+            <p>مكتب المدير التنفيذي يضغط «جديد»: اسم المؤشر، الإدارة، المستهدف السنوي. مسؤول الإدخال يكتب الفعلي كل شهر.</p>
+        </field>
+    </record>
+
+    <!-- ===================================================== executive dashboard -->
+    <record id="view_gov_dashboard_form" model="ir.ui.view">
+        <field name="name">nffcd.gov.dashboard.form</field>
+        <field name="model">nffcd.gov.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="لوحة المدير التنفيذي" create="false" delete="false">
+                <sheet>
+                    <div class="oe_title d-flex align-items-center gap-3">
+                        <h1 class="mb-0">لوحة المدير التنفيذي</h1>
+                        <field name="year" options="{'enable_formatting': false}" class="w-auto fs-4"/>
+                        <button name="action_refresh" type="object" string="تحديث" icon="fa-refresh" class="btn-secondary"/>
+                    </div>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <h4 class="mt-4 mb-2">قرارات المجالس</h4>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button name="action_open_card" type="object" context="{'card': 'res_issued'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="res_issued"/></div><div class="text-muted">قرارات صادرة</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'res_in_progress'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="res_in_progress"/></div><div class="text-muted">قيد التنفيذ</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'res_late'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-danger"><field name="res_late"/></div><div class="text-muted">متأخرة</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'res_done'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-success"><field name="res_done"/></div><div class="text-muted">منفذة</div></button>
+                        <div class="border rounded text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="res_rate"/></div><div class="text-muted">نسبة التنفيذ %</div></div>
+                        <div class="border rounded text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="res_on_time"/></div><div class="text-muted">نُفذ في موعده %</div></div>
+                    </div>
+                    <h4 class="mt-4 mb-2">مذكرات العرض</h4>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button name="action_open_card" type="object" context="{'card': 'memo_waiting'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="memo_waiting"/></div><div class="text-muted">تنتظر القرار</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'memo_in_progress'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="memo_in_progress"/></div><div class="text-muted">قيد التنفيذ</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'memo_late'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-danger"><field name="memo_late"/></div><div class="text-muted">متأخرة</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'memo_closed'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-success"><field name="memo_closed"/></div><div class="text-muted">مغلقة</div></button>
+                    </div>
+                    <h4 class="mt-4 mb-2">الانحرافات</h4>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button name="action_open_card" type="object" context="{'card': 'dev_open'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="dev_open"/></div><div class="text-muted">بلاغات مفتوحة</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'dev_correcting'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="dev_correcting"/></div><div class="text-muted">قيد التصحيح</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'dev_late'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-danger"><field name="dev_late"/></div><div class="text-muted">متأخر</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'dev_high'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-danger"><field name="dev_high"/></div><div class="text-muted">جسيم مفتوح</div></button>
+                    </div>
+                    <h4 class="mt-4 mb-2">مؤشرات الأداء</h4>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button name="action_open_card" type="object" context="{'card': 'kpi_green'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-success"><field name="kpi_green"/></div><div class="text-muted">على المسار</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'kpi_yellow'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-warning"><field name="kpi_yellow"/></div><div class="text-muted">تحت الملاحظة</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'kpi_red'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-danger"><field name="kpi_red"/></div><div class="text-muted">متأخر</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'kpi_none'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-muted"><field name="kpi_none"/></div><div class="text-muted">لا توجد قيم</div></button>
+                    </div>
+                    <h4 class="mt-4 mb-2">الموازنة مقابل الفعلي</h4>
+                    <div class="d-flex flex-wrap gap-2">
+                        <div class="border rounded text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="budget_total"/></div><div class="text-muted">الموازنة المعتمدة</div></div>
+                        <div class="border rounded text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="budget_actual"/></div><div class="text-muted">الفعلي</div></div>
+                        <div class="border rounded text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="budget_rate"/></div><div class="text-muted">نسبة الصرف %</div></div>
+                    </div>
+                    <h4 class="mt-4 mb-2">أداء المدير التنفيذي</h4>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button name="action_open_card" type="object" context="{'card': 'ed_decided'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="ed_decided"/></div><div class="text-muted">مذكرات اتقرر فيها</div></button>
+                        <div class="border rounded text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="ed_avg_days"/></div><div class="text-muted">متوسط أيام القرار</div></div>
+                        <button name="action_open_card" type="object" context="{'card': 'ed_dev_decided'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="ed_dev_decided"/></div><div class="text-muted">قرارات تصحيحية</div></button>
+                    </div>
+                    <h4 class="mt-4 mb-2">السياسات واللوائح</h4>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button name="action_open_card" type="object" context="{'card': 'pol_active'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-success"><field name="pol_active"/></div><div class="text-muted">سياسات سارية</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'pol_approval'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold "><field name="pol_approval"/></div><div class="text-muted">قيد الاعتماد</div></button>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gov_dashboard" model="ir.actions.server">
+        <field name="name">لوحة المدير التنفيذي</field>
+        <field name="model_id" ref="model_nffcd_gov_dashboard"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_dashboard()</field>
+    </record>
+
+    <!-- ===================================================== reports (pivot / graph) -->
+    <record id="view_gov_resolution_pivot" model="ir.ui.view">
+        <field name="name">nffcd.gov.resolution.pivot</field>
+        <field name="model">nffcd.gov.resolution</field>
+        <field name="arch" type="xml">
+            <pivot string="تنفيذ القرارات">
+                <field name="board_id" type="row"/>
+                <field name="execution_state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_gov_resolution_graph" model="ir.ui.view">
+        <field name="name">nffcd.gov.resolution.graph</field>
+        <field name="model">nffcd.gov.resolution</field>
+        <field name="arch" type="xml">
+            <graph string="تنفيذ القرارات" type="bar" stacked="1">
+                <field name="department_id"/>
+                <field name="execution_state"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_gov_report_resolution" model="ir.actions.act_window">
+        <field name="name">تنفيذ القرارات</field>
+        <field name="res_model">nffcd.gov.resolution</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="domain">[('state', '=', 'issued')]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="view_gov_memo_pivot" model="ir.ui.view">
+        <field name="name">nffcd.gov.memo.pivot</field>
+        <field name="model">nffcd.gov.memo</field>
+        <field name="arch" type="xml">
+            <pivot string="حالة المذكرات">
+                <field name="memo_type" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_gov_memo_graph" model="ir.ui.view">
+        <field name="name">nffcd.gov.memo.graph</field>
+        <field name="model">nffcd.gov.memo</field>
+        <field name="arch" type="xml">
+            <graph string="حالة المذكرات" type="bar" stacked="1">
+                <field name="department_id"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_gov_report_memo" model="ir.actions.act_window">
+        <field name="name">حالة المذكرات</field>
+        <field name="res_model">nffcd.gov.memo</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="context">{'create': False}</field>
+    </record>
+    <record id="action_gov_report_ed" model="ir.actions.act_window">
+        <field name="name">أداء المدير التنفيذي</field>
+        <field name="res_model">nffcd.gov.memo</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="domain">[('decision_date', '!=', False)]</field>
+        <field name="context">{'create': False, 'pivot_row_groupby': ['decision_date:month'],
+            'pivot_column_groupby': ['decision'], 'pivot_measures': ['__count', 'decision_days']}</field>
+    </record>
+
+    <record id="view_gov_deviation_pivot" model="ir.ui.view">
+        <field name="name">nffcd.gov.deviation.pivot</field>
+        <field name="model">nffcd.gov.deviation</field>
+        <field name="arch" type="xml">
+            <pivot string="الانحرافات">
+                <field name="department_id" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_gov_deviation_graph" model="ir.ui.view">
+        <field name="name">nffcd.gov.deviation.graph</field>
+        <field name="model">nffcd.gov.deviation</field>
+        <field name="arch" type="xml">
+            <graph string="الانحرافات" type="bar" stacked="1">
+                <field name="department_id"/>
+                <field name="severity"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_gov_report_deviation" model="ir.actions.act_window">
+        <field name="name">تقرير الانحرافات</field>
+        <field name="res_model">nffcd.gov.deviation</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="context">{'create': False}</field>
+    </record>
+    <record id="action_gov_report_kpi" model="ir.actions.act_window">
+        <field name="name">تقرير المؤشرات</field>
+        <field name="res_model">nffcd.gov.kpi</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="context">{'create': False, 'search_default_this_year': 1}</field>
+    </record>
+</odoo>
