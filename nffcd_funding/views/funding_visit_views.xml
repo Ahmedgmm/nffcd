@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== الزيارة الميدانية (تتفتح من الموبايل) ===================== -->
+    <record id="view_funding_visit_form" model="ir.ui.view">
+        <field name="name">nffcd.funding.visit.form</field>
+        <field name="model">nffcd.funding.visit</field>
+        <field name="arch" type="xml">
+            <form string="زيارة ميدانية">
+                <header>
+                    <button name="action_done" type="object" string="إنهاء الزيارة" class="oe_highlight"
+                            invisible="state != 'planned' or visit_type == 'closing'"/>
+                    <button name="action_done" type="object" string="إنهاء المراجعة" class="oe_highlight"
+                            invisible="state != 'planned' or visit_type != 'closing'"/>
+                    <button name="action_reopen" type="object" string="إعادة فتح" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="visit_type" invisible="1"/>
+                            <field name="request_id" readonly="1" invisible="visit_type != 'request'"/>
+                            <field name="contract_id" readonly="1" invisible="visit_type == 'request'"/>
+                            <field name="date" readonly="state != 'planned'"/>
+                            <field name="visitor_id" options="{'no_create': True}" readonly="state != 'planned'"/>
+                        </group>
+                        <group>
+                            <field name="gps_location" widget="nffcd_funding_gps" readonly="state != 'planned'"
+                                   invisible="visit_type == 'closing'"/>
+                            <field name="rating" widget="priority" readonly="state != 'planned'"
+                                   invisible="visit_type == 'closing'"/>
+                            <field name="eligibility" widget="radio" invisible="visit_type != 'closing'"
+                                   required="visit_type == 'closing' and state == 'planned'"
+                                   readonly="state != 'planned'"/>
+                            <field name="recommendation" widget="radio" options="{'horizontal': true}"
+                                   invisible="visit_type != 'followup'" required="visit_type == 'followup' and state == 'planned'"
+                                   readonly="state != 'planned'"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state != 'planned'">
+                        <list editable="bottom" create="0" delete="0" decoration-danger="answer == 'no'">
+                            <field name="item_id" readonly="1"/>
+                            <field name="answer" widget="radio" options="{'horizontal': true}"/>
+                            <field name="note" optional="show"/>
+                        </list>
+                    </field>
+                    <group string="تقرير الإغلاق" invisible="visit_type != 'closing'">
+                        <field name="notes" nolabel="1" colspan="2" readonly="state != 'planned'"
+                               placeholder="اكتب ملخص التعامل مع الجمعية: الالتزام بالسداد، التأخير، المشروع اتنفذ ولا لأ..."/>
+                    </group>
+                    <group string="الصور والملاحظات (تقرير الزيارة)" invisible="visit_type == 'closing'">
+                        <field name="photo_ids" widget="many2many_binary" readonly="state != 'planned'"/>
+                        <field name="notes" placeholder="اكتب ملاحظاتك عن الزيارة..." readonly="state != 'planned'"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_funding_visit_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.visit.list</field>
+        <field name="model">nffcd.funding.visit</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'planned'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="visit_type" optional="show"/>
+                <field name="request_id" optional="hide"/>
+                <field name="contract_id" optional="hide"/>
+                <field name="recommendation" optional="show"/>
+                <field name="eligibility" optional="show"/>
+                <field name="visitor_id" widget="many2one_avatar_user"/>
+                <field name="rating" widget="priority" readonly="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_funding_visit_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.visit.search</field>
+        <field name="model">nffcd.funding.visit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="name"/>
+                <filter name="mine" string="زياراتي" domain="[('visitor_id', '=', uid)]"/>
+                <filter name="planned" string="مخططة" domain="[('state', '=', 'planned')]"/>
+                <filter name="followup" string="زيارات المتابعة" domain="[('visit_type', '=', 'followup')]"/>
+                <filter name="closing" string="مراجعات الإغلاق" domain="[('visit_type', '=', 'closing')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_funding_visit" model="ir.actions.act_window">
+        <field name="name">الزيارات الميدانية</field>
+        <field name="res_model">nffcd.funding.visit</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_planned': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش زيارات مخططة</p>
+            <p>الزيارة بتتعمل من طلب التمويل بزرار «زيارة ميدانية»، وزيارة المتابعة بتتعمل لوحدها بعد صرف كل دفعة.</p>
+        </field>
+    </record>
+
+    <!-- ===================== بنود الزيارة (إعداد) ===================== -->
+    <record id="view_funding_visit_item_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.visit.item.list</field>
+        <field name="model">nffcd.funding.visit.item</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="kind"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_funding_visit_item" model="ir.actions.act_window">
+        <field name="name">بنود الزيارة</field>
+        <field name="res_model">nffcd.funding.visit.item</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

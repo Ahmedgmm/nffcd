@@ -9,3 +9,16 @@ funding_line_company,Funding line: allowed companies,nffcd.funding.line,,crud,"[
 funding_tranche_company,Funding tranche: allowed companies,nffcd.funding.tranche,,crud,"[('company_id', 'in', company_ids)]"
 funding_penalty_company,Funding penalty: allowed companies,nffcd.funding.penalty,,crud,"[('company_id', 'in', company_ids)]"
 funding_reschedule_company,Funding reschedule: allowed companies,nffcd.funding.reschedule,,crud,"[('company_id', 'in', company_ids)]"
+funding_doc_type_user,Funding document type: user,nffcd.funding.document.type,nffcd_funding.group_funding_user,r,
+funding_doc_type_manager,Funding document type: manager,nffcd.funding.document.type,nffcd_funding.group_funding_manager,crud,
+funding_document_user,Association document: user,nffcd.funding.document,nffcd_funding.group_funding_user,crud,
+funding_request_user,Funding request: user,nffcd.funding.request,nffcd_funding.group_funding_user,crud,
+funding_request_doc_user,Funding request document: user,nffcd.funding.request.document,nffcd_funding.group_funding_user,crud,
+funding_request_company,Funding request: allowed companies,nffcd.funding.request,,crud,"[('company_id', 'in', company_ids)]"
+funding_request_doc_company,Funding request document: allowed companies,nffcd.funding.request.document,,crud,"[('company_id', 'in', company_ids)]"
+funding_visit_item_user,Funding visit item: user,nffcd.funding.visit.item,nffcd_funding.group_funding_user,r,
+funding_visit_item_manager,Funding visit item: manager,nffcd.funding.visit.item,nffcd_funding.group_funding_manager,crud,
+funding_visit_user,Funding visit: user,nffcd.funding.visit,nffcd_funding.group_funding_user,crud,
+funding_visit_line_user,Funding visit line: user,nffcd.funding.visit.line,nffcd_funding.group_funding_user,crud,
+funding_visit_company,Funding visit: allowed companies,nffcd.funding.visit,,crud,"[('company_id', 'in', company_ids)]"
+funding_visit_line_company,Funding visit line: allowed companies,nffcd.funding.visit.line,,crud,"[('company_id', 'in', company_ids)]"

@@ -10,6 +10,12 @@
                     <field name="citadel_authority_state" invisible="1"/>
                     <field name="citadel_authority_can_approve" invisible="1"/>
                     <field name="next_tranche_id" invisible="1"/>
+                    <field name="followup_state" invisible="1"/>
+                    <field name="closing_state" invisible="1"/>
+                    <button name="action_closing_review" type="object" string="مراجعة الإغلاق" class="oe_highlight"
+                            invisible="state != 'closed' or closing_state not in ('none', 'pending')"/>
+                    <button name="action_followup_visit" type="object" string="زيارة المتابعة" class="oe_highlight"
+                            invisible="state != 'active' or followup_state not in ('pending', 'stopped')"/>
                     <button name="action_compute_schedule" type="object" string="احتساب الأقساط"
                             class="btn-secondary" invisible="state != 'draft'"/>
                     <button name="action_submit" type="object" string="إرسال للاعتماد"
@@ -21,7 +27,7 @@
                     <button name="action_back_to_draft" type="object" string="رجوع للمسودة للتعديل"
                             invisible="state != 'pending' or citadel_authority_state == 'pending'"/>
                     <button name="action_disburse" type="object" string="صرف دفعة" class="oe_highlight"
-                            invisible="state != 'active' or not next_tranche_id"/>
+                            invisible="state != 'active' or not next_tranche_id or followup_state in ('pending', 'stopped')"/>
                     <button name="action_register_payment" type="object" string="تسجيل سداد" class="oe_highlight"
                             invisible="state != 'active' or due_amount &lt;= 0"/>
                     <button name="action_reschedule" type="object" string="إعادة جدولة"
@@ -31,7 +37,17 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,pending,active,closed"/>
                 </header>
                 <sheet>
+                    <widget name="web_ribbon" title="الصرف موقوف" bg_color="text-bg-danger"
+                            invisible="followup_state != 'stopped'"/>
+                    <widget name="web_ribbon" title="مؤهلة لتمويل جديد" bg_color="text-bg-success"
+                            invisible="closing_state != 'eligible'"/>
+                    <widget name="web_ribbon" title="غير مؤهلة" bg_color="text-bg-danger"
+                            invisible="closing_state != 'not_eligible'"/>
                     <div class="oe_button_box" name="button_box">
+                        <button name="action_view_followups" type="object" class="oe_stat_button" icon="fa-map-marker"
+                                invisible="not followup_count">
+                            <field name="followup_count" widget="statinfo" string="زيارات المتابعة"/>
+                        </button>
                         <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o"
                                 invisible="not invoice_count">
                             <field name="invoice_count" widget="statinfo" string="الفواتير"/>
@@ -56,6 +72,7 @@
                         <group>
                             <field name="partner_id" readonly="state != 'draft'"
                                    context="{'default_is_company': True, 'default_nffcd_is_association': True}"/>
+                            <field name="request_id" invisible="not request_id"/>
                             <field name="amount" readonly="state != 'draft'"/>
                             <field name="rate" readonly="state != 'draft'"/>
                             <field name="installment_count" readonly="state != 'draft'"/>
@@ -190,6 +207,7 @@
             <search>
                 <field name="name"/>
                 <field name="partner_id"/>
+                <filter name="nffcd_alert" string="عليها تنبيه" domain="[('nffcd_has_alert', '=', True)]"/>
                 <filter name="draft" string="مسودة" domain="[('state', '=', 'draft')]"/>
                 <filter name="pending" string="قيد الاعتماد" domain="[('state', '=', 'pending')]"/>
                 <filter name="active" string="ساري" domain="[('state', '=', 'active')]"/>

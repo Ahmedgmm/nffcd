@@ -158,6 +158,7 @@ class NffcdFundingContract(models.Model):
             contract.paid_amount = sum(invoices.mapped("amount_total")) - contract.due_amount
             contract.remaining_principal = sum(lines.filtered(lambda line: line.state != "paid").mapped("principal"))
 
+    @api.depends("tranche_ids.state", "reschedule_ids")
     def _compute_counts(self):
         for contract in self:
             contract.invoice_count = len(contract._invoices())

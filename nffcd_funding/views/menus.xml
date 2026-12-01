@@ -3,6 +3,14 @@
     <menuitem id="menu_funding_root" name="تمويل الجمعيات" sequence="45"
               web_icon="nffcd_funding,static/description/icon.png"
               groups="nffcd_funding.group_funding_user"/>
+    <menuitem id="menu_funding_alerts" name="التنبيهات" parent="menu_funding_root"
+              action="action_funding_alerts_server" sequence="3"/>
+    <menuitem id="menu_funding_associations" name="الجمعيات" parent="menu_funding_root"
+              action="action_funding_association" sequence="5"/>
+    <menuitem id="menu_funding_requests" name="طلبات التمويل" parent="menu_funding_root"
+              action="action_funding_request" sequence="8"/>
+    <menuitem id="menu_funding_visits" name="الزيارات الميدانية" parent="menu_funding_root"
+              action="action_funding_visit" sequence="9"/>
     <menuitem id="menu_funding_contracts" name="عقود التمويل" parent="menu_funding_root"
               action="action_funding_contract" sequence="10"/>
     <menuitem id="menu_funding_lines" name="الأقساط" parent="menu_funding_root"
@@ -13,6 +21,25 @@
               action="action_funding_reschedule" sequence="40"/>
     <menuitem id="menu_funding_aging" name="أعمار المتأخرات" parent="menu_funding_root"
               action="action_funding_aging_server" sequence="35"/>
+    <menuitem id="menu_funding_reports" name="تقارير" parent="menu_funding_root" sequence="80"/>
+    <menuitem id="menu_funding_report_disbursement" name="الصرف" parent="menu_funding_reports"
+              action="action_funding_report_disbursement_server" sequence="10"/>
+    <menuitem id="menu_funding_report_visit" name="المتابعة الميدانية" parent="menu_funding_reports"
+              action="action_funding_report_visit" sequence="20"/>
+    <menuitem id="menu_funding_report_collection" name="التحصيل" parent="menu_funding_reports"
+              action="action_funding_report_collection_server" sequence="30"/>
+    <menuitem id="menu_funding_report_aging" name="أعمار المتأخرات" parent="menu_funding_reports"
+              action="action_funding_aging_server" sequence="40"/>
+    <menuitem id="menu_funding_report_portfolio" name="المحفظة حسب المحافظة" parent="menu_funding_reports"
+              action="action_funding_report_portfolio_server" sequence="50"/>
+    <menuitem id="menu_funding_report_performance" name="أداء الجمعيات" parent="menu_funding_reports"
+              action="action_funding_report_performance_server" sequence="60"/>
+    <menuitem id="menu_funding_report_impact" name="الأثر الاجتماعي" parent="menu_funding_reports"
+              action="action_funding_report_impact_server" sequence="70"/>
     <menuitem id="menu_funding_settings" name="الإعدادات" parent="menu_funding_root"
               action="action_funding_settings" sequence="90" groups="base.group_system"/>
+    <menuitem id="menu_funding_document_types" name="أنواع المستندات" parent="menu_funding_root"
+              action="action_funding_document_type" sequence="95" groups="nffcd_funding.group_funding_manager"/>
+    <menuitem id="menu_funding_visit_items" name="بنود الزيارة" parent="menu_funding_root"
+              action="action_funding_visit_item" sequence="96" groups="nffcd_funding.group_funding_manager"/>
 </odoo>

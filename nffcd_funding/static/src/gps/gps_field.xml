@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nffcd_funding.GpsField">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a t-if="this.value" t-att-href="this.mapUrl" target="_blank" class="text-nowrap">
+                <i class="fa fa-map-marker me-1"/><t t-esc="this.value"/>
+            </a>
+            <span t-elif="this.props.readonly" class="text-muted">—</span>
+            <button t-if="!this.props.readonly" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.capture()">
+                <i class="fa fa-crosshairs me-1"/>تسجيل الموقع
+            </button>
+        </div>
+    </t>
+</templates>

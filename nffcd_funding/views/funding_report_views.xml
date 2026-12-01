@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Request form: «عدد المستفيدين» (social impact) -->
+    <record id="view_funding_request_form_report" model="ir.ui.view">
+        <field name="name">nffcd.funding.request.form.report</field>
+        <field name="model">nffcd.funding.request</field>
+        <field name="inherit_id" ref="view_funding_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='purpose']" position="after">
+                <field name="nffcd_beneficiaries" readonly="state not in ('draft', 'review', 'visit', 'scoring')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ===================== 1. الصرف ===================== -->
+    <record id="view_funding_report_disbursement_pivot" model="ir.ui.view">
+        <field name="name">nffcd.funding.tranche.report.pivot</field>
+        <field name="model">nffcd.funding.tranche</field>
+        <field name="arch" type="xml">
+            <pivot string="الصرف" disable_linking="0">
+                <field name="date" interval="month" type="row"/>
+                <field name="state" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_funding_report_disbursement_graph" model="ir.ui.view">
+        <field name="name">nffcd.funding.tranche.report.graph</field>
+        <field name="model">nffcd.funding.tranche</field>
+        <field name="arch" type="xml">
+            <graph string="الصرف" type="bar">
+                <field name="date" interval="month"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_funding_report_disbursement_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.tranche.report.list</field>
+        <field name="model">nffcd.funding.tranche</field>
+        <field name="arch" type="xml">
+            <list string="الصرف" create="0" edit="0" delete="0" default_order="date desc">
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="nffcd_state_id" optional="show"/>
+                <field name="contract_id"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="state" widget="badge" decoration-success="state == 'paid'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_funding_report_disbursement_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.tranche.report.search</field>
+        <field name="model">nffcd.funding.tranche</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <filter name="paid" string="تم الصرف" domain="[('state', '=', 'paid')]"/>
+                <filter name="not_paid" string="لم تُصرف بعد" domain="[('state', '!=', 'paid')]"/>
+                <separator/>
+                <filter name="this_year" string="السنة دي" date="date" default_period="year"/>
+                <group>
+                    <filter name="by_partner" string="الجمعية" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_state" string="المحافظة" context="{'group_by': 'nffcd_state_id'}"/>
+                    <filter name="by_month" string="الشهر" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_funding_report_disbursement" model="ir.actions.act_window">
+        <field name="name">الصرف</field>
+        <field name="res_model">nffcd.funding.tranche</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_funding_report_disbursement_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_funding_report_disbursement_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_funding_report_disbursement_graph')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_funding_report_disbursement_list')})]"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">مفيش دفعات صرف لسه</p></field>
+    </record>
+
+    <!-- ===================== 2. المتابعة الميدانية ===================== -->
+    <record id="view_funding_report_visit_pivot" model="ir.ui.view">
+        <field name="name">nffcd.funding.visit.report.pivot</field>
+        <field name="model">nffcd.funding.visit</field>
+        <field name="arch" type="xml">
+            <pivot string="المتابعة الميدانية" disable_linking="0">
+                <field name="visit_type" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_funding_report_visit_graph" model="ir.ui.view">
+        <field name="name">nffcd.funding.visit.report.graph</field>
+        <field name="model">nffcd.funding.visit</field>
+        <field name="arch" type="xml">
+            <graph string="المتابعة الميدانية" type="bar" stacked="1">
+                <field name="date" interval="month"/>
+                <field name="visit_type"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_funding_report_visit" model="ir.actions.act_window">
+        <field name="name">المتابعة الميدانية</field>
+        <field name="res_model">nffcd.funding.visit</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_funding_report_visit_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_funding_report_visit_graph')}),
+            (0, 0, {'view_mode': 'list'}), (0, 0, {'view_mode': 'form'})]"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">مفيش زيارات لسه</p></field>
+    </record>
+
+    <!-- ===================== 3. التحصيل ===================== -->
+    <record id="view_funding_report_collection_pivot" model="ir.ui.view">
+        <field name="name">nffcd.funding.line.collection.pivot</field>
+        <field name="model">nffcd.funding.line</field>
+        <field name="arch" type="xml">
+            <pivot string="التحصيل" disable_linking="0">
+                <field name="date" interval="month" type="row"/>
+                <field name="installment" type="measure"/>
+                <field name="nffcd_paid_amount" type="measure"/>
+                <field name="nffcd_late_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_funding_report_collection_graph" model="ir.ui.view">
+        <field name="name">nffcd.funding.line.collection.graph</field>
+        <field name="model">nffcd.funding.line</field>
+        <field name="arch" type="xml">
+            <graph string="التحصيل" type="bar">
+                <field name="date" interval="month"/>
+                <field name="nffcd_paid_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_funding_report_collection_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.line.collection.list</field>
+        <field name="model">nffcd.funding.line</field>
+        <field name="arch" type="xml">
+            <list string="التحصيل" create="0" edit="0" delete="0" default_order="date desc">
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="number"/>
+                <field name="installment" sum="الإجمالي"/>
+                <field name="nffcd_paid_amount" sum="الإجمالي"/>
+                <field name="nffcd_late_amount" sum="الإجمالي"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_funding_report_collection_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.line.collection.search</field>
+        <field name="model">nffcd.funding.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <filter name="late" string="عليه متأخرات" domain="[('nffcd_late_amount', '>', 0)]"/>
+                <separator/>
+                <filter name="this_year" string="السنة دي" date="date" default_period="year"/>
+                <group>
+                    <filter name="by_partner" string="الجمعية" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_state" string="المحافظة" context="{'group_by': 'nffcd_state_id'}"/>
+                    <filter name="by_month" string="الشهر" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_funding_report_collection" model="ir.actions.act_window">
+        <field name="name">التحصيل</field>
+        <field name="res_model">nffcd.funding.line</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_funding_report_collection_search"/>
+        <field name="domain">[('invoice_id', '!=', False), ('rescheduled', '=', False)]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_funding_report_collection_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_funding_report_collection_graph')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_funding_report_collection_list')})]"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">مفيش أقساط مستحقة لسه</p></field>
+    </record>
+
+    <!-- ===================== 4/5/6. المحفظة / أداء الجمعيات / الأثر الاجتماعي (العقود) ===================== -->
+    <record id="view_funding_report_portfolio_pivot" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.portfolio.pivot</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="arch" type="xml">
+            <pivot string="المحفظة حسب المحافظة" disable_linking="0">
+                <field name="nffcd_state_id" type="row"/>
+                <field name="amount" type="measure"/>
+                <field name="nffcd_rep_disbursed" type="measure"/>
+                <field name="nffcd_rep_outstanding" type="measure"/>
+                <field name="nffcd_rep_overdue" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_funding_report_performance_pivot" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.performance.pivot</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="arch" type="xml">
+            <pivot string="أداء الجمعيات" disable_linking="0">
+                <field name="partner_id" type="row"/>
+                <field name="amount" type="measure"/>
+                <field name="nffcd_rep_paid" type="measure"/>
+                <field name="nffcd_rep_overdue" type="measure"/>
+                <field name="nffcd_rep_collection_rate" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_funding_report_performance_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.performance.list</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="arch" type="xml">
+            <list string="أداء الجمعيات" create="0" edit="0" delete="0" default_order="nffcd_rep_collection_rate">
+                <field name="partner_id"/>
+                <field name="name"/>
+                <field name="nffcd_state_id" optional="show"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="nffcd_rep_paid" sum="الإجمالي"/>
+                <field name="nffcd_rep_overdue" sum="الإجمالي"/>
+                <field name="nffcd_rep_outstanding" sum="الإجمالي"/>
+                <field name="nffcd_rep_collection_rate" widget="progressbar"/>
+                <field name="nffcd_late_days" optional="show"/>
+                <field name="nffcd_is_defaulted" widget="boolean" optional="show"/>
+                <field name="nffcd_beneficiaries" optional="hide" sum="الإجمالي"/>
+                <field name="state" widget="badge" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_funding_report_impact_pivot" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.impact.pivot</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="arch" type="xml">
+            <pivot string="الأثر الاجتماعي" disable_linking="0">
+                <field name="nffcd_state_id" type="row"/>
+                <field name="nffcd_beneficiaries" type="measure"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_funding_report_impact_graph" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.impact.graph</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="arch" type="xml">
+            <graph string="الأثر الاجتماعي" type="bar">
+                <field name="nffcd_state_id"/>
+                <field name="nffcd_beneficiaries" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_funding_report_portfolio_graph" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.portfolio.graph</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="arch" type="xml">
+            <graph string="المحفظة حسب المحافظة" type="pie">
+                <field name="nffcd_state_id"/>
+                <field name="nffcd_rep_outstanding" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_funding_report_contract_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.report.search</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="nffcd_state_id"/>
+                <filter name="active_c" string="ساري" domain="[('state', '=', 'active')]"/>
+                <filter name="closed_c" string="مغلق" domain="[('state', '=', 'closed')]"/>
+                <separator/>
+                <filter name="defaulted" string="متعثر" domain="[('nffcd_is_defaulted', '=', True)]"/>
+                <filter name="late" string="عليه متأخرات" domain="[('nffcd_rep_overdue', '>', 0)]"/>
+                <separator/>
+                <filter name="this_year" string="عقود السنة دي" date="date" default_period="year"/>
+                <group>
+                    <filter name="by_partner" string="الجمعية" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_state" string="المحافظة" context="{'group_by': 'nffcd_state_id'}"/>
+                    <filter name="by_status" string="الحالة" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_funding_report_portfolio" model="ir.actions.act_window">
+        <field name="name">المحفظة حسب المحافظة</field>
+        <field name="res_model">nffcd.funding.contract</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="search_view_id" ref="view_funding_report_contract_search"/>
+        <field name="domain">[('state', 'in', ('active', 'closed'))]</field>
+        <field name="context">{'search_default_active_c': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_funding_report_portfolio_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_funding_report_portfolio_graph')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_funding_report_performance_list')}),
+            (0, 0, {'view_mode': 'form'})]"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">مفيش عقود سارية</p></field>
+    </record>
+    <record id="action_funding_report_performance" model="ir.actions.act_window">
+        <field name="name">أداء الجمعيات</field>
+        <field name="res_model">nffcd.funding.contract</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="search_view_id" ref="view_funding_report_contract_search"/>
+        <field name="domain">[('state', 'in', ('active', 'closed'))]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_funding_report_performance_list')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_funding_report_performance_pivot')}),
+            (0, 0, {'view_mode': 'form'})]"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">مفيش عقود لسه</p></field>
+    </record>
+    <record id="action_funding_report_impact" model="ir.actions.act_window">
+        <field name="name">الأثر الاجتماعي</field>
+        <field name="res_model">nffcd.funding.contract</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="search_view_id" ref="view_funding_report_contract_search"/>
+        <field name="domain">[('state', 'in', ('active', 'closed'))]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_funding_report_impact_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_funding_report_impact_graph')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_funding_report_performance_list')}),
+            (0, 0, {'view_mode': 'form'})]"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">مفيش عقود لسه</p></field>
+    </record>
+
+    <!-- Server actions: refresh the snapshot amounts, then open the report -->
+    <record id="action_funding_report_disbursement_server" model="ir.actions.server">
+        <field name="name">الصرف</field>
+        <field name="model_id" ref="model_nffcd_funding_contract"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_funding_report("nffcd_funding.action_funding_report_disbursement")</field>
+    </record>
+    <record id="action_funding_report_collection_server" model="ir.actions.server">
+        <field name="name">التحصيل</field>
+        <field name="model_id" ref="model_nffcd_funding_contract"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_funding_report("nffcd_funding.action_funding_report_collection")</field>
+    </record>
+    <record id="action_funding_report_portfolio_server" model="ir.actions.server">
+        <field name="name">المحفظة حسب المحافظة</field>
+        <field name="model_id" ref="model_nffcd_funding_contract"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_funding_report("nffcd_funding.action_funding_report_portfolio")</field>
+    </record>
+    <record id="action_funding_report_performance_server" model="ir.actions.server">
+        <field name="name">أداء الجمعيات</field>
+        <field name="model_id" ref="model_nffcd_funding_contract"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_funding_report("nffcd_funding.action_funding_report_performance")</field>
+    </record>
+    <record id="action_funding_report_impact_server" model="ir.actions.server">
+        <field name="name">الأثر الاجتماعي</field>
+        <field name="model_id" ref="model_nffcd_funding_contract"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_funding_report("nffcd_funding.action_funding_report_impact")</field>
+    </record>
+</odoo>

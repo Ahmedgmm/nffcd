@@ -4,6 +4,7 @@ from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.nffcd_funding.models.funding_alert import ALERT_TYPES
 from odoo.addons.nffcd_funding.models.funding_contract import annuity_schedule
 
 
@@ -159,6 +160,122 @@ class TestFundingFlow(TransactionCase):
         contract.invalidate_recordset(["payment_count"])
         self.assertEqual(contract.payment_count, 2, "disbursement + collection")
 
+    def test_followup_gate(self):
+        """Paid tranche → auto follow-up visit; next tranche blocked until «دفعة جديدة»; «إيقاف» stops."""
+        contract = self._contract()
+        contract.with_user(self.officer).write({"tranche_ids": [
+            Command.create({"date": self.today - timedelta(days=200), "amount": 4000}),
+            Command.create({"date": self.today - timedelta(days=190), "amount": 4000}),
+            Command.create({"date": self.today - timedelta(days=180), "amount": 4000}),
+        ]})
+        self._activate(contract)
+        self.assertEqual(contract.followup_state, "none")
+
+        def disburse_and_post():
+            action = contract.with_user(self.officer).action_disburse()
+            self.env["account.payment"].browse(action["res_id"]).with_user(self.manager).action_post()
+
+        disburse_and_post()
+        visit = contract.followup_visit_ids
+        self.assertEqual(len(visit), 1)
+        self.assertEqual((visit.visit_type, visit.visitor_id, visit.partner_id), ("followup", self.officer, self.association))
+        self.assertTrue(visit.activity_ids.filtered(lambda a: a.user_id == self.officer))
+        self.assertEqual(contract.followup_state, "pending")
+        with self.assertRaises(UserError):
+            contract.with_user(self.officer).action_disburse()
+
+        # Finish the visit: recommendation is required.
+        officer_visit = visit.with_user(self.officer)
+        officer_visit.line_ids.write({"answer": "yes"})
+        officer_visit.write({"rating": "4"})
+        with self.assertRaises(UserError):
+            officer_visit.action_done()
+        officer_visit.write({"recommendation": "continue"})
+        officer_visit.action_done()
+        self.assertEqual(contract.followup_state, "ok")
+        disburse_and_post()
+        self.assertEqual(len(contract.followup_visit_ids), 2)
+        self.assertEqual(contract.followup_state, "pending")
+        with self.assertRaises(UserError):
+            visit.with_user(self.officer).action_reopen()  # a later tranche was paid
+
+        # «إيقاف» stops disbursement until a new visit says «دفعة جديدة».
+        second = contract._latest_followup().with_user(self.officer)
+        second.line_ids.write({"answer": "no"})
+        second.write({"rating": "1", "recommendation": "stop"})
+        second.action_done()
+        self.assertEqual(contract.followup_state, "stopped")
+        with self.assertRaises(UserError):
+            contract.with_user(self.officer).action_disburse()
+        action = contract.with_user(self.officer).action_followup_visit()
+        third = self.env["nffcd.funding.visit"].with_user(self.officer).browse(action["res_id"])
+        self.assertEqual(third.visit_type, "followup")
+        self.assertEqual(contract.followup_state, "pending")
+        third.line_ids.write({"answer": "yes"})
+        third.write({"rating": "3", "recommendation": "continue"})
+        third.action_done()
+        disburse_and_post()
+        self.assertEqual(contract.disbursed_amount, 12000)
+
+    def _alerts(self, record, kind):
+        return record.activity_search([ALERT_TYPES[kind]])
+
+    def test_alerts_late_line_and_document(self):
+        """Daily cron: one alert per kind for the officer, never duplicated, closed when the cause is gone."""
+        contract = self._activate(self._contract())
+        Contract = self.env["nffcd.funding.contract"]
+        Contract._cron_nffcd_funding_daily()
+        Contract._cron_nffcd_funding_daily()
+        late = self._alerts(contract, "late_line")
+        self.assertEqual(len(late), 1)
+        self.assertEqual(late.user_id, self.officer)
+        self.assertIn("قسط متأخر", late.summary)
+        self.assertEqual(len(self._alerts(contract, "document")), 1, "association has no documents")
+        # 120 days late ≥ 60 → «متعثر»: one alert per «مدير التمويل», not for the officer.
+        self.assertTrue(contract.nffcd_is_defaulted)
+        defaulted = self._alerts(contract, "defaulted")
+        self.assertIn(self.manager, defaulted.user_id)
+        self.assertNotIn(self.officer, defaulted.user_id)
+        self.assertEqual(len(defaulted), len(defaulted.user_id), "no duplicate per manager")
+        self.assertIn(contract, Contract.search([("nffcd_has_alert", "=", True)]))
+        action = Contract.action_open_alerts()
+        self.assertIn(late, self.env["mail.activity"].search(action["domain"]))
+        # Pay what is due → the late alert closes by itself on the next run (no duplicate notes).
+        self._pay(contract._invoices().filtered(lambda m: m.amount_residual > 0))
+        Contract._cron_nffcd_funding_daily()
+        self.assertFalse(self._alerts(contract, "late_line"))
+        self.assertFalse(self._alerts(contract, "defaulted"))
+        # Contract no longer active → every alert is closed.
+        if contract.state == "active":
+            contract.with_context(nffcd_funding_internal=True).state = "closed"
+            Contract._cron_nffcd_funding_daily()
+        self.assertFalse(contract.activity_search(list(ALERT_TYPES.values())))
+        self.assertNotIn(contract, Contract.search([("nffcd_has_alert", "=", True)]))
+
+    def test_alerts_late_visit_and_breach(self):
+        """Late follow-up visit → alert; «إيقاف» → «مخالفة تنفيذ» until a new visit says «دفعة جديدة»."""
+        contract = self._activate(self._contract(first_date=self.today + timedelta(days=30)))
+        Visit = self.env["nffcd.funding.visit"].with_user(self.officer)
+        visit = Visit.create({"visit_type": "followup", "contract_id": contract.id,
+                              "visitor_id": self.officer.id, "date": self.today - timedelta(days=3)})
+        contract._nffcd_refresh_alerts()
+        self.assertFalse(self._alerts(contract, "late_line"))
+        self.assertEqual(len(self._alerts(contract, "late_visit")), 1)
+        visit.line_ids.write({"answer": "no"})
+        visit.write({"rating": "1", "recommendation": "stop"})
+        visit.action_done()
+        self.assertFalse(self._alerts(contract, "late_visit"))
+        breach = self._alerts(contract, "breach")
+        self.assertEqual(len(breach), 1)
+        self.assertEqual(breach.user_id, self.officer)
+        self.env["nffcd.funding.contract"]._cron_nffcd_funding_daily()
+        self.assertEqual(len(self._alerts(contract, "breach")), 1, "no duplicate on the next run")
+        again = Visit.create({"visit_type": "followup", "contract_id": contract.id, "visitor_id": self.officer.id})
+        again.line_ids.write({"answer": "yes"})
+        again.write({"rating": "4", "recommendation": "continue"})
+        again.action_done()
+        self.assertFalse(self._alerts(contract, "breach"))
+
     def test_penalty_daily_rate(self):
         contract = self._activate(self._contract())
         contract._create_due_invoices(self.today)
@@ -267,6 +384,46 @@ class TestFundingFlow(TransactionCase):
         self._pay(contract.line_ids.invoice_id)
         contract._check_closed()
         self.assertEqual(contract.state, "closed")
+
+    def test_closing_review_eligibility(self):
+        """Closed contract → closing review for the officer → eligibility on profile + history score."""
+        contract = self._activate(self._contract(installment_count=2, first_date=self.today - timedelta(days=40)))
+        contract._create_due_invoices(self.today)
+        self._pay(contract.line_ids.invoice_id)
+        contract._check_closed()
+        review = contract.closing_visit_ids
+        self.assertEqual(len(review), 1)
+        self.assertEqual((review.visit_type, review.visitor_id), ("closing", self.officer))
+        self.assertFalse(contract.followup_visit_ids)
+        self.assertEqual(set(review.line_ids.item_id.mapped("kind")), {"closing"})
+        self.assertTrue(review.activity_ids.filtered(lambda a: a.user_id == self.officer))
+        self.assertEqual(contract.closing_state, "pending")
+        self.assertEqual(self.association.nffcd_funding_eligibility, "pending")
+        contract._check_closed()
+        self.assertEqual(len(contract.closing_visit_ids), 1)
+
+        officer_review = review.with_user(self.officer)
+        officer_review.line_ids.write({"answer": "yes"})
+        with self.assertRaisesRegex(UserError, "نتيجة المراجعة"):
+            officer_review.action_done()
+        officer_review.write({"eligibility": "not_eligible", "notes": "<p>تأخير كتير</p>"})
+        officer_review.action_done()
+        self.assertEqual(contract.closing_state, "not_eligible")
+        self.association.invalidate_recordset()
+        self.assertEqual(self.association.nffcd_funding_eligibility, "not_eligible")
+        Request = self.env["nffcd.funding.request"].with_user(self.officer)
+        new = Request.create({"partner_id": self.association.id, "amount": 1000, "purpose": "x"})
+        self.assertEqual((new.history_score, new.partner_eligibility), ("1", "not_eligible"))
+
+        officer_review.action_reopen()
+        officer_review.write({"eligibility": "eligible"})
+        officer_review.action_done()
+        self.association.invalidate_recordset()
+        self.assertEqual(self.association.nffcd_funding_eligibility, "eligible")
+        new = Request.create({"partner_id": self.association.id, "amount": 1000, "purpose": "y"})
+        self.assertEqual(new.history_score, "5")
+        action = contract.with_user(self.officer).action_closing_review()
+        self.assertEqual(action["res_id"], review.id)
 
     def test_tranches_must_match_amount(self):
         contract = self._contract()

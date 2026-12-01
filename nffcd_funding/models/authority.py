@@ -7,14 +7,17 @@ from odoo.addons.citadel_authority.models import policy as authority_policy
 FUNDING_TYPES = [
     ("funding_contract", "عقد تمويل جمعية"),
     ("funding_reschedule", "إعادة جدولة تمويل"),
+    ("funding_request", "قرار لجنة طلب تمويل"),
 ]
 authority_policy.DOCUMENT_MODELS["funding_contract"] = "nffcd.funding.contract"
 authority_policy.DOCUMENT_MODELS["funding_reschedule"] = "nffcd.funding.reschedule"
+authority_policy.DOCUMENT_MODELS["funding_request"] = "nffcd.funding.request"
 ONDELETE = {code: "cascade" for code, _label in FUNDING_TYPES}
 
 DEFAULT_POLICIES = {
     "funding_contract": ("FUNDING_%s", "عقد تمويل جمعية - اعتماد مدير التمويل"),
     "funding_reschedule": ("FUNDING_RESCH_%s", "إعادة جدولة تمويل - اعتماد مدير التمويل"),
+    "funding_request": ("FUNDING_REQ_%s", "قرار لجنة طلب تمويل - اعتماد مدير التمويل"),
 }
 
 

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_funding_request" model="ir.sequence">
+        <field name="name">طلبات تمويل الجمعيات</field>
+        <field name="code">nffcd.funding.request</field>
+        <field name="prefix">REQ/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <!-- Default document list until the real forms arrive; editable in «أنواع المستندات». -->
+    <data noupdate="1">
+        <record id="doc_type_registration" model="nffcd.funding.document.type">
+            <field name="name">شهادة الإشهار / القيد</field>
+            <field name="sequence">10</field>
+            <field name="has_expiry" eval="True"/>
+        </record>
+        <record id="doc_type_bylaws" model="nffcd.funding.document.type">
+            <field name="name">النظام الأساسي</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="doc_type_board" model="nffcd.funding.document.type">
+            <field name="name">تشكيل مجلس الإدارة الحالي</field>
+            <field name="sequence">30</field>
+            <field name="has_expiry" eval="True"/>
+        </record>
+        <record id="doc_type_board_minutes" model="nffcd.funding.document.type">
+            <field name="name">محضر مجلس الإدارة بطلب التمويل</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="doc_type_budget" model="nffcd.funding.document.type">
+            <field name="name">آخر ميزانية معتمدة</field>
+            <field name="sequence">50</field>
+            <field name="has_expiry" eval="True"/>
+        </record>
+        <record id="doc_type_chairman_id" model="nffcd.funding.document.type">
+            <field name="name">بطاقة رئيس مجلس الإدارة</field>
+            <field name="sequence">60</field>
+            <field name="has_expiry" eval="True"/>
+        </record>
+        <record id="doc_type_study" model="nffcd.funding.document.type">
+            <field name="name">دراسة المشروع</field>
+            <field name="sequence">70</field>
+        </record>
+        <record id="doc_type_tax_card" model="nffcd.funding.document.type">
+            <field name="name">البطاقة الضريبية</field>
+            <field name="sequence">80</field>
+            <field name="required" eval="False"/>
+            <field name="has_expiry" eval="True"/>
+        </record>
+    </data>
+</odoo>
