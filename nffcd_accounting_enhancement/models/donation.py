@@ -10,11 +10,17 @@ Approvals: the normal payment approval (Authority); nothing extra.
 """
 from odoo import api, Command, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools import format_amount
 
 DEFERRED_CODE = '2121'      # إيرادات منح مؤجلة
 UNRESTRICTED_CODE = '435'   # تبرعات
 RELEASE_CODE = '434'        # تبرعات / منح
 JOURNAL_CODE = 'DON'
+
+
+def _program_domain(self):
+    plan = self.env.ref('nffcd_accounting_enhancement.analytic_plan_programs', raise_if_not_found=False)
+    return [('plan_id', '=', plan.id if plan else False)]
 
 
 class ResCompany(models.Model):
@@ -104,17 +110,12 @@ class AccountPayment(models.Model):
         help='مقيد: يُسجل في «إيرادات منح مؤجلة» ويتحول للإيراد عند الصرف. غير مقيد: إيراد مباشرة.')
     nffcd_program_id = fields.Many2one(
         'account.analytic.account', string='البرنامج', copy=False, tracking=True, check_company=True,
-        domain="[('plan_id', '=', %s)]" % "nffcd_program_plan_id")
-    nffcd_program_plan_id = fields.Many2one('account.analytic.plan', compute='_compute_nffcd_program_plan_id')
+        domain=_program_domain)
     nffcd_donation_release_ids = fields.One2many('account.move', 'nffcd_donation_payment_id',
                                                  string='قيود التحويل للإيراد')
     nffcd_donation_released = fields.Monetary(string='حُوِّل للإيراد', compute='_compute_nffcd_donation_released')
     nffcd_donation_remaining = fields.Monetary(string='المتبقي للتحويل', compute='_compute_nffcd_donation_released')
     nffcd_donation_deferred = fields.Boolean(compute='_compute_nffcd_donation_released')
-
-    def _compute_nffcd_program_plan_id(self):
-        plan = self.env.ref('nffcd_accounting_enhancement.analytic_plan_programs', raise_if_not_found=False)
-        self.nffcd_program_plan_id = plan
 
     @api.depends('nffcd_donation_type', 'nffcd_donation_restricted', 'amount', 'state',
                  'nffcd_donation_release_ids.state', 'nffcd_donation_release_ids.amount_total')
@@ -304,7 +305,8 @@ class AccountPayment(models.Model):
             ],
         })
         move.action_post()
-        self.message_post(body=_('تحويل %(amount)s للإيراد: %(move)s', amount=amount, move=move.display_name))
+        self.message_post(body=_('تحويل %(amount)s للإيراد: %(move)s',
+                                amount=format_amount(self.env, amount, currency), move=move.display_name))
         return move
 
 
@@ -312,7 +314,7 @@ class DonationRelease(models.TransientModel):
     _name = 'nffcd.donation.release'
     _description = 'تحويل تبرع للإيراد'
 
-    payment_id = fields.Many2one('account.payment', required=True, readonly=True)
+    payment_id = fields.Many2one('account.payment', string='التبرع', required=True, readonly=True)
     currency_id = fields.Many2one(related='payment_id.company_currency_id')
     remaining = fields.Monetary(related='payment_id.nffcd_donation_remaining', string='المتبقي للتحويل')
     amount = fields.Monetary(string='المبلغ المصروف', required=True)
@@ -335,18 +337,13 @@ class DonationBill(models.TransientModel):
     _name = 'nffcd.donation.bill'
     _description = 'سداد فاتورة من تبرع'
 
-    bill_id = fields.Many2one('account.move', required=True, readonly=True)
+    bill_id = fields.Many2one('account.move', string='الفاتورة', required=True, readonly=True)
     company_id = fields.Many2one(related='bill_id.company_id')
     currency_id = fields.Many2one(related='bill_id.currency_id')
     donor_id = fields.Many2one('res.partner', string='المتبرع', required=True, check_company=True)
     program_id = fields.Many2one('account.analytic.account', string='البرنامج', check_company=True,
-                                 domain="[('plan_id', '=', program_plan_id)]")
-    program_plan_id = fields.Many2one('account.analytic.plan', compute='_compute_program_plan_id')
+                                 domain=_program_domain)
     amount = fields.Monetary(string='المبلغ', required=True)
-
-    def _compute_program_plan_id(self):
-        self.program_plan_id = self.env.ref('nffcd_accounting_enhancement.analytic_plan_programs',
-                                            raise_if_not_found=False)
 
     @api.model
     def default_get(self, fields_list):

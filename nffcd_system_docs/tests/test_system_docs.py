@@ -120,6 +120,13 @@ class TestSystemDocs(TransactionCase):
                      'دائم (عند الفوترة)', 'تقرير الدعم المؤسسي', 'مش بتقدر تلغي']:
             self.assertIn(text, str(art.body))
 
+    def test_donation_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_donation')
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_accounting'))
+        for text in ['استلام تبرع', 'مقيد ببرنامج', 'سداد من تبرع', 'تحويل للإيراد', 'التبرعات العينية',
+                     'المحاسبة ← التبرعات ← التبرعات', 'المحاسبة ← المصروفات ← الفواتير', '2121', '434', '435', 'إنشاء السداد']:
+            self.assertIn(text, str(art.body))
+
     def test_warehouse_plus_articles(self):
         restrict = self.env.ref('nffcd_system_docs.doc_warehouse_restrict')
         for text in ['الإعدادات ← المستخدمون والشركات ← المستخدمون', 'قصر على مخازن', 'تطبيق',

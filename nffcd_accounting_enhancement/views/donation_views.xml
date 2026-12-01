@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Payment form: 5th operation «استلام تبرع» + donor-paid bill + «تحويل للإيراد» -->
+    <record id="view_payment_donation" model="ir.ui.view">
+        <field name="name">account.payment.donation</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="nffcd_accounting_enhancement.view_payment_sister_support"/>
+        <field name="arch" type="xml">
+            <field name="cash_operation" position="attributes">
+                <attribute name="invisible" add="nffcd_donation_type == 'bill'" separator=" or "/>
+            </field>
+            <field name="cash_operation" position="after">
+                <field name="nffcd_donation_type" invisible="1"/>
+                <field name="nffcd_donation_deferred" invisible="1"/>
+                <field name="nffcd_donor_id" invisible="not nffcd_donation_type"
+                       required="nffcd_donation_type" readonly="state != 'draft' or nffcd_donation_type == 'bill'"
+                       options="{'no_quick_create': True}"/>
+                <field name="nffcd_donation_restricted" invisible="nffcd_donation_type != 'receive'"
+                       readonly="state != 'draft'"/>
+                <field name="nffcd_program_id" invisible="not nffcd_donation_type"
+                       required="nffcd_donation_type == 'receive' and nffcd_donation_restricted"
+                       readonly="state != 'draft'" options="{'no_create': True}"/>
+            </field>
+            <xpath expr="//group[@name='group1']/field[@name='partner_id'][1]" position="attributes">
+                <attribute name="invisible" add="nffcd_donation_type == 'receive'" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='group1']/field[@name='partner_id'][2]" position="attributes">
+                <attribute name="invisible" add="nffcd_donation_type == 'receive'" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@id='partner_bank_id_vendor']" position="attributes">
+                <attribute name="invisible" add="nffcd_donation_type" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='journal_id']" position="attributes">
+                <attribute name="readonly" add="nffcd_donation_type == 'bill'" separator=" or "/>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_nffcd_donation_release" type="object" string="تحويل للإيراد" class="btn-primary"
+                        groups="account.group_account_invoice"
+                        invisible="not nffcd_donation_deferred or state in ('draft', 'canceled') or nffcd_donation_remaining &lt;= 0"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_nffcd_donation_open_releases" type="object" class="oe_stat_button" icon="fa-exchange"
+                        invisible="not nffcd_donation_release_ids">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="nffcd_donation_released" widget="monetary"/></span>
+                        <span class="o_stat_text">حُوِّل للإيراد</span>
+                    </div>
+                </button>
+                <field name="nffcd_donation_release_ids" invisible="1"/>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info mb-0" role="status" invisible="not nffcd_donation_type">
+                    <span invisible="nffcd_donation_type != 'receive' or nffcd_donation_restricted">
+                        <strong>تبرع غير مقيد: </strong>يُسجل إيراداً مباشرة (تبرعات 435).</span>
+                    <span invisible="nffcd_donation_type != 'receive' or not nffcd_donation_restricted">
+                        <strong>تبرع مقيد ببرنامج: </strong>يُسجل في «إيرادات منح مؤجلة» 2121، وعند الصرف اضغط «تحويل للإيراد».</span>
+                    <span invisible="nffcd_donation_type != 'bill'">
+                        <strong>سداد فاتورة من تبرع: </strong>المورد يُسدد من التبرع (2121)، وعند استخدام الأصناف اضغط «تحويل للإيراد».</span>
+                    <span invisible="not nffcd_donation_deferred or state in ('draft', 'canceled')">
+                        المتبقي للتحويل: <field name="nffcd_donation_remaining" class="d-inline"/></span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_payment_donation_list" model="ir.ui.view">
+        <field name="name">account.payment.donation.list</field>
+        <field name="model">account.payment</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <list string="التبرعات" create="1">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="nffcd_donor_id"/>
+                <field name="nffcd_donation_type"/>
+                <field name="nffcd_donation_restricted" optional="show"/>
+                <field name="nffcd_program_id" optional="show"/>
+                <field name="journal_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="nffcd_donation_remaining" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_payment_donation_search" model="ir.ui.view">
+        <field name="name">account.payment.donation.search</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="nffcd_donor_id"/>
+                <field name="nffcd_program_id"/>
+                <filter name="nffcd_donation_restricted" string="مقيد ببرنامج" domain="[('nffcd_donation_restricted', '=', True)]"/>
+                <filter name="nffcd_donation_bill" string="سداد فواتير من تبرع" domain="[('nffcd_donation_type', '=', 'bill')]"/>
+                <filter name="group_nffcd_donor" string="المتبرع" context="{'group_by': 'nffcd_donor_id'}"/>
+                <filter name="group_nffcd_program" string="البرنامج" context="{'group_by': 'nffcd_program_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Vendor bill: «سداد من تبرع» -->
+    <record id="view_move_form_nffcd_donation" model="ir.ui.view">
+        <field name="name">account.move.form.nffcd.donation</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="nffcd_donation_can_pay" invisible="1"/>
+                <button name="action_nffcd_donation_pay_bill" type="object" string="سداد من تبرع"
+                        groups="account.group_account_invoice" invisible="not nffcd_donation_can_pay"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Wizards -->
+    <record id="view_nffcd_donation_release_form" model="ir.ui.view">
+        <field name="name">nffcd.donation.release.form</field>
+        <field name="model">nffcd.donation.release</field>
+        <field name="arch" type="xml">
+            <form string="تحويل للإيراد">
+                <p class="text-muted">اكتب المبلغ الذي صُرف من التبرع؛ يُنقل من «إيرادات منح مؤجلة» إلى إيراد التبرعات.</p>
+                <group>
+                    <field name="payment_id" options="{'no_open': True}"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="remaining"/>
+                    <field name="amount"/>
+                    <field name="date"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="تحويل" class="btn-primary"/>
+                    <button special="cancel" string="إلغاء"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_nffcd_donation_bill_form" model="ir.ui.view">
+        <field name="name">nffcd.donation.bill.form</field>
+        <field name="model">nffcd.donation.bill</field>
+        <field name="arch" type="xml">
+            <form string="سداد من تبرع">
+                <p class="text-muted">المتبرع يسدد هذه الفاتورة. يُنشأ سداد في يومية «التبرعات العينية» ثم اضغط «تأكيد» عليه.</p>
+                <group>
+                    <field name="bill_id" options="{'no_open': True}"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="donor_id" options="{'no_quick_create': True}"/>
+                    <field name="program_id" options="{'no_create': True}"/>
+                    <field name="amount"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="إنشاء السداد" class="btn-primary"/>
+                    <button special="cancel" string="إلغاء"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Menu «التبرعات» -->
+    <record id="action_nffcd_donations" model="ir.actions.act_window">
+        <field name="name">التبرعات</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_payment_donation_list"/>
+        <field name="domain">[('nffcd_donation_type', '!=', False)]</field>
+        <field name="context">{'default_payment_type': 'inbound', 'default_partner_type': 'customer', 'default_nffcd_donation_type': 'receive'}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">سجّل أول تبرع</p>
+            <p>اضغط «جديد»، اختر المتبرع والبنك أو الخزينة والمبلغ ثم «تأكيد». لتبرع لبرنامج معين علّم «مقيد ببرنامج».</p></field>
+    </record>
+    <record id="action_nffcd_donation_report" model="ir.actions.act_window">
+        <field name="name">تقرير التبرعات</field>
+        <field name="res_model">account.move.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('account_id.code', 'in', ['2121', '434', '435']), ('parent_state', '=', 'posted')]</field>
+        <field name="context">{'pivot_row_groupby': ['partner_id'], 'pivot_column_groupby': ['account_id'], 'pivot_measures': ['balance'], 'create': False}</field>
+    </record>
+
+    <menuitem id="menu_nffcd_donations" name="التبرعات" parent="account.menu_finance" sequence="6"
+              groups="account.group_account_invoice,account.group_account_readonly">
+        <menuitem id="menu_nffcd_donations_list" action="action_nffcd_donations" sequence="1"/>
+        <menuitem id="menu_nffcd_donation_report" action="action_nffcd_donation_report" sequence="2"/>
+    </menuitem>
+</odoo>

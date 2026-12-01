@@ -16,3 +16,5 @@ cash_reclassification_user,Cash classification transfer,account.cash.reclassific
 cash_statement_user,Cash statement,account.cash.statement,account.group_account_invoice,crud,
 cash_statement_reader,Cash statement read,account.cash.statement,account.group_account_readonly,crud,
 cash_register_allocation_user,Cash register splits,account.cash.register.allocation,account.group_account_invoice,crud,
+donation_release_user,Donation release wizard,nffcd.donation.release,account.group_account_invoice,crud,
+donation_bill_user,Donation bill wizard,nffcd.donation.bill,account.group_account_invoice,crud,

@@ -1,6 +1,6 @@
 {
     'name': 'NFFCD Accounting Enhancement',
-    'version': '20.0.1.4.1',
+    'version': '20.0.1.5.0',
     'summary': 'Safe classifications, split allocations, fund statements and internal transfers',
     'category': 'Accounting/Accounting',
     'author': 'NFFCD',
@@ -17,6 +17,7 @@
         'views/menu_views.xml',
         'views/purchase_budget_views.xml',
         'views/sister_support_views.xml',
+        'views/donation_views.xml',
         'wizard/wizard_views.xml',
         'report/statement.xml',
     ],
