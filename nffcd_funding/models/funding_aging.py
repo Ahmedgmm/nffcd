@@ -1,5 +1,7 @@
 """Arrears aging + «متعثر» (default) flag. Stored values refreshed daily by the funding cron and
 every time the aging report is opened, so the pivot can group/sum them."""
+from datetime import timedelta
+
 from odoo import _, api, fields, models
 
 from .funding_contract import PAID_STATES
@@ -56,15 +58,18 @@ class NffcdFundingContractAging(models.Model):
         contracts = self.sudo().search(["|", ("nffcd_late_days", "!=", 0), ("id", "in", late.contract_id.ids)])
         for contract in contracts:
             days = max(contract.all_line_ids.filtered(lambda l: l in late).mapped("nffcd_late_days") or [0])
-            defaulted = days >= (contract.company_id.nffcd_funding_default_days or 60) and contract.state == "active"
+            defaulted = bool(days) and contract.state == "active" and contract._is_default_due(
+                today - timedelta(days=days), today)
             values = {"nffcd_late_days": days, "nffcd_aging": aging_bucket(days)}
             if defaulted != contract.nffcd_is_defaulted:
                 values["nffcd_is_defaulted"] = defaulted
             contract.write(values)
             if defaulted and "nffcd_is_defaulted" in values:
+                months = contract._termination_months()
                 contract.message_post(body=_(
-                    "العقد أصبح «متعثر»: أقدم قسط متأخر %(days)s يوم (الحد %(limit)s يوم).",
-                    days=days, limit=contract.company_id.nffcd_funding_default_days or 60))
+                    "العقد أصبح «متعثر»: أقدم قسط متأخر %(days)s يوم (الحد %(limit)s).",
+                    days=days, limit=_("%s شهور", months) if months else _(
+                        "%s يوم", contract.default_days or contract.company_id.nffcd_funding_default_days or 60)))
         return True
 
     @api.model

@@ -9,12 +9,19 @@ it every day never duplicates anything. Kinds (each one is its own activity type
 * document         – required association document missing, expired or expiring within 30 days
                      (open request in study, or active contract);
 * defaulted        – contract became «متعثر»: an alert for every «مدير التمويل» of the company;
+* bounced      – a guarantee cheque came back «مرتد» (funding_cheque.py);
+* deadline         – P4a-2 C3, programme contracts/requests only (days from the programme, 0 = off):
+                     file study past «آخر يوم لدراسة الملفات»; first cheque not issued within
+                     ``cheque_days`` of the committee; a paid cheque without «الجمعية صرفت» after
+                     ``spend_days`` or without «استلمنا الكشوف» after ``lists_days``.
 * breach           – default until the real forms arrive: the latest follow-up visit ended
                      with «إيقاف».
 """
 
+from datetime import timedelta
+
 from odoo import _, api, fields, models
-from odoo.tools import html2plaintext
+from odoo.tools import format_date, html2plaintext
 
 ALERT_TYPES = {
     "late_line": "nffcd_funding.activity_alert_late_line",
@@ -22,7 +29,12 @@ ALERT_TYPES = {
     "document": "nffcd_funding.activity_alert_document",
     "breach": "nffcd_funding.activity_alert_breach",
     "defaulted": "nffcd_funding.activity_alert_defaulted",
+    "bounced": "nffcd_funding.activity_alert_bounced",
+    "idle": "nffcd_funding.activity_alert_idle",
+    "deadline": "nffcd_funding.activity_alert_deadline",
 }
+STUDY_STATES = ("review", "visit", "scoring")
+PRE_ACTIVE_STATES = ("draft", "pending")
 DOC_LABELS = {"missing": "ناقص", "expired": "منتهي", "expiring": "ينتهي قريباً"}
 
 
@@ -102,8 +114,15 @@ class NffcdFundingContractAlert(models.Model):
         for contract in contracts:
             name = contract.partner_id.name
             if contract.state != "active":
-                contract._nffcd_clear_alerts()
+                if contract.state in PRE_ACTIVE_STATES:
+                    for kind in ALERT_TYPES:
+                        if kind != "deadline":
+                            contract._nffcd_set_alert(kind, False)
+                    contract._nffcd_refresh_deadline(today)
+                else:
+                    contract._nffcd_clear_alerts()
                 continue
+            contract._nffcd_refresh_deadline(today)
             days = contract.nffcd_late_days
             contract._nffcd_set_alert(
                 "late_line", days > 0, _("قسط متأخر: %s", name),
@@ -126,6 +145,39 @@ class NffcdFundingContractAlert(models.Model):
                 "breach", contract.followup_state == "stopped", _("مخالفة تنفيذ: %s", name),
                 _("آخر زيارة متابعة توصيتها «إيقاف»، والصرف موقوف. حل المشكلة مع الجمعية واعمل زيارة جديدة."))
         return True
+
+    def _nffcd_deadline_problems(self, today):
+        """Missed programme deadlines (plain Arabic lines); none without a programme."""
+        self.ensure_one()
+        terms = self._terms()
+        if not terms:
+            return []
+        problems = []
+        tranches = self.tranche_ids.sorted(lambda t: (t.date, t.id))
+        if terms.cheque_days > 0 and tranches and not tranches.filtered("payment_id") and self.state != "closed":
+            request = self.env["nffcd.funding.request"].sudo().search([("contract_id", "=", self.id)], limit=1)
+            start = request.committee_date or self.date
+            if start and today > start + timedelta(days=terms.cheque_days):
+                problems.append(_("شيك التمويل لسه ما اتصرفش، والمهلة %(days)s يوم من اللجنة (%(date)s) خلصت. "
+                                  "كمّل اعتماد العقد واضغط «صرف دفعة».", days=terms.cheque_days, date=format_date(self.env, start)))
+        for tranche in tranches.filtered(lambda t: t.state == "paid" and t.cheque_date):
+            for days, done, text in (
+                    (terms.spend_days, tranche.spent_date,
+                     _("%(tranche)s: الجمعية لسه ما صرفتش للمستفيدين، والمهلة %(days)s يوم من الشيك (%(date)s) خلصت. "
+                       "لما تصرف اضغط «الجمعية صرفت».")),
+                    (terms.lists_days, tranche.lists_date,
+                     _("%(tranche)s: كشوف التنفيذ لسه ما وصلتش، والمهلة %(days)s يوم من الشيك (%(date)s) خلصت. "
+                       "لما توصل اضغط «استلمنا الكشوف»."))):
+                if days > 0 and not done and today > tranche.cheque_date + timedelta(days=days):
+                    problems.append(text % {"tranche": tranche.display_name, "days": days,
+                                            "date": format_date(self.env, tranche.cheque_date)})
+        return problems
+
+    def _nffcd_refresh_deadline(self, today):
+        for contract in self:
+            problems = contract._nffcd_deadline_problems(today)
+            contract._nffcd_set_alert("deadline", bool(problems), _("موعد فات: %s", contract.partner_id.name),
+                                      " • ".join(problems))
 
     def _nffcd_funding_managers(self):
         group = self.env.ref("nffcd_funding.group_funding_manager")
@@ -158,6 +210,14 @@ class NffcdFundingRequestAlert(models.Model):
                 "document", bool(bad), _("مستندات ناقصة أو منتهية: %s", name),
                 _("ارفع من «ملف الجمعية» ثم اضغط «تحديث المستندات»: %s", "، ".join(
                     "%s (%s)" % (l.type_id.name, DOC_LABELS[l.state]) for l in bad)))
+            end = request.programme_id.review_end_date
+            late_study = bool(end and request.state in STUDY_STATES and request.programme_id.review_days > 0
+                              and today > end)
+            request._nffcd_set_alert(
+                "deadline", late_study, _("موعد فات: %s", name),
+                late_study and _("دراسة الملف عدّت آخر يوم (%(date)s): %(days)s يوم بعد نهاية الإعلان. "
+                                 "خلّص الزيارة والتقييم واضغط «إرسال للجنة».",
+                                 date=format_date(self.env, end), days=request.programme_id.review_days) or "")
             visits = late_visits.filtered(lambda v: v.request_id == request)
             request._nffcd_set_alert(
                 "late_visit", bool(visits), _("زيارة متأخرة: %s", name),
@@ -175,7 +235,8 @@ class NffcdFundingContractCron(models.Model):
         today = fields.Date.context_today(self)
         Contract = self.sudo()
         Request = self.env["nffcd.funding.request"].sudo()
-        (Contract.search([("state", "=", "active")]) | Contract.search([("nffcd_has_alert", "=", True)])
+        (Contract.search([("state", "=", "active")]) |
+         Contract.search([("state", "in", PRE_ACTIVE_STATES), ("programme_id", "!=", False)]) | Contract.search([("nffcd_has_alert", "=", True)])
          )._nffcd_refresh_alerts(today)
         (Request.search([("state", "in", OPEN_REQUEST_STATES)]) | Request.search([("nffcd_has_alert", "=", True)])
          )._nffcd_refresh_alerts(today)

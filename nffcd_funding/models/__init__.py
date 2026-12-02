@@ -8,3 +8,13 @@ from . import funding_visit
 from . import funding_request
 from . import funding_alert
 from . import funding_report
+from . import funding_programme
+from . import funding_cheque
+from . import funding_early_repayment
+from . import funding_provision
+from . import funding_grant
+from . import funding_poverty
+from . import funding_return_split
+from . import funding_programme_accounts
+from . import funding_chart
+from . import funding_beneficiary

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Guarantee cheques «شيكات الضمان»: one board, four columns (funding_cheque.py). -->
+    <record id="view_funding_cheque_kanban" model="ir.ui.view">
+        <field name="name">nffcd.funding.cheque.kanban</field>
+        <field name="model">nffcd.funding.cheque</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" quick_create="false" group_create="false" group_delete="false"
+                    group_edit="false" archivable="false" sample="1">
+                <field name="state"/>
+                <field name="currency_id"/>
+                <field name="is_due"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="partner_id" class="fw-bold"/>
+                            <field name="amount" widget="monetary" class="fw-bold"/>
+                        </div>
+                        <div class="text-muted"><field name="contract_id"/> · <field name="line_id"/></div>
+                        <div class="d-flex justify-content-between">
+                            <span>تاريخ الشيك: <field name="date"/></span>
+                            <span t-if="record.is_due.raw_value" class="badge text-bg-warning">جه ميعاده</span>
+                        </div>
+                        <div class="text-muted" t-if="record.cheque_number.raw_value">رقم <field name="cheque_number"/> <field name="bank_name"/></div>
+                        <footer class="mt-2">
+                            <button name="action_to_bank" type="object" string="إيداع بالبنك" class="btn btn-sm btn-primary"
+                                    invisible="state not in ('vault', 'bounced')"/>
+                            <button name="action_collected" type="object" string="محصّل" class="btn btn-sm btn-success"
+                                    invisible="state != 'bank'"/>
+                            <button name="action_bounced" type="object" string="مرتد" class="btn btn-sm btn-danger"
+                                    invisible="state != 'bank'" confirm="الشيك ارتد؟ هيتعمل تنبيه وغرامة تأخير."/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_funding_cheque_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.cheque.list</field>
+        <field name="model">nffcd.funding.cheque</field>
+        <field name="arch" type="xml">
+            <list string="شيكات الضمان" editable="bottom" create="false"
+                  decoration-danger="state == 'bounced'" decoration-success="state == 'collected'"
+                  decoration-warning="is_due">
+                <field name="date" readonly="1"/>
+                <field name="partner_id" readonly="1"/>
+                <field name="contract_id" readonly="1"/>
+                <field name="line_id" readonly="1" optional="hide"/>
+                <field name="amount" readonly="1" sum="الإجمالي"/>
+                <field name="cheque_number"/>
+                <field name="bank_name"/>
+                <field name="state" widget="badge" readonly="1"
+                       decoration-info="state == 'vault'" decoration-primary="state == 'bank'"
+                       decoration-success="state == 'collected'" decoration-danger="state == 'bounced'"/>
+                <field name="is_due" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_to_bank" type="object" string="إيداع بالبنك" class="btn-link"
+                        invisible="state not in ('vault', 'bounced')"/>
+                <button name="action_collected" type="object" string="محصّل" class="btn-link text-success"
+                        invisible="state != 'bank'"/>
+                <button name="action_bounced" type="object" string="مرتد" class="btn-link text-danger"
+                        invisible="state != 'bank'" confirm="الشيك ارتد؟ هيتعمل تنبيه وغرامة تأخير."/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_funding_cheque_form" model="ir.ui.view">
+        <field name="name">nffcd.funding.cheque.form</field>
+        <field name="model">nffcd.funding.cheque</field>
+        <field name="arch" type="xml">
+            <form string="شيك ضمان" create="false">
+                <header>
+                    <button name="action_to_bank" type="object" string="إيداع بالبنك" class="oe_highlight"
+                            invisible="state not in ('vault', 'bounced')"/>
+                    <button name="action_collected" type="object" string="محصّل" class="btn-success"
+                            invisible="state != 'bank'"/>
+                    <button name="action_bounced" type="object" string="مرتد" class="btn-danger"
+                            invisible="state != 'bank'" confirm="الشيك ارتد؟ هيتعمل تنبيه وغرامة تأخير."/>
+                    <button name="action_to_vault" type="object" string="رجوع للخزنة"
+                            invisible="state not in ('bank', 'bounced')"/>
+                    <button name="action_open_guide" type="object" string="دليل" icon="fa-book" class="btn-link"/>
+                    <field name="state" widget="statusbar" statusbar_visible="vault,bank,collected"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="مرتد" bg_color="text-bg-danger" invisible="state != 'bounced'"/>
+                    <widget name="web_ribbon" title="محصّل" bg_color="text-bg-success" invisible="state != 'collected'"/>
+                    <div class="alert alert-info" role="alert">
+                        الشيك بيتسجل لوحده عند «صرف دفعة» (شيك لكل قسط). اكتب رقمه والبنك بس، وحرّكه:
+                        في الخزنة ← بالبنك (يوم ميعاده) ← محصّل أو مرتد.
+                    </div>
+                    <group>
+                        <group string="الشيك">
+                            <field name="cheque_number"/>
+                            <field name="bank_name"/>
+                            <field name="date"/>
+                            <field name="amount"/>
+                        </group>
+                        <group string="العقد">
+                            <field name="partner_id"/>
+                            <field name="contract_id"/>
+                            <field name="tranche_id"/>
+                            <field name="line_id"/>
+                            <field name="bounce_count" invisible="not bounce_count"/>
+                            <field name="bounce_date" invisible="not bounce_date"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_funding_cheque_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.cheque.search</field>
+        <field name="model">nffcd.funding.cheque</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="cheque_number"/>
+                <filter name="is_due" string="جه ميعاده (يتودع)" domain="[('is_due', '=', True)]"/>
+                <filter name="bounced" string="مرتد" domain="[('state', '=', 'bounced')]"/>
+                <filter name="this_month" string="الشهر ده"
+                        domain="[('date', '&gt;=', context_today().strftime('%Y-%m-01')), ('date', '&lt;', (context_today() + relativedelta(months=1)).strftime('%Y-%m-01'))]"/>
+                <separator/>
+                <filter name="group_state" string="الحالة" context="{'group_by': 'state'}"/>
+                <filter name="group_partner" string="الجمعية" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_month" string="الشهر" context="{'group_by': 'date:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_funding_cheque" model="ir.actions.act_window">
+        <field name="name">شيكات الضمان</field>
+        <field name="res_model">nffcd.funding.cheque</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مافيش شيكات ضمان لسه</p>
+            <p>الشيكات بتتسجل لوحدها لما تضغط «صرف دفعة» في عقد على برنامج تمويل: شيك لكل قسط في جدول الدفعة.</p>
+        </field>
+    </record>
+</odoo>

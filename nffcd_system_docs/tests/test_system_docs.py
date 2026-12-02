@@ -172,12 +172,114 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, str(section.body))
         contract = self.env.ref('nffcd_system_docs.doc_funding_contract')
         for text in ['تمويل الجمعيات ← عقود التمويل', 'احتساب الأقساط', 'إرسال للاعتماد', 'اعتماد',
-                     'رجوع للمسودة للتعديل', 'صرف دفعة', 'دفعات الصرف']:
+                     'رجوع للمسودة للتعديل', 'صرف دفعة', 'دفعات الصرف', 'برنامج التمويل']:
             self.assertIn(text, str(contract.body))
+        programme = self.env.ref('nffcd_system_docs.doc_funding_programme')
+        self.assertEqual(programme.parent_id, section)
+        for text in ['تمويل الجمعيات ← برامج التمويل', 'الحد من الفقر بالصعيد', 'إقراض الجمعيات', '9%',
+                     'ثابت على أصل المبلغ', '24 قسط شهري', '2% شهرياً', 'شروط البرنامج', 'إرسال للاعتماد',
+                     'العقود الجديدة بس', 'مدير التمويل']:
+            self.assertIn(text, str(programme.body))
+        self.assertIn('إصدار الجدول', str(contract.body))
+        self.assertIn('ملخص الجدول', str(contract.body))
+        schedule = self.env.ref('nffcd_system_docs.doc_funding_schedule')
+        self.assertEqual(schedule.parent_id, section)
+        for text in ['كل دفعة صرف قرض مستقل', 'فترة السماح', '4 أقساط نصف سنوية', '24 قسط شهري',
+                     'الاستحقاق يوم 1 أو 15', 'إصدار الجدول', 'ملخص الجدول', 'عمود <b>الدفعة</b>',
+                     'على الرصيد المتبقي', 'صرف دفعة', 'إعادة جدولة']:
+            self.assertIn(text, str(schedule.body))
         collect = self.env.ref('nffcd_system_docs.doc_funding_collect')
         for text in ['تسجيل سداد', 'إنشاء المدفوعات', 'أيام سماح', 'نسبة سنوية × أيام التأخير',
                      'مبلغ ثابت مرة واحدة', 'تمويل الجمعيات ← غرامات التأخير']:
             self.assertIn(text, str(collect.body))
+        late = self.env.ref('nffcd_system_docs.doc_funding_late_fee')
+        self.assertEqual(late.parent_id, section)
+        for text in ['2% شهرياً', '3 أيام', 'أكتر من 3 شهور', 'مفسوخ', 'فاتورة واحدة',
+                     'تمويل الجمعيات ← غرامات التأخير', 'إعادة جدولة', 'الملف القانوني']:
+            self.assertIn(text, str(late.body))
+        self.assertIn('عقود البرنامج', str(collect.body))
+        limits = self.env.ref('nffcd_system_docs.doc_funding_limits')
+        self.assertEqual(limits.parent_id, section)
+        for text in ['200,000', '2,000,000', '4 دفعات', '100%', '3 سنين', 'تصريح الهيئة العامة للرقابة المالية',
+                     'حساب بنكي مستقل', 'نسبة استخدام الدفعة %', 'المشكلة / الحل', 'شرط لعقد البرنامج',
+                     'تمويل الجمعيات ← الإعدادات ← أنواع المستندات', 'ملف الجمعية']:
+            self.assertIn(text, str(limits.body))
+        cheques = self.env.ref('nffcd_system_docs.doc_funding_cheques')
+        self.assertEqual(cheques.parent_id, section)
+        for text in ['شيك لكل ميعاد استحقاق', 'صرف دفعة', 'تمويل الجمعيات ← شيكات الضمان', 'في الخزنة / بالبنك / محصّل / مرتد',
+                     'جه ميعاده (يتودع)', 'إيداع بالبنك', 'محصّل', 'مرتد', 'غرامة تأخير', 'المشكلة / الحل',
+                     'شيك ضمان لكل قسط', 'غرامة فورية لو الشيك ارتد']:
+            self.assertIn(text, str(cheques.body))
+        early = self.env.ref('nffcd_system_docs.doc_funding_early')
+        self.assertEqual(early.parent_id, section)
+        for text in ['سداد معجل', 'رسم السداد المعجل %', '5%', 'العائد المُعفى', 'المدير التنفيذي',
+                     'إرسال للمدير التنفيذي', 'الصلاحيات ← بانتظار اعتمادي', 'تسجيل سداد', 'المشكلة / الحل',
+                     'تمويل الجمعيات ← تقارير ← السداد المعجل والفوائد المعفاة', 'المدير التنفيذي - التمويل']:
+            self.assertIn(text, str(early.body))
+        provision = self.env.ref('nffcd_system_docs.doc_funding_provision')
+        self.assertEqual(provision.parent_id, section)
+        for text in ['حكم أول درجة', '24 شهر', '100%', 'تاريخ حكم أول درجة', 'المخصص والديون',
+                     'تسوية / إعدام الدين', 'اللجنة العليا لبرامج التمويل', 'مجلس الأمناء', 'إرسال للاعتماد',
+                     'الصلاحيات ← بانتظار اعتمادي', 'المشكلة / الحل', 'رد الاضمحلال',
+                     'تمويل الجمعيات ← تقارير ← مخصصات اضمحلال القروض', 'مجلس الأمناء - إعدام الديون']:
+            self.assertIn(text, str(provision.body))
+        grant = self.env.ref('nffcd_system_docs.doc_funding_grant')
+        self.assertEqual(grant.parent_id, section)
+        for text in ['منحة 1%', 'منحة الجمعية', 'إرسال للجنة العليا', 'تسجيل عدم الصرف', 'شهرين', 'أكتر من مرتين',
+                     'اللجنة العليا لبرامج التمويل', 'شيك المنحة', 'م.نشاط - منح جمعيات (1%)', 'المشكلة / الحل',
+                     'تمويل الجمعيات ← تقارير ← منح الجمعيات', 'عدد مرات التأخير المسموحة للمنحة']:
+            self.assertIn(text, str(grant.body))
+        poverty = self.env.ref('nffcd_system_docs.doc_funding_poverty')
+        self.assertEqual(poverty.parent_id, section)
+        for text in ['منحة مشروطة', 'من غير جدول سداد ولا أقساط', 'احتياطي دعم الجمعيات', 'تمويل إضافي',
+                     'رصيد بنك القروض', 'أموال راكدة', 'سحب أموال غير مستغلة', 'تحصيل نسبة المؤسسة',
+                     'تسجيل التحصيل', 'اللجنة العليا لبرامج التمويل', 'المشكلة / الحل',
+                     'تمويل الجمعيات ← تقارير ← تحصيل وسحب المنح المشروطة', 'نسبة المؤسسة من العائد %']:
+            self.assertIn(text, str(poverty.body))
+        split = self.env.ref('nffcd_system_docs.doc_funding_return_split')
+        self.assertEqual(split.parent_id, section)
+        for text in ['تعلية رأس المال 3', 'احتياطي مخاطر عدم السداد 2', 'مصروفات التشغيل والإدارة 6',
+                     'نصيب الجمعية 1', 'نصيب المؤسسة 2', 'الغرامات المحصلة', 'توزيع العائد تلقائياً (برنامج دوار)',
+                     'العائد الموزّع', 'تمويل الجمعيات ← تقارير ← توزيع عائد البرامج الدوارة', 'المشكلة / الحل']:
+            self.assertIn(text, str(split.body))
+        accounts = self.env.ref('nffcd_system_docs.doc_funding_programme_accounts')
+        self.assertEqual(accounts.parent_id, section)
+        for text in ['حسابات ختامية مستقلة', 'حساب تحليلي', 'برامج التمويل', 'الحساب الختامي',
+                     'تمويل الجمعيات ← تقارير ← الحسابات الختامية للبرامج', 'الفائض / العجز', 'البرنامج / المشروع']:
+            self.assertIn(text, str(accounts.body))
+        chart = self.env.ref('nffcd_system_docs.doc_funding_sector_chart')
+        self.assertEqual(chart.parent_id, section)
+        for text in ['7 أرقام', 'مش بيستورد', 'دليل المؤسسة الموحد', 'تمويل الجمعيات ← دليل حسابات القطاع',
+                     'حساب النظام', 'مدير الحسابات بس', 'الأحمر', '457005', 'مخصومة من الأصل']:
+            self.assertIn(text, str(chart.body))
+        eval_form = self.env.ref('nffcd_system_docs.doc_funding_eval_form')
+        self.assertEqual(eval_form.parent_id, section)
+        for text in ['برنامج تمويل', 'المقر 10', 'الحركة النقدية 5', '45', 'المرفقات الـ 13', 'غير مستوفى',
+                     'المسئول المالي', 'المقر والهيكل', 'إنهاء الزيارة', 'زيارة الدراسة بنموذج التقييم الرسمي']:
+            self.assertIn(text, str(eval_form.body))
+        followup_form = self.env.ref('nffcd_system_docs.doc_funding_followup_form')
+        self.assertEqual(followup_form.parent_id, section)
+        for text in ['برنامج تمويل', 'العينة العشوائية', 'عدد المشروعات المنفذة', 'إجمالي تمويلات منصرفة',
+                     'كشف تنفيذ الدفعة', 'مستوفى', 'صرف الدفعة', 'بمبلغ', 'إرجاء صرف الدفعة', 'الصرف مؤجل',
+                     'دفعات الصرف', 'زيارة المتابعة بالنموذج الرسمي']:
+            self.assertIn(text, str(followup_form.body))
+        self.assertIn('نموذج متابعة الجمعيات', str(self.env.ref('nffcd_system_docs.doc_funding_followup').body))
+        alerts_doc = self.env.ref('nffcd_system_docs.doc_funding_alerts')
+        self.assertIn('تنبيه: شيك ضمان مرتد', str(alerts_doc.body))
+        self.assertIn('تنبيه: أموال راكدة عند جمعية', str(alerts_doc.body))
+        self.assertIn('تنبيه: موعد فات', str(alerts_doc.body))
+        deadlines = self.env.ref('nffcd_system_docs.doc_funding_deadlines')
+        self.assertEqual(deadlines.parent_id, section)
+        for text in ['مدة الإعلان', 'تاريخ نشر الإعلان', 'آخر يوم لدراسة الملف', '45 يوم', 'كشوف التنفيذ',
+                     'المواعيد', 'الجمعية صرفت', 'استلمنا الكشوف', 'دفعات الصرف', 'إرسال للجنة']:
+            self.assertIn(text, str(deadlines.body))
+        lists_doc = self.env.ref('nffcd_system_docs.doc_funding_lists')
+        self.assertEqual(lists_doc.parent_id, section)
+        for text in ['كشوف التنفيذ', 'جديد', 'إناث', 'زراعي – حرفي – تجاري – خدمي', 'أقل سن للمستفيد',
+                     'الرقم القومي', 'ملخص الكشف', 'استلمنا الكشوف', 'اختار العينة من الكشوف',
+                     'مستفيدين كشوف التنفيذ']:
+            self.assertIn(text, str(lists_doc.body))
+        self.assertIn('كشوف التنفيذ بأسماء المستفيدين', str(deadlines.body))
         resched = self.env.ref('nffcd_system_docs.doc_funding_reschedule')
         for text in ['ضم المتأخرات للأصل', 'نسبة العائد السنوية الجديدة %', 'الجدول الجديد', 'السجل']:
             self.assertIn(text, str(resched.body))
@@ -301,6 +403,14 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, str(art.body))
         self.assertIn('مدير', str(self.env.ref('nffcd_system_docs.doc_gov_setup').body))
         self.assertIn('الانحرافات', str(self.env.ref('nffcd_system_docs.doc_gov_setup').body))
+
+    def test_governance_letter_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_gov_letter')
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
+        for text in ['الحوكمة ← الوارد والصادر ← الوارد', 'تسجيل الوارد', 'تسجيل الصادر', 'IN/2026/0001',
+                     'OUT/2026/0001', 'التأشيرة', 'الجهات المحول لها', 'تحويل للإدارات', 'استلام',
+                     'عندي للاستلام', 'خطاب وارد محول لإدارتك', 'الإدارة المصدرة', 'مذكرة العرض']:
+            self.assertIn(text, str(art.body))
 
     def test_governance_kpi_article(self):
         section = self.env.ref('nffcd_system_docs.doc_gov')

@@ -125,6 +125,39 @@ class TestLegalViolation(TransactionCase):
         self.Violation._cron_nffcd_legal_daily(self.today + timedelta(days=20))
         self.assertEqual(self.Violation.search_count([("funding_contract_id", "=", contract.id)]), 1)
 
+    def test_programme_contract_auto_termination_after_months(self):
+        programme = self.env["nffcd.funding.programme"].create({
+            "name": "برنامج اختبار الفسخ", "termination_months": 3, "late_fee_rate": 2, "late_fee_grace_days": 3,
+            "one_contract_at_a_time": False})
+        self.association.nffcd_registration_date = self.today - timedelta(days=5 * 366)
+        for doc_type in self.env["nffcd.funding.document.type"].search([("eligibility", "=", True)]):
+            self.env["nffcd.funding.document"].create({"partner_id": self.association.id, "type_id": doc_type.id})
+        Contract = self.env["nffcd.funding.contract"].with_user(self.officer)
+
+        def contract_since(days):
+            contract = Contract.create({
+                "partner_id": self.association.id, "company_id": self.company.id, "amount": 1000000,
+                "programme_id": programme.id, "date": self.today - timedelta(days=days)})
+            contract.with_user(self.officer).action_submit()
+            contract.with_user(self.fund_manager).action_citadel_approve()
+            contract._create_due_invoices(self.today)
+            return contract
+
+        late_75 = contract_since(100)   # first instalment ~70-85 days late: no 60-day referral any more
+        late_long = contract_since(160)  # first instalment > 3 months late → terminated
+        self.Violation._cron_nffcd_legal_daily(self.today)
+        self.assertFalse(self.Violation.search([("funding_contract_id", "=", late_75.id)]))
+        self.assertEqual(late_75.state, "active")
+        violation = self.Violation.search([("funding_contract_id", "=", late_long.id)])
+        self.assertEqual(len(violation), 1)
+        self.assertEqual(violation.state, "terminated")
+        self.assertEqual(late_long.state, "terminated")
+        self.assertTrue(late_long.nffcd_legal_termination_invoice_id)
+        self.assertTrue(late_long.message_ids.filtered(lambda m: "تلقائياً" in (m.body or "")))
+        # Running again never duplicates.
+        self.Violation._cron_nffcd_legal_daily(self.today)
+        self.assertEqual(self.Violation.search_count([("funding_contract_id", "=", late_long.id)]), 1)
+
     def test_manual_referral_and_auto_close(self):
         contract = self._active_contract(count=6, first_days_ago=40)
         contract.with_user(self.officer).action_refer_legal()

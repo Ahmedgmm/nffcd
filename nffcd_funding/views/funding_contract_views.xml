@@ -12,12 +12,16 @@
                     <field name="next_tranche_id" invisible="1"/>
                     <field name="followup_state" invisible="1"/>
                     <field name="closing_state" invisible="1"/>
+                    <field name="is_conditional_grant" invisible="1"/>
+                    <field name="idle_alert" invisible="1"/>
                     <button name="action_closing_review" type="object" string="مراجعة الإغلاق" class="oe_highlight"
                             invisible="state != 'closed' or closing_state not in ('none', 'pending')"/>
                     <button name="action_followup_visit" type="object" string="زيارة المتابعة" class="oe_highlight"
-                            invisible="state != 'active' or followup_state not in ('pending', 'stopped')"/>
+                            invisible="state != 'active' or followup_state not in ('pending', 'stopped', 'postponed')"/>
                     <button name="action_compute_schedule" type="object" string="احتساب الأقساط"
-                            class="btn-secondary" invisible="state != 'draft'"/>
+                            class="btn-secondary" invisible="state != 'draft' or programme_id"/>
+                    <button name="action_compute_schedule" type="object" string="إصدار الجدول"
+                            class="btn-secondary" invisible="state != 'draft' or not programme_id"/>
                     <button name="action_submit" type="object" string="إرسال للاعتماد"
                             class="oe_highlight" invisible="state != 'draft'"/>
                     <button name="action_citadel_approve" type="object" string="اعتماد" class="btn-success"
@@ -27,18 +31,43 @@
                     <button name="action_back_to_draft" type="object" string="رجوع للمسودة للتعديل"
                             invisible="state != 'pending' or citadel_authority_state == 'pending'"/>
                     <button name="action_disburse" type="object" string="صرف دفعة" class="oe_highlight"
-                            invisible="state != 'active' or not next_tranche_id or followup_state in ('pending', 'stopped')"/>
+                            invisible="state != 'active' or not next_tranche_id or followup_state in ('pending', 'stopped', 'postponed')"/>
                     <button name="action_register_payment" type="object" string="تسجيل سداد" class="oe_highlight"
                             invisible="state != 'active' or due_amount &lt;= 0"/>
                     <button name="action_reschedule" type="object" string="إعادة جدولة"
-                            invisible="state != 'active'" groups="nffcd_funding.group_funding_user"/>
+                            invisible="state != 'active' or is_conditional_grant" groups="nffcd_funding.group_funding_user"/>
+                    <button name="action_early_repayment" type="object" string="سداد معجل"
+                            invisible="state != 'active' or not terms_id or is_conditional_grant" groups="nffcd_funding.group_funding_user"/>
+                    <button name="action_bad_debt" type="object" string="تسوية / إعدام الدين"
+                            invisible="not provision_date or state not in ('active', 'terminated')"
+                            groups="nffcd_funding.group_funding_user"/>
+                    <button name="action_grant" type="object" string="منحة الجمعية"
+                            invisible="state != 'closed' or not terms_id or grant_count"
+                            groups="nffcd_funding.group_funding_user"/>
+                    <button name="action_withdraw_idle" type="object" string="سحب أموال غير مستغلة" class="oe_highlight"
+                            invisible="state != 'active' or not is_conditional_grant or not idle_alert"
+                            groups="nffcd_funding.group_funding_user"/>
+                    <button name="action_interest_share" type="object" string="تحصيل نسبة المؤسسة"
+                            invisible="state != 'active' or not is_conditional_grant"
+                            groups="nffcd_funding.group_funding_user"/>
+                    <button name="action_additional_funding" type="object" string="تمويل إضافي"
+                            invisible="state != 'active' or not is_conditional_grant or next_tranche_id"
+                            groups="nffcd_funding.group_funding_user"/>
+                    <button name="action_withdraw_idle" type="object" string="سحب أموال"
+                            invisible="state != 'active' or not is_conditional_grant or idle_alert"
+                            groups="nffcd_funding.group_funding_user"/>
                     <button name="action_cancel" type="object" string="إلغاء" invisible="state not in ('draft', 'pending')"
                             confirm="إلغاء العقد؟"/>
+                    <button name="action_open_guide" type="object" string="دليل" icon="fa-book" class="btn-link"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,pending,active,closed"/>
                 </header>
                 <sheet>
+                    <widget name="web_ribbon" title="أموال راكدة" bg_color="text-bg-warning"
+                            invisible="not idle_alert"/>
                     <widget name="web_ribbon" title="الصرف موقوف" bg_color="text-bg-danger"
                             invisible="followup_state != 'stopped'"/>
+                    <widget name="web_ribbon" title="الصرف مؤجل" bg_color="text-bg-warning"
+                            invisible="followup_state != 'postponed'"/>
                     <widget name="web_ribbon" title="مؤهلة لتمويل جديد" bg_color="text-bg-success"
                             invisible="closing_state != 'eligible'"/>
                     <widget name="web_ribbon" title="غير مؤهلة" bg_color="text-bg-danger"
@@ -47,6 +76,10 @@
                         <button name="action_view_followups" type="object" class="oe_stat_button" icon="fa-map-marker"
                                 invisible="not followup_count">
                             <field name="followup_count" widget="statinfo" string="زيارات المتابعة"/>
+                        </button>
+                        <button name="action_view_cheques" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="not cheque_count">
+                            <field name="cheque_count" widget="statinfo" string="شيكات الضمان"/>
                         </button>
                         <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o"
                                 invisible="not invoice_count">
@@ -59,6 +92,30 @@
                         <button name="action_view_reschedules" type="object" class="oe_stat_button" icon="fa-refresh"
                                 invisible="not reschedule_count">
                             <field name="reschedule_count" widget="statinfo" string="إعادات الجدولة"/>
+                        </button>
+                        <button name="action_view_return_splits" type="object" class="oe_stat_button" icon="fa-pie-chart"
+                                invisible="not return_split_total">
+                            <field name="return_split_total" widget="statinfo" string="العائد الموزّع"/>
+                        </button>
+                        <button name="action_view_provision_moves" type="object" class="oe_stat_button" icon="fa-shield"
+                                invisible="not provision_date">
+                            <field name="provision_amount" widget="statinfo" string="المخصص"/>
+                        </button>
+                        <button name="action_grant" type="object" class="oe_stat_button" icon="fa-gift"
+                                invisible="not grant_count">
+                            <field name="grant_count" widget="statinfo" string="منحة"/>
+                        </button>
+                        <button name="action_view_grant_moves" type="object" class="oe_stat_button" icon="fa-exchange"
+                                invisible="not grant_move_count">
+                            <field name="grant_move_count" widget="statinfo" string="تحصيل وسحب"/>
+                        </button>
+                        <button name="action_view_bad_debts" type="object" class="oe_stat_button" icon="fa-gavel"
+                                invisible="not bad_debt_count">
+                            <field name="bad_debt_count" widget="statinfo" string="تسوية / إعدام"/>
+                        </button>
+                        <button name="action_view_early_repayments" type="object" class="oe_stat_button" icon="fa-forward"
+                                invisible="not early_repayment_count">
+                            <field name="early_repayment_count" widget="statinfo" string="سداد معجل"/>
                         </button>
                     </div>
                     <group invisible="not citadel_authority_request_id" col="1">
@@ -73,30 +130,45 @@
                             <field name="partner_id" readonly="state != 'draft'"
                                    context="{'default_is_company': True, 'default_nffcd_is_association': True}"/>
                             <field name="request_id" invisible="not request_id"/>
+                            <field name="programme_id" readonly="state != 'draft'" required="state == 'draft'"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                            <field name="programme_summary" invisible="not programme_id" class="text-muted"/>
                             <field name="amount" readonly="state != 'draft'"/>
-                            <field name="rate" readonly="state != 'draft'"/>
-                            <field name="installment_count" readonly="state != 'draft'"/>
-                            <field name="first_date" readonly="state != 'draft'"/>
+                            <field name="rate" invisible="programme_id" readonly="state != 'draft'"/>
+                            <field name="installment_count" invisible="programme_id" readonly="state != 'draft'"/>
+                            <field name="first_date" readonly="state != 'draft'" invisible="programme_id"/>
                         </group>
                         <group>
-                            <field name="installment_amount" invisible="not installment_amount"/>
+                            <field name="installment_amount" invisible="not installment_amount or programme_id"/>
                             <field name="total_interest" invisible="not installment_amount"/>
                             <field name="disbursed_amount" invisible="state in ('draft', 'pending')"/>
-                            <field name="paid_amount" invisible="state in ('draft', 'pending')"/>
-                            <field name="due_amount" invisible="state in ('draft', 'pending')"/>
-                            <field name="overdue_amount" invisible="state in ('draft', 'pending')"
+                            <field name="paid_amount" invisible="state in ('draft', 'pending') or is_conditional_grant"/>
+                            <field name="due_amount" invisible="state in ('draft', 'pending') or is_conditional_grant"/>
+                            <field name="overdue_amount" invisible="state in ('draft', 'pending') or is_conditional_grant"
                                    decoration-danger="overdue_amount &gt; 0"/>
-                            <field name="remaining_principal" invisible="state in ('draft', 'pending')"/>
+                            <field name="remaining_principal" invisible="state in ('draft', 'pending') or is_conditional_grant"/>
+                            <field name="withdrawn_amount" invisible="not is_conditional_grant or not withdrawn_amount"/>
+                            <field name="net_grant_amount" invisible="not is_conditional_grant or state in ('draft', 'pending')"
+                                   class="fw-bold"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
+                    <div class="mb-3" invisible="not schedule_preview or state not in ('draft', 'pending')">
+                        <h5 class="mb-1">ملخص الجدول</h5>
+                        <div class="text-muted small mb-2">
+                            اكتب المبلغ بس، والنظام يحسب كل حاجة من البرنامج: كل دفعة قرض مستقل، الأصل بعد فترة السماح والعائد شهري، والاستحقاق يوم 1 أو 15.
+                            اضغط «إصدار الجدول» عشان تشوف الأقساط في تبويب «الأقساط».
+                        </div>
+                        <field name="schedule_preview" readonly="1" nolabel="1"/>
+                    </div>
                     <notebook>
-                        <page string="الأقساط" name="lines">
+                        <page string="الأقساط" name="lines" invisible="is_conditional_grant">
                             <field name="line_ids" readonly="1">
                                 <list decoration-danger="state == 'late'" decoration-success="state == 'paid'"
                                       decoration-muted="state == 'upcoming'">
                                     <field name="number"/>
+                                    <field name="tranche_id" optional="show"/>
                                     <field name="date"/>
                                     <field name="installment" sum="الإجمالي"/>
                                     <field name="principal" sum="الإجمالي"/>
@@ -118,12 +190,44 @@
                                     <field name="payment_id" readonly="1"/>
                                     <field name="state" widget="badge" decoration-success="state == 'paid'"
                                            decoration-warning="state == 'waiting'"/>
+                                    <field name="spent_date" readonly="1" optional="show"
+                                           column_invisible="not parent.programme_id"/>
+                                    <button name="action_mark_spent" type="object" string="الجمعية صرفت" icon="fa-check"
+                                            class="btn-link" invisible="state != 'paid' or spent_date"
+                                            column_invisible="not parent.programme_id"/>
+                                    <field name="lists_date" readonly="1" optional="show"
+                                           column_invisible="not parent.programme_id"/>
+                                    <button name="action_mark_lists" type="object" string="استلمنا الكشوف" icon="fa-list"
+                                            class="btn-link" invisible="state != 'paid' or lists_date"
+                                            column_invisible="not parent.programme_id"/>
+                                    <field name="lists_form" column_invisible="1"/>
+                                    <button name="action_open_lists" type="object" string="كشوف التنفيذ" icon="fa-users"
+                                            class="btn-link" invisible="state != 'paid' or not lists_form or not lists_date"
+                                            column_invisible="not parent.programme_id"/>
                                     <field name="currency_id" column_invisible="1"/>
                                 </list>
                             </field>
                             <div class="text-muted" invisible="state != 'draft'">
                                 لو مفيش دفعات، النظام بيعمل دفعة واحدة بقيمة العقد عند «إرسال للاعتماد».
                             </div>
+                        </page>
+                        <page string="رصيد بنك القروض" name="bank_balances"
+                              invisible="not is_conditional_grant or state in ('draft', 'pending', 'cancel')">
+                            <div class="text-muted mb-2">
+                                المكتب الإقليمي يكتب رصيد بنك القروض بتاع الجمعية كل شهر. لو الرصيد فضل فوق الحد المدة اللي في البرنامج،
+                                النظام بينبّه مدير التمويل ويظهر زرار «سحب أموال غير مستغلة».
+                            </div>
+                            <group invisible="not idle_alert">
+                                <field name="idle_since" decoration-warning="1"/>
+                            </group>
+                            <field name="bank_balance_ids" readonly="state != 'active'">
+                                <list editable="top">
+                                    <field name="date"/>
+                                    <field name="balance"/>
+                                    <field name="note"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
                         </page>
                         <page string="الغرامات" name="penalties" invisible="not penalty_ids">
                             <field name="penalty_ids" readonly="1">
@@ -154,15 +258,38 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="المخصص والديون" name="provision"
+                              invisible="not terms_id or state not in ('active', 'terminated', 'closed')">
+                            <div class="alert alert-info" role="alert">
+                                لما يصدر حكم أول درجة اكتب تاريخه هنا، أو لما التأخير يوصل لمدة البرنامج،
+                                النظام بيعمل قيد المخصص لوحده. بعد كده «تسوية / إعدام الدين» من فوق.
+                            </div>
+                            <group>
+                                <group string="الحكم والمخصص">
+                                    <field name="judgment_date" readonly="state not in ('active', 'terminated')"/>
+                                    <field name="debt_principal"/>
+                                    <field name="provision_amount" invisible="not provision_date"/>
+                                    <field name="provision_reason" invisible="not provision_date"/>
+                                    <field name="provision_date" invisible="not provision_date"/>
+                                </group>
+                            </group>
+                        </page>
                         <page string="خيارات" name="options">
                             <group>
                                 <group string="العقد">
                                     <field name="date" readonly="state != 'draft'"/>
-                                    <field name="frequency" readonly="state != 'draft'"/>
+                                    <field name="frequency" readonly="state != 'draft'" invisible="programme_id"/>
                                     <field name="user_id"/>
                                     <field name="analytic_account_id" readonly="state != 'draft'"/>
                                 </group>
-                                <group string="غرامة التأخير">
+                                <group string="أرقام البرنامج (للمدير)" groups="nffcd_funding.group_funding_manager"
+                                       invisible="not programme_id">
+                                    <field name="rate" readonly="1"/>
+                                    <field name="installment_count" readonly="1"/>
+                                    <field name="default_days" readonly="1"/>
+                                    <field name="terms_id" invisible="not terms_id" readonly="1"/>
+                                </group>
+                                <group string="غرامة التأخير" invisible="programme_id">
                                     <field name="penalty_type" readonly="state not in ('draft', 'active')"/>
                                     <field name="penalty_rate" invisible="penalty_type == 'fixed_once'"
                                            readonly="state not in ('draft', 'active')"/>
@@ -187,6 +314,7 @@
             <list string="عقود التمويل" decoration-muted="state in ('closed', 'cancel')">
                 <field name="name"/>
                 <field name="partner_id"/>
+                <field name="programme_id" optional="show"/>
                 <field name="date"/>
                 <field name="amount" sum="الإجمالي"/>
                 <field name="rate"/>
@@ -224,7 +352,7 @@
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">أنشئ أول عقد تمويل</p>
-            <p>اكتب الجمعية وقيمة التمويل ونسبة العائد وعدد الأقساط وتاريخ أول قسط، ثم «احتساب الأقساط» و«إرسال للاعتماد».</p>
+            <p>اختار الجمعية وبرنامج التمويل (الأرقام بتتملا لوحدها)، واكتب المبلغ وتاريخ أول قسط، ثم «احتساب الأقساط» و«إرسال للاعتماد».</p>
         </field>
     </record>
 

@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_funding_programme_form" model="ir.ui.view">
+        <field name="name">nffcd.funding.programme.form</field>
+        <field name="model">nffcd.funding.programme</field>
+        <field name="arch" type="xml">
+            <form string="برنامج التمويل">
+                <header>
+                    <button name="action_open_guide" type="object" string="دليل" icon="fa-book" class="btn-link"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_contracts" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="contract_count" widget="statinfo" string="العقود"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="مؤرشف" bg_color="text-bg-secondary" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="is_copy" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="is_copy">
+                        الأرقام دي بتتملا لوحدها في كل عقد جديد يختار البرنامج ده.
+                        أي تعديل هنا بيأثر على العقود الجديدة بس؛ العقود اللي اتبعتت للاعتماد محتفظة بأرقامها.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not is_copy">
+                        دي نسخة محفوظة لعقد واحد (للقراءة فقط).
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="مثلاً: الحد من الفقر بالصعيد"/></h1>
+                    </div>
+                    <group>
+                        <group string="العائد">
+                            <div class="text-muted" colspan="2">نسبة العائد وطريقة حسابها.</div>
+                            <field name="rate"/>
+                            <field name="interest_method" widget="radio"/>
+                        </group>
+                        <group string="حدود التمويل">
+                            <div class="text-muted" colspan="2">النظام بيرفض أي عقد برّه الحدود دي.</div>
+                            <field name="min_amount"/>
+                            <field name="max_amount"/>
+                            <field name="max_tranches"/>
+                            <field name="min_use_percent"/>
+                        </group>
+                        <group string="شروط الجمعية">
+                            <div class="text-muted" colspan="2">العقد مايتبعتش للاعتماد لو الجمعية مش مستوفية الشروط دي، ولازم المستندات المعلّمة «شرط لعقد البرنامج» تكون سارية.</div>
+                            <field name="min_registered_years"/>
+                            <field name="one_contract_at_a_time"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="السداد">
+                            <div class="text-muted" colspan="2">فترة السماح وعدد الأقساط ومواعيدها.</div>
+                            <field name="grace_months"/>
+                            <field name="principal_count"/>
+                            <field name="principal_frequency"/>
+                            <field name="interest_count"/>
+                            <field name="interest_frequency"/>
+                            <field name="due_day_1"/>
+                            <field name="due_day_2"/>
+                        </group>
+                        <group string="التأخير والسداد المعجل">
+                            <div class="text-muted" colspan="2">الغرامة بتتحسب لوحدها على القسط المتأخر.</div>
+                            <field name="late_fee_rate"/>
+                            <field name="late_fee_grace_days"/>
+                            <field name="termination_months"/>
+                            <field name="guarantee_cheques"/>
+                            <field name="bounce_late_fee" invisible="not guarantee_cheques"/>
+                            <field name="early_repayment_rate"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="المخصصات والمنحة">
+                            <div class="text-muted" colspan="2">مخصص الديون المتعثرة ومنحة الجمعية الملتزمة.</div>
+                            <field name="provision_rate"/>
+                            <field name="provision_months"/>
+                            <field name="provision_on_judgment"/>
+                            <field name="grant_rate"/>
+                            <field name="grant_late_months"/>
+                            <field name="grant_late_times"/>
+                        </group>
+                        <group string="منحة مشروطة (عقد إسناد)">
+                            <div class="text-muted" colspan="2">نظام الحد من الفقر بالصعيد: التمويل منحة من غير أقساط.</div>
+                            <field name="conditional_grant"/>
+                            <field name="interest_share_rate" invisible="not conditional_grant"/>
+                            <field name="idle_limit" invisible="not conditional_grant"/>
+                            <field name="idle_months" invisible="not conditional_grant"/>
+                        </group>
+                        <group string="توزيع العائد">
+                            <div class="text-muted" colspan="2">البرامج الدوارة (الصعيد / الجيزة): كل عائد بيتحصّل بيتوزّع تلقائياً بالنسب دي بقيد واحد.</div>
+                            <field name="return_split"/>
+                            <field name="split_penalties" invisible="not return_split"/>
+                            <field name="split_capital" invisible="not return_split"/>
+                            <field name="split_bad_debt" invisible="not return_split"/>
+                            <field name="split_operating" invisible="not return_split"/>
+                            <field name="split_association" invisible="not return_split"/>
+                            <field name="split_nffcd" invisible="not return_split"/>
+                            <field name="split_total" class="fw-bold" invisible="not return_split"/>
+                        </group>
+                        <group string="زيارة التقييم">
+                            <div class="text-muted" colspan="2">نموذج تقييم الجمعيات: أقصى درجة لكل قسم (المجموع من 45).</div>
+                            <field name="eval_form"/>
+                            <field name="eval_hq_max" invisible="not eval_form"/>
+                            <field name="eval_structure_max" invisible="not eval_form"/>
+                            <field name="eval_records_max" invisible="not eval_form"/>
+                            <field name="eval_cycle_max" invisible="not eval_form"/>
+                            <field name="eval_cash_max" invisible="not eval_form"/>
+                        </group>
+                        <group string="زيارة المتابعة">
+                            <div class="text-muted" colspan="2">نموذج متابعة الجمعيات قبل الدفعة التالية: عينة عشوائية من المستفيدين وقرار اللجنة.</div>
+                            <field name="followup_form"/>
+                            <field name="followup_sample_size" invisible="not followup_form"/>
+                            <field name="followup_days"/>
+                        </group>
+                        <group string="المواعيد">
+                            <div class="text-muted" colspan="2">لو ميعاد عدّى، النظام يعمل «تنبيه: موعد فات» للمسؤول. 0 = بدون تنبيه.</div>
+                            <field name="call_date"/>
+                            <field name="call_days"/>
+                            <field name="call_end_date" invisible="not call_date"/>
+                            <field name="review_days"/>
+                            <field name="review_end_date" invisible="not call_date"/>
+                            <field name="cheque_days"/>
+                            <field name="spend_days"/>
+                            <field name="lists_days"/>
+                            <field name="lists_form"/>
+                            <field name="beneficiary_min_age" invisible="not lists_form"/>
+                            <field name="beneficiary_max_age" invisible="not lists_form"/>
+                        </group>
+                    </group>
+                    <group string="أخرى" groups="base.group_multi_company">
+                        <field name="company_id"/>
+                        <field name="source_id" invisible="not source_id"/>
+                    </group>
+                    <field name="note" placeholder="وصف مختصر للبرنامج..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_funding_programme_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.programme.list</field>
+        <field name="model">nffcd.funding.programme</field>
+        <field name="arch" type="xml">
+            <list string="برامج التمويل">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="rate"/>
+                <field name="interest_method"/>
+                <field name="grace_months"/>
+                <field name="interest_count"/>
+                <field name="late_fee_rate"/>
+                <field name="max_amount"/>
+                <field name="contract_count"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_funding_programme_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.programme.search</field>
+        <field name="model">nffcd.funding.programme</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="archived" string="المؤرشفة" domain="[('active', '=', False), ('is_copy', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_funding_programme" model="ir.actions.act_window">
+        <field name="name">برامج التمويل</field>
+        <field name="res_model">nffcd.funding.programme</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_copy', '=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">أضف برنامج تمويل</p>
+            <p>البرنامج فيه كل أرقام القرض (العائد، الأقساط، الغرامة، الحدود). العقد بيختار البرنامج والباقي بيتملا لوحده.</p>
+        </field>
+    </record>
+</odoo>

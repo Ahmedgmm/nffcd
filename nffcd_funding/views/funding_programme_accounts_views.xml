@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_funding_programme_statement_pivot" model="ir.ui.view">
+        <field name="name">nffcd.funding.programme.statement.pivot</field>
+        <field name="model">nffcd.funding.programme.statement</field>
+        <field name="arch" type="xml">
+            <pivot string="الحسابات الختامية للبرامج">
+                <field name="statement" type="row"/>
+                <field name="section" type="row"/>
+                <field name="programme_id" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_funding_programme_statement_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.programme.statement.list</field>
+        <field name="model">nffcd.funding.programme.statement</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="date"/>
+                <field name="programme_id"/>
+                <field name="section" widget="badge" decoration-success="section == '4_income'"
+                       decoration-danger="section == '5_expense'" decoration-info="section == '1_asset'"
+                       decoration-warning="section in ('2_liability', '3_equity')"/>
+                <field name="account_id"/>
+                <field name="partner_id"/>
+                <field name="move_id" optional="hide"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="result_amount" sum="الإجمالي" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_funding_programme_statement_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.programme.statement.search</field>
+        <field name="model">nffcd.funding.programme.statement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="programme_id"/>
+                <field name="account_id"/>
+                <field name="partner_id"/>
+                <filter name="balance" string="الميزانية" domain="[('statement', '=', 'balance')]"/>
+                <filter name="pnl" string="الإيرادات والمصروفات" domain="[('statement', '=', 'pnl')]"/>
+                <separator/>
+                <filter name="date" string="التاريخ" date="date"/>
+                <group>
+                    <filter name="by_programme" string="البرنامج" context="{'group_by': 'programme_id'}"/>
+                    <filter name="by_section" string="البند" context="{'group_by': 'section'}"/>
+                    <filter name="by_account" string="الحساب" context="{'group_by': 'account_id'}"/>
+                    <filter name="by_year" string="السنة" context="{'group_by': 'date:year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_funding_programme_statement" model="ir.actions.act_window">
+        <field name="name">الحسابات الختامية للبرامج</field>
+        <field name="res_model">nffcd.funding.programme.statement</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش قيود على برامج التمويل لسه</p>
+            <p>كل قيد لعقد على برنامج (صرف، أقساط، غرامات، منح، توزيع عائد، مخصصات، تحصيل) بيظهر هنا تلقائياً تحت برنامجه:
+               الميزانية (أصول / التزامات / حقوق ملكية) والإيرادات والمصروفات لكل برنامج لوحده.</p>
+        </field>
+    </record>
+
+    <!-- programme form: analytic (read-only, automatic) + «الحساب الختامي» button -->
+    <record id="view_funding_programme_form_accounts" model="ir.ui.view">
+        <field name="name">nffcd.funding.programme.form.accounts</field>
+        <field name="model">nffcd.funding.programme</field>
+        <field name="inherit_id" ref="nffcd_funding.view_funding_programme_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_final_accounts" type="object" class="oe_stat_button" icon="fa-balance-scale"
+                        string="الحساب الختامي"/>
+            </xpath>
+            <xpath expr="//field[@name='source_id']" position="after">
+                <field name="analytic_account_id" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- contract: programme contracts take the programme analytic automatically -->
+    <record id="view_funding_contract_form_accounts" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.form.accounts</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="inherit_id" ref="nffcd_funding.view_funding_contract_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='analytic_account_id']" position="attributes">
+                <attribute name="invisible">programme_id</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_funding_report_programme_statement" name="الحسابات الختامية للبرامج"
+              parent="menu_funding_reports" action="action_funding_programme_statement" sequence="95"/>
+</odoo>

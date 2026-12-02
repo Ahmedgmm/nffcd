@@ -22,3 +22,36 @@ funding_visit_user,Funding visit: user,nffcd.funding.visit,nffcd_funding.group_f
 funding_visit_line_user,Funding visit line: user,nffcd.funding.visit.line,nffcd_funding.group_funding_user,crud,
 funding_visit_company,Funding visit: allowed companies,nffcd.funding.visit,,crud,"[('company_id', 'in', company_ids)]"
 funding_visit_line_company,Funding visit line: allowed companies,nffcd.funding.visit.line,,crud,"[('company_id', 'in', company_ids)]"
+funding_programme_user,Funding programme: user,nffcd.funding.programme,nffcd_funding.group_funding_user,r,
+funding_programme_manager,Funding programme: manager,nffcd.funding.programme,nffcd_funding.group_funding_manager,crud,
+funding_cheque_user,Funding cheque: user,nffcd.funding.cheque,nffcd_funding.group_funding_user,ru,
+funding_cheque_manager,Funding cheque: manager,nffcd.funding.cheque,nffcd_funding.group_funding_manager,crud,
+funding_cheque_company,Funding cheque: allowed companies,nffcd.funding.cheque,,crud,"[('company_id', 'in', company_ids)]"
+funding_early_user,Funding early repayment: user,nffcd.funding.early.repayment,nffcd_funding.group_funding_user,crud,
+funding_early_executive,Funding early repayment: executive,nffcd.funding.early.repayment,nffcd_funding.group_funding_executive,r,
+funding_contract_executive,Funding contract: executive,nffcd.funding.contract,nffcd_funding.group_funding_executive,r,
+funding_early_company,Funding early repayment: allowed companies,nffcd.funding.early.repayment,,crud,"[('company_id', 'in', company_ids)]"
+funding_bad_debt_user,Funding bad debt: user,nffcd.funding.bad.debt,nffcd_funding.group_funding_user,crud,
+funding_bad_debt_committee,Funding bad debt: committee,nffcd.funding.bad.debt,nffcd_funding.group_funding_committee,r,
+funding_bad_debt_board,Funding bad debt: board,nffcd.funding.bad.debt,nffcd_funding.group_funding_board,r,
+funding_contract_committee,Funding contract: committee,nffcd.funding.contract,nffcd_funding.group_funding_committee,r,
+funding_contract_board,Funding contract: board,nffcd.funding.contract,nffcd_funding.group_funding_board,r,
+funding_bad_debt_company,Funding bad debt: allowed companies,nffcd.funding.bad.debt,,crud,"[('company_id', 'in', company_ids)]"
+funding_grant_user,Funding grant: user,nffcd.funding.grant,nffcd_funding.group_funding_user,crud,
+funding_grant_committee,Funding grant: committee,nffcd.funding.grant,nffcd_funding.group_funding_committee,r,
+funding_grant_company,Funding grant: allowed companies,nffcd.funding.grant,,crud,"[('company_id', 'in', company_ids)]"
+funding_bank_balance_user,Funding bank balance: user,nffcd.funding.bank.balance,nffcd_funding.group_funding_user,crud,
+funding_bank_balance_company,Funding bank balance: allowed companies,nffcd.funding.bank.balance,,crud,"[('company_id', 'in', company_ids)]"
+funding_grant_move_user,Funding grant move: user,nffcd.funding.grant.move,nffcd_funding.group_funding_user,crud,
+funding_grant_move_committee,Funding grant move: committee,nffcd.funding.grant.move,nffcd_funding.group_funding_committee,r,
+funding_grant_move_company,Funding grant move: allowed companies,nffcd.funding.grant.move,,crud,"[('company_id', 'in', company_ids)]"
+funding_return_split_user,Funding return split: user,nffcd.funding.return.split,nffcd_funding.group_funding_user,r,
+funding_return_split_company,Funding return split: allowed companies,nffcd.funding.return.split,,crud,"[('company_id', 'in', company_ids)]"
+funding_programme_statement_user,Funding programme statement: user,nffcd.funding.programme.statement,nffcd_funding.group_funding_user,r,
+funding_programme_statement_company,Funding programme statement: allowed companies,nffcd.funding.programme.statement,,r,"[('company_id', 'in', company_ids)]"
+funding_chart_line_user,Funding sector chart: user,nffcd.funding.chart.line,nffcd_funding.group_funding_user,r,
+funding_chart_line_account_manager,Funding sector chart: account manager,nffcd.funding.chart.line,account.group_account_manager,ru,
+funding_visit_sample_user,Funding visit sample: user,nffcd.funding.visit.sample,nffcd_funding.group_funding_user,crud,
+funding_visit_sample_company,Funding visit sample: allowed companies,nffcd.funding.visit.sample,,crud,"[('company_id', 'in', company_ids)]"
+funding_beneficiary_user,Funding beneficiary: user,nffcd.funding.beneficiary,nffcd_funding.group_funding_user,crud,
+funding_beneficiary_company,Funding beneficiary: allowed companies,nffcd.funding.beneficiary,,crud,"[('company_id', 'in', company_ids)]"

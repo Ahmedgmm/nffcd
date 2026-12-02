@@ -11,4 +11,19 @@
         <field name="implied_ids" eval="[(4, ref('group_funding_user'))]"/>
         <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
     </record>
+    <record id="group_funding_executive" model="res.groups">
+        <field name="name">المدير التنفيذي - التمويل</field>
+        <field name="comment">المعتمد الأخير للسداد المعجل (السياسة الافتراضية). يرى العقود قراءة فقط.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('citadel_authority.group_citadel_authority_user'))]"/>
+    </record>
+    <record id="group_funding_committee" model="res.groups">
+        <field name="name">اللجنة العليا لبرامج التمويل</field>
+        <field name="comment">تعتمد تسوية مديونيات التمويل وتراجع إعدام الديون قبل مجلس الأمناء (السياسة الافتراضية). ترى العقود قراءة فقط.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('citadel_authority.group_citadel_authority_user'))]"/>
+    </record>
+    <record id="group_funding_board" model="res.groups">
+        <field name="name">مجلس الأمناء - إعدام الديون</field>
+        <field name="comment">المعتمد الأخير لإعدام ديون التمويل (السياسة الافتراضية). يرى العقود قراءة فقط.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('citadel_authority.group_citadel_authority_user'))]"/>
+    </record>
 </odoo>

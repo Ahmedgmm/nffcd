@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_funding_return_split_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.return.split.list</field>
+        <field name="model">nffcd.funding.return.split</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="date"/>
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="programme_id" optional="hide"/>
+                <field name="source" widget="badge" decoration-info="source == 'interest'" decoration-warning="source == 'penalty'"/>
+                <field name="base_amount" sum="الإجمالي"/>
+                <field name="capital_amount" sum="الإجمالي"/>
+                <field name="bad_debt_amount" sum="الإجمالي"/>
+                <field name="operating_amount" sum="الإجمالي"/>
+                <field name="association_amount" sum="الإجمالي"/>
+                <field name="nffcd_amount" sum="الإجمالي"/>
+                <field name="move_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_funding_return_split_form" model="ir.ui.view">
+        <field name="name">nffcd.funding.return.split.form</field>
+        <field name="model">nffcd.funding.return.split</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_open_guide" type="object" string="دليل" icon="fa-book" class="btn-link"/>
+                </header>
+                <sheet>
+                    <div class="text-muted mb-2">العائد اللي الجمعية سددته اتوزّع تلقائياً بنسب البرنامج. مفيش حاجة مطلوبة منك هنا.</div>
+                    <group>
+                        <group string="التحصيل">
+                            <field name="contract_id"/>
+                            <field name="partner_id"/>
+                            <field name="date"/>
+                            <field name="source"/>
+                            <field name="invoice_id"/>
+                            <field name="base_amount" class="fw-bold"/>
+                        </group>
+                        <group string="التوزيع">
+                            <field name="capital_amount"/>
+                            <field name="bad_debt_amount"/>
+                            <field name="operating_amount"/>
+                            <field name="association_amount"/>
+                            <field name="nffcd_amount"/>
+                            <field name="move_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_funding_return_split_pivot" model="ir.ui.view">
+        <field name="name">nffcd.funding.return.split.pivot</field>
+        <field name="model">nffcd.funding.return.split</field>
+        <field name="arch" type="xml">
+            <pivot string="توزيع العائد">
+                <field name="programme_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="base_amount" type="measure"/>
+                <field name="capital_amount" type="measure"/>
+                <field name="bad_debt_amount" type="measure"/>
+                <field name="operating_amount" type="measure"/>
+                <field name="association_amount" type="measure"/>
+                <field name="nffcd_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_funding_return_split_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.return.split.search</field>
+        <field name="model">nffcd.funding.return.split</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="programme_id"/>
+                <filter name="interest" string="عائد أقساط" domain="[('source', '=', 'interest')]"/>
+                <filter name="penalty" string="غرامات" domain="[('source', '=', 'penalty')]"/>
+                <group>
+                    <filter name="by_programme" string="البرنامج" context="{'group_by': 'programme_id'}"/>
+                    <filter name="by_partner" string="الجمعية" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_month" string="الشهر" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_funding_return_split" model="ir.actions.act_window">
+        <field name="name">توزيع عائد البرامج الدوارة</field>
+        <field name="res_model">nffcd.funding.return.split</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش عائد اتوزّع لسه</p>
+            <p>أول ما جمعية في برنامج دوار (الصعيد / الجيزة) تسدد عائد قسط أو غرامة، النظام بيوزّعه هنا تلقائياً.</p>
+        </field>
+    </record>
+</odoo>

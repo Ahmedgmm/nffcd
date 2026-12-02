@@ -2,3 +2,14 @@ from . import test_funding
 from . import test_funding_aging
 from . import test_funding_request
 from . import test_funding_report
+from . import test_funding_programme
+from . import test_funding_provision
+from . import test_funding_grant
+from . import test_funding_poverty
+from . import test_funding_return_split
+from . import test_funding_programme_accounts
+from . import test_funding_chart
+from . import test_funding_eval
+from . import test_funding_followup
+from . import test_funding_deadline
+from . import test_funding_lists

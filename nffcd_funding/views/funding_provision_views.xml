@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_funding_bad_debt_form" model="ir.ui.view">
+        <field name="name">nffcd.funding.bad.debt.form</field>
+        <field name="model">nffcd.funding.bad.debt</field>
+        <field name="arch" type="xml">
+            <form string="تسوية / إعدام الدين">
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <button name="action_submit" type="object" string="إرسال للاعتماد" class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد" class="btn-success"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_back_to_draft" type="object" string="رجوع للمسودة"
+                            invisible="state != 'pending' or citadel_authority_state == 'pending'"/>
+                    <button name="action_cancel" type="object" string="إلغاء" invisible="state not in ('draft', 'pending')"
+                            groups="nffcd_funding.group_funding_user"/>
+                    <button name="action_open_guide" type="object" string="دليل" icon="fa-book" class="btn-link"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,done"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="تم" bg_color="text-bg-success" invisible="state != 'done'"/>
+                    <group invisible="not citadel_authority_request_id" col="1">
+                        <field name="citadel_authority_request_id" invisible="1"/>
+                        <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-info" role="alert">
+                        اختار «تسوية» لو الجمعية وافقت تدفع مبلغ (بتعتمدها اللجنة العليا)، أو «إعدام الدين» بعد ما
+                        الإجراءات القضائية تخلص (اللجنة العليا ثم مجلس الأمناء). الأرقام بتتحسب لوحدها.
+                    </div>
+                    <group>
+                        <group string="الطلب">
+                            <field name="kind" widget="radio" readonly="state != 'draft'"/>
+                            <field name="settled_amount" invisible="kind != 'settlement'" readonly="state != 'draft'"
+                                   required="kind == 'settlement' and state == 'draft'"/>
+                            <field name="contract_id" readonly="1" options="{'no_create': True}"/>
+                            <field name="partner_id"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="الموقف المالي">
+                            <field name="debt_total"/>
+                            <field name="debt_principal"/>
+                            <field name="provision_amount"/>
+                            <field name="loss_amount" class="fw-bold"/>
+                            <field name="from_provision" class="text-success"/>
+                            <field name="expense_amount" invisible="not expense_amount" class="text-danger"/>
+                            <field name="move_id" invisible="not move_id" readonly="1"/>
+                            <field name="invoice_id" invisible="not invoice_id" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="ملاحظات">
+                        <field name="reason" nolabel="1" colspan="2" readonly="state not in ('draft', 'pending')"
+                               placeholder="مثال: محضر اللجنة العليا رقم ... / صورة الحكم ..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_funding_bad_debt_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.bad.debt.list</field>
+        <field name="model">nffcd.funding.bad.debt</field>
+        <field name="arch" type="xml">
+            <list string="التسويات والإعدام" create="0">
+                <field name="date"/>
+                <field name="kind"/>
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="loss_amount" sum="الإجمالي"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-warning="state == 'pending'" decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_funding_bad_debt" model="ir.actions.act_window">
+        <field name="name">التسويات والديون المعدومة</field>
+        <field name="res_model">nffcd.funding.bad.debt</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش تسويات ولا ديون معدومة لسه</p>
+            <p>من العقد اللي عليه مخصص اضغط «تسوية / إعدام الدين».</p>
+        </field>
+    </record>
+
+    <!-- Provisions report: contracts with a provision -->
+    <record id="view_funding_provision_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.contract.provision.list</field>
+        <field name="model">nffcd.funding.contract</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="المخصصات" create="0">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="amount"/>
+                <field name="provision_date"/>
+                <field name="provision_reason"/>
+                <field name="judgment_date" optional="show"/>
+                <field name="provision_amount" sum="الإجمالي"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_funding_provision" model="ir.actions.act_window">
+        <field name="name">مخصصات اضمحلال القروض</field>
+        <field name="res_model">nffcd.funding.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('provision_date', '!=', False)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_funding_provision_list')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش مخصصات</p>
+            <p>المخصص بيتعمل لوحده لما يتسجل حكم أول درجة في العقد أو التأخير يوصل لمدة البرنامج (24 شهر افتراضياً).</p>
+        </field>
+    </record>
+</odoo>

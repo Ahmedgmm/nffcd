@@ -62,4 +62,171 @@
             <field name="sequence">150</field>
         </record>
     </data>
+    <!-- نموذج تقييم الجمعيات (P4a-2 C1): السجلات / الدورة المستندية / المرفقات؛ تتعدل من «بنود الزيارة». -->
+    <data noupdate="1">
+        <record id="eval_records_01" model="nffcd.funding.visit.item">
+            <field name="name">سجل اجتماعات وقرارات مجلس الإدارة</field>
+            <field name="kind">records</field>
+            <field name="sequence">211</field>
+        </record>
+        <record id="eval_records_02" model="nffcd.funding.visit.item">
+            <field name="name">سجل اجتماعات الجمعية العمومية</field>
+            <field name="kind">records</field>
+            <field name="sequence">212</field>
+        </record>
+        <record id="eval_records_03" model="nffcd.funding.visit.item">
+            <field name="name">قوائم انتظار المستفيدين (سجل طلبات القروض)</field>
+            <field name="kind">records</field>
+            <field name="sequence">213</field>
+        </record>
+        <record id="eval_records_04" model="nffcd.funding.visit.item">
+            <field name="name">سجل العضوية والاشتراكات</field>
+            <field name="kind">records</field>
+            <field name="sequence">214</field>
+        </record>
+        <record id="eval_records_05" model="nffcd.funding.visit.item">
+            <field name="name">سجل الزيارات</field>
+            <field name="kind">records</field>
+            <field name="sequence">215</field>
+        </record>
+        <record id="eval_records_06" model="nffcd.funding.visit.item">
+            <field name="name">سجل التبرعات</field>
+            <field name="kind">records</field>
+            <field name="sequence">216</field>
+        </record>
+        <record id="eval_cycle_01" model="nffcd.funding.visit.item">
+            <field name="name">إيصالات صرف نقدية</field>
+            <field name="kind">cycle</field>
+            <field name="sequence">311</field>
+        </record>
+        <record id="eval_cycle_02" model="nffcd.funding.visit.item">
+            <field name="name">حوافظ الإيداع بالبنك</field>
+            <field name="kind">cycle</field>
+            <field name="sequence">312</field>
+        </record>
+        <record id="eval_cycle_03" model="nffcd.funding.visit.item">
+            <field name="name">مذكرات الصرف ومحاضر مجلس الإدارة</field>
+            <field name="kind">cycle</field>
+            <field name="sequence">313</field>
+        </record>
+        <record id="eval_cycle_04" model="nffcd.funding.visit.item">
+            <field name="name">أذون صرف الشيكات (مرتبات – قروض – مشتريات)</field>
+            <field name="kind">cycle</field>
+            <field name="sequence">314</field>
+        </record>
+        <record id="eval_cycle_05" model="nffcd.funding.visit.item">
+            <field name="name">كشف حساب البنك ودفاتر الشيكات ومذكرة تسوية البنك</field>
+            <field name="kind">cycle</field>
+            <field name="sequence">315</field>
+        </record>
+        <record id="eval_cycle_06" model="nffcd.funding.visit.item">
+            <field name="name">قيود اليومية</field>
+            <field name="kind">cycle</field>
+            <field name="sequence">316</field>
+        </record>
+        <record id="eval_cycle_07" model="nffcd.funding.visit.item">
+            <field name="name">سداد التأمينات والضرائب</field>
+            <field name="kind">cycle</field>
+            <field name="sequence">317</field>
+        </record>
+        <record id="eval_cycle_08" model="nffcd.funding.visit.item">
+            <field name="name">ملفات المستفيدين (الحفظ – الاستيفاء)</field>
+            <field name="kind">cycle</field>
+            <field name="sequence">318</field>
+        </record>
+        <record id="eval_attach_01" model="nffcd.funding.visit.item">
+            <field name="name">تصريح الهيئة العامة للرقابة المالية بممارسة نشاط الإقراض متناهي الصغر</field>
+            <field name="kind">attach</field>
+            <field name="sequence">411</field>
+        </record>
+        <record id="eval_attach_02" model="nffcd.funding.visit.item">
+            <field name="name">محضر مجلس الإدارة بالموافقة على التمويل والمبلغ المطلوب</field>
+            <field name="kind">attach</field>
+            <field name="sequence">412</field>
+        </record>
+        <record id="eval_attach_03" model="nffcd.funding.visit.item">
+            <field name="name">لائحة النظام الأساسي للجمعية / المؤسسة</field>
+            <field name="kind">attach</field>
+            <field name="sequence">413</field>
+        </record>
+        <record id="eval_attach_04" model="nffcd.funding.visit.item">
+            <field name="name">بيان أعضاء مجلس الإدارة (الرقم القومي – العنوان – الوظيفة – الموبايل) + صور البطاقات</field>
+            <field name="kind">attach</field>
+            <field name="sequence">414</field>
+        </record>
+        <record id="eval_attach_05" model="nffcd.funding.visit.item">
+            <field name="name">بيان الهيكل الوظيفي للعاملين (الاسم – الوظيفة – تاريخ التعيين)</field>
+            <field name="kind">attach</field>
+            <field name="sequence">415</field>
+        </record>
+        <record id="eval_attach_06" model="nffcd.funding.visit.item">
+            <field name="name">سيرة ذاتية للجمعية وكل أوجه النشاط</field>
+            <field name="kind">attach</field>
+            <field name="sequence">416</field>
+        </record>
+        <record id="eval_attach_07" model="nffcd.funding.visit.item">
+            <field name="name">صورة طبق الأصل لمستند المقر (ملك – تخصيص – إيجار)</field>
+            <field name="kind">attach</field>
+            <field name="sequence">417</field>
+        </record>
+        <record id="eval_attach_08" model="nffcd.funding.visit.item">
+            <field name="name">صورة معتمدة لآخر ميزانيتين وتقرير مراقب الحسابات</field>
+            <field name="kind">attach</field>
+            <field name="sequence">418</field>
+        </record>
+        <record id="eval_attach_09" model="nffcd.funding.visit.item">
+            <field name="name">قوائم انتظار المستفيدين (الاسم – الرقم القومي – العنوان – السن 21 إلى 60 – المشروع – المبلغ)</field>
+            <field name="kind">attach</field>
+            <field name="sequence">419</field>
+        </record>
+        <record id="eval_attach_10" model="nffcd.funding.visit.item">
+            <field name="name">شهادات من الجهات السابق التعامل معها في الإقراض</field>
+            <field name="kind">attach</field>
+            <field name="sequence">420</field>
+        </record>
+        <record id="eval_attach_11" model="nffcd.funding.visit.item">
+            <field name="name">تقرير مالي وإداري من الجهة الإدارية</field>
+            <field name="kind">attach</field>
+            <field name="sequence">421</field>
+        </record>
+        <record id="eval_attach_12" model="nffcd.funding.visit.item">
+            <field name="name">إيصال خدمات حديث للجمعية (مياه – كهرباء – غاز – تليفون)</field>
+            <field name="kind">attach</field>
+            <field name="sequence">422</field>
+        </record>
+        <record id="eval_attach_13" model="nffcd.funding.visit.item">
+            <field name="name">إقرار بفتح حساب مستقل للمشروع في بنك تحت إشراف البنك المركزي (مش حساب بريد)</field>
+            <field name="kind">attach</field>
+            <field name="sequence">423</field>
+        </record>
+    </data>
+
+    <!-- نموذج متابعة الجمعيات: المرفقات (مستوفى / غير مستوفى) -->
+    <data noupdate="1">
+        <record id="followup_attach_01" model="nffcd.funding.visit.item">
+            <field name="name">كشف تنفيذ الدفعة</field>
+            <field name="kind">followup</field>
+            <field name="sequence">501</field>
+        </record>
+        <record id="followup_attach_02" model="nffcd.funding.visit.item">
+            <field name="name">كشف حساب البنك الخاص بالقرض</field>
+            <field name="kind">followup</field>
+            <field name="sequence">502</field>
+        </record>
+        <record id="followup_attach_03" model="nffcd.funding.visit.item">
+            <field name="name">محاضر لجان صرف القروض</field>
+            <field name="kind">followup</field>
+            <field name="sequence">503</field>
+        </record>
+        <record id="followup_attach_04" model="nffcd.funding.visit.item">
+            <field name="name">قوائم انتظار المستفيدين</field>
+            <field name="kind">followup</field>
+            <field name="sequence">504</field>
+        </record>
+        <record id="followup_attach_05" model="nffcd.funding.visit.item">
+            <field name="name">طلب الحصول على الدفعة التالية</field>
+            <field name="kind">followup</field>
+            <field name="sequence">505</field>
+        </record>
+    </data>
 </odoo>

@@ -14,7 +14,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import is_html_empty
 
-from .funding_visit import RATINGS
+from .funding_visit import RATINGS, percent_to_rating
 
 DOC_STATES = [("valid", "ساري"), ("expiring", "ينتهي قريباً"), ("expired", "منتهي")]
 LINE_STATES = [("ok", "موجود"), ("expiring", "ينتهي قريباً"), ("expired", "منتهي"), ("missing", "ناقص")]
@@ -52,6 +52,8 @@ class NffcdFundingDocumentType(models.Model):
     sequence = fields.Integer(default=10)
     required = fields.Boolean(string="مطلوب لطلب التمويل", default=True)
     has_expiry = fields.Boolean(string="له تاريخ انتهاء")
+    eligibility = fields.Boolean(string="شرط لعقد البرنامج",
+                                 help="العقد اللي عليه برنامج تمويل مايتبعتش للاعتماد إلا لو المستند ده موجود وساري.")
     active = fields.Boolean(default=True)
 
 
@@ -183,6 +185,12 @@ class NffcdFundingRequest(models.Model):
     date = fields.Date(string="تاريخ الطلب", required=True, default=fields.Date.context_today, tracking=True)
     amount = fields.Monetary(string="المبلغ المطلوب", required=True, tracking=True)
     purpose = fields.Char(string="الغرض / المشروع", required=True, tracking=True)
+    programme_id = fields.Many2one(
+        "nffcd.funding.programme", string="برنامج التمويل", tracking=True,
+        domain="[('is_copy', '=', False), '|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+        help="البرنامج بيحدد نموذج زيارة التقييم، وبيتنقل للعقد لما الطلب يتقبل.")
+    review_end_date = fields.Date(string="آخر يوم لدراسة الملف", related="programme_id.review_end_date")
+    after_call = fields.Boolean(string="بعد انتهاء الإعلان", compute="_compute_after_call")
     note = fields.Html(string="ملاحظات")
     state = fields.Selection(REQUEST_STATES, string="الحالة", default="draft", required=True, tracking=True, copy=False)
     reject_reason = fields.Text(string="سبب الرفض / التأجيل", copy=False, tracking=True)
@@ -336,7 +344,21 @@ class NffcdFundingRequest(models.Model):
             values = {"state": "scoring"}
             if request.technical_score in (False, "0"):
                 values["technical_score"] = visit.rating
+            if visit.is_eval_form:
+                # Real form: الإداري = المقر + الهيكل + السجلات، المالي = الدورة المستندية + النقدية.
+                for field, parts in (("admin_score", ("hq", "structure", "records")),
+                                     ("financial_score", ("cycle", "cash"))):
+                    maximum = sum(visit[f"{p}_max"] for p in parts)
+                    if request[field] in (False, "0") and maximum:
+                        got = sum(visit[f"{p}_score"] for p in parts)
+                        values[field] = percent_to_rating(got * 100.0 / maximum)
             request.write(values)
+
+    @api.depends("date", "programme_id.call_end_date")
+    def _compute_after_call(self):
+        for request in self:
+            end = request.programme_id.call_end_date
+            request.after_call = bool(end and request.date and request.date > end)
 
     def action_send_committee(self):
         """تقييم → لجنة: all four scores needed; the decision starts as the recommendation."""
@@ -404,6 +426,7 @@ class NffcdFundingRequest(models.Model):
                     "company_id": request.company_id.id,
                     "amount": request.amount,
                     "request_id": request.id,
+                    **({"programme_id": request.programme_id.id} if request.programme_id else {}),
                 })
                 request.write({"state": "approved", "contract_id": contract.id})
                 request.message_post(body=_("اعتُمد قرار اللجنة بالقبول، واتعملت مسودة العقد %(name)s.",

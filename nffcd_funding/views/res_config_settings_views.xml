@@ -20,6 +20,26 @@
                                     <field name="nffcd_funding_penalty_account_id"/></div>
                                 <div class="row"><label for="nffcd_funding_journal_id" class="col-lg-5"/>
                                     <field name="nffcd_funding_journal_id"/></div>
+                                <div class="row"><label for="nffcd_funding_provision_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_provision_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_provision_expense_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_provision_expense_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_provision_income_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_provision_income_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_grant_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_grant_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_reserve_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_reserve_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_share_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_share_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_split_capital_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_split_capital_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_split_bad_debt_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_split_bad_debt_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_split_operating_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_split_operating_account_id"/></div>
+                                <div class="row"><label for="nffcd_funding_split_association_account_id" class="col-lg-5"/>
+                                    <field name="nffcd_funding_split_association_account_id"/></div>
                             </div>
                         </setting>
                     </block>

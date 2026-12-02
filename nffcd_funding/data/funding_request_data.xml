@@ -47,5 +47,17 @@
             <field name="required" eval="False"/>
             <field name="has_expiry" eval="True"/>
         </record>
+        <!-- P4a-2 step 4: eligibility documents for programme contracts. -->
+        <record id="doc_type_fra_licence" model="nffcd.funding.document.type">
+            <field name="name">تصريح الهيئة العامة للرقابة المالية (إقراض متناهي الصغر)</field>
+            <field name="sequence">90</field>
+            <field name="has_expiry" eval="True"/>
+            <field name="eligibility" eval="True"/>
+        </record>
+        <record id="doc_type_project_bank" model="nffcd.funding.document.type">
+            <field name="name">إقرار فتح حساب بنكي مستقل للمشروع</field>
+            <field name="sequence">100</field>
+            <field name="eligibility" eval="True"/>
+        </record>
     </data>
 </odoo>

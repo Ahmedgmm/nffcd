@@ -6,3 +6,4 @@ from . import test_policy
 from . import test_deviation
 from . import test_kpi
 from . import test_final_pass
+from . import test_letter

@@ -227,6 +227,7 @@ class NffcdLegalViolation(models.Model):
     def _cron_nffcd_legal_daily(self, today=None):
         today = today or fields.Date.context_today(self)
         self.sudo()._nffcd_legal_refer_funding(today)
+        self.sudo()._nffcd_legal_auto_terminate_funding(today)
         Violation = self.sudo()
         # Grace ended → «انتهت المهلة».
         for violation in Violation.search([("state", "=", "warned"), ("grace_end", "<", today)]):
@@ -257,7 +258,8 @@ class NffcdLegalViolation(models.Model):
             lines = lines.filtered(lambda l: l.invoice_id.state == "posted"
                                    and not l.currency_id.is_zero(l.invoice_id.amount_residual))
             for contract in lines.contract_id:
-                if contract.nffcd_legal_open_violation_id:
+                # programme contracts follow their own rule: automatic termination after N months
+                if contract.nffcd_legal_open_violation_id or contract._termination_months():
                     continue
                 late = lines.filtered(lambda l: l.contract_id == contract)
                 days = (today - min(late.mapped("date"))).days
@@ -269,6 +271,38 @@ class NffcdLegalViolation(models.Model):
                         count=len(late), days=days, limit=company.nffcd_legal_referral_days),
                 })
         return created
+
+    @api.model
+    def _nffcd_legal_auto_terminate_funding(self, today):
+        """Programme rule: an instalment late more than N months → the contract is terminated
+        automatically (the contract itself says so). One legal file records it; the remaining
+        principal is billed by `_nffcd_legal_terminate`. A file already waiting for approval is left alone."""
+        Line = self.env["nffcd.funding.line"].sudo()
+        lines = Line.search([
+            ("contract_id.state", "=", "active"), ("rescheduled", "=", False),
+            ("invoice_id.state", "=", "posted"), ("date", "<", today),
+        ]).filtered(lambda l: not l.currency_id.is_zero(l.invoice_id.amount_residual))
+        done = self.browse()
+        for contract in lines.contract_id.filtered(lambda c: c._termination_months()):
+            oldest = min(lines.filtered(lambda l: l.contract_id == contract).mapped("date"))
+            if not contract._is_default_due(oldest, today):
+                continue
+            violation = contract.nffcd_legal_open_violation_id
+            if violation.state == "pending":
+                continue
+            months = contract._termination_months()
+            note = _("فسخ تلقائي حسب شروط البرنامج: قسط مستحق %(date)s متأخر أكثر من %(months)s شهور.",
+                     date=oldest, months=months)
+            if not violation:
+                violation = self.sudo().with_company(contract.company_id).create({
+                    "funding_contract_id": contract.id, "date": today, "description": note,
+                })
+            violation.write({"state": "terminated", "decision_date": today})
+            violation.activity_unlink(["mail.mail_activity_data_todo"])
+            violation.message_post(body=note)
+            contract._nffcd_legal_terminate(violation, automatic=True)
+            done |= violation
+        return done
 
 
 class NffcdLegalWarning(models.Model):

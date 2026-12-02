@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- كشوف التنفيذ لدفعة (نافذة منبثقة من «دفعات الصرف») -->
+    <record id="view_funding_tranche_lists_form" model="ir.ui.view">
+        <field name="name">nffcd.funding.tranche.lists.form</field>
+        <field name="model">nffcd.funding.tranche</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <form string="كشوف التنفيذ">
+                <sheet>
+                    <field name="state" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="alert alert-info" role="status" invisible="lists_date">
+                        اكتب المستفيدين اللي في كشف الجمعية. السن والنوع بيتملوا لوحدهم من الرقم القومي.
+                        لما تخلص اضغط «استلمنا الكشوف».
+                    </div>
+                    <div class="alert alert-success" role="status" invisible="not lists_date">
+                        الكشوف اتسلمت يوم <field name="lists_date" readonly="1" class="oe_inline"/>.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not list_bad_age">
+                        فيه <field name="list_bad_age" class="oe_inline"/> مستفيد سنه خارج حدود البرنامج (السطور الحمرا).
+                    </div>
+                    <field name="beneficiary_ids">
+                        <list editable="bottom" decoration-danger="not age_ok">
+                            <field name="name"/>
+                            <field name="national_id"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                            <field name="kind"/>
+                            <field name="sector"/>
+                            <field name="amount" sum="الإجمالي"/>
+                            <field name="address" optional="hide"/>
+                            <field name="age_ok" column_invisible="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <group string="ملخص الكشف">
+                        <group>
+                            <field name="list_count"/>
+                            <field name="list_total"/>
+                            <field name="amount" string="مبلغ الدفعة" readonly="1"/>
+                        </group>
+                        <group>
+                            <label for="list_new" string="جديد / قائم"/>
+                            <div><field name="list_new" class="oe_inline"/> / <field name="list_existing" class="oe_inline"/></div>
+                            <label for="list_female" string="إناث / ذكور"/>
+                            <div><field name="list_female" class="oe_inline"/> / <field name="list_male" class="oe_inline"/></div>
+                            <label for="list_agri" string="زراعي / حرفي / تجاري / خدمي"/>
+                            <div>
+                                <field name="list_agri" class="oe_inline"/> / <field name="list_craft" class="oe_inline"/> /
+                                <field name="list_trade" class="oe_inline"/> / <field name="list_service" class="oe_inline"/>
+                            </div>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_confirm_lists" type="object" string="استلمنا الكشوف" class="btn-primary"
+                            invisible="lists_date"/>
+                    <button special="save" string="حفظ" class="btn-secondary"/>
+                    <button special="cancel" string="إغلاق" class="btn-link"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- تقرير: مستفيدين كشوف التنفيذ -->
+    <record id="view_funding_beneficiary_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.beneficiary.list</field>
+        <field name="model">nffcd.funding.beneficiary</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="not age_ok" create="0">
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="name"/>
+                <field name="age"/>
+                <field name="gender"/>
+                <field name="kind"/>
+                <field name="sector"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="programme_id" optional="hide"/>
+                <field name="age_ok" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_funding_beneficiary_pivot" model="ir.ui.view">
+        <field name="name">nffcd.funding.beneficiary.pivot</field>
+        <field name="model">nffcd.funding.beneficiary</field>
+        <field name="arch" type="xml">
+            <pivot string="مستفيدين كشوف التنفيذ">
+                <field name="sector" type="row"/>
+                <field name="gender" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_funding_beneficiary_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.beneficiary.search</field>
+        <field name="model">nffcd.funding.beneficiary</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="national_id"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <filter name="female" string="إناث" domain="[('gender', '=', 'female')]"/>
+                <filter name="male" string="ذكور" domain="[('gender', '=', 'male')]"/>
+                <separator/>
+                <filter name="new" string="جديد" domain="[('kind', '=', 'new')]"/>
+                <filter name="existing" string="قائم" domain="[('kind', '=', 'existing')]"/>
+                <separator/>
+                <filter name="bad_age" string="سن خارج الحدود" domain="[('age_ok', '=', False)]"/>
+                <group>
+                    <filter name="by_sector" string="القطاع" context="{'group_by': 'sector'}"/>
+                    <filter name="by_gender" string="النوع" context="{'group_by': 'gender'}"/>
+                    <filter name="by_kind" string="جديد / قائم" context="{'group_by': 'kind'}"/>
+                    <filter name="by_partner" string="الجمعية" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_programme" string="البرنامج" context="{'group_by': 'programme_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_funding_report_beneficiary" model="ir.actions.act_window">
+        <field name="name">مستفيدين كشوف التنفيذ</field>
+        <field name="res_model">nffcd.funding.beneficiary</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="search_view_id" ref="view_funding_beneficiary_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش كشوف تنفيذ لسه</p>
+            <p>الكشوف بتتسجل من العقد ← «دفعات الصرف» ← «استلمنا الكشوف».</p>
+        </field>
+    </record>
+</odoo>

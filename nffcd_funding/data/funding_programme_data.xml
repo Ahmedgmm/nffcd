@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Customer numbers (docs/customer-forms/nffcd_funding, 2026-12-02); the funding manager edits them. -->
+    <record id="programme_upper_egypt" model="nffcd.funding.programme">
+        <field name="name">الحد من الفقر بالصعيد</field>
+        <field name="sequence">10</field>
+        <field name="return_split" eval="True"/>
+    </record>
+    <record id="programme_giza" model="nffcd.funding.programme">
+        <field name="name">الحد من الفقر بالجيزة</field>
+        <field name="sequence">20</field>
+        <field name="return_split" eval="True"/>
+    </record>
+    <record id="programme_association_lending" model="nffcd.funding.programme">
+        <field name="name">إقراض الجمعيات</field>
+        <field name="sequence">30</field>
+    </record>
+    <!-- P4a-2 B2: Upper Egypt «عقد إسناد» = conditional grant, no instalments, no amount/tranche ceiling (procedure p.10-12). -->
+    <record id="programme_upper_egypt_grant" model="nffcd.funding.programme">
+        <field name="name">الحد من الفقر بالصعيد - عقد إسناد (منحة مشروطة)</field>
+        <field name="sequence">15</field>
+        <field name="conditional_grant" eval="True"/>
+        <field name="min_amount">0</field>
+        <field name="max_amount">0</field>
+        <field name="max_tranches">0</field>
+        <field name="guarantee_cheques" eval="False"/>
+        <field name="grant_rate">0</field>
+        <field name="early_repayment_rate">0</field>
+    </record>
+</odoo>

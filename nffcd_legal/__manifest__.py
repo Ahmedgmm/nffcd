@@ -1,6 +1,6 @@
 {
     "name": "NFFCD Legal Affairs",
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.3.0",
     "category": "Services/Legal",
     "summary": "الشئون القانونية: ملفات المخالفات، الإنذار والمهلة، قرار الفسخ بالصلاحيات، الإحالة التلقائية لتعثر التمويل",
     "author": "NFFCD",

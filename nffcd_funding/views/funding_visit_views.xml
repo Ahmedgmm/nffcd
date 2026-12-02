@@ -26,22 +26,180 @@
                             <field name="contract_id" readonly="1" invisible="visit_type == 'request'"/>
                             <field name="date" readonly="state != 'planned'"/>
                             <field name="visitor_id" options="{'no_create': True}" readonly="state != 'planned'"/>
+                            <field name="financial_visitor_id" options="{'no_create': True}"
+                                   invisible="not is_eval_form" readonly="state != 'planned'"/>
+                            <field name="is_eval_form" invisible="1"/>
+                            <field name="is_followup_form" invisible="1"/>
                         </group>
                         <group>
                             <field name="gps_location" widget="nffcd_funding_gps" readonly="state != 'planned'"
                                    invisible="visit_type == 'closing'"/>
-                            <field name="rating" widget="priority" readonly="state != 'planned'"
-                                   invisible="visit_type == 'closing'"/>
+                            <field name="rating" widget="priority" readonly="state != 'planned' or is_eval_form"
+                                   invisible="visit_type == 'closing' or is_followup_form"/>
+                            <label for="eval_total" invisible="not is_eval_form"/>
+                            <div invisible="not is_eval_form" class="fw-bold">
+                                <field name="eval_total" class="oe_inline"/> من <field name="eval_max" class="oe_inline"/>
+                                = <field name="eval_percent" class="oe_inline"/> %
+                            </div>
                             <field name="eligibility" widget="radio" invisible="visit_type != 'closing'"
                                    required="visit_type == 'closing' and state == 'planned'"
                                    readonly="state != 'planned'"/>
+                            <field name="use_percent" invisible="visit_type != 'followup'"
+                                   readonly="state != 'planned'"/>
                             <field name="recommendation" widget="radio" options="{'horizontal': true}"
-                                   invisible="visit_type != 'followup'" required="visit_type == 'followup' and state == 'planned'"
+                                   invisible="visit_type != 'followup' or is_followup_form"
+                                   required="visit_type == 'followup' and state == 'planned' and not is_followup_form"
                                    readonly="state != 'planned'"/>
                             <field name="company_id" invisible="1"/>
                         </group>
                     </group>
-                    <field name="line_ids" readonly="state != 'planned'">
+                    <div class="alert alert-info" role="status" invisible="not is_eval_form or state != 'planned'">
+                        نموذج تقييم الجمعيات: املا كل قسم واكتب درجته. السجلات والدورة المستندية درجتهم بتتحسب لوحدها من «نعم / لا»،
+                        والنجوم ودرجات الطلب (إداري / مالي / فني) بتتملا لوحدها لما تضغط «إنهاء الزيارة».
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not is_followup_form or state != 'planned'">
+                        نموذج متابعة الجمعيات: زور العينة العشوائية من المستفيدين واكتبهم، علّم المرفقات «مستوفى / غير مستوفى»،
+                        واختار توصية اللجنة، ثم اضغط «إنهاء الزيارة». «صرف دفعة» بعدها بيصرف المبلغ اللي اللجنة وافقت عليه بس.
+                    </div>
+                    <notebook invisible="not is_followup_form">
+                        <page string="العينة العشوائية" name="followup_sample">
+                            <div class="text-muted">المستفيدين اللي زرتهم في الميدان (العدد المطلوب من البرنامج).</div>
+                            <field name="lists_count" invisible="1"/>
+                            <button name="action_sample_from_lists" type="object" string="اختار العينة من الكشوف"
+                                    icon="fa-random" class="btn-secondary mb-2"
+                                    invisible="state != 'planned' or not lists_count or sample_count &gt;= sample_size"/>
+                            <field name="sample_ids" readonly="state != 'planned'">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="address"/>
+                                    <field name="sector"/>
+                                    <field name="amount" sum="الإجمالي"/>
+                                    <field name="note" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group>
+                                    <label for="sample_count"/>
+                                    <div><field name="sample_count" class="oe_inline"/> من <field name="sample_size" class="oe_inline"/></div>
+                                    <field name="registered" widget="radio" options="{'horizontal': true}" readonly="state != 'planned'"/>
+                                </group>
+                                <group>
+                                    <field name="projects_count" readonly="state != 'planned'"/>
+                                    <field name="disbursed_total" readonly="state != 'planned'"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="المرفقات" name="followup_attach">
+                            <div class="text-muted">علّم كل ورقة «مستوفى» أو «غير مستوفى». أي ورقة تانية اكتبها في الملاحظات.</div>
+                            <field name="followup_line_ids" readonly="state != 'planned'">
+                                <list editable="bottom" create="0" delete="0" decoration-danger="complete == 'no'">
+                                    <field name="item_id" readonly="1" string="الأوراق المطلوبة"/>
+                                    <field name="complete" widget="radio" options="{'horizontal': true}"/>
+                                    <field name="note" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="توصية اللجنة" name="followup_decision">
+                            <div class="text-muted">مرضية = صرف الدفعة بمبلغ. غير مرضية = عدم صرف أو إرجاء مع الأسباب.</div>
+                            <group>
+                                <group>
+                                    <field name="decision" widget="radio" readonly="state != 'planned'"/>
+                                    <field name="next_tranche_id" invisible="decision != 'release' or not next_tranche_id"/>
+                                    <field name="approved_amount" invisible="decision != 'release'" readonly="state != 'planned'"/>
+                                    <field name="reasons" invisible="decision not in ('withhold', 'postpone')"
+                                           readonly="state != 'planned'" placeholder="١. ...&#10;٢. ..."/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                    <notebook invisible="not is_eval_form">
+                        <page string="المقر والهيكل" name="eval_org">
+                            <group>
+                                <group string="بيانات عامة">
+                                    <field name="last_inspection" readonly="state != 'planned'"/>
+                                    <field name="last_inspection_date" readonly="state != 'planned'"/>
+                                </group>
+                                <group string="مقر الجمعية">
+                                    <div class="text-muted" colspan="2">ملك / تخصيص / إيجار، وتاريخ المستند.</div>
+                                    <field name="hq_tenure" widget="radio" options="{'horizontal': true}" readonly="state != 'planned'"/>
+                                    <field name="hq_date" readonly="state != 'planned'"/>
+                                    <field name="hq_lease" invisible="hq_tenure != 'rent'" readonly="state != 'planned'"/>
+                                    <label for="hq_score"/>
+                                    <div><field name="hq_score" class="oe_inline" readonly="state != 'planned'"/> من <field name="hq_max" class="oe_inline"/></div>
+                                </group>
+                            </group>
+                            <group string="الهيكل التنظيمي">
+                                <group>
+                                    <field name="ga_male" readonly="state != 'planned'"/>
+                                    <field name="ga_female" string="إناث" readonly="state != 'planned'"/>
+                                    <field name="ga_meetings" string="اجتماعات آخر سنة" readonly="state != 'planned'"/>
+                                    <field name="ga_last_date" readonly="state != 'planned'"/>
+                                </group>
+                                <group>
+                                    <field name="board_male" readonly="state != 'planned'"/>
+                                    <field name="board_female" string="إناث" readonly="state != 'planned'"/>
+                                    <field name="board_meetings" string="اجتماعات آخر سنة" readonly="state != 'planned'"/>
+                                    <field name="board_committees" readonly="state != 'planned'"/>
+                                    <field name="board_last_date" readonly="state != 'planned'"/>
+                                    <label for="structure_score"/>
+                                    <div><field name="structure_score" class="oe_inline" readonly="state != 'planned'"/> من <field name="structure_max" class="oe_inline"/></div>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="السجلات والدورة المستندية" name="eval_records">
+                            <div class="text-muted">«نعم» = يوجد، «لا» = لا يوجد.</div>
+                            <field name="records_line_ids" readonly="state != 'planned'">
+                                <list editable="bottom" create="0" delete="0" decoration-danger="answer == 'no'">
+                                    <field name="item_id" readonly="1" string="السجلات الإدارية"/>
+                                    <field name="answer" widget="radio" options="{'horizontal': true}"/>
+                                    <field name="note" optional="show"/>
+                                </list>
+                            </field>
+                            <group>
+                                <label for="records_score"/>
+                                <div><field name="records_score" class="oe_inline" readonly="state != 'planned'"/> من <field name="records_max" class="oe_inline"/></div>
+                            </group>
+                            <field name="cycle_line_ids" readonly="state != 'planned'">
+                                <list editable="bottom" create="0" delete="0" decoration-danger="answer == 'no'">
+                                    <field name="item_id" readonly="1" string="الدورة المستندية المالية"/>
+                                    <field name="answer" widget="radio" options="{'horizontal': true}"/>
+                                    <field name="note" optional="show"/>
+                                </list>
+                            </field>
+                            <group>
+                                <label for="cycle_score"/>
+                                <div><field name="cycle_score" class="oe_inline" readonly="state != 'planned'"/> من <field name="cycle_max" class="oe_inline"/></div>
+                            </group>
+                        </page>
+                        <page string="الحركة النقدية" name="eval_cash">
+                            <div class="text-muted">الحساب البنكي الخاص بالنشاط حتى تاريخ الزيارة.</div>
+                            <group>
+                                <group>
+                                    <field name="cash_opening" readonly="state != 'planned'"/>
+                                    <field name="cash_in" readonly="state != 'planned'"/>
+                                    <field name="cash_out" readonly="state != 'planned'"/>
+                                    <field name="cash_balance" class="fw-bold"/>
+                                </group>
+                                <group>
+                                    <label for="cash_score"/>
+                                    <div><field name="cash_score" class="oe_inline" readonly="state != 'planned'"/> من <field name="cash_max" class="oe_inline"/></div>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="المرفقات (13)" name="eval_attach">
+                            <div class="text-muted">المرفق وصل قبل الزيارة ولا بعدها، أو «غير مستوفى».</div>
+                            <field name="attach_line_ids" readonly="state != 'planned'">
+                                <list editable="bottom" create="0" delete="0" decoration-danger="doc_state == 'missing'">
+                                    <field name="item_id" readonly="1" string="الأوراق المطلوبة"/>
+                                    <field name="doc_state" widget="radio" options="{'horizontal': true}"/>
+                                    <field name="note" optional="hide"/>
+                                </list>
+                            </field>
+                            <field name="attach_missing" invisible="1"/>
+                        </page>
+                    </notebook>
+                    <field name="line_ids" readonly="state != 'planned'" invisible="is_eval_form or is_followup_form">
                         <list editable="bottom" create="0" delete="0" decoration-danger="answer == 'no'">
                             <field name="item_id" readonly="1"/>
                             <field name="answer" widget="radio" options="{'horizontal': true}"/>

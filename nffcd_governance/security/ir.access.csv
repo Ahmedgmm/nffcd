@@ -54,3 +54,11 @@ gov_kpi_value_executive,KPI month: executive director,nffcd.gov.kpi.value,nffcd_
 gov_kpi_value_company,KPI month: allowed companies,nffcd.gov.kpi.value,,crud,"[('company_id', 'in', company_ids)]"
 gov_dashboard_office,Dashboard: ED office,nffcd.gov.dashboard,nffcd_governance.group_gov_office,crud,
 gov_dashboard_executive,Dashboard: executive director,nffcd.gov.dashboard,nffcd_governance.group_gov_executive,crud,
+gov_letter_user_read,Letter: creator or receiver reads,nffcd.gov.letter,base.group_user,r,"['|', ('user_id', '=', user.id), ('route_ids.user_id', '=', user.id)]"
+gov_letter_user_draft,Letter: employee drafts outgoing,nffcd.gov.letter,base.group_user,cud,"[('user_id', '=', user.id), ('state', '=', 'draft'), ('direction', '=', 'out')]"
+gov_letter_office,Letter: technical office,nffcd.gov.letter,nffcd_governance.group_gov_office,crud,
+gov_letter_executive,Letter: executive director,nffcd.gov.letter,nffcd_governance.group_gov_executive,ru,
+gov_letter_company,Letter: allowed companies,nffcd.gov.letter,,crud,"[('company_id', 'in', company_ids)]"
+gov_letter_route_user,Letter route: own lines,nffcd.gov.letter.route,base.group_user,r,"['|', ('user_id', '=', user.id), ('letter_id.user_id', '=', user.id)]"
+gov_letter_route_office,Letter route: technical office,nffcd.gov.letter.route,nffcd_governance.group_gov_office,crud,
+gov_letter_route_executive,Letter route: executive director,nffcd.gov.letter.route,nffcd_governance.group_gov_executive,r,

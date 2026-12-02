@@ -13,6 +13,11 @@
               action="action_gov_policy" sequence="35"/>
     <menuitem id="menu_gov_deviations" name="الانحرافات" parent="menu_gov_root"
               action="action_gov_deviation" sequence="40"/>
+    <menuitem id="menu_gov_letters" name="الوارد والصادر" parent="menu_gov_root" sequence="45"/>
+    <menuitem id="menu_gov_letter_in" name="الوارد" parent="menu_gov_letters"
+              action="action_gov_letter_in" sequence="10"/>
+    <menuitem id="menu_gov_letter_out" name="الصادر" parent="menu_gov_letters"
+              action="action_gov_letter_out" sequence="20"/>
     <menuitem id="menu_gov_kpis" name="المؤشرات" parent="menu_gov_root"
               action="action_gov_kpi" sequence="50"/>
     <menuitem id="menu_gov_reports" name="التقارير" parent="menu_gov_root" sequence="60"

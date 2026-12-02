@@ -28,6 +28,10 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,review,visit,scoring,committee,approved"/>
                 </header>
                 <sheet>
+                    <field name="after_call" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="not after_call or state not in ('draft', 'review')">
+                        الطلب ده اتقدم بعد آخر يوم في إعلان البرنامج. راجع مع مدير التمويل قبل الدراسة.
+                    </div>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_visits" type="object" class="oe_stat_button" icon="fa-map-marker"
                                 invisible="not visit_count">
@@ -47,7 +51,10 @@
                                    context="{'default_is_company': True, 'default_nffcd_is_association': True}"/>
                             <field name="amount" readonly="state != 'draft'"/>
                             <field name="purpose" readonly="state != 'draft'"/>
+                            <field name="programme_id" readonly="state not in ('draft', 'review')"
+                                   options="{'no_create': True, 'no_open': True}"/>
                             <field name="date" readonly="state != 'draft'"/>
+                            <field name="review_end_date" invisible="not review_end_date or state not in ('draft', 'review', 'visit', 'scoring')"/>
                         </group>
                         <group>
                             <field name="partner_funding_status" invisible="not partner_id"/>
@@ -252,6 +259,7 @@
                 <field name="name"/>
                 <field name="required"/>
                 <field name="has_expiry"/>
+                <field name="eligibility"/>
                 <field name="active" column_invisible="1"/>
             </list>
         </field>

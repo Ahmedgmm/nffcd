@@ -8,16 +8,43 @@ FUNDING_TYPES = [
     ("funding_contract", "عقد تمويل جمعية"),
     ("funding_reschedule", "إعادة جدولة تمويل"),
     ("funding_request", "قرار لجنة طلب تمويل"),
+    ("funding_early", "سداد معجل لتمويل"),
+    ("funding_settlement", "تسوية مديونية تمويل"),
+    ("funding_writeoff", "إعدام دين تمويل"),
+    ("funding_grant", "منحة جمعية ملتزمة"),
+    ("funding_withdraw", "سحب أموال غير مستغلة من جمعية"),
 ]
 authority_policy.DOCUMENT_MODELS["funding_contract"] = "nffcd.funding.contract"
 authority_policy.DOCUMENT_MODELS["funding_reschedule"] = "nffcd.funding.reschedule"
 authority_policy.DOCUMENT_MODELS["funding_request"] = "nffcd.funding.request"
+authority_policy.DOCUMENT_MODELS["funding_early"] = "nffcd.funding.early.repayment"
+authority_policy.DOCUMENT_MODELS["funding_settlement"] = "nffcd.funding.bad.debt"
+authority_policy.DOCUMENT_MODELS["funding_writeoff"] = "nffcd.funding.bad.debt"
+authority_policy.DOCUMENT_MODELS["funding_grant"] = "nffcd.funding.grant"
+authority_policy.DOCUMENT_MODELS["funding_withdraw"] = "nffcd.funding.grant.move"
 ONDELETE = {code: "cascade" for code, _label in FUNDING_TYPES}
 
 DEFAULT_POLICIES = {
     "funding_contract": ("FUNDING_%s", "عقد تمويل جمعية - اعتماد مدير التمويل"),
     "funding_reschedule": ("FUNDING_RESCH_%s", "إعادة جدولة تمويل - اعتماد مدير التمويل"),
     "funding_request": ("FUNDING_REQ_%s", "قرار لجنة طلب تمويل - اعتماد مدير التمويل"),
+    "funding_early": ("FUNDING_EARLY_%s", "سداد معجل - مدير التمويل ثم المدير التنفيذي"),
+    "funding_settlement": ("FUNDING_SETTLE_%s", "تسوية مديونية - مدير التمويل ثم اللجنة العليا"),
+    "funding_writeoff": ("FUNDING_WRITEOFF_%s", "إعدام دين - مدير التمويل ثم اللجنة العليا ثم مجلس الأمناء"),
+    "funding_grant": ("FUNDING_GRANT_%s", "منحة جمعية - مدير التمويل ثم اللجنة العليا"),
+    "funding_withdraw": ("FUNDING_WITHDRAW_%s", "سحب أموال غير مستغلة - مدير التمويل ثم اللجنة العليا"),
+}
+
+# (role code, role name, group xml id) — default steps, in order. Default = funding manager only.
+MANAGER_STEP = ("FUNDING_MANAGER", "مدير التمويل", "nffcd_funding.group_funding_manager")
+COMMITTEE_STEP = ("FUNDING_COMMITTEE", "اللجنة العليا لبرامج التمويل", "nffcd_funding.group_funding_committee")
+BOARD_STEP = ("FUNDING_BOARD", "مجلس الأمناء", "nffcd_funding.group_funding_board")
+DEFAULT_STEPS = {
+    "funding_early": [MANAGER_STEP, ("FUNDING_EXECUTIVE", "المدير التنفيذي", "nffcd_funding.group_funding_executive")],
+    "funding_settlement": [MANAGER_STEP, COMMITTEE_STEP],
+    "funding_writeoff": [MANAGER_STEP, COMMITTEE_STEP, BOARD_STEP],
+    "funding_grant": [MANAGER_STEP, COMMITTEE_STEP],
+    "funding_withdraw": [MANAGER_STEP, COMMITTEE_STEP],
 }
 
 
@@ -28,7 +55,7 @@ class CitadelAuthorityPolicy(models.Model):
 
     @api.model
     def _nffcd_funding_default_policy(self, document_type, company):
-        """Create once per company: one step = users of the group «مدير التمويل».
+        """Create once per company: «مدير التمويل» (early repayment: then «المدير التنفيذي»).
 
         The Authority manager may later add steps (e.g. the general manager) or
         replace it; an existing active or archived policy is never overwritten.
@@ -48,18 +75,21 @@ class CitadelAuthorityPolicy(models.Model):
             archived.active = True
             return archived
         Role = self.env["citadel.authority.role"].sudo().with_context(active_test=False)
-        role = Role.search([("code", "=", "FUNDING_MANAGER"), ("company_id", "=", company.id)], limit=1)
-        if not role:
-            role = Role.create({
-                "name": "مدير التمويل",
-                "code": "FUNDING_MANAGER",
-                "company_id": company.id,
-                "resolver": "group",
-                "group_id": self.env.ref("nffcd_funding.group_funding_manager").id,
-                "description": "مستخدمو مجموعة «مدير التمويل» في الجهة.",
-            })
-        elif not role.active:
-            role.active = True
+        steps = []
+        for sequence, (code, role_name, group_xmlid) in enumerate(DEFAULT_STEPS.get(document_type, [MANAGER_STEP]), 1):
+            role = Role.search([("code", "=", code), ("company_id", "=", company.id)], limit=1)
+            if not role:
+                role = Role.create({
+                    "name": role_name,
+                    "code": code,
+                    "company_id": company.id,
+                    "resolver": "group",
+                    "group_id": self.env.ref(group_xmlid).id,
+                    "description": "مستخدمو مجموعة «%s» في الجهة." % role_name,
+                })
+            elif not role.active:
+                role.active = True
+            steps.append((0, 0, {"sequence": sequence * 10, "role_id": role.id, "approval_mode": "any"}))
         return self.sudo().create({
             "name": name,
             "reference": reference % company.id,
@@ -68,7 +98,7 @@ class CitadelAuthorityPolicy(models.Model):
             "apply_to_child_companies": False,
             "domain": "[]",
             "sequence": 100,
-            "step_ids": [(0, 0, {"sequence": 10, "role_id": role.id, "approval_mode": "any"})],
+            "step_ids": steps,
         })
 
 

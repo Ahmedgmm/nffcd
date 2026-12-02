@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- P4a-2 B4: one analytic plan; each funding programme gets its own account in it automatically. -->
+    <record id="analytic_plan_funding_programmes" model="account.analytic.plan">
+        <field name="name">برامج التمويل</field>
+    </record>
+</odoo>

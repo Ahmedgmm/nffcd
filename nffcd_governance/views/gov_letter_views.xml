@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gov_letter_form" model="ir.ui.view">
+        <field name="name">nffcd.gov.letter.form</field>
+        <field name="model">nffcd.gov.letter</field>
+        <field name="arch" type="xml">
+            <form string="مخاطبة">
+                <header>
+                    <field name="is_office" invisible="1"/>
+                    <field name="can_register" invisible="1"/>
+                    <field name="can_refer" invisible="1"/>
+                    <field name="can_receive" invisible="1"/>
+                    <button name="action_register" type="object" string="تسجيل الوارد" class="oe_highlight"
+                            invisible="not can_register or direction != 'in'"/>
+                    <button name="action_register" type="object" string="تسجيل الصادر" class="oe_highlight"
+                            invisible="not can_register or direction != 'out'"/>
+                    <button name="action_refer" type="object" string="تحويل للإدارات" class="oe_highlight"
+                            invisible="not can_refer" confirm="تحويل الخطاب للإدارات المختارة؟"/>
+                    <button name="action_receive" type="object" string="استلام" class="btn-success"
+                            invisible="not can_receive"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,registered,referred,done"
+                           invisible="direction != 'in'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"
+                           invisible="direction != 'out'"/>
+                </header>
+                <div class="alert alert-info mb-0 text-center" role="status" invisible="not next_step">
+                    <strong>الخطوة الجاية: </strong><field name="next_step" class="d-inline"/>
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1" invisible="name == '/'"/>
+                            <span invisible="name != '/' or direction != 'in'">وارد جديد</span>
+                            <span invisible="name != '/' or direction != 'out'">صادر جديد</span></h1>
+                        <h3><field name="subject" placeholder="ملخص موضوع الخطاب..." readonly="state != 'draft'"/></h3>
+                    </div>
+                    <group string="بيانات الخطاب">
+                        <div class="text-muted o_row" colspan="2">انقل البيانات من الخطاب نفسه وارفق صورته.</div>
+                        <group>
+                            <field name="direction" widget="radio" options="{'horizontal': true}"
+                                   readonly="state != 'draft' or not is_office"/>
+                            <field name="party" readonly="state != 'draft'" placeholder="اسم الجهة"/>
+                            <field name="department_id" invisible="direction != 'out'" readonly="state != 'draft'"
+                                   options="{'no_create': true}"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="letter_ref" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="summary" readonly="state != 'draft'" placeholder="تفاصيل إضافية (اختياري)..."/>
+                    <group>
+                        <field name="attachment_ids" widget="many2many_binary"/>
+                        <field name="memo_id" options="{'no_create': true}" invisible="not is_office and not memo_id"
+                               readonly="not is_office"/>
+                        <field name="note"/>
+                    </group>
+                    <group string="التأشيرة والتحويل" invisible="direction != 'in' or state == 'draft'">
+                        <div class="text-muted o_row" colspan="2">اكتب تأشيرة المدير التنفيذي واختار الإدارات؛ كل مدير إدارة بيوصله تنبيه ويضغط «استلام».</div>
+                        <field name="annotation" nolabel="1" colspan="2" readonly="not can_refer"
+                               placeholder="تأشيرة المدير التنفيذي..."/>
+                        <field name="route_ids" nolabel="1" colspan="2" readonly="not can_refer">
+                            <list editable="bottom">
+                                <field name="department_id" options="{'no_create': true}"/>
+                                <field name="user_id" widget="many2one_avatar_user" options="{'no_create': true}"/>
+                                <field name="received" readonly="1"/>
+                                <field name="received_date" readonly="1"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gov_letter_list" model="ir.ui.view">
+        <field name="name">nffcd.gov.letter.list</field>
+        <field name="model">nffcd.gov.letter</field>
+        <field name="arch" type="xml">
+            <list string="الوارد والصادر" decoration-muted="state == 'done'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="direction" optional="hide"/>
+                <field name="letter_ref" optional="show"/>
+                <field name="party"/>
+                <field name="subject"/>
+                <field name="department_id" optional="hide"/>
+                <field name="annotation" optional="hide"/>
+                <field name="route_ids" widget="many2many_tags" optional="hide" string="الجهات المحول لها"/>
+                <field name="pending_count" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-warning="state in ('registered', 'referred')" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gov_letter_search" model="ir.ui.view">
+        <field name="name">nffcd.gov.letter.search</field>
+        <field name="model">nffcd.gov.letter</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="party"/>
+                <field name="letter_ref"/>
+                <filter name="to_receive" string="عندي للاستلام"
+                        domain="[('state', '=', 'referred'), ('route_ids.user_id', '=', uid), ('route_ids.received', '=', False)]"/>
+                <filter name="to_refer" string="محتاج تحويل" domain="[('state', '=', 'registered')]"/>
+                <filter name="drafts" string="مسودة" domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="date" string="التاريخ" date="date"/>
+                <group>
+                    <filter name="group_month" string="الشهر" context="{'group_by': 'date:month'}"/>
+                    <filter name="group_party" string="جهة الخطاب" context="{'group_by': 'party'}"/>
+                    <filter name="group_state" string="الحالة" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gov_letter_in" model="ir.actions.act_window">
+        <field name="name">الوارد</field>
+        <field name="res_model">nffcd.gov.letter</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('direction', '=', 'in')]</field>
+        <field name="context">{'default_direction': 'in'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">سجّل أول خطاب وارد</p>
+            <p>المكتب الفني ينقل بيانات الخطاب ويرفق صورته، ياخد رقم وارد، ثم يكتب تأشيرة المدير ويحوّله للإدارات وكل إدارة تضغط «استلام». الدليل: «دليل النظام» ← «الحوكمة» ← «الوارد والصادر».</p>
+        </field>
+    </record>
+
+    <record id="action_gov_letter_out" model="ir.actions.act_window">
+        <field name="name">الصادر</field>
+        <field name="res_model">nffcd.gov.letter</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('direction', '=', 'out')]</field>
+        <field name="context">{'default_direction': 'out'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">اكتب أول خطاب صادر</p>
+            <p>أي موظف يكتب الخطاب لإدارته ويرفقه، والمكتب الفني يضغط «تسجيل الصادر» علشان ياخد رقم صادر. الدليل: «دليل النظام» ← «الحوكمة» ← «الوارد والصادر».</p>
+        </field>
+    </record>
+</odoo>

@@ -15,6 +15,8 @@
               action="action_funding_contract" sequence="10"/>
     <menuitem id="menu_funding_lines" name="الأقساط" parent="menu_funding_root"
               action="action_funding_line" sequence="20"/>
+    <menuitem id="menu_funding_cheques" name="شيكات الضمان" parent="menu_funding_root"
+              action="action_funding_cheque" sequence="25"/>
     <menuitem id="menu_funding_penalties" name="غرامات التأخير" parent="menu_funding_root"
               action="action_funding_penalty" sequence="30"/>
     <menuitem id="menu_funding_reschedules" name="إعادات الجدولة" parent="menu_funding_root"
@@ -26,6 +28,8 @@
               action="action_funding_report_disbursement_server" sequence="10"/>
     <menuitem id="menu_funding_report_visit" name="المتابعة الميدانية" parent="menu_funding_reports"
               action="action_funding_report_visit" sequence="20"/>
+    <menuitem id="menu_funding_report_beneficiary" name="مستفيدين كشوف التنفيذ" parent="menu_funding_reports"
+              action="action_funding_report_beneficiary" sequence="25"/>
     <menuitem id="menu_funding_report_collection" name="التحصيل" parent="menu_funding_reports"
               action="action_funding_report_collection_server" sequence="30"/>
     <menuitem id="menu_funding_report_aging" name="أعمار المتأخرات" parent="menu_funding_reports"
@@ -36,8 +40,22 @@
               action="action_funding_report_performance_server" sequence="60"/>
     <menuitem id="menu_funding_report_impact" name="الأثر الاجتماعي" parent="menu_funding_reports"
               action="action_funding_report_impact_server" sequence="70"/>
+    <menuitem id="menu_funding_report_early" name="السداد المعجل والفوائد المعفاة" parent="menu_funding_reports"
+              action="action_funding_early" sequence="75"/>
+    <menuitem id="menu_funding_report_provision" name="مخصصات اضمحلال القروض" parent="menu_funding_reports"
+              action="action_funding_provision" sequence="77"/>
+    <menuitem id="menu_funding_report_bad_debt" name="التسويات والديون المعدومة" parent="menu_funding_reports"
+              action="action_funding_bad_debt" sequence="78"/>
+    <menuitem id="menu_funding_report_grant" name="منح الجمعيات" parent="menu_funding_reports"
+              action="action_funding_grant" sequence="79"/>
+    <menuitem id="menu_funding_report_grant_move" name="تحصيل وسحب المنح المشروطة" parent="menu_funding_reports"
+              action="action_funding_grant_move" sequence="80"/>
+    <menuitem id="menu_funding_report_return_split" name="توزيع عائد البرامج الدوارة" parent="menu_funding_reports"
+              action="action_funding_return_split" sequence="90"/>
     <menuitem id="menu_funding_settings" name="الإعدادات" parent="menu_funding_root"
               action="action_funding_settings" sequence="90" groups="base.group_system"/>
+    <menuitem id="menu_funding_programmes" name="برامج التمويل" parent="menu_funding_root"
+              action="action_funding_programme" sequence="92" groups="nffcd_funding.group_funding_manager"/>
     <menuitem id="menu_funding_document_types" name="أنواع المستندات" parent="menu_funding_root"
               action="action_funding_document_type" sequence="95" groups="nffcd_funding.group_funding_manager"/>
     <menuitem id="menu_funding_visit_items" name="بنود الزيارة" parent="menu_funding_root"

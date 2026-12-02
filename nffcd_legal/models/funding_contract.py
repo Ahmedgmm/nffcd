@@ -43,6 +43,17 @@ class NffcdFundingContract(models.Model):
         for contract in self.filtered(lambda c: c.state == "terminated"):
             contract.remaining_principal = 0.0
 
+    def _nffcd_grant_breach(self):
+        """Association grant (P4a-2 B1): a termination file (pending or done) is a contract breach."""
+        reason = super()._nffcd_grant_breach()
+        if reason:
+            return reason
+        files = self.env["nffcd.legal.violation"].sudo().search([
+            ("funding_contract_id", "=", self.id), ("state", "in", ("pending", "terminated"))], limit=1)
+        if files:
+            return _("فيه ملف قانوني بطلب فسخ العقد (%s).", files.display_name)
+        return False
+
     def action_refer_legal(self):
         self.ensure_one()
         if self.state != "active":
@@ -79,7 +90,7 @@ class NffcdFundingContract(models.Model):
             action.update({"view_mode": "form", "res_id": files.id})
         return action
 
-    def _nffcd_legal_terminate(self, violation):
+    def _nffcd_legal_terminate(self, violation, automatic=False):
         today = fields.Date.context_today(self)
         for contract in self.filtered(lambda c: c.state == "active"):
             lines = contract.line_ids.filtered(lambda l: not l.invoice_id and not l.rescheduled)
@@ -98,10 +109,12 @@ class NffcdFundingContract(models.Model):
                 "nffcd_legal_termination_invoice_id": invoice.id,
                 "nffcd_legal_termination_date": today,
             })
+            reason = _("تلقائياً حسب شروط البرنامج (تأخير أكثر من %s شهور)", contract._termination_months()) \
+                if automatic else _("بقرار الشئون القانونية")
             contract.message_post(body=_(
-                "تم فسخ العقد بقرار الشئون القانونية (ملف %(file)s). باقي الأصل %(amount)s أصبح مستحقاً "
+                "تم فسخ العقد %(reason)s (ملف %(file)s). باقي الأصل %(amount)s أصبح مستحقاً "
                 "دفعة واحدة، ولن تُصدر أقساط جديدة.",
-                file=violation.name, amount=contract.currency_id.format(principal)))
+                reason=reason, file=violation.name, amount=contract.currency_id.format(principal)))
         return True
 
 

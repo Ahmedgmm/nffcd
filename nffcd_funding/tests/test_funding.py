@@ -53,8 +53,8 @@ class TestFundingSchedule(TransactionCase):
             annuity_schedule(0, 5, "monthly", 3, date(2027, 1, 1), self.r)
 
 
-@tagged("post_install", "-at_install", "nffcd_funding")
-class TestFundingFlow(TransactionCase):
+class FundingCase(TransactionCase):
+    """Shared setup: one company with sale + bank journals, an officer and a manager."""
 
     @classmethod
     def setUpClass(cls):
@@ -79,7 +79,15 @@ class TestFundingFlow(TransactionCase):
             "group_ids": [Command.set([groups_manager.id, account_manager.id])],
         })
         cls.association = cls.env["res.partner"].create({"name": "جمعية اختبار التمويل", "is_company": True})
+        cls._make_eligible(cls.association)
         cls.today = fields.Date.context_today(cls.env["nffcd.funding.contract"])
+
+    @classmethod
+    def _make_eligible(cls, partner):
+        """Programme eligibility: registered 5 years ago + every eligibility document."""
+        partner.nffcd_registration_date = fields.Date.today() - timedelta(days=5 * 366)
+        for doc_type in cls.env["nffcd.funding.document.type"].search([("eligibility", "=", True)]):
+            cls.env["nffcd.funding.document"].create({"partner_id": partner.id, "type_id": doc_type.id})
 
     def _contract(self, **values):
         vals = {
@@ -102,6 +110,10 @@ class TestFundingFlow(TransactionCase):
         wizard = self.env["account.payment.register"].with_user(self.manager).with_context(
             active_model="account.move", active_ids=invoices.ids).create({"amount": amount} if amount else {})
         return wizard._create_payments()
+
+
+@tagged("post_install", "-at_install", "nffcd_funding")
+class TestFundingFlow(FundingCase):
 
     def test_contract_flow(self):
         contract = self._contract()

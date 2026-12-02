@@ -20,6 +20,18 @@
             <field name="decoration_type">warning</field>
             <field name="sequence">92</field>
         </record>
+        <record id="activity_alert_deadline" model="mail.activity.type">
+            <field name="name">تنبيه: موعد فات</field>
+            <field name="icon">notifications</field>
+            <field name="decoration_type">warning</field>
+            <field name="sequence">97</field>
+        </record>
+        <record id="activity_alert_idle" model="mail.activity.type">
+            <field name="name">تنبيه: أموال راكدة عند جمعية</field>
+            <field name="icon">notifications</field>
+            <field name="decoration_type">warning</field>
+            <field name="sequence">96</field>
+        </record>
         <record id="activity_alert_breach" model="mail.activity.type">
             <field name="name">تنبيه: مخالفة تنفيذ</field>
             <field name="icon">notifications</field>
@@ -31,6 +43,12 @@
             <field name="icon">notifications</field>
             <field name="decoration_type">danger</field>
             <field name="sequence">94</field>
+        </record>
+        <record id="activity_alert_bounced" model="mail.activity.type">
+            <field name="name">تنبيه: شيك ضمان مرتد</field>
+            <field name="icon">notifications</field>
+            <field name="decoration_type">danger</field>
+            <field name="sequence">95</field>
         </record>
     </data>
 

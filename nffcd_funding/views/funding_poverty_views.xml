@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «تمويل إضافي» on a running conditional-grant contract = a new tranche (contract annex). -->
+    <record id="view_funding_tranche_additional_form" model="ir.ui.view">
+        <field name="name">nffcd.funding.tranche.additional.form</field>
+        <field name="model">nffcd.funding.tranche</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="تمويل إضافي">
+                <div class="text-muted mb-2">
+                    التمويل الإضافي بيتسجل ملحق للعقد الحالي. اكتب المبلغ والتاريخ واحفظ، وبعدين اضغط «صرف دفعة» في العقد.
+                </div>
+                <group>
+                    <field name="contract_id" readonly="1" options="{'no_open': True}"/>
+                    <field name="date"/>
+                    <field name="amount"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_funding_grant_move_form" model="ir.ui.view">
+        <field name="name">nffcd.funding.grant.move.form</field>
+        <field name="model">nffcd.funding.grant.move</field>
+        <field name="arch" type="xml">
+            <form string="حركة منحة مشروطة">
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <button name="action_submit" type="object" string="تسجيل التحصيل" class="oe_highlight"
+                            invisible="state != 'draft' or move_type != 'share'"/>
+                    <button name="action_submit" type="object" string="إرسال للجنة العليا" class="oe_highlight"
+                            invisible="state != 'draft' or move_type != 'withdraw'"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد" class="btn-success"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_back_to_draft" type="object" string="رجوع للمسودة"
+                            invisible="state != 'pending' or citadel_authority_state == 'pending'"/>
+                    <button name="action_cancel" type="object" string="إلغاء"
+                            invisible="state not in ('draft', 'pending', 'approved')" groups="nffcd_funding.group_funding_user"/>
+                    <button name="action_open_guide" type="object" string="دليل" icon="fa-book" class="btn-link"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_payment" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="not payment_id" string="دفعة التحصيل"/>
+                    </div>
+                    <widget name="web_ribbon" title="اتحصّل" bg_color="text-bg-success" invisible="state != 'done'"/>
+                    <group invisible="not citadel_authority_request_id" col="1">
+                        <field name="citadel_authority_request_id" invisible="1"/>
+                        <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft' or move_type != 'share'">
+                        النظام حسب نسبة المؤسسة من المبلغ الممنوح للجمعية. راجع المبلغ واضغط «تسجيل التحصيل»؛
+                        بتتعمل دفعة تحصيل للمالية لوحدها.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft' or move_type != 'withdraw'">
+                        المبلغ المقترح = آخر رصيد لبنك القروض ناقص الحد المسموح. عدّله لو اللجنة قررت مبلغ تاني،
+                        واضغط «إرسال للجنة العليا». بعد الاعتماد بتتعمل دفعة تحصيل للمالية لوحدها.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'approved'">
+                        معتمد. المالية ترحّل «دفعة التحصيل» لما الفلوس توصل حساب البرنامج.
+                    </div>
+                    <group>
+                        <group string="العقد">
+                            <field name="contract_id" options="{'no_create': True}"/>
+                            <field name="partner_id"/>
+                            <field name="move_type"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="المبلغ">
+                            <field name="base_amount" readonly="state != 'draft'" invisible="move_type != 'share'"/>
+                            <field name="rate" invisible="move_type != 'share'"/>
+                            <field name="idle_balance" invisible="move_type != 'withdraw'"/>
+                            <field name="amount" readonly="state != 'draft'" class="fw-bold"/>
+                            <field name="payment_id" invisible="not payment_id" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="ملاحظات">
+                        <field name="note" nolabel="1" colspan="2" placeholder="مثال: محضر اللجنة العليا رقم ... / الفترة من ... إلى ..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_funding_grant_move_list" model="ir.ui.view">
+        <field name="name">nffcd.funding.grant.move.list</field>
+        <field name="model">nffcd.funding.grant.move</field>
+        <field name="arch" type="xml">
+            <list string="تحصيل وسحب المنح المشروطة" create="0">
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="move_type"/>
+                <field name="date"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'approved'"
+                       decoration-warning="state == 'pending'" decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_funding_grant_move_search" model="ir.ui.view">
+        <field name="name">nffcd.funding.grant.move.search</field>
+        <field name="model">nffcd.funding.grant.move</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <filter name="share" string="تحصيل نسبة المؤسسة" domain="[('move_type', '=', 'share')]"/>
+                <filter name="withdraw" string="سحب أموال" domain="[('move_type', '=', 'withdraw')]"/>
+                <filter name="done" string="اتحصّل" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter name="by_partner" string="الجمعية" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_type" string="النوع" context="{'group_by': 'move_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_funding_grant_move" model="ir.actions.act_window">
+        <field name="name">تحصيل وسحب المنح المشروطة</field>
+        <field name="res_model">nffcd.funding.grant.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش حركات لسه</p>
+            <p>افتح عقد منحة مشروطة سارٍ واضغط «تحصيل نسبة المؤسسة» أو «سحب أموال».</p>
+        </field>
+    </record>
+</odoo>
