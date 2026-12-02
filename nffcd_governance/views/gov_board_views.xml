@@ -21,6 +21,8 @@
                             <field name="parent_id" invisible="board_type != 'committee'"/>
                             <field name="chairman_id"/>
                             <field name="secretary_id"/>
+                            <field name="term_start" invisible="board_type != 'board'"/>
+                            <field name="term_end" invisible="not term_end"/>
                         </group>
                         <group>
                             <field name="member_count"/>
@@ -46,6 +48,19 @@
                                 </group>
                                 <group string="الموازنة">
                                     <field name="approves_budget"/>
+                                </group>
+                                <group string="النظام الأساسي" invisible="board_type != 'board'">
+                                    <div class="text-muted" colspan="2">القيم دي من النظام الأساسي للمؤسسة. غيّرها بس لو اللائحة اتعدلت.</div>
+                                    <field name="special_percent"/>
+                                    <field name="special_needed"/>
+                                    <field name="term_years"/>
+                                    <field name="term_reminder_days"/>
+                                    <field name="fy_end_day"/>
+                                    <field name="fy_end_month"/>
+                                    <field name="agm_months"/>
+                                    <field name="agm_deadline"/>
+                                    <field name="agm_reminder_days"/>
+                                    <field name="auditor_days"/>
                                 </group>
                             </group>
                         </page>

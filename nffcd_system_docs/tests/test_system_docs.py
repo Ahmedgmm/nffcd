@@ -412,6 +412,14 @@ class TestSystemDocs(TransactionCase):
                      'عندي للاستلام', 'خطاب وارد محول لإدارتك', 'الإدارة المصدرة', 'مذكرة العرض']:
             self.assertIn(text, str(art.body))
 
+    def test_governance_statute_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_gov_statute')
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
+        for text in ['قرار خاص (75%)', '75% من كل أعضاء المجلس', 'بداية الدورة', 'نهاية الدورة',
+                     'الحوكمة ← الإعدادات ← المجالس واللجان', 'الاجتماع السنوي', 'تقرير مراقب الحسابات',
+                     '31/10', 'فتح التصويت', 'إرسال الدعوة', 'النظام الأساسي']:
+            self.assertIn(text, str(art.body))
+
     def test_governance_kpi_article(self):
         section = self.env.ref('nffcd_system_docs.doc_gov')
         self.assertIn('لوحة المدير التنفيذي', str(section.body))

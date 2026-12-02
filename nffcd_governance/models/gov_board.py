@@ -32,10 +32,15 @@ def quorum_needed(rule, members):
     return members // 2 + 1
 
 
+def special_needed(percent, members):
+    """Members' «موافق» votes needed for a statute «قرار خاص» (rounded up)."""
+    return math.ceil(members * (percent or 0) / 100.0) if members else 0
+
+
 class NffcdGovBoard(models.Model):
     _name = "nffcd.gov.board"
     _description = "مجلس / لجنة"
-    _inherit = ["mail.thread"]
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "board_type, sequence, name"
     _check_company_auto = True
 

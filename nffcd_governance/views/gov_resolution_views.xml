@@ -45,6 +45,7 @@
                             <field name="meeting_id" readonly="1" force_save="1"/>
                             <field name="agenda_id" readonly="state != 'proposed'" options="{'no_create': true}"/>
                             <field name="board_id"/>
+                            <field name="is_special" readonly="state != 'proposed'" widget="boolean_toggle"/>
                             <field name="budget_id" invisible="not budget_id"/>
                             <field name="policy_id" invisible="not policy_id"/>
                         </group>

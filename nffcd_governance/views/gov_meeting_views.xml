@@ -51,6 +51,8 @@
                             <field name="date_start" readonly="state not in ('draft', 'invited')"/>
                             <field name="location" readonly="state not in ('draft', 'invited')"
                                    placeholder="قاعة الاجتماعات / رابط أونلاين"/>
+                            <field name="is_annual" readonly="state != 'draft'"
+                                   invisible="board_id and board_id.board_type != 'board'"/>
                         </group>
                         <group>
                             <field name="chairman_id" widget="many2one_avatar_user"/>
@@ -72,6 +74,8 @@
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="name"/>
+                                    <field name="special_decision" string="قرار خاص (75%)"
+                                           readonly="parent.state != 'draft'" optional="show"/>
                                     <field name="presenter_id" widget="many2one_avatar_user" optional="show"/>
                                     <field name="duration" optional="show"/>
                                     <field name="memo_id" optional="hide" options="{'no_create': true}"/>

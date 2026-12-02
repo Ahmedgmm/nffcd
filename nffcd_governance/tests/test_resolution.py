@@ -7,8 +7,8 @@ from odoo.tests import TransactionCase, tagged
 from odoo.addons.nffcd_governance.models.gov_resolution import vote_result
 
 
-@tagged("post_install", "-at_install", "nffcd_governance")
-class TestGovernanceResolution(TransactionCase):
+class GovResolutionCase(TransactionCase):
+    """Shared board/users/helpers (also used by test_statute)."""
 
     @classmethod
     def setUpClass(cls):
@@ -64,6 +64,11 @@ class TestGovernanceResolution(TransactionCase):
         for user, vote in zip([self.chairman] + self.members, votes):
             if vote:
                 getattr(resolution.with_user(user), "action_vote_%s" % vote)()
+
+
+
+@tagged("post_install", "-at_install", "nffcd_governance")
+class TestGovernanceResolution(GovResolutionCase):
 
     # ------------------------------------------------------------------ rule math
     def test_vote_rule_math(self):

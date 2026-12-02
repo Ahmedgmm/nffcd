@@ -9,6 +9,8 @@ An issued resolution goes to its owner as an activity with the due date; a daily
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .gov_board import special_needed
+
 STATES = [
     ("proposed", "مقترح"),
     ("voting", "تصويت"),
@@ -255,11 +257,17 @@ class NffcdGovResolution(models.Model):
                 pending.sudo().with_context(nffcd_gov_voting=True).write({"vote": "abstain"})
             chairman_vote = resolution.vote_ids.filtered(lambda v: v.user_id == board.chairman_id)[:1].vote
             members = len(resolution.meeting_id.attendance_ids) or len(board.member_ids)
-            issued, casting = vote_result(
-                board.majority_rule, resolution.yes_count, resolution.no_count, resolution.abstain_count,
-                members, board.abstain_as_against, board.chairman_casting, chairman_vote)
+            if resolution.is_special:  # statute: special decisions need a % of ALL board members
+                need = special_needed(board.special_percent, len(board.member_ids))
+                issued, casting = bool(need) and resolution.yes_count >= need, False
+            else:
+                issued, casting = vote_result(
+                    board.majority_rule, resolution.yes_count, resolution.no_count, resolution.abstain_count,
+                    members, board.abstain_as_against, board.chairman_casting, chairman_vote)
             note = _("موافق %(y)s - رافض %(n)s - ممتنع %(a)s",
                      y=resolution.yes_count, n=resolution.no_count, a=resolution.abstain_count)
+            if resolution.is_special:
+                note += _(" - قرار خاص: المطلوب %(n)s من %(m)s عضو", n=need, m=len(board.member_ids))
             if casting:
                 note += _(" - صوت الرئيس مرجح")
             vals = {"state": "issued" if issued else "rejected", "result_note": note}
