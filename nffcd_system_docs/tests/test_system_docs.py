@@ -412,6 +412,14 @@ class TestSystemDocs(TransactionCase):
                      'عندي للاستلام', 'خطاب وارد محول لإدارتك', 'الإدارة المصدرة', 'مذكرة العرض']:
             self.assertIn(text, str(art.body))
 
+    def test_governance_archive_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_gov_archive')
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
+        for text in ['الحوكمة ← الأرشيف الإلكتروني', 'ARC/2026/00001', 'رقم الصندوق / الملف', 'الصورة الممسوحة',
+                     'كعوب الشيكات 5 سنين', 'حفظ دائم', 'احفظ لحد', 'أرشفة', 'فتح في الأرشيف',
+                     'انتهت مدة الحفظ', 'طلب إتلاف', 'اعتماد الإتلاف', 'رفض الإتلاف', 'سبب / محضر الإتلاف']:
+            self.assertIn(text, str(art.body))
+
     def test_governance_statute_article(self):
         art = self.env.ref('nffcd_system_docs.doc_gov_statute')
         self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))

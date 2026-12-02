@@ -18,6 +18,8 @@
               action="action_gov_letter_in" sequence="10"/>
     <menuitem id="menu_gov_letter_out" name="الصادر" parent="menu_gov_letters"
               action="action_gov_letter_out" sequence="20"/>
+    <menuitem id="menu_gov_archive" name="الأرشيف الإلكتروني" parent="menu_gov_root" action="action_gov_archive"
+              sequence="47" groups="nffcd_governance.group_gov_office,nffcd_governance.group_gov_executive"/>
     <menuitem id="menu_gov_kpis" name="المؤشرات" parent="menu_gov_root"
               action="action_gov_kpi" sequence="50"/>
     <menuitem id="menu_gov_reports" name="التقارير" parent="menu_gov_root" sequence="60"

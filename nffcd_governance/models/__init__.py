@@ -10,3 +10,4 @@ from . import gov_kpi
 from . import gov_dashboard
 from . import gov_letter
 from . import gov_statute
+from . import gov_archive

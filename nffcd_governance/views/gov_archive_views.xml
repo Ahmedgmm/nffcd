@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gov_archive_form" model="ir.ui.view">
+        <field name="name">nffcd.gov.archive.form</field>
+        <field name="model">nffcd.gov.archive</field>
+        <field name="arch" type="xml">
+            <form string="ملف في الأرشيف">
+                <header>
+                    <field name="can_request" invisible="1"/>
+                    <field name="can_approve" invisible="1"/>
+                    <button name="action_request_destroy" type="object" string="طلب إتلاف" class="oe_highlight"
+                            invisible="not can_request" confirm="طلب إتلاف الملف من المدير التنفيذي؟"/>
+                    <button name="action_approve_destroy" type="object" string="اعتماد الإتلاف" class="btn-danger"
+                            invisible="not can_approve" confirm="الملف هيتعدم ومش هيرجع. متأكد؟"/>
+                    <button name="action_reject_destroy" type="object" string="رفض الإتلاف"
+                            invisible="not can_approve"/>
+                    <field name="state" widget="statusbar" statusbar_visible="archived,to_destroy,destroyed"/>
+                </header>
+                <div class="alert alert-info mb-0 text-center" role="status" invisible="not next_step">
+                    <strong>الخطوة الجاية: </strong><field name="next_step" class="d-inline"/>
+                </div>
+                <sheet>
+                    <widget name="web_ribbon" title="اتعدم" bg_color="text-bg-danger" invisible="state != 'destroyed'"/>
+                    <widget name="web_ribbon" title="مدة الحفظ خلصت" bg_color="text-bg-warning"
+                            invisible="state != 'archived' or not is_expired"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1" invisible="not id"/><span invisible="id">ملف جديد</span></h1>
+                        <h3><field name="title" placeholder="موضوع الملف..."/></h3>
+                    </div>
+                    <group string="بيانات الملف">
+                        <div class="text-muted o_row" colspan="2">اختار نوع المستند ومدة الحفظ بتتحسب لوحدها؛ اكتب مكان الورق وارفق الصورة الممسوحة.</div>
+                        <group>
+                            <field name="doc_type"/>
+                            <field name="department_id" options="{'no_create': true}"/>
+                            <field name="box_no" placeholder="مثال: صندوق 12 / ملف 3"/>
+                            <field name="source_ref" invisible="not source_ref"/>
+                        </group>
+                        <group>
+                            <field name="doc_date"/>
+                            <field name="archive_date"/>
+                            <field name="keep_years"/>
+                            <field name="keep_until" invisible="keep_years == 0"/>
+                            <field name="is_expired" invisible="1"/>
+                            <span class="text-success fw-bold" colspan="2" invisible="keep_years != 0">حفظ دائم</span>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="attachment_ids" widget="many2many_binary"/>
+                        <field name="note"/>
+                    </group>
+                    <group string="الإتلاف" invisible="state == 'archived' and not is_expired">
+                        <div class="text-muted o_row" colspan="2">بعد «احفظ لحد» بس: اكتب السبب، والمدير التنفيذي يعتمد.</div>
+                        <field name="destroy_note" nolabel="1" colspan="2" readonly="state != 'archived'"
+                               placeholder="سبب الإتلاف / رقم محضر الإتلاف..."/>
+                        <field name="destroy_date" invisible="not destroy_date"/>
+                        <field name="destroy_by_id" invisible="not destroy_by_id"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gov_archive_list" model="ir.ui.view">
+        <field name="name">nffcd.gov.archive.list</field>
+        <field name="model">nffcd.gov.archive</field>
+        <field name="arch" type="xml">
+            <list string="الأرشيف الإلكتروني" decoration-muted="state == 'destroyed'"
+                  decoration-warning="state == 'to_destroy'">
+                <field name="name"/>
+                <field name="archive_date"/>
+                <field name="doc_type"/>
+                <field name="title"/>
+                <field name="department_id" optional="show"/>
+                <field name="box_no" optional="show"/>
+                <field name="keep_until" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'archived'"
+                       decoration-warning="state == 'to_destroy'" decoration-danger="state == 'destroyed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gov_archive_search" model="ir.ui.view">
+        <field name="name">nffcd.gov.archive.search</field>
+        <field name="model">nffcd.gov.archive</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="box_no"/>
+                <field name="department_id"/>
+                <filter name="kept" string="محفوظ" domain="[('state', '=', 'archived')]"/>
+                <filter name="expired" string="انتهت مدة الحفظ"
+                        domain="[('state', '=', 'archived'), ('keep_until', '!=', False), ('keep_until', '&lt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="to_destroy" string="مستني اعتماد الإتلاف" domain="[('state', '=', 'to_destroy')]"/>
+                <filter name="destroyed" string="اتعدم" domain="[('state', '=', 'destroyed')]"/>
+                <separator/>
+                <filter name="archive_date" string="تاريخ الأرشفة" date="archive_date"/>
+                <group>
+                    <filter name="group_type" string="نوع المستند" context="{'group_by': 'doc_type'}"/>
+                    <filter name="group_department" string="الإدارة" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_box" string="الصندوق / الملف" context="{'group_by': 'box_no'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gov_archive" model="ir.actions.act_window">
+        <field name="name">الأرشيف الإلكتروني</field>
+        <field name="res_model">nffcd.gov.archive</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_kept': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">أرشف أول ملف</p>
+            <p>المكتب الفني يسجل الملف (النوع، الإدارة، رقم الصندوق) ويرفق الصورة الممسوحة؛ مدة الحفظ بتتحسب لوحدها، والإتلاف بعدها باعتماد المدير التنفيذي. الخطابات والمذكرات والقرارات بتتأرشف بزرار «أرشفة» من شاشتها. الدليل: «دليل النظام» ← «الحوكمة» ← «الأرشيف الإلكتروني».</p>
+        </field>
+    </record>
+
+    <!-- One-click «أرشفة» on letters, memos and resolutions (technical office only). -->
+    <record id="view_gov_letter_form_archive" model="ir.ui.view">
+        <field name="name">nffcd.gov.letter.form.archive</field>
+        <field name="model">nffcd.gov.letter</field>
+        <field name="inherit_id" ref="view_gov_letter_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state'][1]" position="before">
+                <field name="archive_count" invisible="1"/>
+                <button name="action_gov_archive" type="object" string="أرشفة" groups="nffcd_governance.group_gov_office"
+                        invisible="name == '/' or archive_count"/>
+                <button name="action_gov_archive" type="object" string="فتح في الأرشيف" groups="nffcd_governance.group_gov_office"
+                        invisible="not archive_count"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_gov_memo_form_archive" model="ir.ui.view">
+        <field name="name">nffcd.gov.memo.form.archive</field>
+        <field name="model">nffcd.gov.memo</field>
+        <field name="inherit_id" ref="view_gov_memo_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="archive_count" invisible="1"/>
+                <button name="action_gov_archive" type="object" string="أرشفة" groups="nffcd_governance.group_gov_office"
+                        invisible="name == '/' or archive_count"/>
+                <button name="action_gov_archive" type="object" string="فتح في الأرشيف" groups="nffcd_governance.group_gov_office"
+                        invisible="not archive_count"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_gov_resolution_form_archive" model="ir.ui.view">
+        <field name="name">nffcd.gov.resolution.form.archive</field>
+        <field name="model">nffcd.gov.resolution</field>
+        <field name="inherit_id" ref="view_gov_resolution_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="archive_count" invisible="1"/>
+                <button name="action_gov_archive" type="object" string="أرشفة" groups="nffcd_governance.group_gov_office"
+                        invisible="name == '/' or archive_count"/>
+                <button name="action_gov_archive" type="object" string="فتح في الأرشيف" groups="nffcd_governance.group_gov_office"
+                        invisible="not archive_count"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

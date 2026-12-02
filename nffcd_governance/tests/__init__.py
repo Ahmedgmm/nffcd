@@ -8,3 +8,4 @@ from . import test_kpi
 from . import test_final_pass
 from . import test_letter
 from . import test_statute
+from . import test_archive

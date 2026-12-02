@@ -62,3 +62,6 @@ gov_letter_company,Letter: allowed companies,nffcd.gov.letter,,crud,"[('company_
 gov_letter_route_user,Letter route: own lines,nffcd.gov.letter.route,base.group_user,r,"['|', ('user_id', '=', user.id), ('letter_id.user_id', '=', user.id)]"
 gov_letter_route_office,Letter route: technical office,nffcd.gov.letter.route,nffcd_governance.group_gov_office,crud,
 gov_letter_route_executive,Letter route: executive director,nffcd.gov.letter.route,nffcd_governance.group_gov_executive,r,
+gov_archive_office,Archive: technical office,nffcd.gov.archive,nffcd_governance.group_gov_office,cru,
+gov_archive_executive,Archive: executive director,nffcd.gov.archive,nffcd_governance.group_gov_executive,ru,
+gov_archive_company,Archive: allowed companies,nffcd.gov.archive,,crud,"[('company_id', 'in', company_ids)]"
