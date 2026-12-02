@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P3b-2 printouts: customer's forms «مقايسة ابتدائية»، «أمر تشغيل»، «مقايسة تنفيذية + محضر حصر التكاليف + فحص وتثمين»، «إيصال تسليم مشغولات» -->
+    <record id="action_report_estimate_preliminary" model="ir.actions.report">
+        <field name="name">مقايسة ابتدائية</field>
+        <field name="model">mrp.bom</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_manufacturing_Plus.report_estimate_preliminary</field>
+        <field name="print_report_name">'مقايسة ابتدائية - %s' % (object.code or object.product_tmpl_id.name)</field>
+        <field name="binding_model_id" ref="mrp.model_mrp_bom"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_operating_order" model="ir.actions.report">
+        <field name="name">أمر تشغيل</field>
+        <field name="model">mrp.production</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_manufacturing_Plus.report_operating_order</field>
+        <field name="print_report_name">'أمر تشغيل - %s' % object.name</field>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_estimate_executive" model="ir.actions.report">
+        <field name="name">مقايسة تنفيذية ومحضر حصر التكاليف</field>
+        <field name="model">mrp.production</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_manufacturing_Plus.report_estimate_executive</field>
+        <field name="print_report_name">'مقايسة تنفيذية - %s' % object.name</field>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_delivery_receipt" model="ir.actions.report">
+        <field name="name">إيصال تسليم مشغولات</field>
+        <field name="model">mrp.production</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_manufacturing_Plus.report_delivery_receipt</field>
+        <field name="print_report_name">'إيصال تسليم مشغولات - %s' % object.name</field>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="nffcd_estimate_signatures">
+        <table class="table table-borderless mt-5 text-center">
+            <tr><t t-foreach="signers" t-as="s"><td><strong t-out="s"/><br/><br/>..................</td></t></tr>
+        </table>
+    </template>
+
+    <template id="report_estimate_preliminary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="cur" t-value="o.company_id.currency_id or res_company.currency_id"/>
+                    <t t-set="b" t-value="o._nffcd_cost_breakdown()"/>
+                    <div class="page" dir="rtl" style="text-align: right;">
+                        <h3 class="text-center">مقايسة ابتدائية رقم ( <span t-out="o.code"/> )</h3>
+                        <p>
+                            طالب العملية: <strong t-out="o.nffcd_department_id.name or o.nffcd_partner_id.name or ''"/> —
+                            العملية: <strong t-out="o.product_tmpl_id.name"/> (الكمية <span t-out="o.product_qty"/> <span t-out="o.uom_id.name"/>)
+                        </p>
+                        <p t-if="o.nffcd_specs">المواصفات: <span t-out="o.nffcd_specs"/></p>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>م</th><th>الصنف</th><th>الوحدة</th><th>الكمية المطلوبة</th><th>سعر الوحدة</th><th>ثمن الجملة</th></tr></thead>
+                            <tbody>
+                                <t t-set="i" t-value="0"/>
+                                <t t-foreach="o.bom_line_ids.filtered(lambda l: not l._nffcd_is_cost_line())" t-as="l">
+                                    <t t-set="i" t-value="i + 1"/>
+                                    <tr><td t-out="i"/><td t-out="l.product_id.display_name"/><td t-out="l.uom_id.name"/>
+                                        <td t-out="l.product_qty"/>
+                                        <td t-out="l.product_qty and l.nffcd_line_cost / l.product_qty" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <td t-out="l.nffcd_line_cost" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm table-bordered w-50">
+                            <tr><td>مجموع ثمن الخامات</td><td t-out="b['material']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr><td>أجور داخلية</td><td t-out="b['internal']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr><td>أجور خارجية</td><td t-out="b['external']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <t t-foreach="b['rows']" t-as="r">
+                                <tr t-if="r[0].nffcd_is_percentage_line"><td t-out="r[0].product_id.name"/><td t-out="r[1]" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            </t>
+                            <tr class="fw-bold"><td>الجملة (التكلفة التقديرية)</td><td t-out="b['total']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr class="fw-bold"><td>قيمة البيع</td><td t-out="o.nffcd_approved_sale_value or o.nffcd_sale_value" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                        </table>
+                        <p>تحريراً في <span t-out="o.nffcd_estimate_date"/> — الحالة: <span t-field="o.nffcd_estimate_state"/></p>
+                        <t t-call="nffcd_manufacturing_Plus.nffcd_estimate_signatures"><t t-set="signers" t-value="['فني القسم', 'مدير المركز']"/></t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_operating_order">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="cur" t-value="o.company_id.currency_id"/>
+                    <div class="page" dir="rtl" style="text-align: right;">
+                        <h3 class="text-center">أمر تشغيل (<span t-out="dict(o.bom_id._fields['nffcd_job_kind'].selection).get(o.nffcd_job_kind) or 'إنتاجي'"/>) رقم ( <span t-out="o.name"/> )
+                            بتاريخ <span t-out="o.date_start and o.date_start.date()"/></h3>
+                        <p>إلى قسم: <strong t-out="o.picking_type_id.warehouse_id.name"/></p>
+                        <p>لتنفيذ العمليات الموضحة بعد بناءً على المقايسة الابتدائية <strong t-out="o.bom_id.code or ''"/>
+                            <t t-if="o.bom_id.nffcd_estimate_date">بتاريخ <span t-out="o.bom_id.nffcd_estimate_date"/></t></p>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>م</th><th>بيان تفصيلي للعمليات المطلوبة</th><th>الوحدة</th><th>الكمية</th><th>القيمة المعتمدة</th><th>تاريخ انتهاء العمليات</th></tr></thead>
+                            <tbody><tr>
+                                <td>1</td>
+                                <td><span t-out="o.product_id.display_name"/><br/><small t-out="o.bom_id.nffcd_specs or ''"/></td>
+                                <td t-out="o.uom_id.name"/><td t-out="o.product_qty"/>
+                                <td t-out="o.bom_id.nffcd_approved_sale_value * (o.product_qty / (o.bom_id.product_qty or 1))" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                <td t-out="o.date_finished and o.date_finished.date()"/>
+                            </tr></tbody>
+                        </table>
+                        <t t-call="nffcd_manufacturing_Plus.nffcd_estimate_signatures"><t t-set="signers" t-value="['مكتب التشغيل', 'يعتمد: مدير المركز']"/></t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_estimate_executive">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="cur" t-value="o.company_id.currency_id"/>
+                    <t t-set="s" t-value="o._nffcd_estimate_cost_summary()"/>
+                    <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': cur}"/>
+                    <div class="page" dir="rtl" style="text-align: right;">
+                        <h3 class="text-center">مقايسة تنفيذية</h3>
+                        <p>مقايسة رقم ( <strong t-out="o.bom_id.code or ''"/> ) — أمر تشغيل <strong t-out="o.name"/> — الخاصة بـ <strong t-out="o.product_id.display_name"/>
+                            (الكمية <span t-out="s['quantity']"/> <span t-out="o.uom_id.name"/>)</p>
+                        <p t-if="s['vouchers']">أذون الصرف: <span t-out="s['vouchers']"/></p>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>الصنف</th><th>الوحدة</th><th>الكمية المنصرفة</th><th>القيمة</th></tr></thead>
+                            <tbody><tr t-foreach="s['materials']" t-as="m">
+                                <td t-out="m['product'].display_name"/><td t-out="m['uom'].name"/><td t-out="m['qty']"/>
+                                <td t-out="m['value']" t-options="money"/></tr></tbody>
+                        </table>
+                        <h4 class="text-center mt-3">محضر حصر التكاليف</h4>
+                        <table class="table table-sm table-bordered text-center">
+                            <thead><tr><th>ثمن الخامات</th><th>أجور داخلية</th><th>أجور خارجية</th>
+                                <th t-foreach="s['rows']" t-as="r" t-if="r[0].nffcd_is_percentage_line" t-out="r[0].product_id.name"/>
+                                <th>جملة التكاليف</th><th>قيمة بيع معتمدة نهائية</th></tr></thead>
+                            <tbody><tr>
+                                <td t-out="s['material']" t-options="money"/><td t-out="s['internal']" t-options="money"/>
+                                <td t-out="s['external']" t-options="money"/>
+                                <td t-foreach="s['rows']" t-as="r" t-if="r[0].nffcd_is_percentage_line" t-out="r[1]" t-options="money"/>
+                                <td class="fw-bold" t-out="s['total']" t-options="money"/>
+                                <td class="fw-bold" t-out="s['approved']" t-options="money"/>
+                            </tr></tbody>
+                        </table>
+                        <h4 class="text-center mt-4">محضر فحص وتثمين</h4>
+                        <p>عاينت اللجنة الموقعة أدناه المشغولات الخاصة بهذا الأمر ووجدت أنها مطابقة للمواصفات الفنية والمطلوبة
+                            وأضيفت بإذن رقم <strong t-out="', '.join(o.picking_ids.filtered(lambda p: p.location_id == o.location_dest_id).mapped('name')) or '........'"/>
+                            وهذا محضر التثمين والفحص بذلك.</p>
+                        <t t-call="nffcd_manufacturing_Plus.nffcd_estimate_signatures"><t t-set="signers" t-value="['أخصائي الوحدة', 'أمين المخزن', 'مكتب التشغيل', 'يعتمد']"/></t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_delivery_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="cur" t-value="o.company_id.currency_id"/>
+                    <t t-set="qty" t-value="o.qty_produced or o.product_qty"/>
+                    <t t-set="unit" t-value="o.bom_id.product_qty and o.bom_id.nffcd_approved_sale_value / o.bom_id.product_qty or 0.0"/>
+                    <div class="page" dir="rtl" style="text-align: right;">
+                        <h3 class="text-center">إيصال تسليم مشغولات</h3>
+                        <p>أمر تشغيل رقم <strong t-out="o.name"/> تاريخ <span t-out="o.date_start and o.date_start.date()"/> —
+                            مقايسة <strong t-out="o.bom_id.code or ''"/> بتاريخ <span t-out="o.bom_id.nffcd_estimate_date or ''"/></p>
+                        <p>برجاء استلام المشغولات الآتي بيانها من قسم <strong t-out="o.picking_type_id.warehouse_id.name"/>
+                            برسم <strong t-out="o.nffcd_department_id.name or o.nffcd_estimate_partner_id.name or ''"/></p>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>اسم الصنف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th>توقيع المستلم</th></tr></thead>
+                            <tbody><tr>
+                                <td t-out="o.product_id.display_name"/><td t-out="o.uom_id.name"/><td t-out="qty"/>
+                                <td t-out="unit" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                <td t-out="unit * qty" t-options="{'widget': 'monetary', 'display_currency': cur}"/><td/>
+                            </tr></tbody>
+                        </table>
+                        <t t-call="nffcd_manufacturing_Plus.nffcd_estimate_signatures"><t t-set="signers" t-value="['رئيس القسم', 'إدارة المركز']"/></t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_nffcd_estimate" model="ir.ui.view">
+        <field name="name">sale.order.form.nffcd.estimate</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="nffcd_show_estimate" invisible="1"/>
+                <button name="action_nffcd_estimate" type="object" string="مقايسة"
+                        invisible="not nffcd_show_estimate or state not in ['draft', 'sent']"
+                        help="يفتح مقايسة المنتج المطلوب تصنيعه (يتعمل لوحده من بيانات الأمر)."/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_nffcd_view_estimates" type="object" class="oe_stat_button" icon="fa-calculator"
+                        invisible="not nffcd_estimate_count">
+                    <field name="nffcd_estimate_count" widget="statinfo" string="المقايسات"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/column[@name='price_unit']" position="before">
+                <field name="nffcd_can_estimate" column_invisible="1"/>
+                <field name="nffcd_estimate_bom_id" column_invisible="1"/>
+                <field name="nffcd_estimate_state" string="المقايسة" widget="badge" optional="show"
+                       decoration-success="nffcd_estimate_state == 'approved'" decoration-warning="nffcd_estimate_state == 'pending'"/>
+                <button name="action_nffcd_open_estimate" type="object" icon="fa-calculator" title="مقايسة"
+                        invisible="not nffcd_can_estimate or (parent.state not in ['draft', 'sent'] and not nffcd_estimate_bom_id)"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/column[@name='price_unit']/field[@name='price_unit']" position="attributes">
+                <attribute name="readonly">nffcd_estimate_state == 'approved' or qty_invoiced &gt; 0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_production_form_nffcd_estimate" model="ir.ui.view">
+        <field name="name">mrp.production.form.nffcd.estimate</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='bom_id']" position="after">
+                <field name="nffcd_is_estimate" invisible="1"/>
+                <field name="nffcd_estimate_order_id" invisible="not nffcd_is_estimate"/>
+                <field name="nffcd_estimate_partner_id" invisible="not nffcd_is_estimate"/>
+                <field name="nffcd_department_id" invisible="not nffcd_department_id"/>
+                <field name="nffcd_job_kind" invisible="not nffcd_is_estimate"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
