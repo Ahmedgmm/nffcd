@@ -14,9 +14,21 @@ class ProductTemplate(models.Model):
         string='Cost Percentage (%)', digits=(16, 4),
         help='Default percentage of the BoM material cost (e.g. 6 = 6%). '
              'It can be changed per BoM line.')
+    nffcd_bom_cost_base = fields.Selection(
+        [('material', 'الخامات'), ('external_labour', 'الأجور الخارجية')],
+        string='النسبة محسوبة من', default='material',
+        help='الضميمة والعائد تُحسب من ثمن الخامات، والإشراف الخارجي يُحسب من الأجور الخارجية.')
+    nffcd_labour_kind = fields.Selection(
+        [('internal', 'أجور داخلية'), ('external', 'أجور خارجية')], string='نوع الأجور',
+        help='خدمة أجور تُكتب في المقايسة بمبلغ ثابت (سعر الوحدة في سطر المقايسة)، ولا تُحسب ضمن الخامات.')
 
-    @api.constrains('nffcd_is_bom_percentage_cost', 'type', 'nffcd_bom_cost_percentage')
+    @api.constrains('nffcd_is_bom_percentage_cost', 'type', 'nffcd_bom_cost_percentage', 'nffcd_labour_kind')
     def _check_nffcd_bom_percentage_cost(self):
+        for tmpl in self.filtered('nffcd_labour_kind'):
+            if tmpl.type != 'service' or tmpl.nffcd_is_bom_percentage_cost:
+                raise ValidationError(self.env._(
+                    'المشكلة: صنف الأجور «%s» لازم يكون خدمة، ومش بند نسبة.\nالحل: خلّي نوع الصنف «خدمة» وشيل علامة «بند تكلفة بنسبة».',
+                    tmpl.display_name))
         for tmpl in self.filtered('nffcd_is_bom_percentage_cost'):
             if tmpl.type != 'service':
                 raise ValidationError(self.env._('A BoM percentage cost item must be a Service product: %s', tmpl.display_name))

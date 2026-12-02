@@ -22,8 +22,16 @@ class ReportMrpMoOverview(models.AbstractModel):
         currency = production.company_id.currency_id
         quantity = production.qty_produced if production.state == 'done' else production.product_qty
         factor = production.uom_id._compute_quantity(quantity, bom.uom_id, round=False) / bom.product_qty
-        for index, (line, amount) in enumerate(bom._nffcd_percentage_cost_lines(production.product_id, material)):
+        for index, (line, amount) in enumerate(bom._nffcd_service_cost_lines(production.product_id, material, factor)):
             line_quantity = line.product_qty * factor
+            if line.nffcd_labour_kind:
+                name = line.product_id.display_name
+            elif line.nffcd_cost_base == 'external_labour':
+                name = self.env._('%(name)s (%(percentage)s%% من الأجور الخارجية)',
+                                  name=line.product_id.display_name, percentage=line.nffcd_cost_percentage)
+            else:
+                name = self.env._('%(name)s (%(percentage)s%% × %(base)s)', name=line.product_id.display_name,
+                                  percentage=line.nffcd_cost_percentage, base=currency.format(material))
             components.append({
                 'nffcd_percentage_cost': True,
                 'nffcd_section_start': index == 0,
@@ -35,10 +43,7 @@ class ReportMrpMoOverview(models.AbstractModel):
                     'product_model': 'product.product',
                     'product': line.product_id,
                     'product_id': line.product_id.id,
-                    'name': self.env._('%(name)s (%(percentage)s%% × %(base)s)',
-                                      name=line.product_id.display_name,
-                                      percentage=line.nffcd_cost_percentage,
-                                      base=currency.format(material)),
+                    'name': name,
                     'quantity': line_quantity,
                     'uom': line.uom_id,
                     'uom_name': line.uom_id.display_name,

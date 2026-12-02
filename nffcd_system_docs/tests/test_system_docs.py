@@ -505,3 +505,12 @@ class TestSystemDocs(TransactionCase):
             self.assertEqual(art.parent_id, ref(parent), xid)
             for text in texts:
                 self.assertIn(text, str(art.body), '%s: %s' % (xid, text))
+
+    def test_mfg_estimate_articles(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_mrp_estimate').body)
+        for text in ['مقايسة', 'اعتماد المقايسة', 'تعديل المقايسة', 'إشراف خارجي ١٠٪', 'ضميمة ٢٠٪', 'عائد ٥٪',
+                     'المبيعات ← الطلبات ← المقايسات', 'إيصال تسليم مشغولات', 'المشكلة / الحل']:
+            self.assertIn(text, body)
+        setup = str(self.env.ref('nffcd_system_docs.doc_mrp_estimate_setup').body)
+        self.assertIn('مقايسة تصنيع', setup)
+        self.assertIn('الأجور الخارجية', str(self.env.ref('nffcd_system_docs.doc_mrp_percent').body))

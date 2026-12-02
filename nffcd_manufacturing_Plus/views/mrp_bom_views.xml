@@ -7,18 +7,129 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_qty']" position="after">
                 <field name="nffcd_is_percentage_line" column_invisible="True"/>
+                <field name="nffcd_labour_kind" column_invisible="True"/>
                 <field name="nffcd_cost_percentage" optional="show"
                        invisible="not nffcd_is_percentage_line" readonly="not nffcd_is_percentage_line"/>
+                <field name="nffcd_unit_cost" optional="show"
+                       invisible="not nffcd_labour_kind" readonly="not nffcd_labour_kind"/>
                 <field name="nffcd_line_cost" optional="show" sum="Total"/>
             </xpath>
             <xpath expr="//field[@name='bom_line_ids']" position="after">
                 <group class="oe_subtotal_footer" invisible="not nffcd_has_percentage_lines">
                     <field name="nffcd_has_percentage_lines" invisible="1"/>
                     <field name="nffcd_material_cost"/>
-                    <field name="nffcd_percentage_cost"/>
-                    <field name="nffcd_total_cost" class="oe_subtotal_footer_separator"/>
+                    <field name="nffcd_labour_internal" invisible="not nffcd_labour_internal"/>
+                    <field name="nffcd_labour_external" invisible="not nffcd_labour_external"/>
+                    <field name="nffcd_percentage_cost" string="نسب (إشراف / ضميمة / عائد)"/>
+                    <field name="nffcd_total_cost" string="جملة التكاليف" class="oe_subtotal_footer_separator"/>
+                    <field name="nffcd_sale_value" invisible="not nffcd_is_estimate"/>
                 </group>
+            </xpath>
+            <!-- «مقايسة»: status, one button per step, plain fields -->
+            <xpath expr="//sheet" position="before">
+                <header invisible="not nffcd_is_estimate">
+                    <field name="nffcd_is_estimate" invisible="1"/>
+                    <field name="nffcd_estimate_approved" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <button name="action_nffcd_estimate_approve" type="object" string="اعتماد المقايسة" class="oe_highlight"
+                            invisible="nffcd_estimate_state != 'draft'"
+                            help="لو في سياسة اعتماد للمقايسات في جهتك، هتتبعت للمعتمدين، وبعد آخر اعتماد يتحط السعر في أمر البيع لوحده."/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد" class="btn-success"
+                            invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_nffcd_estimate_reset" type="object" string="تعديل المقايسة"
+                            invisible="nffcd_estimate_state != 'approved'"
+                            confirm="المقايسة هترجع مسودة وهتحتاج اعتماد من جديد. متأكد؟"/>
+                    <button name="%(nffcd_manufacturing_Plus.action_report_estimate_preliminary)d" type="action"
+                            string="طباعة المقايسة الابتدائية"/>
+                    <field name="nffcd_estimate_state" widget="statusbar"/>
+                </header>
+            </xpath>
+            <xpath expr="//sheet/group[1]" position="before">
+                <div class="alert alert-info mb-2" role="alert" invisible="not nffcd_is_estimate or nffcd_estimate_approved">
+                    اكتب الخامات وكمياتها، وفي سطور الأجور اكتب المبلغ في «سعر الوحدة». الإشراف والضميمة والعائد بيتحسبوا لوحدهم.
+                    التقرير الفني (تقرير المعاينة) ارفقه في المحادثة تحت. بعد كده اضغط «اعتماد المقايسة».
+                </div>
+                <group string="بيانات المقايسة" invisible="not nffcd_is_estimate">
+                    <group>
+                        <field name="nffcd_sale_order_id" readonly="1"/>
+                        <field name="nffcd_partner_id"/>
+                        <field name="nffcd_department_id" readonly="nffcd_estimate_approved"/>
+                    </group>
+                    <group>
+                        <field name="nffcd_estimate_date" readonly="nffcd_estimate_approved"/>
+                        <field name="nffcd_job_kind" readonly="nffcd_estimate_approved"/>
+                        <field name="nffcd_approved_sale_value" invisible="not nffcd_estimate_approved"/>
+                    </group>
+                    <field name="nffcd_specs" colspan="2" readonly="nffcd_estimate_approved"
+                           placeholder="المواصفات المطلوبة (من وصف سطر أمر البيع)"/>
+                </group>
+            </xpath>
+            <xpath expr="//field[@name='bom_line_ids']" position="attributes">
+                <attribute name="readonly">nffcd_estimate_approved</attribute>
+            </xpath>
+            <xpath expr="//field[@name='product_qty']" position="attributes">
+                <attribute name="readonly">nffcd_estimate_approved</attribute>
             </xpath>
         </field>
     </record>
+
+    <record id="view_nffcd_estimate_list" model="ir.ui.view">
+        <field name="name">mrp.bom.list.nffcd.estimate</field>
+        <field name="model">mrp.bom</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="المقايسات" decoration-muted="not active">
+                <field name="active" column_invisible="1"/>
+                <field name="code" string="رقم المقايسة"/>
+                <field name="nffcd_estimate_date"/>
+                <field name="nffcd_sale_order_id"/>
+                <field name="nffcd_partner_id"/>
+                <field name="product_tmpl_id" string="العملية"/>
+                <field name="product_qty"/>
+                <field name="nffcd_total_cost" string="جملة التكاليف"/>
+                <field name="nffcd_approved_sale_value"/>
+                <field name="nffcd_estimate_state" widget="badge"
+                       decoration-success="nffcd_estimate_state == 'approved'" decoration-warning="nffcd_estimate_state == 'pending'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_nffcd_estimate_search" model="ir.ui.view">
+        <field name="name">mrp.bom.search.nffcd.estimate</field>
+        <field name="model">mrp.bom</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code" string="رقم المقايسة"/>
+                <field name="nffcd_sale_order_id"/>
+                <field name="product_tmpl_id" string="العملية"/>
+                <filter name="open" string="مفتوحة" domain="[('active', '=', True)]"/>
+                <filter name="approved" string="معتمدة" domain="[('nffcd_estimate_approved', '=', True)]"/>
+                <filter name="archived" string="منتهية (مؤرشفة)" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_nffcd_estimates" model="ir.actions.act_window">
+        <field name="name">المقايسات</field>
+        <field name="res_model">mrp.bom</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('nffcd_is_estimate', '=', True)]</field>
+        <field name="context">{'active_test': False, 'search_default_open': 1, 'create': False}</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_nffcd_estimate_list')})]"/>
+        <field name="search_view_id" ref="view_nffcd_estimate_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش مقايسات لسه</p>
+            <p>المقايسة بتتعمل من أمر البيع: افتح أمر البيع، ضيف المنتج (مثلاً وحدة مطبخ)، واضغط زرار «مقايسة».</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_nffcd_estimates_mrp" name="المقايسات" action="action_nffcd_estimates"
+              parent="mrp.menu_mrp_bom" sequence="5"/>
+    <menuitem id="menu_nffcd_estimates_sale" name="المقايسات" action="action_nffcd_estimates"
+              parent="sale.sale_order_menu" sequence="3" groups="sales_team.group_sale_salesman"/>
 </odoo>

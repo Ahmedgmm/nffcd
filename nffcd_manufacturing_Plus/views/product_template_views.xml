@@ -12,7 +12,10 @@
                     <field name="nffcd_bom_cost_percentage" class="oe_inline"
                            required="nffcd_is_bom_percentage_cost"/>
                     <span>%</span>
+                    <span>من</span>
+                    <field name="nffcd_bom_cost_base" class="oe_inline" required="nffcd_is_bom_percentage_cost"/>
                 </div>
+                <field name="nffcd_labour_kind" invisible="type != 'service' or nffcd_is_bom_percentage_cost"/>
             </xpath>
         </field>
     </record>
