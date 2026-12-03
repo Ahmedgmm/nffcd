@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S3: exam data on the job, score on the applicant, ED-approval flag on the stage. -->
+    <record id="view_hr_job_form_nffcd_exam" model="ir.ui.view">
+        <field name="name">hr.job.form.nffcd.exam</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="nffcd_exam" string="الإعلان والاختبار">
+                    <div class="text-muted mb-2">
+                        الإعلان 15 يوم. لجنة الاختبار (4 أعضاء) = «القائمون بالمقابلات» (أول اسم = رئيس اللجنة)، والامتحان التحريري = «استمارة مقابلة». سجل درجة كل متقدم في ملفه، ثم اطبع «محضر نتيجة اختبار» من زر «طباعة».
+                    </div>
+                    <group>
+                        <group>
+                            <field name="nffcd_ad_date"/>
+                            <field name="nffcd_exam_date"/>
+                        </group>
+                        <group>
+                            <field name="nffcd_exam_place"/>
+                            <field name="nffcd_exam_max"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_applicant_view_form_nffcd_exam" model="ir.ui.view">
+        <field name="name">hr.applicant.form.nffcd.exam</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='job_id']" position="after">
+                <field name="nffcd_exam_score" invisible="is_pool_applicant"/>
+                <field name="nffcd_exam_absent" invisible="is_pool_applicant"/>
+                <field name="nffcd_ed_approval_date" invisible="not nffcd_ed_approval_date"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_recruitment_stage_form_nffcd" model="ir.ui.view">
+        <field name="name">hr.recruitment.stage.form.nffcd</field>
+        <field name="model">hr.recruitment.stage</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_recruitment_stage_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='hired_stage']" position="after">
+                <field name="nffcd_ed_approval"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

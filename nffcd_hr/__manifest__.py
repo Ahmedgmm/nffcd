@@ -1,0 +1,20 @@
+{
+    "name": "NFFCD HR",
+    "version": "20.0.1.0.0",
+    "category": "Human Resources",
+    "summary": "تخصيصات شئون العاملين في NFFCD: ملف التعيين وفترة الاختبار وإقرار استلام العمل، محضر نتيجة الاختبار وموافقة المدير التنفيذي، المأمورية ومصروفاتها، وأمر النقل الإداري",
+    "author": "NFFCD",
+    "license": "LGPL-3",
+    "depends": ["hr", "hr_holidays", "hr_recruitment", "hr_recruitment_survey", "hr_expense"],
+    "data": [
+        "security/ir.access.csv",
+        "data/hr_data.xml",
+        "views/employee_views.xml",
+        "views/recruitment_views.xml",
+        "views/mission_views.xml",
+        "views/transfer_views.xml",
+        "report/hr_reports.xml",
+    ],
+    "installable": True,
+    "application": False,
+}

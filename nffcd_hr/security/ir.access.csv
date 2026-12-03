@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_hiring_doc_user,Hiring documents: HR officer read,nffcd.hr.hiring.document,hr.group_hr_user,r,
+access_hiring_doc_manager,Hiring documents: HR manager,nffcd.hr.hiring.document,hr.group_hr_manager,crud,
+access_transfer_user,Transfer orders: HR officer,nffcd.hr.transfer,hr.group_hr_user,cru,
+access_transfer_manager,Transfer orders: HR manager,nffcd.hr.transfer,hr.group_hr_manager,crud,

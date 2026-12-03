@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «المستندات المطلوبة للتعيين» (forms pack p15). Editable by HR manager. -->
+    <data noupdate="1">
+        <record id="hiring_doc_01" model="nffcd.hr.hiring.document">
+            <field name="name">أصل المؤهل الدراسي + صورة</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="hiring_doc_02" model="nffcd.hr.hiring.document">
+            <field name="name">أصل شهادة الميلاد + صورة</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="hiring_doc_03" model="nffcd.hr.hiring.document">
+            <field name="name">برنت تأمينات حديث</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="hiring_doc_04" model="nffcd.hr.hiring.document">
+            <field name="name">2 صورة بطاقة رقم قومي سارية</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="hiring_doc_05" model="nffcd.hr.hiring.document">
+            <field name="name">4 صور شخصية</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="hiring_doc_06" model="nffcd.hr.hiring.document">
+            <field name="name">نموذج الكشف الطبي (111) من البريد</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="hiring_doc_07" model="nffcd.hr.hiring.document">
+            <field name="name">كعب العمل من مكتب العمل</field>
+            <field name="sequence">70</field>
+        </record>
+        <record id="hiring_doc_08" model="nffcd.hr.hiring.document">
+            <field name="name">صحيفة الحالة الجنائية باسم المؤسسة</field>
+            <field name="sequence">80</field>
+        </record>
+        <record id="hiring_doc_09" model="nffcd.hr.hiring.document">
+            <field name="name">موقف التجنيد للذكور + صورة</field>
+            <field name="sequence">90</field>
+        </record>
+        <record id="hiring_doc_10" model="nffcd.hr.hiring.document">
+            <field name="name">موقف الخدمة العامة للإناث + صورة</field>
+            <field name="sequence">100</field>
+        </record>
+        <record id="hiring_doc_11" model="nffcd.hr.hiring.document">
+            <field name="name">تحليل مخدرات</field>
+            <field name="sequence">110</field>
+        </record>
+
+        <!-- S4 «مأمورية»: time type that counts as work time, no balance, manager then HR approve. -->
+        <record id="work_entry_type_mission" model="hr.work.entry.type">
+            <field name="name">مأمورية</field>
+            <field name="code">NFFCD_MISSION</field>
+            <field name="display_code">مأم</field>
+            <field name="count_as">working_time</field>
+            <field name="time_off_selectable" eval="True"/>
+            <field name="requires_allocation" eval="False"/>
+            <field name="leave_validation_type">both</field>
+            <field name="nffcd_is_mission" eval="True"/>
+            <field name="sequence">5</field>
+        </record>
+
+        <!-- S4 travel/stay costs against receipts (bylaw). -->
+        <record id="product_mission_expense" model="product.product">
+            <field name="name">مصروفات مأمورية (انتقال وإقامة)</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="standard_price">0</field>
+        </record>
+
+        <!-- S3 ED approval stage, between interviews and the contract proposal. -->
+        <record id="stage_ed_approval" model="hr.recruitment.stage">
+            <field name="name">موافقة المدير التنفيذي</field>
+            <field name="sequence">4</field>
+            <field name="nffcd_ed_approval" eval="True"/>
+        </record>
+        <record id="hr_recruitment.stage_job4" model="hr.recruitment.stage">
+            <field name="sequence">5</field>
+        </record>
+        <record id="hr_recruitment.stage_job5" model="hr.recruitment.stage">
+            <field name="sequence">6</field>
+        </record>
+
+        <record id="seq_nffcd_hr_transfer" model="ir.sequence">
+            <field name="name">أمر إداري بنقل عامل</field>
+            <field name="code">nffcd.hr.transfer</field>
+            <field name="prefix">نقل/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

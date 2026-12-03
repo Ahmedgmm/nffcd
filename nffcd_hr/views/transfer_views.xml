@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S5 «أمر إداري بنقل عامل». -->
+    <record id="view_nffcd_hr_transfer_form" model="ir.ui.view">
+        <field name="name">nffcd.hr.transfer.form</field>
+        <field name="model">nffcd.hr.transfer</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="تنفيذ النقل" class="btn-primary" invisible="state != 'draft'"
+                            confirm="هيتم نقل العامل للمكان الجديد اعتباراً من التاريخ المكتوب. متأكد؟"/>
+                    <button name="action_print" type="object" string="طباعة الأمر" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="text-muted mb-2">اختار العامل والمكان الجديد وتاريخ التنفيذ، واكتب تاريخ موافقة المدير التنفيذي، ثم «تنفيذ النقل» و«طباعة الأمر».</div>
+                    <h2><field name="name" readonly="1"/></h2>
+                    <group>
+                        <group string="العامل">
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="old_company_id" invisible="not old_company_id"/>
+                            <field name="old_department_id" invisible="not old_department_id"/>
+                            <field name="old_job_id" invisible="not old_job_id"/>
+                        </group>
+                        <group string="النقل إلى">
+                            <field name="new_company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
+                            <field name="new_department_id" readonly="state != 'draft'"/>
+                            <field name="new_job_id" readonly="state != 'draft'"/>
+                            <field name="date_effective" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="reason" widget="radio" readonly="state != 'draft'"/>
+                            <field name="ed_approval_date" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_nffcd_hr_transfer_list" model="ir.ui.view">
+        <field name="name">nffcd.hr.transfer.list</field>
+        <field name="model">nffcd.hr.transfer</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'done'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="old_department_id"/>
+                <field name="new_department_id"/>
+                <field name="date_effective"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nffcd_hr_transfer" model="ir.actions.act_window">
+        <field name="name">أوامر النقل</field>
+        <field name="res_model">nffcd.hr.transfer</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش أوامر نقل لسه</p>
+            <p>افتح ملف الموظف واضغط «نقل عامل»، أو «جديد» هنا.</p>
+        </field>
+    </record>
+    <menuitem id="menu_nffcd_hr_transfer" name="أوامر النقل" parent="hr.menu_hr_employee_payroll"
+              action="action_nffcd_hr_transfer" groups="hr.group_hr_user" sequence="40"/>
+</odoo>

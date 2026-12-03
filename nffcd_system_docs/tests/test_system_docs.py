@@ -584,3 +584,15 @@ class TestSystemDocs(TransactionCase):
         for text in ['الأجر التأميني', 'مش مؤمن عليه', 'المرتبات ← قسيمات المرتب', 'احسب الورقة',
                      'المرتبات ← دفعات المرتب', 'المشكلة / الحل']:
             self.assertIn(text, body)
+
+    def test_hr_s2_s5_articles(self):
+        checks = {
+            'doc_hr_hiring_file': ['تاريخ بدء العقد', 'ملف التعيين', 'إقرار استلام عمل', 'بإيدها'],
+            'doc_hr_recruitment': ['موافقة المدير التنفيذي', 'محضر نتيجة اختبار', 'القائمون بالمقابلات', 'المشكلة / الحل'],
+            'doc_hr_mission': ['مأمورية', 'مصروفات المأمورية', 'الإيصالات', 'نموذج مأمورية'],
+            'doc_hr_transfer': ['نقل عامل', 'تنفيذ النقل', 'طباعة الأمر', 'أوامر النقل'],
+        }
+        for xmlid, texts in checks.items():
+            body = str(self.env.ref('nffcd_system_docs.' + xmlid).body)
+            for text in texts:
+                self.assertIn(text, body, '%s: %s' % (xmlid, text))

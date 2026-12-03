@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S2 «إقرار استلام عمل» (forms pack p14). -->
+    <record id="action_report_nffcd_work_start" model="ir.actions.report">
+        <field name="name">إقرار استلام عمل</field>
+        <field name="model">hr.employee</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_work_start</field>
+        <field name="print_report_name">'إقرار استلام عمل - %s' % object.name</field>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <template id="report_nffcd_work_start">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="app" t-value="o._nffcd_first_applicant()"/>
+                    <div class="page" dir="rtl" style="text-align:right; font-size:16px; line-height:2.2">
+                        <h3 class="text-center mb-4">إقرار استلام عمل</h3>
+                        <p>
+                            أقر أنا / <strong t-field="o.name"/> بأنني استلمت العمل بـ<span t-field="o.company_id"/>
+                            اليوم الموافق <strong t-out="o.contract_date_start and o.contract_date_start.strftime('%Y/%m/%d') or '....../....../20....'"/>
+                            بوظيفة <strong t-out="o.job_id.name or o.job_title or '..........'"/>
+                            بـ(إدارة / قسم) <strong t-out="o.department_id.name or '..........'"/>،
+                            وذلك بناء على الإعلان عن وظيفة <span t-out="app.job_id.name or '..........'"/>
+                            بتاريخ <span t-out="app.job_id.nffcd_ad_date and app.job_id.nffcd_ad_date.strftime('%Y/%m/%d') or '....../....../20....'"/>
+                            ومحضر لجنة الاختبارات بتاريخ <span t-out="app.job_id.nffcd_exam_date and app.job_id.nffcd_exam_date.strftime('%Y/%m/%d') or '....../....../20....'"/>
+                            وموافقة السيد المدير التنفيذي في <span t-out="app.nffcd_ed_approval_date and app.nffcd_ed_approval_date.strftime('%Y/%m/%d') or '....../....../20....'"/>.
+                        </p>
+                        <p t-if="o.trial_date_end">ويخضع العامل لفترة اختبار ثلاثة شهور تنتهي في <span t-out="o.trial_date_end.strftime('%Y/%m/%d')"/>.</p>
+                        <p>وهذا إقرار مني بذلك،،</p>
+                        <div class="mt-5">
+                            <p>الاسم / <span t-field="o.name"/></p>
+                            <p>التوقيع / ..............................</p>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- S3 «محضر نتيجة اختبار» (forms pack p17) on the job position. -->
+    <record id="action_report_nffcd_exam_result" model="ir.actions.report">
+        <field name="name">محضر نتيجة اختبار</field>
+        <field name="model">hr.job</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_exam_result</field>
+        <field name="print_report_name">'محضر نتيجة اختبار - %s' % object.name</field>
+        <field name="binding_model_id" ref="hr.model_hr_job"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('hr_recruitment.group_hr_recruitment_user'))]"/>
+    </record>
+    <template id="report_nffcd_exam_result">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="apps" t-value="o._nffcd_exam_applicants()"/>
+                    <t t-set="attended" t-value="apps.filtered(lambda a: not a.nffcd_exam_absent)"/>
+                    <div class="page" dir="rtl" style="text-align:right">
+                        <h3 class="text-center">محضر بنتيجة اختبار <span t-field="o.name"/></h3>
+                        <p>
+                            بناء على الإعلان الذي تم بتاريخ <span t-out="o.nffcd_ad_date and o.nffcd_ad_date.strftime('%Y/%m/%d') or '....../....../20....'"/>
+                            عن حاجة <span t-field="o.company_id"/> لشغل وظيفة <span t-field="o.name"/>، اجتمعت اللجنة المكونة من:
+                        </p>
+                        <ol>
+                            <li t-foreach="o.interviewer_ids" t-as="m"><span t-out="m.name"/> <t t-if="m_first"> — رئيساً</t><t t-else=""> — عضواً</t></li>
+                        </ol>
+                        <p>
+                            وذلك بتاريخ <span t-out="o.nffcd_exam_date and o.nffcd_exam_date.strftime('%Y/%m/%d') or '....../....../20....'"/>
+                            <t t-if="o.nffcd_exam_place"> بـ<span t-field="o.nffcd_exam_place"/></t>
+                            لإجراء الاختبارات التحريرية والشفوية والحاسب الآلي، وأسفرت النتائج عن:
+                        </p>
+                        <ul>
+                            <li>إجمالي عدد المتقدمين: <span t-out="len(apps)"/></li>
+                            <li>إجمالي من حضر الاختبارات: <span t-out="len(attended)"/></li>
+                        </ul>
+                        <p>وكان ترتيبهم من الأول إلى الأخير كالآتي:</p>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>م</th><th>الاسم</th><th>الدرجة من <span t-out="o.nffcd_exam_max"/></th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="attended" t-as="a">
+                                    <td><span t-out="a_index + 1"/></td>
+                                    <td><span t-out="a.partner_name"/></td>
+                                    <td><span t-out="'%g' % a.nffcd_exam_score"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p>والأمر معروض على سيادتكم للتفضل بالتوجيه للتعاقد مع المرشحين تحت الاختبار لمدة 3 شهور.</p>
+                        <p>تحريراً في <span t-out="context_timestamp(datetime.datetime.now()).strftime('%Y/%m/%d')"/></p>
+                        <table class="table table-borderless mt-4 text-center">
+                            <tr><td t-foreach="o.interviewer_ids" t-as="m"><span t-out="m.name"/><br/>..................</td></tr>
+                        </table>
+                        <p class="mt-4 text-center"><strong>يعتمد،، المدير التنفيذي</strong></p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- S4 «مأمورية» (forms pack p5). -->
+    <record id="action_report_nffcd_mission" model="ir.actions.report">
+        <field name="name">نموذج مأمورية</field>
+        <field name="model">hr.leave</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_mission</field>
+        <field name="print_report_name">'مأمورية - %s' % object.employee_id.name</field>
+        <field name="binding_model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_nffcd_mission">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" dir="rtl" style="text-align:right; font-size:16px; line-height:2.2">
+                        <h3 class="text-center mb-4">مأمورية</h3>
+                        <table class="table table-bordered">
+                            <tr><th style="width:30%">اسم القائم بالمأمورية</th><td><span t-field="o.employee_id"/></td></tr>
+                            <tr><th>القسم</th><td><span t-out="o.employee_id.department_id.name or ''"/></td></tr>
+                            <tr><th>الجهة</th><td><span t-out="o.nffcd_mission_place or ''"/></td></tr>
+                            <tr><th>تاريخ القيام</th><td>
+                                <span t-out="o.request_date_from and o.request_date_from.strftime('%Y/%m/%d')"/>
+                                <t t-if="o.request_date_to and o.request_date_to != o.request_date_from"> إلى <span t-out="o.request_date_to.strftime('%Y/%m/%d')"/></t>
+                            </td></tr>
+                            <tr><th>الغرض من المأمورية</th><td><span t-out="o.sudo().private_name or ''"/></td></tr>
+                        </table>
+                        <table class="table table-borderless mt-5 text-center">
+                            <tr><td>توقيع القائم بالمأمورية<br/>..................</td><td>توقيع رئيس القسم<br/>..................</td><td>يعتمد،،<br/>..................</td></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- S5 «أمر إداري بنقل عامل» (forms pack p4). -->
+    <record id="action_report_nffcd_transfer" model="ir.actions.report">
+        <field name="name">أمر إداري بنقل عامل</field>
+        <field name="model">nffcd.hr.transfer</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_transfer</field>
+        <field name="print_report_name">'أمر نقل - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_nffcd_hr_transfer"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_nffcd_transfer">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="emp_job" t-value="o.old_job_id.name or o.employee_id.job_title or ''"/>
+                    <t t-set="old_place" t-value="o.old_department_id.name or o.old_company_id.name or ''"/>
+                    <t t-set="new_place" t-value="o.new_department_id.name or o.new_company_id.name or ''"/>
+                    <t t-set="eff" t-value="o.date_effective.strftime('%Y/%m/%d')"/>
+                    <div class="page" dir="rtl" style="text-align:right; font-size:15px; line-height:2">
+                        <h3 class="text-center">أمر إداري رقم <span t-field="o.name"/> بتاريخ <span t-out="o.date.strftime('%Y/%m/%d')"/></h3>
+                        <ul class="list-unstyled">
+                            <li>- بعد الاطلاع على القانون 149 لسنة 2019 الخاص بتنظيم ممارسة العمل الأهلي.</li>
+                            <li>- وعلى القانون رقم 14 لسنة 2025 قانون العمل.</li>
+                            <li>- وعلى لائحة النظام الداخلي للمؤسسة.</li>
+                            <li t-if="o.reason == 'request'">- وبناء على الالتماس المقدم من / <span t-field="o.employee_id"/> بشأن نقله إلى <span t-out="new_place"/>
+                                وموافقة المدير التنفيذي بتاريخ <span t-out="o.ed_approval_date and o.ed_approval_date.strftime('%Y/%m/%d') or '..../..../20..'"/>.</li>
+                            <li t-else="">- وبناء على حاجة العمل وموافقة المدير التنفيذي بتاريخ <span t-out="o.ed_approval_date and o.ed_approval_date.strftime('%Y/%m/%d') or '..../..../20..'"/>.</li>
+                            <li>- ولصالح العمل وتنظيماً له.</li>
+                        </ul>
+                        <h4 class="text-center">قرر</h4>
+                        <p><strong>(مادة أولى):</strong> نقل / <span t-field="o.employee_id"/> (<span t-out="emp_job"/>) من <span t-out="old_place"/>
+                            إلى <span t-out="new_place"/><t t-if="o.new_job_id"> بوظيفة <span t-out="o.new_job_id.name"/></t> وذلك اعتباراً من <span t-out="eff"/>.</p>
+                        <p><strong>(مادة ثانية):</strong> على جميع الجهات المختصة تنفيذ هذا القرار ويعمل به اعتباراً من <span t-out="eff"/> مع تسليم وتسلم ما بعهدته.</p>
+                        <table class="table table-borderless mt-5 text-center">
+                            <tr><td>شئون العاملين<br/>..............</td><td>مدير الشئون الإدارية<br/>..............</td><td>مدير الرعاية<br/>..............</td></tr>
+                        </table>
+                        <p class="mt-4 text-center"><strong>المدير التنفيذي للمؤسسة</strong><br/>..............</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
