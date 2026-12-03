@@ -135,6 +135,15 @@ class TestSystemDocs(TransactionCase):
              ['نوع الأمر', 'أمانة – 3 شهور', 'بضاعة أمانات', 'مخزون بضاعة أمانات', 'مرتجع + تسوية',
               'الشراء ← الطلبات ← كشف حساب بضاعة الأمانات', 'كشف الأسرة', '100 جنيه',
               'مدير الحسابات', 'حسب أرقام الدفعات', 'مورد معتمد']),
+            (self.env.ref('nffcd_system_docs.doc_exhibitions_scrap'),
+             ['إعدام بضاعة المعارض', 'مجلس الأمناء', 'المعارض: مجلس الأمناء', 'إرسال للاعتماد']),
+            (self.env.ref('nffcd_system_docs.doc_exhibitions_sales_rules'),
+             ['المبيعات ← الطلبات ← عروض الأسعار', 'متابعة باقي الحجز', 'مصاريف تقسيط',
+              'المحاسبة ← التهيئة ← الفوترة ← شروط السداد', 'دفعة مقدمة']),
+            (self.env.ref('nffcd_system_docs.doc_exhibitions_profit'),
+             ['نقطة البيع ← إعداد التقارير ← أرباح المعارض', 'توزيع أرباح المعرض', '53%', 'الحساب التحليلي']),
+            (self.env.ref('nffcd_system_docs.doc_w2_count_minutes'),
+             ['طباعة محضر الجرد', 'حالة الصنف', 'تحويل غير الصالح للكهنة', 'كاتب الشطب']),
         ]:
             for text in texts:
                 self.assertIn(text, str(art.body))
@@ -536,6 +545,9 @@ class TestSystemDocs(TransactionCase):
         setup = str(self.env.ref('nffcd_system_docs.doc_mrp_estimate_setup').body)
         self.assertIn('مقايسة تصنيع', setup)
         self.assertIn('الأجور الخارجية', str(self.env.ref('nffcd_system_docs.doc_mrp_percent').body))
+        approve = str(self.env.ref('nffcd_system_docs.doc_mrp_estimate_approve').body)
+        for text in ['مدير المركز', 'الصلاحيات ← بانتظار اعتمادي', '«اعتماد»', '«رفض»', 'تفويضاتي']:
+            self.assertIn(text, approve)
 
     def test_p12_advance_wht_article(self):
         body = str(self.env.ref('nffcd_system_docs.doc_p12_advance_wht').body)
@@ -559,4 +571,10 @@ class TestSystemDocs(TransactionCase):
         body = str(self.env.ref('nffcd_system_docs.doc_p12_donation_fields').body)
         for text in ['التصنيف الشرعي', 'فاعل خير', 'الحد الأقصى للتبرع النقدي', 'إيصال تبرع',
                      'المحاسبة ← التبرعات ← التبرعات', 'المشكلة / الحل']:
+            self.assertIn(text, body)
+
+    def test_p12_fundraising_article(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_p12_fundraising').body)
+        for text in ['ترخيص جمع المال', 'حالة الصنف', 'محضر تقييم تبرعات عينية', 'عن طريق فريق التنمية',
+                     'المحاسبة ← التبرعات ← تقرير تنمية الموارد', '12%', '45%', 'المشكلة / الحل']:
             self.assertIn(text, body)

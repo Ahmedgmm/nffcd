@@ -9,3 +9,5 @@ from . import stock_count
 from . import exhibition
 from . import consignment
 from . import stock_forms
+from . import exhibition_sales
+from . import exhibition_profit

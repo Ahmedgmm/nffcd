@@ -18,3 +18,4 @@ cash_statement_reader,Cash statement read,account.cash.statement,account.group_a
 cash_register_allocation_user,Cash register splits,account.cash.register.allocation,account.group_account_invoice,crud,
 donation_release_user,Donation release wizard,nffcd.donation.release,account.group_account_invoice,crud,
 donation_bill_user,Donation bill wizard,nffcd.donation.bill,account.group_account_invoice,crud,
+fundraising_report_user,Fundraising report,nffcd.fundraising.report,account.group_account_invoice,crud,

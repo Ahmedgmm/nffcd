@@ -99,6 +99,42 @@ class NffcdStockCount(models.Model):
     diff_count = fields.Integer(string="أصناف بها فروق", compute="_compute_diff")
     diff_value = fields.Monetary(string="قيمة الفروق (+/-)", compute="_compute_diff")
     note = fields.Text(string="ملاحظات")
+    nffcd_scrap_picking_id = fields.Many2one("stock.picking", string="تحويل غير الصالح للكهنة", readonly=True, copy=False)
+    nffcd_unfit_count = fields.Integer(string="أصناف غير صالحة", compute="_compute_unfit")
+
+    @api.depends("line_ids.nffcd_condition")
+    def _compute_unfit(self):
+        for count in self:
+            count.nffcd_unfit_count = len(count.line_ids.filtered(lambda l: l.nffcd_condition == "unfit"))
+
+    def action_nffcd_unfit_to_scrap(self):
+        """One click: «غير صالح» lines → a draft «تحويل للكهنة» transfer (standard picking)."""
+        self.ensure_one()
+        if self.state != "done":
+            raise UserError(_("المشكلة: الجرد لم يُطبّق بعد.\nالحل: اعتمد الجرد أولاً ثم حوّل غير الصالح للكهنة."))
+        if self.nffcd_scrap_picking_id:
+            return self._nffcd_open_picking(self.nffcd_scrap_picking_id)
+        lines = self.line_ids.filtered(lambda l: l.nffcd_condition == "unfit" and l.counted_qty > 0)
+        if not lines:
+            raise UserError(_("المشكلة: لا توجد أصناف «غير صالح».\nالحل: اختار «حالة الصنف» = غير صالح للأصناف التالفة."))
+        self.company_id._nffcd_scrap_store_ensure()
+        ptype = self.env["stock.picking.type"].sudo().search(
+            [("nffcd_is_scrap_transfer", "=", True), ("company_id", "=", self.company_id.id)], limit=1)
+        store = ptype.default_location_dest_id
+        picking = self.env["stock.picking"].with_company(self.company_id).create({
+            "picking_type_id": ptype.id, "location_id": self.location_id.id, "location_dest_id": store.id,
+            "origin": self.name,
+            "move_ids": [Command.create({
+                "product_id": l.product_id.id, "product_uom_qty": l.counted_qty, "uom_id": l.product_uom_id.id,
+                "location_id": l.location_id.id, "location_dest_id": store.id,
+            }) for l in lines],
+        })
+        self.nffcd_scrap_picking_id = picking
+        return self._nffcd_open_picking(picking)
+
+    def _nffcd_open_picking(self, picking):
+        return {"type": "ir.actions.act_window", "res_model": "stock.picking", "res_id": picking.id,
+                "view_mode": "form", "target": "current"}
 
     @api.model
     def _default_location(self):
@@ -252,6 +288,9 @@ class NffcdStockCountLine(models.Model):
     counted_qty = fields.Float(string="الكمية الفعلية", digits="Product Unit")
     diff_qty = fields.Float(string="الفرق", compute="_compute_diff", digits="Product Unit")
     diff_value = fields.Monetary(string="قيمة الفرق", compute="_compute_diff")
+    nffcd_condition = fields.Selection([
+        ("good", "صالح"), ("upgrade", "يحتاج رفع كفاءة"), ("unfit", "غير صالح"),
+    ], string="حالة الصنف", default="good", required=True)
 
     @api.depends("product_id", "location_id", "lot_id", "count_id.state")
     def _compute_system_qty(self):

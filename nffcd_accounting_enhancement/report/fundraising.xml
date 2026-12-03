@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- C3: «محضر تقييم تبرعات عينية» on the warehouse in-kind receipt (art. 17) -->
+    <record id="action_report_inkind_valuation" model="ir.actions.report">
+        <field name="name">محضر تقييم تبرعات عينية</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_accounting_enhancement.report_inkind_valuation</field>
+        <field name="print_report_name">'محضر تقييم تبرعات عينية - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_inkind_valuation">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.company_id.currency_id}"/>
+            <div class="page nf-doc" dir="rtl">
+                <style>
+                    .nf-doc { direction: rtl; text-align: right; font-size: 13px; width: 100%; padding: 0 12px; box-sizing: border-box; }
+                    .nf-doc table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+                    .nf-doc th, .nf-doc td { border: 1px solid #444; padding: 4px 6px; vertical-align: top; }
+                    .nf-doc th { background: #f1f3f5; }
+                    .nf-doc .sign td { height: 48px; }
+                    .nf-doc .num { direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+                    .nf-doc table.nf-line td { border: none; padding: 3px 30px 3px 0; }
+                    .nf-doc h3 { text-align: center; margin: 6px 0 12px; }
+                </style>
+                <h3>محضر تقييم تبرعات عينية</h3>
+                <t t-if="not o.nffcd_inkind"><table class="nf-line"><tr><td>هذا الإذن ليس استلام تبرعات عينية.</td></tr></table></t>
+                <t t-else="">
+                <t t-set="lines" t-value="o._nffcd_inkind_lines()"/>
+                <table>
+                    <tr><th style="width: 20%;">رقم الإذن</th><td><span class="num" t-field="o.name"/></td>
+                        <th style="width: 15%;">التاريخ</th><td><span class="num" t-out="(o.date_done or o.scheduled_date).date()"/></td></tr>
+                    <tr><th>المتبرع</th><td t-out="o.partner_id.name or ''"/><th>المخزن</th><td t-out="o.location_dest_id.display_name"/></tr>
+                </table>
+                <table class="nf-line"><tr><td>اجتمعت لجنة تقييم التبرعات العينية المشكلة بقرار المدير التنفيذي، وقامت بمعاينة الأصناف التالية وتقييمها وفقاً لحالتها الفنية (القيمة من مستند المتبرع إن وُجد):</td></tr></table>
+                <table>
+                    <tr><th>م</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th><th>الحالة</th><th>قيمة الوحدة</th><th>الإجمالي</th></tr>
+                    <tr t-foreach="lines" t-as="l">
+                        <td t-out="l_index + 1"/><td t-out="l['product']"/><td class="num" t-out="l['qty']"/>
+                        <td t-out="l['uom']"/><td t-out="l['condition']"/>
+                        <td class="num" t-out="l['unit']" t-options="money"/><td class="num" t-out="l['total']" t-options="money"/>
+                    </tr>
+                    <tr><th colspan="6">الإجمالي</th><th class="num" t-out="sum(l['total'] for l in lines)" t-options="money"/></tr>
+                </table>
+                <table>
+                    <tr><th>عضو اللجنة</th><th>عضو اللجنة</th><th>رئيس اللجنة</th><th>اعتماد المدير التنفيذي</th></tr>
+                    <tr class="sign"><td/><td/><td/><td/></tr>
+                </table>
+                </t>
+            </div>
+        </t></t></t>
+    </template>
+
+    <!-- C4: «تقرير تنمية الموارد» (art. 23, 32, 34) -->
+    <record id="action_report_fundraising" model="ir.actions.report">
+        <field name="name">تقرير تنمية الموارد</field>
+        <field name="model">nffcd.fundraising.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_accounting_enhancement.report_fundraising</field>
+        <field name="print_report_name">'تقرير تنمية الموارد'</field>
+    </record>
+    <template id="report_fundraising">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="v" t-value="o._nffcd_values()"/>
+            <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+            <div class="page nf-doc" dir="rtl">
+                <style>
+                    .nf-doc { direction: rtl; text-align: right; font-size: 13px; width: 100%; padding: 0 12px; box-sizing: border-box; }
+                    .nf-doc table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+                    .nf-doc th, .nf-doc td { border: 1px solid #444; padding: 4px 6px; vertical-align: top; }
+                    .nf-doc th { background: #f1f3f5; width: 45%; }
+                    .nf-doc .num { direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+                    .nf-doc .bad { color: #b00020; font-weight: bold; }
+                    .nf-doc h3 { text-align: center; margin: 6px 0 12px; }
+                    .nf-doc h4 { margin: 12px 0 4px; }
+                </style>
+                <h3>تقرير تنمية الموارد</h3>
+                <table>
+                    <tr><th>الفترة</th><td><span class="num" t-out="o.date_from"/> — <span class="num" t-out="o.date_to"/></td></tr>
+                    <tr><th>الجهة</th><td t-out="o.company_id.name"/></tr>
+                </table>
+                <h4>التبرعات والدعاية والإعلان</h4>
+                <table>
+                    <tr><th>تبرعات نقدية وسداد فواتير (<span t-out="v['count']"/> عملية)</th><td class="num" t-out="v['money']" t-options="money"/></tr>
+                    <tr><th>تبرعات عينية (أذون المخزن)</th><td class="num" t-out="v['inkind']" t-options="money"/></tr>
+                    <tr><th>إجمالي التبرعات</th><td class="num" t-out="v['donations_total']" t-options="money"/></tr>
+                    <tr><th>مصروف الدعاية والإعلان <t t-if="v['ad_account']">(<t t-out="v['ad_account']"/>)</t><t t-else="">(لم يُحدد الحساب في الإعدادات)</t></th>
+                        <td class="num" t-out="v['ad_spend']" t-options="money"/></tr>
+                    <tr><th>الحد المسموح (<span class="num" t-out="'{:g}%'.format(v['ad_cap_pct'])"/> من التبرعات)</th><td class="num" t-out="v['ad_limit']" t-options="money"/></tr>
+                    <tr><th>نسبة الدعاية الفعلية</th>
+                        <td t-att-class="'bad' if v['ad_over'] else ''"><span class="num" t-out="'{:.1f}%'.format(v['ad_pct'])"/>
+                            <t t-if="v['ad_over']"> — تجاوز الحد</t></td></tr>
+                </table>
+                <h4>حافز فريق تنمية الموارد (تقرير فقط)</h4>
+                <table>
+                    <tr><th>تبرعات عن طريق فريق التنمية</th><td class="num" t-out="v['solicited_total']" t-options="money"/></tr>
+                    <tr><th>تبرعات تلقائية (لا تدخل في الحافز)</th><td class="num" t-out="v['unsolicited']" t-options="money"/></tr>
+                    <tr><th>مبلغ الحافز (<span class="num" t-out="'{:g}%'.format(v['incentive_pct'])"/>)</th><td class="num" t-out="v['incentive_pool']" t-options="money"/></tr>
+                    <tr t-foreach="v['split']" t-as="s"><th><t t-out="s[0]"/> (<span class="num" t-out="'{:g}%'.format(s[1])"/>)</th>
+                        <td class="num" t-out="s[2]" t-options="money"/></tr>
+                </table>
+            </div>
+        </t></t></t>
+    </template>
+</odoo>

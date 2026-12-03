@@ -54,7 +54,8 @@ class TestExhibition(TransactionCase):
 
     def _transfer(self):
         ptype = self.env["stock.picking.type"].search([
-            ("warehouse_id", "=", self.warehouse.id), ("nffcd_transfer_approval", "=", True)])
+            ("warehouse_id", "=", self.warehouse.id), ("nffcd_transfer_approval", "=", True),
+            ("nffcd_is_exhibition_scrap", "=", False)])
         self.assertEqual(len(ptype), 1)
         return self.env["stock.picking"].create({
             "picking_type_id": ptype.id, "location_id": self.loc_a.id, "location_dest_id": self.loc_b.id,
@@ -86,3 +87,37 @@ class TestExhibition(TransactionCase):
         picking.location_dest_id = self.loc_a
         with self.assertRaisesRegex(UserError, "نفسه"):
             picking.action_nffcd_transfer_submit()
+
+    def test_exhibition_scrap_needs_board(self):
+        """P3a-2 S4: scrap of exhibition goods waits for «مجلس الأمناء», then is a standard scrap move."""
+        self.env["stock.location"]._nffcd_exh_scrap_setup_all()
+        ptype = self.env["stock.picking.type"].search([
+            ("warehouse_id", "=", self.warehouse.id), ("nffcd_is_exhibition_scrap", "=", True)])
+        self.assertEqual(len(ptype), 1)
+        self.assertEqual(ptype.default_location_dest_id.usage, "inventory")
+        board = self.env["res.users"].create({
+            "name": "EX board", "login": "ex_board_test",
+            "company_id": self.company.id, "company_ids": [Command.set(self.company.ids)],
+            "group_ids": [Command.set([self.env.ref("nffcd_warehouse_Plus.group_exhibition_board").id])],
+        })
+        picking = self.env["stock.picking"].create({
+            "picking_type_id": ptype.id, "location_id": self.loc_a.id,
+            "location_dest_id": ptype.default_location_dest_id.id,
+            "move_ids": [Command.create({"product_id": self.product.id, "product_uom_qty": 2,
+                                         "location_id": self.loc_a.id,
+                                         "location_dest_id": ptype.default_location_dest_id.id})],
+        })
+        with self.assertRaisesRegex(UserError, "مجلس الأمناء"):
+            picking.action_confirm()
+        picking.action_nffcd_transfer_submit()
+        request = picking.citadel_authority_request_id
+        self.assertEqual(request.document_type, "exhibition_scrap")
+        with self.assertRaises(UserError):
+            picking.with_user(self.executive).action_citadel_approve()
+        picking.with_user(board).action_citadel_approve()
+        self.assertTrue(picking.nffcd_transfer_approved)
+        self.assertEqual(picking.move_ids.location_dest_id.usage, "inventory")
+        picking.move_ids.quantity = 2
+        picking.button_validate()
+        self.assertEqual(picking.state, "done")
+        self.assertEqual(self.env["stock.quant"]._get_available_quantity(self.product, self.loc_a), 3)

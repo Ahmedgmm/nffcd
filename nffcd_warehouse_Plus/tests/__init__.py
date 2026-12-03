@@ -7,3 +7,5 @@ from . import test_stock_count
 from . import test_exhibition
 from . import test_consignment
 from . import test_stock_forms
+from . import test_exhibition_sales
+from . import test_exhibition_profit

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P3a-2 S2 exhibition sales rules (marketing regulation 2015; numbers editable on the payment terms). -->
+    <data noupdate="1">
+        <record id="product_instalment_fee" model="product.product">
+            <field name="name">مصاريف تقسيط</field>
+            <field name="type">service</field>
+            <field name="list_price">0</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="payment_term_exh_reservation" model="account.payment.term">
+            <field name="name">حجز: مقدم 20% والباقي خلال 7 أيام</field>
+            <field name="nffcd_reminder_days">7</field>
+            <field name="note">حجز معرض: يدفع العميل 20% مقدم، والباقي خلال 7 أيام وإلا يُلغى الحجز.</field>
+            <field name="line_ids" eval="[(5, 0, 0),
+            (0, 0, {'value': 'percent', 'value_amount': 20.0, 'nb_days': 0}),
+            (0, 0, {'value': 'percent', 'value_amount': 80.0, 'nb_days': 7})]"/>
+        </record>
+        <record id="payment_term_exh_instalment" model="account.payment.term">
+            <field name="name">تقسيط 18 شهر: مقدم 20% + مصاريف 7%</field>
+            <field name="nffcd_fee_percent">7</field>
+            <field name="note">تقسيط للعاملين بالحكومة: 20% مقدم والباقي على 18 قسط شهري، ومصاريف تقسيط 7%.</field>
+            <field name="line_ids" eval="[(5, 0, 0),
+            (0, 0, {'value': 'percent', 'value_amount': 20.0, 'nb_days': 0}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 30}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 60}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 90}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 120}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 150}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 180}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 210}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 240}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 270}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 300}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 330}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 360}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 390}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 420}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 450}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 480}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.44, 'nb_days': 510}),
+            (0, 0, {'value': 'percent', 'value_amount': 4.52, 'nb_days': 540}),
+            ]"/>
+        </record>
+    </data>
+    <!-- Every install/upgrade: ED approval policy for instalment orders in companies with exhibitions. -->
+    <function model="sale.order" name="_nffcd_exh_sales_setup_all"/>
+</odoo>

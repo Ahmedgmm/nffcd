@@ -27,6 +27,10 @@
                     <button name="action_back_to_draft" type="object" string="تعديل"
                             invisible="state != 'pending' or citadel_authority_state == 'pending'"/>
                     <button name="action_cancel" type="object" string="إلغاء" invisible="state not in ('draft', 'pending')"/>
+                    <button name="action_nffcd_unfit_to_scrap" type="object" string="تحويل غير الصالح للكهنة" class="oe_highlight"
+                            invisible="state != 'done' or not nffcd_unfit_count or nffcd_scrap_picking_id"/>
+                    <button name="%(action_report_nffcd_count_minutes)d" type="action" string="طباعة محضر الجرد"
+                            invisible="state == 'cancel'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,pending,done"/>
                 </header>
                 <sheet>
@@ -42,11 +46,13 @@
                             <field name="diff_count"/>
                             <field name="diff_value" decoration-danger="diff_value &lt; 0"/>
                             <field name="citadel_authority_next_approval" invisible="state != 'pending'"/>
+                            <field name="nffcd_unfit_count" invisible="1"/>
+                            <field name="nffcd_scrap_picking_id" invisible="not nffcd_scrap_picking_id"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="1"/>
                         </group>
                     </group>
                     <div class="text-muted mb-2" invisible="state != 'draft'">
-                        اضغط «تحميل رصيد المخزن»، وعدّل «الكمية الفعلية» للأصناف المختلفة فقط، ثم «إرسال للاعتماد».
+                        اضغط «تحميل رصيد المخزن»، وعدّل «الكمية الفعلية» و«حالة الصنف» للأصناف المختلفة فقط، اطبع «محضر الجرد» ووقّعه وأرفقه، ثم «إرسال للاعتماد».
                     </div>
                     <field name="line_ids" readonly="state != 'draft'">
                         <list editable="bottom" decoration-danger="diff_qty &lt; 0" decoration-info="diff_qty &gt; 0">
@@ -57,6 +63,7 @@
                             <field name="counted_qty"/>
                             <field name="product_uom_id" optional="show"/>
                             <field name="diff_qty"/>
+                            <field name="nffcd_condition" decoration-danger="nffcd_condition == 'unfit'" decoration-warning="nffcd_condition == 'upgrade'"/>
                             <field name="diff_value" sum="الإجمالي" groups="nffcd_warehouse_Plus.group_show_cost"/>
                             <field name="currency_id" column_invisible="1"/>
                         </list>

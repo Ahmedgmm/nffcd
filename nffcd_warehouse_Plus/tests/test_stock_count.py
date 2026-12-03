@@ -100,3 +100,25 @@ class TestStockCount(TransactionCase):
 
     def test_menu(self):
         self.assertEqual(self.env.ref("nffcd_warehouse_Plus.menu_nffcd_stock_count").name, "الجرد بالاعتماد")
+
+    def test_minutes_print_and_unfit_to_scrap(self):
+        count = self._count()
+        chair_line = count.line_ids.filtered(lambda l: l.product_id == self.chair)
+        chair_line.nffcd_condition = "unfit"
+        html = self.env["ir.actions.report"]._render_qweb_html(
+            "nffcd_warehouse_Plus.report_nffcd_count_minutes", count.ids)[0].decode()
+        self.assertIn("محضر لجنة جرد", html)
+        self.assertIn("كاتب الشطب", html)
+        self.assertIn("غير صالح", html)
+        with self.assertRaisesRegex(UserError, "لم يُطبّق"):
+            count.action_nffcd_unfit_to_scrap()
+        count.action_submit()
+        self.assertEqual(count.state, "done")
+        count.action_nffcd_unfit_to_scrap()
+        picking = count.nffcd_scrap_picking_id
+        self.assertTrue(picking.picking_type_id.nffcd_is_scrap_transfer)
+        self.assertEqual(picking.move_ids.product_id, self.chair)
+        self.assertEqual(picking.move_ids.product_uom_qty, 10)
+        self.assertTrue(picking.location_dest_id.nffcd_is_scrap_store)
+        count.action_nffcd_unfit_to_scrap()
+        self.assertEqual(count.nffcd_scrap_picking_id, picking, "one transfer only")

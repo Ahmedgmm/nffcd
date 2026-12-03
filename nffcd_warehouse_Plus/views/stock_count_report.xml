@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «محضر لجنة جرد» (P2a-W2 P2): sheet of the count with totals, shortage/surplus and blank committee signatures. -->
+    <record id="action_report_nffcd_count_minutes" model="ir.actions.report">
+        <field name="name">محضر لجنة جرد</field>
+        <field name="model">nffcd.stock.count</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_warehouse_Plus.report_nffcd_count_minutes</field>
+        <field name="print_report_name">'محضر جرد - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_nffcd_stock_count"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_nffcd_count_minutes">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="show_cost" t-value="env.user.has_group('nffcd_warehouse_Plus.group_show_cost')"/>
+                    <div class="page" dir="rtl" style="text-align:right">
+                        <h3 class="text-center">محضر لجنة جرد</h3>
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td><strong>رقم الجرد:</strong> <span t-field="o.name"/></td>
+                                <td><strong>التاريخ:</strong> <span t-field="o.date"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>المخزن / المكان:</strong> <span t-field="o.location_id"/></td>
+                                <td><strong>رئيس اللجنة:</strong> <span t-field="o.nffcd_chair_id"/></td>
+                            </tr>
+                        </table>
+                        <p>إنه في التاريخ المذكور اجتمعت لجنة الجرد وقامت بجرد الأصناف الموجودة بالمخزن، وكانت النتيجة كالآتي:</p>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>م</th><th>الصنف</th><th>الوحدة</th><th>الرصيد بالنظام</th><th>الكمية الفعلية</th>
+                                    <th>عجز</th><th>زيادة</th><th>حالة الصنف</th>
+                                    <th t-if="show_cost">قيمة الفرق</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="short" t-value="0"/>
+                                <t t-set="surplus" t-value="0"/>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <t t-set="short" t-value="short + (-line.diff_value if line.diff_qty &lt; 0 else 0)"/>
+                                    <t t-set="surplus" t-value="surplus + (line.diff_value if line.diff_qty &gt; 0 else 0)"/>
+                                    <td t-out="line_index + 1"/>
+                                    <td t-out="line.product_id.display_name"/>
+                                    <td t-out="line.product_uom_id.name"/>
+                                    <td t-out="line.system_qty"/>
+                                    <td t-out="line.counted_qty"/>
+                                    <td t-out="-line.diff_qty if line.diff_qty &lt; 0 else ''"/>
+                                    <td t-out="line.diff_qty if line.diff_qty &gt; 0 else ''"/>
+                                    <td><span t-field="line.nffcd_condition"/></td>
+                                    <td t-if="show_cost" t-out="line.diff_value" t-options="{'widget': 'float', 'precision': 2}"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td><strong>عدد الأصناف:</strong> <t t-out="len(o.line_ids)"/></td>
+                                <td><strong>أصناف بها فروق:</strong> <t t-out="o.diff_count"/></td>
+                                <td><strong>أصناف غير صالحة:</strong> <t t-out="o.nffcd_unfit_count"/></td>
+                            </tr>
+                            <tr t-if="show_cost">
+                                <td><strong>قيمة العجز:</strong> <t t-out="short" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                <td><strong>قيمة الزيادة:</strong> <t t-out="surplus" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                <td/>
+                            </tr>
+                        </table>
+                        <p t-if="o.note"><strong>ملاحظات اللجنة:</strong> <span t-field="o.note"/></p>
+                        <table class="table table-borderless mt-5 text-center">
+                            <tr><th>رئيس اللجنة</th><th>عضو مالي</th><th>عضو قانوني</th><th>أمين المخزن</th><th>كاتب الشطب</th></tr>
+                            <tr>
+                                <td><t t-out="o.nffcd_chair_id.name or ''"/><div>..................</div></td>
+                                <td><div>..................</div></td>
+                                <td><div>..................</div></td>
+                                <td><t t-out="o.user_id.name or ''"/><div>..................</div></td>
+                                <td><div>..................</div></td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

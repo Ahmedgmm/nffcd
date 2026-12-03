@@ -2,4 +2,6 @@
 <odoo>
     <!-- Every install/upgrade (idempotent): count date 30/6 + «تبرعات عينية» receipt per company. -->
     <function model="res.company" name="_nffcd_forms_setup_all"/>
+    <!-- P3a-2 S4: «إعدام بضاعة المعارض» type for existing exhibition warehouses. -->
+    <function model="stock.location" name="_nffcd_exh_scrap_setup_all"/>
 </odoo>

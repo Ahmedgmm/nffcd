@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P3a-2 C1 «أرباح المعارض» (report only). -->
+    <record id="view_nffcd_exhibition_profit_list" model="ir.ui.view">
+        <field name="name">nffcd.exhibition.profit.list</field>
+        <field name="model">nffcd.exhibition.profit</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="quarter"/>
+                <field name="location_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="sales" sum="الإجمالي"/>
+                <field name="cost" sum="الإجمالي"/>
+                <field name="expenses" sum="الإجمالي"/>
+                <field name="net_profit" sum="الإجمالي" decoration-danger="net_profit &lt; 0" decoration-bf="1"/>
+                <field name="staff_pool" sum="الإجمالي"/>
+                <field name="retained" sum="الإجمالي"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_nffcd_exhibition_profit_pivot" model="ir.ui.view">
+        <field name="name">nffcd.exhibition.profit.pivot</field>
+        <field name="model">nffcd.exhibition.profit</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="location_id" type="row"/>
+                <field name="quarter" interval="quarter" type="col"/>
+                <field name="net_profit" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_nffcd_exhibition_profit_search" model="ir.ui.view">
+        <field name="name">nffcd.exhibition.profit.search</field>
+        <field name="model">nffcd.exhibition.profit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="location_id"/>
+                <filter name="quarter" string="الربع" date="quarter"/>
+                <group>
+                    <filter name="by_quarter" string="الربع" context="{'group_by': 'quarter:quarter'}"/>
+                    <filter name="by_location" string="المعرض" context="{'group_by': 'location_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_nffcd_exhibition_profit" model="ir.actions.act_window">
+        <field name="name">أرباح المعارض</field>
+        <field name="res_model">nffcd.exhibition.profit</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="help" type="html">
+            <p>هنا صافي ربح كل معرض كل 3 شهور: المبيعات − تكلفة البضاعة − مصروفات المعرض (المحمّلة على حسابه التحليلي)، و40% للعاملين و60% تُجنَّب. اختار السطر واضغط «طباعة ← توزيع أرباح المعرض».</p>
+        </field>
+    </record>
+    <menuitem id="menu_nffcd_exhibition_profit" name="أرباح المعارض" parent="point_of_sale.menu_point_rep"
+              action="action_nffcd_exhibition_profit" sequence="50"
+              groups="point_of_sale.group_pos_manager,nffcd_warehouse_Plus.group_exhibition_executive"/>
+
+    <record id="action_report_nffcd_exhibition_profit" model="ir.actions.report">
+        <field name="name">توزيع أرباح المعرض</field>
+        <field name="model">nffcd.exhibition.profit</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_warehouse_Plus.report_nffcd_exhibition_profit</field>
+        <field name="binding_model_id" ref="model_nffcd_exhibition_profit"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_nffcd_exhibition_profit">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" dir="rtl" style="text-align:right">
+                        <h3 class="text-center">توزيع أرباح المعرض</h3>
+                        <p><strong>المعرض:</strong> <span t-field="o.location_id"/> — <strong>الربع من:</strong> <span t-field="o.quarter"/></p>
+                        <table class="table table-sm table-bordered">
+                            <tr><td>المبيعات</td><td t-out="o.sales" t-options="{'widget': 'float', 'precision': 2}"/></tr>
+                            <tr><td>تكلفة البضاعة</td><td t-out="o.sudo().cost" t-options="{'widget': 'float', 'precision': 2}"/></tr>
+                            <tr><td>المصروفات</td><td t-out="o.expenses" t-options="{'widget': 'float', 'precision': 2}"/></tr>
+                            <tr class="fw-bold"><td>صافي الربح</td><td t-out="o.net_profit" t-options="{'widget': 'float', 'precision': 2}"/></tr>
+                            <tr><td>يُجنَّب لتنمية المعارض (60%)</td><td t-out="o.retained" t-options="{'widget': 'float', 'precision': 2}"/></tr>
+                            <tr class="fw-bold"><td>حصة العاملين (40%)</td><td t-out="o.staff_pool" t-options="{'widget': 'float', 'precision': 2}"/></tr>
+                        </table>
+                        <h5>توزيع حصة العاملين</h5>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>الفئة</th><th>النسبة</th><th>المبلغ</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o._nffcd_pool_split()" t-as="row">
+                                    <td t-out="row[0]"/><td><t t-out="row[1]"/>%</td>
+                                    <td t-out="row[2]" t-options="{'widget': 'float', 'precision': 2}"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-borderless mt-5 text-center">
+                            <tr><th>المحاسب</th><th>مدير المعارض</th><th>يعتمد</th></tr>
+                            <tr><td>..................</td><td>..................</td><td>..................</td></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

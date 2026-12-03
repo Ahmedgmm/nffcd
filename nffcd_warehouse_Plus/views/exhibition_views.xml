@@ -102,12 +102,18 @@
             <xpath expr="//header" position="inside">
                 <field name="nffcd_transfer_approval" invisible="1"/>
                 <field name="nffcd_transfer_approved" invisible="1"/>
+                <field name="nffcd_is_exhibition_scrap" invisible="1"/>
                 <button name="action_nffcd_transfer_submit" type="object" string="إرسال للاعتماد" class="oe_highlight"
                         invisible="not nffcd_transfer_approval or nffcd_transfer_approved or state != 'draft' or citadel_authority_state == 'pending'"/>
             </xpath>
             <xpath expr="//sheet/*[1]" position="before">
                 <div class="alert alert-info" role="status"
-                     invisible="not nffcd_transfer_approval or nffcd_transfer_approved or state != 'draft'">
+                     invisible="not nffcd_is_exhibition_scrap or nffcd_transfer_approved or state != 'draft'">
+                    إعدام بضاعة المعارض يحتاج اعتماد مجلس الأمناء: اختر المعرض والأصناف التالفة واكتب السبب في الملاحظات، ثم اضغط «إرسال للاعتماد».
+                    بعد الاعتماد اضغط «تأكيد» لإخراجها من المعرض.
+                </div>
+                <div class="alert alert-info" role="status"
+                     invisible="not nffcd_transfer_approval or nffcd_is_exhibition_scrap or nffcd_transfer_approved or state != 'draft'">
                     تحويل بين المعارض يحتاج اعتماد المدير التنفيذي: اختر المعرض المرسِل والمستلِم والأصناف، ثم اضغط «إرسال للاعتماد».
                     بعد الاعتماد يصبح التحويل جاهزاً للتنفيذ تلقائياً.
                 </div>
