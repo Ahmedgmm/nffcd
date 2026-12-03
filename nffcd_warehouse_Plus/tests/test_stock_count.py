@@ -27,6 +27,11 @@ class TestStockCount(TransactionCase):
             "company_ids": [Command.set(cls.company.ids)],
             "group_ids": [Command.set([cls.env.ref("stock.group_stock_manager").id])],
         })
+        cls.chair_user = Users.create({
+            "name": "qa.cnt.chair", "login": "qa.cnt.chair.t", "company_id": cls.company.id,
+            "company_ids": [Command.set(cls.company.ids)],
+            "group_ids": [Command.set([cls.env.ref("stock.group_stock_user").id])],
+        })
         Product = cls.env["product.product"]
         cls.chair = Product.create({"name": "CNT chair", "is_storable": True, "standard_price": 100})
         cls.table = Product.create({"name": "CNT table", "is_storable": True, "standard_price": 300})
@@ -38,6 +43,9 @@ class TestStockCount(TransactionCase):
         count = self.env["nffcd.stock.count"].with_user(self.keeper).create({})
         self.assertEqual(count.location_id, self.warehouse.lot_stock_id, "default = the issue/main store")
         count.action_load_stock()
+        count.nffcd_chair_id = self.chair_user
+        self.env["ir.attachment"].create({"name": "محضر.pdf", "raw": b"x",
+                                          "res_model": count._name, "res_id": count.id})
         return count
 
     def test_difference_needs_approval(self):
@@ -54,6 +62,11 @@ class TestStockCount(TransactionCase):
         Quant = self.env["stock.quant"]
         stock = self.warehouse.lot_stock_id
         self.assertEqual(Quant._get_available_quantity(self.chair, stock), 10, "nothing applied before approval")
+        with self.assertRaises(UserError):
+            count.with_user(self.manager).action_citadel_approve()  # chair first
+        count.with_user(self.chair_user).action_citadel_approve()
+        self.assertEqual(count.state, "pending")
+        self.assertEqual(Quant._get_available_quantity(self.chair, stock), 10, "manager still to approve")
         with self.assertRaises(UserError):
             count.with_user(self.keeper).action_citadel_approve()
         count.with_user(self.manager).action_citadel_approve()
@@ -75,6 +88,15 @@ class TestStockCount(TransactionCase):
         self.assertEqual(count2.state, "cancel")
         with self.assertRaises(UserError):
             self.env["nffcd.stock.count"].with_user(self.keeper).create({}).action_submit()
+
+    def test_submit_needs_chair_and_signed_minutes(self):
+        count = self.env["nffcd.stock.count"].with_user(self.keeper).create({})
+        count.action_load_stock()
+        with self.assertRaisesRegex(UserError, "رئيس لجنة الجرد"):
+            count.action_submit()
+        count.nffcd_chair_id = self.chair_user
+        with self.assertRaisesRegex(UserError, "محضر لجنة الجرد"):
+            count.action_submit()
 
     def test_menu(self):
         self.assertEqual(self.env.ref("nffcd_warehouse_Plus.menu_nffcd_stock_count").name, "الجرد بالاعتماد")

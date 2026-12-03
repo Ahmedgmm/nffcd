@@ -20,4 +20,10 @@
     <record id="purchase.group_purchase_manager" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('group_show_cost'))]"/>
     </record>
+
+    <record id="group_exhibition_executive" model="res.groups">
+        <field name="name">المعارض: المدير التنفيذي</field>
+        <field name="comment">يعتمد «تحويل بين المعارض» (السياسة الافتراضية في الصلاحيات).</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
 </odoo>

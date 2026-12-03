@@ -1,11 +1,11 @@
 {
     "name": "NFFCD Warehouse Plus",
-    "version": "20.0.1.5.0",
+    "version": "20.0.1.8.0",
     "category": "Inventory/Inventory",
-    "summary": "كل تخصيصات المخازن في NFFCD: قصر المستخدمين على مخازنهم بخطوة واحدة، تثبيت أماكن التحويل، وإخفاء التكلفة، وتطبيق «طلبات الصرف» للإدارات",
+    "summary": "كل تخصيصات المخازن في NFFCD: قصر المستخدمين على مخازنهم بخطوة واحدة، تثبيت أماكن التحويل، وإخفاء التكلفة، وتطبيق «طلبات الصرف» للإدارات، والمعارض (نقطة بيع لكل معرض + تحويل بين المعارض باعتماد)",
     "author": "NFFCD",
     "license": "LGPL-3",
-    "depends": ["stock", "stock_account", "purchase", "purchase_stock", "hr", "analytic", "citadel_authority"],
+    "depends": ["stock", "stock_account", "purchase", "purchase_stock", "hr", "analytic", "citadel_authority", "point_of_sale"],
     "data": [
         "security/security.xml",
         "security/ir.access.csv",
@@ -18,6 +18,10 @@
         "views/stock_issue_views.xml",
         "views/stock_count_views.xml",
         "data/stock_issue_setup.xml",
+        "views/stock_forms_views.xml",
+        "data/stock_forms_setup.xml",
+        "views/exhibition_views.xml",
+        "views/consignment_views.xml",
     ],
     "installable": True,
 }

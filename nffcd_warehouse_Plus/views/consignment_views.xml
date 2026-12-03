@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «بضاعة الأمانات» (P3a-2 S3) -->
+    <record id="product_category_consignment" model="product.category">
+        <field name="name">بضاعة أمانات</field>
+        <field name="property_cost_method">fifo</field>
+    </record>
+
+    <!-- Purchase order: one field «نوع الأمر»; «أمانات» fills the rest -->
+    <record id="purchase_order_form_nffcd_consignment" model="ir.ui.view">
+        <field name="name">purchase.order.form.nffcd.consignment</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="nffcd_order_kind" widget="radio" options="{'horizontal': true}"
+                       readonly="state not in ('draft', 'sent')"/>
+                <field name="nffcd_exhibition_location_id" options="{'no_create': True}"
+                       invisible="nffcd_order_kind != 'consignment'"
+                       required="nffcd_order_kind == 'consignment'"
+                       readonly="state not in ('draft', 'sent')"/>
+                <field name="nffcd_consignment_due_date"
+                       invisible="nffcd_order_kind != 'consignment' or not nffcd_consignment_due_date"/>
+                <div colspan="2" class="text-muted small" invisible="nffcd_order_kind != 'consignment'">
+                    أمانات: تُستلم في المعرض، تُسدد للأسرة بعد البيع، ويُرد غير المباع خلال 3 شهور. الأصناف من فئة «بضاعة أمانات».
+                </div>
+            </field>
+        </field>
+    </record>
+
+    <record id="purchase_order_search_nffcd_consignment" model="ir.ui.view">
+        <field name="name">purchase.order.search.nffcd.consignment</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="nffcd_consignment" string="أمانات" domain="[('nffcd_order_kind', '=', 'consignment')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Statement «كشف حساب بضاعة الأمانات» -->
+    <record id="view_nffcd_consignment_statement_list" model="ir.ui.view">
+        <field name="name">nffcd.consignment.statement.list</field>
+        <field name="model">nffcd.consignment.statement</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" edit="false"
+                  decoration-danger="state == 'overdue'" decoration-warning="state == 'soon'"
+                  decoration-info="state == 'pay'" decoration-muted="state == 'done'">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="received_qty" sum="1"/>
+                <field name="sold_qty" sum="1"/>
+                <field name="returned_qty" sum="1"/>
+                <field name="on_hand_qty" sum="1"/>
+                <field name="billed_amount" sum="1"/>
+                <field name="paid_amount" sum="1"/>
+                <field name="due_amount" sum="1"/>
+                <field name="due_date"/>
+                <field name="state" widget="badge" decoration-danger="state == 'overdue'"
+                       decoration-warning="state == 'soon'" decoration-info="state == 'pay'"
+                       decoration-success="state == 'ok'" decoration-muted="state == 'done'"/>
+                <button name="action_nffcd_return_settle" type="object" string="مرتجع + تسوية" icon="fa-undo"
+                        class="btn-link" invisible="on_hand_qty &lt;= 0"
+                        confirm="سيُرد كل الباقي من هذا الصنف للأسرة ويُجهَّز إشعار دائن. متابعة؟"/>
+                <button name="action_nffcd_print_family" type="object" string="كشف الأسرة" icon="fa-print" class="btn-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_nffcd_consignment_statement_search" model="ir.ui.view">
+        <field name="name">nffcd.consignment.statement.search</field>
+        <field name="model">nffcd.consignment.statement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <filter name="open" string="غير مُسوّى" domain="[('state', '!=', 'done')]"/>
+                <filter name="late" string="متأخر / اقترب الموعد" domain="[('state', 'in', ('overdue', 'soon'))]"/>
+                <group>
+                    <filter name="by_partner" string="الأسرة" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_nffcd_consignment_statement" model="ir.actions.act_window">
+        <field name="name">كشف حساب بضاعة الأمانات</field>
+        <field name="res_model">nffcd.consignment.statement</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_open': 1, 'search_default_by_partner': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد بضاعة أمانات بعد</p>
+            <p>أنشئ أمر شراء واختر «نوع الأمر: أمانات»؛ بعد الاستلام تظهر الأسرة وأصنافها هنا.</p>
+        </field>
+    </record>
+
+    <record id="action_nffcd_consignment_statement_open" model="ir.actions.server">
+        <field name="name">كشف حساب بضاعة الأمانات</field>
+        <field name="model_id" ref="model_nffcd_consignment_statement"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_nffcd_open()</field>
+    </record>
+
+    <menuitem id="menu_nffcd_consignment_statement" name="كشف حساب بضاعة الأمانات"
+              parent="purchase.menu_procurement_management" sequence="90"
+              action="action_nffcd_consignment_statement_open"
+              groups="purchase.group_purchase_user,nffcd_warehouse_Plus.group_exhibition_executive"/>
+
+    <!-- PDF per family -->
+    <record id="action_report_nffcd_consignment" model="ir.actions.report">
+        <field name="name">كشف حساب بضاعة الأمانات</field>
+        <field name="model">res.partner</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_warehouse_Plus.report_nffcd_consignment</field>
+        <field name="print_report_name">'كشف أمانات - %s' % object.name</field>
+    </record>
+
+    <template id="report_nffcd_consignment">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="rows" t-value="o._nffcd_consignment_report_rows()"/>
+                    <t t-set="labels" t-value="{'overdue': 'متأخر', 'soon': 'اقترب الموعد', 'pay': 'يُدفع للأسرة', 'ok': 'جاري', 'done': 'مُسوّى'}"/>
+                    <div class="page" dir="rtl" style="text-align: right;">
+                        <h3>كشف حساب بضاعة الأمانات</h3>
+                        <p>الأسرة: <strong t-out="o.name"/> — التاريخ: <span t-out="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d')"/></p>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>الصنف</th><th>المستلم</th><th>المباع</th><th>المرتجع</th><th>الباقي</th>
+                                    <th>المفوتر</th><th>المدفوع</th><th>مستحق</th><th>الموعد</th><th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="rows" t-as="r">
+                                    <td t-out="r['product'].display_name"/>
+                                    <td t-out="'%g' % r['received_qty']"/>
+                                    <td t-out="'%g' % r['sold_qty']"/>
+                                    <td t-out="'%g' % r['returned_qty']"/>
+                                    <td t-out="'%g' % r['on_hand_qty']"/>
+                                    <td t-out="'%.2f' % r['billed_amount']"/>
+                                    <td t-out="'%.2f' % r['paid_amount']"/>
+                                    <td t-out="'%.2f' % r['due_amount']"/>
+                                    <td t-out="r['due_date'] or ''"/>
+                                    <td t-out="labels[r['state']]"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="small">الأسرة تستلم ثمن المباع (دفعة جزئية من 100 جنيه)، ويُرد غير المباع خلال 3 شهور، وتُصفّى كل الأمانات قبل نهاية السنة المالية.</p>
+                        <div class="row mt-5">
+                            <div class="col-6">توقيع الأسرة: ..................</div>
+                            <div class="col-6">مدير المعرض: ..................</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Daily reminders: 14 days before the 3-month date, and the fiscal-year clearance -->
+    <record id="ir_cron_nffcd_consignment_remind" model="ir.cron">
+        <field name="name">بضاعة الأمانات: تذكير الرد والسداد</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="state">code</field>
+        <field name="code">model._nffcd_consignment_remind()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

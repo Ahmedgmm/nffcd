@@ -27,10 +27,21 @@ class CitadelAuthorityPolicyCount(models.Model):
         policy = self.sudo().with_context(active_test=False).search([
             ("reference", "=", reference), ("company_id", "=", company.id), ("document_type", "=", "stock_count"),
         ], limit=1)
+        Role = self.env["citadel.authority.role"].sudo().with_context(active_test=False)
+        chair = Role.search([("code", "=", "COUNT_CHAIR"), ("company_id", "=", company.id)], limit=1)
+        if not chair:
+            chair = Role.create({
+                "name": "رئيس لجنة الجرد", "code": "COUNT_CHAIR", "company_id": company.id,
+                "resolver": "document",
+                "description": "رئيس اللجنة المختار على كل جرد (Ahmed 2026-12-03).",
+            })
+        chair.active = True
+        chair_step = (0, 0, {"sequence": 5, "role_id": chair.id, "approval_mode": "any"})
         if policy:
             policy.active = True
+            if chair not in policy.step_ids.role_id:
+                policy.step_ids = [chair_step]
             return policy
-        Role = self.env["citadel.authority.role"].sudo().with_context(active_test=False)
         role = Role.search([("code", "=", "STOCK_MANAGER"), ("company_id", "=", company.id)], limit=1)
         if not role:
             role = Role.create({
@@ -40,10 +51,10 @@ class CitadelAuthorityPolicyCount(models.Model):
             })
         role.active = True
         return self.sudo().create({
-            "name": "جرد مخزن - اعتماد الفروق من مدير المخازن",
+            "name": "جرد مخزن - رئيس اللجنة ثم مدير المخازن",
             "reference": reference, "company_id": company.id, "document_type": "stock_count",
             "apply_to_child_companies": False, "domain": "[]", "sequence": 100,
-            "step_ids": [(0, 0, {"sequence": 10, "role_id": role.id, "approval_mode": "any"})],
+            "step_ids": [chair_step, (0, 0, {"sequence": 10, "role_id": role.id, "approval_mode": "any"})],
         })
 
 
@@ -77,6 +88,10 @@ class NffcdStockCount(models.Model):
         domain="[('usage', '=', 'internal')]", default=lambda self: self._default_location())
     date = fields.Date(string="تاريخ الجرد", required=True, default=fields.Date.context_today)
     user_id = fields.Many2one("res.users", string="القائم بالجرد", default=lambda self: self.env.user)
+    nffcd_chair_id = fields.Many2one(
+        "res.users", string="رئيس لجنة الجرد", check_company=True,
+        domain="[('share', '=', False), ('company_ids', 'in', company_id)]",
+        help="أول من يعتمد الفروق، وبعده مدير المخازن. محضر اللجنة الموقّع يتحط مرفق قبل الإرسال.")
     line_ids = fields.One2many("nffcd.stock.count.line", "count_id", string="الأصناف", copy=False)
     state = fields.Selection([
         ("draft", "مسودة"), ("pending", "قيد الاعتماد"), ("done", "تم التطبيق"), ("cancel", "ملغي"),
@@ -136,6 +151,13 @@ class NffcdStockCount(models.Model):
                 raise UserError(_("المشكلة: الجرد ليس مسودة."))
             if not count.line_ids:
                 raise UserError(_("المشكلة: لا توجد أصناف.\nالحل: اضغط «تحميل رصيد المخزن» ثم اكتب الكميات الفعلية."))
+            if not count.nffcd_chair_id:
+                raise UserError(_("المشكلة: لم يتم اختيار «رئيس لجنة الجرد».\n"
+                                  "الحل: اختار رئيس اللجنة في الجرد ثم أرسل."))
+            if not self.env["ir.attachment"].sudo().search_count(
+                    [("res_model", "=", count._name), ("res_id", "=", count.id)]):
+                raise UserError(_("المشكلة: محضر لجنة الجرد الموقّع غير مرفق.\n"
+                                  "الحل: صوّر المحضر الموقّع وأرفقه من زر المرفقات (📎) في الجرد ثم أرسل."))
             if not count.diff_count:
                 count._nffcd_apply()
                 continue
@@ -164,6 +186,9 @@ class NffcdStockCount(models.Model):
     # ------------------------------------------------------------------ approval
     def _citadel_authority_document_type(self):
         return "stock_count"
+
+    def _citadel_authority_committee_users(self):
+        return self.nffcd_chair_id
 
     def _citadel_authority_amount(self):
         return sum(abs(v) for v in self.line_ids.mapped("diff_value"))

@@ -120,6 +120,25 @@ class TestSystemDocs(TransactionCase):
                      'دائم (عند الفوترة)', 'تقرير الدعم المؤسسي', 'مش بتقدر تلغي']:
             self.assertIn(text, str(art.body))
 
+    def test_exhibitions_articles(self):
+        section = self.env.ref('nffcd_system_docs.doc_exhibitions')
+        self.assertEqual(section.complete_name, 'دليل النظام / المعارض')
+        sell = self.env.ref('nffcd_system_docs.doc_exhibitions_sell')
+        transfer = self.env.ref('nffcd_system_docs.doc_exhibitions_transfer')
+        setup = self.env.ref('nffcd_system_docs.doc_exhibitions_setup')
+        for art, texts in [
+            (section, ['14 يوم', '48 ساعة', 'المدير التنفيذي']),
+            (sell, ['فتح الكاشير', 'إغلاق الكاشير', 'استرداد الأموال', 'نقطة البيع ← إعداد التقارير ← تقرير الجلسة']),
+            (transfer, ['إرسال للاعتماد', 'المعارض: المدير التنفيذي', 'الصلاحيات ← بانتظار اعتمادي']),
+            (setup, ['نقطة البيع ← التهيئة ← إضافة معرض', 'إنشاء المعرض', 'مبيعات المعارض']),
+            (self.env.ref('nffcd_system_docs.doc_exhibitions_consignment'),
+             ['نوع الأمر', 'أمانة – 3 شهور', 'بضاعة أمانات', 'مخزون بضاعة أمانات', 'مرتجع + تسوية',
+              'الشراء ← الطلبات ← كشف حساب بضاعة الأمانات', 'كشف الأسرة', '100 جنيه',
+              'مدير الحسابات', 'حسب أرقام الدفعات', 'مورد معتمد']),
+        ]:
+            for text in texts:
+                self.assertIn(text, str(art.body))
+
     def test_donation_article(self):
         art = self.env.ref('nffcd_system_docs.doc_donation')
         self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_accounting'))
@@ -474,7 +493,10 @@ class TestSystemDocs(TransactionCase):
                                                       'الفوترة ← المحاسبة ← التسوية ← التسوية البنكية']),
             'doc_qw_scrap_store': ('doc_warehouse', ['مخزن الكهنة', 'تحويل للكهنة', 'مخلفات التصنيع']),
             'doc_qw_stock_count': ('doc_warehouse', ['المخزون ← العمليات ← التعديلات ← الجرد بالاعتماد',
-                                                     'تحميل رصيد المخزن', 'إرسال للاعتماد', 'مدير المخازن', 'تواتر المخزون']),
+                                                     'تحميل رصيد المخزن', 'إرسال للاعتماد', 'مدير المخازن', 'تواتر المخزون',
+                                                     'رئيس لجنة الجرد', 'محضر اللجنة الموقّع']),
+            'doc_w2_store_forms': ('doc_warehouse', ['إذن مخزن (صرف / إضافة / ارتجاع)', 'تبرعات عينية',
+                                                     'المخزون ← العمليات ← دفتر العهدة', 'أمين العهدة', '30/6']),
             'doc_qw_vendor_approval': ('doc_purchase', ['اعتماد المورد', 'سجل تجاري', 'بطاقة ضريبية', 'إيقاف المورد']),
             'doc_funding_request': ('doc_funding', ['تمويل الجمعيات ← الجمعيات', 'تمويل الجمعيات ← طلبات التمويل',
                                                     'إرسال للدراسة', 'مسودة عقد', 'رجوع «جديد» للتعديل', 'ينتهي قريباً',

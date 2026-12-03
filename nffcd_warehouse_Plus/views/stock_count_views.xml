@@ -38,6 +38,7 @@
                         </group>
                         <group>
                             <field name="user_id" readonly="state != 'draft'"/>
+                            <field name="nffcd_chair_id" readonly="state != 'draft'" options="{'no_create': True}"/>
                             <field name="diff_count"/>
                             <field name="diff_value" decoration-danger="diff_value &lt; 0"/>
                             <field name="citadel_authority_next_approval" invisible="state != 'pending'"/>

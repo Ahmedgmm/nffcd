@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Every install/upgrade (idempotent): count date 30/6 + «تبرعات عينية» receipt per company. -->
+    <function model="res.company" name="_nffcd_forms_setup_all"/>
+</odoo>

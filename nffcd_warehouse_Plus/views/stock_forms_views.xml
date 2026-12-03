@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «دفتر العهدة» (form 115 ع.ح) = standard Moves History grouped by item. -->
+    <record id="action_nffcd_custody_ledger" model="ir.actions.act_window">
+        <field name="name">دفتر العهدة</field>
+        <field name="res_model">stock.move.line</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="view_id" ref="stock.view_move_line_tree"/>
+        <field name="context">{'search_default_done': 1, 'search_default_groupby_product_id': 1, 'create': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">لسه مفيش حركة على أصناف مخزنك</p>
+            <p>هنا كل إضافة وصرف لكل صنف في عهدتك (بدل دفتر العهدة الورقي 115 ع.ح). ابحث باسم الصنف أو المخزن، واطبع أو صدّر لإكسل.</p>
+        </field>
+    </record>
+    <menuitem id="menu_nffcd_custody_ledger" name="دفتر العهدة" parent="stock.menu_stock_warehouse_mgmt"
+              action="action_nffcd_custody_ledger" sequence="90" groups="stock.group_stock_user"/>
+
+    <!-- Donation receipt flag visible on the operation type (admin only). -->
+    <record id="view_picking_type_form_donation" model="ir.ui.view">
+        <field name="name">stock.picking.type.form.nffcd.donation</field>
+        <field name="model">stock.picking.type</field>
+        <field name="inherit_id" ref="stock.view_picking_type_form"/>
+        <field name="arch" type="xml">
+            <field name="code" position="after">
+                <field name="nffcd_is_donation" invisible="code != 'incoming'"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- One voucher print: إذن صرف / إذن إضافة / كشف ارتجاع (title by type). -->
+    <record id="action_report_nffcd_voucher" model="ir.actions.report">
+        <field name="name">إذن مخزن (صرف / إضافة / ارتجاع)</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_warehouse_Plus.report_nffcd_voucher</field>
+        <field name="print_report_name">'%s - %s' % (object._nffcd_voucher_title(), object.name)</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_nffcd_voucher">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="show_cost" t-value="env.user.has_group('nffcd_warehouse_Plus.group_show_cost')"/>
+                    <t t-set="lines" t-value="o._nffcd_voucher_lines()"/>
+                    <div class="page" dir="rtl" style="text-align:right">
+                        <h3 class="text-center"><t t-out="o._nffcd_voucher_title()"/></h3>
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td><strong>الرقم:</strong> <span t-field="o.name"/></td>
+                                <td><strong>التاريخ:</strong> <span t-out="(o.date_done or o.scheduled_date)" t-options="{'widget': 'date'}"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>من:</strong> <span t-field="o.location_id"/></td>
+                                <td><strong>إلى:</strong> <span t-field="o.location_dest_id"/></td>
+                            </tr>
+                            <tr t-if="o.partner_id or o.origin">
+                                <td t-if="o.partner_id"><strong t-out="'المتبرع:' if o.picking_type_id.nffcd_is_donation else 'المورد / الجهة:'"/> <span t-field="o.partner_id"/></td>
+                                <td t-if="o.origin"><strong>رقم المستند:</strong> <span t-field="o.origin"/></td>
+                            </tr>
+                        </table>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>م</th><th>اسم الصنف ومواصفاته</th><th>رقم الصنف</th><th>الوحدة</th><th>الكمية</th>
+                                    <t t-if="show_cost"><th>السعر الدفتري</th><th>إجمالي دفتري</th></t>
+                                    <th>سعر البيع</th><th>إجمالي البيع</th>
+                                    <th t-if="o.return_id">الحالة</th>
+                                    <th>ملاحظات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="book_total" t-value="0"/>
+                                <t t-set="sale_total" t-value="0"/>
+                                <tr t-foreach="lines" t-as="line">
+                                    <t t-set="book_total" t-value="book_total + line[1] * line[2]"/>
+                                    <t t-set="sale_total" t-value="sale_total + line[1] * line[3]"/>
+                                    <td t-out="line_index + 1"/>
+                                    <td t-out="line[0].product_id.name"/>
+                                    <td t-out="line[0].product_id.default_code or ''"/>
+                                    <td t-out="line[0].uom_id.name"/>
+                                    <td t-out="line[1]"/>
+                                    <t t-if="show_cost">
+                                        <td t-out="line[2]" t-options="{'widget': 'float', 'precision': 2}"/>
+                                        <td t-out="line[1] * line[2]" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    </t>
+                                    <td t-out="line[3]" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td t-out="line[1] * line[3]" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td t-if="o.return_id">جديد / مستعمل / كهنة</td>
+                                    <td/>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td colspan="5">الجملة</td>
+                                    <t t-if="show_cost"><td/><td t-out="book_total" t-options="{'widget': 'float', 'precision': 2}"/></t>
+                                    <td/><td t-out="sale_total" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td t-if="o.return_id"/>
+                                    <td/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-if="o.note"><span t-field="o.note"/></p>
+                        <p t-if="o.picking_type_code == 'incoming'">استلمت الأصناف المبينة أعلاه وأضيفت في دفتر المخازن.</p>
+                        <p t-elif="not o.return_id">استلمت الأصناف المنصرفة والموضحة بعاليه.</p>
+                        <table class="table table-borderless mt-5 text-center">
+                            <tr><th t-foreach="o._nffcd_voucher_signatures()" t-as="sig" t-out="sig"/></tr>
+                            <tr>
+                                <td t-foreach="o._nffcd_voucher_signatures()" t-as="sig">
+                                    <t t-if="sig == 'أمين المخزن'" t-out="o._nffcd_voucher_keeper()"/>
+                                    <div>..................</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

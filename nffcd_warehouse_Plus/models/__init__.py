@@ -6,3 +6,6 @@ from . import warehouse_restrict_wizard
 from . import stock_issue
 from . import scrap_store
 from . import stock_count
+from . import exhibition
+from . import consignment
+from . import stock_forms
