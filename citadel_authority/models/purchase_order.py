@@ -64,8 +64,44 @@ class PurchaseOrder(models.Model):
     # ------------------------------------------------------------------
     # Purchase workflow prerequisites
     # ------------------------------------------------------------------
+    METHOD_CEILING_FIELDS = {
+        "direct": "citadel_ceiling_direct",
+        "practice": "citadel_ceiling_practice",
+        "limited_tender": "citadel_ceiling_limited",
+    }
+
+    def _citadel_method_for_amount(self, amount):
+        """Cheapest purchase method whose bylaw ceiling covers the amount."""
+        self.ensure_one()
+        for method in ("direct", "practice", "limited_tender"):
+            ceiling = self.company_id[self.METHOD_CEILING_FIELDS[method]]
+            if not ceiling or amount <= ceiling:
+                return method
+        return "public_tender"
+
+    def _citadel_check_method_ceiling(self):
+        """P2a-2 S1: block an order above the bylaw ceiling of its purchase method."""
+        labels = dict(self._fields["citadel_purchase_method"].selection)
+        for order in self:
+            field = self.METHOD_CEILING_FIELDS.get(order.citadel_purchase_method)
+            ceiling = field and order.company_id[field]
+            if not ceiling:
+                continue
+            amount = order.currency_id._convert(
+                order.amount_total, order.company_id.currency_id, order.company_id,
+                order.date_order or fields.Date.context_today(order))
+            if order.company_id.currency_id.compare_amounts(amount, ceiling) > 0:
+                raise UserError(_(
+                    "المشكلة: قيمة %(order)s (%(amount)s) أكبر من الحد المسموح لطريقة «%(method)s» (%(ceiling)s) حسب لائحة المشتريات."
+                    "\n\nالحل: غيّر «طريقة الشراء» إلى «%(suggest)s» (لا يجوز تجزئة الشراء للنزول تحت الحد).",
+                    order=order.name, amount="{:,.2f}".format(amount), ceiling="{:,.2f}".format(ceiling),
+                    method=labels[order.citadel_purchase_method],
+                    suggest=labels[order._citadel_method_for_amount(amount)],
+                ))
+
     def _citadel_purchase_prerequisites(self):
         """Raise when the order is not ready to be submitted or confirmed."""
+        self._citadel_check_method_ceiling()
         for order in self:
             committee = order.citadel_pricing_committee_ids.sorted("id", reverse=True)[:1]
             if not committee:
@@ -220,6 +256,15 @@ class PurchaseOrder(models.Model):
         name = (line.name or "").strip()
         product_name = line.product_id.display_name or ""
         return "" if not name or name == product_name or name in product_name else name
+
+    def _nffcd_amount_words(self, amount):
+        self.ensure_one()
+        try:
+            text = self.currency_id.with_context(lang="ar_001").amount_to_text(amount)
+            subunit = self.currency_id.currency_subunit_label
+            return text.replace(subunit, "قرش") if subunit else text
+        except Exception:  # noqa: BLE001 - num2words may be missing
+            return ""
 
     def _citadel_estimated_value(self):
         self.ensure_one()

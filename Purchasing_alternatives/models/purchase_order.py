@@ -28,6 +28,54 @@ class PurchaseOrder(models.Model):
         for order in self:
             order.alternative_comparison_count = len(order.alternative_comparison_ids)
 
+    def button_confirm(self):
+        """Split-decision orders complete each other: never show Odoo's
+        "What about the alternative RFQs?" pop-up (it could cancel a sibling)."""
+        split = self.filtered(lambda order: order._nffcd_comparison().decision_type == "split")
+        if split and split == self:
+            return super(PurchaseOrder, self.with_context(skip_alternative_check=True)).button_confirm()
+        return super().button_confirm()
+
+    # ---- P2a-2 printouts: «عرض أسعار» / «أمر توريد» ----
+    def _nffcd_comparison(self):
+        """Latest comparison this order belongs to (as the request or as an awarded split order)."""
+        self.ensure_one()
+        return self.alternative_source_comparison_id or self.alternative_comparison_ids.sorted("id", reverse=True)[:1]
+
+    def _nffcd_practice_ref(self):
+        """(practice number, fiscal year) printed as «ممارسة رقم ( ) لسنة»."""
+        self.ensure_one()
+        comparison = self._nffcd_comparison()
+        request = comparison.order_id or self
+        value = request.date_order or fields.Datetime.now()
+        start = value.year if value.month >= 7 else value.year - 1
+        return request.name, "%s/%s" % (start, start + 1)
+
+    def _nffcd_rfq_partners(self):
+        """Vendors to address the price request to: comparison vendors, else the order vendor."""
+        self.ensure_one()
+        comparison = self._nffcd_comparison()
+        vendors = comparison.vendor_ids.filtered(lambda vendor: not vendor.is_reference).sorted("sequence")
+        partners = vendors.partner_id if comparison.order_id == self else self.env["res.partner"]
+        return partners or self.partner_id
+
+    def _nffcd_report_lines(self):
+        self.ensure_one()
+        return self.order_line.filtered(lambda line: not line.display_type and line.product_id)
+
+    def _nffcd_withholding_rate(self):
+        """Withholding % printed on the forms (taxes on the lines, else the company 1% tax)."""
+        self.ensure_one()
+        Tax = self.env["account.tax"].sudo()
+        taxes = self.order_line.tax_ids.filtered(lambda tax: tax.amount_type == "percent" and tax.amount < 0)
+        if not taxes and "nffcd_withholding" in Tax._fields:
+            taxes = Tax.search([
+                ("nffcd_withholding", "=", True), ("type_tax_use", "=", "purchase"),
+                ("company_id", "parent_of", self.company_id.id),
+            ], limit=1)
+        rate = abs(sum(taxes.mapped("amount")))
+        return ("%g" % rate) if rate else ""
+
     def _get_or_create_alternative_comparison(self):
         self.ensure_one()
         comparison = self.alternative_comparison_ids[:1]

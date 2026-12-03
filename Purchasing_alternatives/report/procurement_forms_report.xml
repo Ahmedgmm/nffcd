@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P2a-2 P1: «عرض أسعار» (price request to each vendor; the vendor fills the prices) -->
+    <template id="report_price_request_document">
+        <t t-set="company" t-value="doc.company_id"/>
+        <t t-call="web.basic_layout">
+            <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+            <t t-set="ref" t-value="doc._nffcd_practice_ref()"/>
+            <t t-set="lines" t-value="doc._nffcd_report_lines()"/>
+            <t t-set="rate" t-value="doc._nffcd_withholding_rate()"/>
+            <t t-foreach="doc._nffcd_rfq_partners()" t-as="partner">
+                <div class="page o_citadel_minutes" style="page-break-after: always;">
+                    <t t-call="citadel_authority.committee_report_style"/>
+                    <t t-call="citadel_authority.committee_letterhead"/>
+                    <h2>عرض أسعار</h2>
+                    <div class="o_sub">ممارسة رقم ( <t t-out="rtl(ref[0])"/> ) لسنة <span dir="ltr" style="unicode-bidi: embed;" t-out="ref[1]"/></div>
+                    <table class="o_text">
+                        <tr><td style="font-weight: bold;">السيد / <t t-out="rtl(partner.name or '..............................')"/></td></tr>
+                        <tr><td>تحية طيبة ... وبعد،</td></tr>
+                        <tr><td>نرجو الإحاطة أن المؤسسة في حاجة إلى الأصناف الموضحة بعد، ونأمل موافاتنا بالأسعار النهائية وشروط التوريد (على أن تكون الأسعار لبضاعة حاضرة)</td></tr>
+                    </table>
+                    <table class="o_grid">
+                        <thead>
+                            <tr>
+                                <th style="width: 5%;">م</th>
+                                <th style="width: 37%;">اسم الصنف</th>
+                                <th style="width: 9%;">الوحدة</th>
+                                <th style="width: 11%;">الكمية المطلوبة</th>
+                                <th style="width: 18%;">سعر الوحدة</th>
+                                <th style="width: 20%;">ملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="lines" t-as="line">
+                                <td class="c" t-out="line_index + 1"/>
+                                <td t-out="rtl(line.name or line.product_id.display_name)"/>
+                                <td class="c" t-out="rtl(line.uom_id.name)"/>
+                                <td class="c" t-out="line.product_qty" t-options="{'widget': 'float', 'precision': 2}"/>
+                                <td class="blank"/>
+                                <td class="blank"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="o_text">
+                        <tr><td>١. شروط الدفع : ....................................................................</td></tr>
+                        <tr><td>٢. شروط التسليم : ....................................................................</td></tr>
+                        <tr><td>٣. مدة سريان العرض : ....................................................................</td></tr>
+                        <tr><td>٤. ميعاد التسليم : ....................................................................</td></tr>
+                        <tr><td>٥. رقم الملف الضريبي ( ............................ ) والمأمورية التابع لها ( ............................ )</td></tr>
+                        <tr><td>٦. رقم البطاقة الضريبية : <t t-out="rtl(partner.vat or '....................................')"/></td></tr>
+                        <tr><td>٧. سيتم خصم ضريبة قدرها <t t-out="rtl(rate or '.......')"/> ٪ من إجمالي الفاتورة</td></tr>
+                    </table>
+                    <table class="o_approve">
+                        <tr>
+                            <td>تحريراً في : ..../..../........</td>
+                            <td>يعتمد،،</td>
+                        </tr>
+                        <tr>
+                            <td>توقيع وختم المورد<br/>..............................</td>
+                            <td>..............................</td>
+                        </tr>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_price_request">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="Purchasing_alternatives.report_price_request_document" t-lang="doc._citadel_report_lang()"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_price_request" model="ir.actions.report">
+        <field name="name">عرض أسعار</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">Purchasing_alternatives.report_price_request</field>
+        <field name="print_report_name">'عرض أسعار - %s' % object.name</field>
+        <field name="paperformat_id" ref="citadel_authority.paperformat_citadel_committee"/>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- P2a-2 P2: «أمر توريد» (to the awarded vendor) -->
+    <template id="report_supply_order_document">
+        <t t-set="company" t-value="doc.company_id"/>
+        <t t-call="web.basic_layout">
+            <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+            <t t-set="ref" t-value="doc._nffcd_practice_ref()"/>
+            <t t-set="lines" t-value="doc._nffcd_report_lines()"/>
+            <div class="page o_citadel_minutes">
+                <t t-call="citadel_authority.committee_report_style"/>
+                <t t-call="citadel_authority.committee_letterhead"/>
+                <h2>أمر توريد</h2>
+                <div class="o_sub">ممارسة رقم ( <t t-out="rtl(ref[0])"/> ) لسنة <span dir="ltr" style="unicode-bidi: embed;" t-out="ref[1]"/> — أمر رقم <t t-out="rtl(doc.name)"/></div>
+                <table class="o_text">
+                    <tr><td style="font-weight: bold;">السيد / <t t-out="rtl(doc.partner_id.name or '..............................')"/></td></tr>
+                    <tr><td>تحية طيبة ... وبعد،</td></tr>
+                    <tr><td>نحيطكم علماً بأنه قد رسا عليكم توريد الأصناف الآتي بيانها من الممارسة التي أجرتها المؤسسة، وحسب الأسعار المقدمة منكم قرين كل صنف، وبيانها كالآتي</td></tr>
+                </table>
+                <table class="o_grid">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">م</th>
+                            <th style="width: 33%;">اسم الصنف</th>
+                            <th style="width: 9%;">الوحدة</th>
+                            <th style="width: 10%;">الكمية المطلوبة</th>
+                            <th style="width: 14%;">سعر الوحدة</th>
+                            <th style="width: 15%;">القيمة الإجمالية</th>
+                            <th style="width: 14%;">ملاحظات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="lines" t-as="line">
+                            <td class="c" t-out="line_index + 1"/>
+                            <td t-out="rtl(line.name or line.product_id.display_name)"/>
+                            <td class="c" t-out="rtl(line.uom_id.name)"/>
+                            <td class="c" t-out="line.product_qty" t-options="{'widget': 'float', 'precision': 2}"/>
+                            <td class="c" dir="ltr" t-out="line.price_unit" t-options="{'widget': 'float', 'precision': 2}"/>
+                            <td class="c" dir="ltr" t-out="line.price_subtotal" t-options="{'widget': 'float', 'precision': 2}"/>
+                            <td/>
+                        </tr>
+                        <tr>
+                            <td colspan="5" style="text-align: left; font-weight: bold;">الإجمالي</td>
+                            <td class="c" dir="ltr" style="font-weight: bold;" t-out="doc.amount_untaxed" t-options="{'widget': 'float', 'precision': 2}"/>
+                            <td/>
+                        </tr>
+                    </tbody>
+                </table>
+                <t t-set="words" t-value="doc._nffcd_amount_words(doc.amount_untaxed)"/>
+                <table class="o_text" t-if="words"><tr><td>فقط <t t-out="rtl(words)"/> لا غير</td></tr></table>
+                <table class="o_text">
+                    <tr><td>ونأمل التكرم بتوريد الأصناف السابقة، وسنوافيكم بالقيمة عند التسليم بعد خصم الضرائب المستحقة، مع موافاتنا بفاتورة بالقيمة الإجمالية للأصناف الموردة.</td></tr>
+                    <tr><td>وتفضلوا بقبول فائق الاحترام،،</td></tr>
+                </table>
+                <table class="o_approve">
+                    <tr>
+                        <td>تحريراً في : <t t-out="rtl(doc._citadel_request_date())"/></td>
+                        <td>يعتمد،،</td>
+                    </tr>
+                    <tr>
+                        <td/>
+                        <td>..............................</td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_supply_order">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="Purchasing_alternatives.report_supply_order_document" t-lang="doc._citadel_report_lang()"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_supply_order" model="ir.actions.report">
+        <field name="name">أمر توريد</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">Purchasing_alternatives.report_supply_order</field>
+        <field name="print_report_name">'أمر توريد - %s' % object.name</field>
+        <field name="paperformat_id" ref="citadel_authority.paperformat_citadel_committee"/>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- P2a-2 P3: «مذكرة ترسية» (memo to the executive director after the award) -->
+    <template id="report_award_memo_document">
+        <t t-set="company" t-value="doc.company_id"/>
+        <t t-set="order" t-value="doc.order_id"/>
+        <t t-call="web.basic_layout">
+            <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+            <t t-set="lh" t-value="company._citadel_letterhead()"/>
+            <t t-set="info" t-value="order._citadel_report_info()"/>
+            <t t-set="members" t-value="doc._citadel_ordered_members()"/>
+            <t t-set="vendors" t-value="doc.vendor_ids.filtered(lambda v: not v.is_reference).sorted('sequence')"/>
+            <t t-set="awards" t-value="doc._nffcd_award_rows()"/>
+            <t t-set="approval" t-value="order.sudo().citadel_authority_request_id"/>
+            <div class="page o_citadel_minutes">
+                <t t-call="citadel_authority.committee_report_style"/>
+                <t t-call="citadel_authority.committee_letterhead"/>
+                <h2>مذكرة</h2>
+                <div class="o_sub">للعرض على <t t-out="rtl(lh['addressee'])"/></div>
+                <table class="o_text">
+                    <tr><td>بناءً على موافقة <t t-out="rtl(order.citadel_authority_approved_by or '..............................')"/> بتاريخ <t t-out="rtl(approval.decided_on and approval.decided_on.strftime('%d/%m/%Y') or '..../..../........')"/></td></tr>
+                    <tr><td>على شراء <t t-out="rtl(info['purpose'] or '..............................')"/> (طلب الشراء رقم <t t-out="rtl(order.name)"/>)</td></tr>
+                    <tr><td>تم تشكيل لجنة من السادة:</td></tr>
+                </table>
+                <table class="o_text o_members">
+                    <tr t-foreach="range(max(3, len(members)))" t-as="index"><td style="width: 24px;" t-out="'%s.' % (index + 1)"/><td t-out="rtl(members[index].name) if index &lt; len(members) else '........................................'"/></tr>
+                </table>
+                <table class="o_text"><tr><td>قامت اللجنة بعمل عروض أسعار من كلٍّ من الشركات الآتية:</td></tr></table>
+                <table class="o_text o_members">
+                    <tr t-foreach="vendors" t-as="vendor"><td style="width: 24px;" t-out="'%s.' % (vendor_index + 1)"/><td t-out="rtl(vendor.partner_id.name or 'مورد غير محدد')"/></tr>
+                </table>
+                <table class="o_text">
+                    <tr t-if="not awards"><td>وتمت الترسية على شركة .............................. بمبلغ .............................. طبقاً للمستندات المرفقة.</td></tr>
+                    <tr t-foreach="awards" t-as="award"><td>وتمت الترسية على شركة <strong t-out="rtl(award[0])"/> بمبلغ <strong dir="ltr" style="unicode-bidi: embed;" t-out="award[1]" t-options="{'widget': 'float', 'precision': 2}"/> جنيه طبقاً للمستندات المرفقة.</td></tr>
+                </table>
+                <table class="o_text">
+                    <tr><td style="font-weight: bold;">المطلوب:</td></tr>
+                    <tr t-if="not awards"><td>موافقة سيادتكم على تسليم المستندات لإدارة الحسابات للمراجعة وإستخراج شيك بمبلغ .............................. بإسم ..............................</td></tr>
+                    <tr t-foreach="awards" t-as="award"><td>موافقة سيادتكم على تسليم المستندات لإدارة الحسابات للمراجعة وإستخراج شيك بمبلغ <strong dir="ltr" style="unicode-bidi: embed;" t-out="award[1]" t-options="{'widget': 'float', 'precision': 2}"/> جنيه بإسم <strong t-out="rtl(award[0])"/></td></tr>
+                    <tr><td>وتفضلوا بقبول فائق الاحترام والتقدير،،</td></tr>
+                </table>
+                <table class="o_approve">
+                    <tr>
+                        <td>مدير المخازن</td>
+                        <td>يعتمد،،<br/>المدير التنفيذي</td>
+                    </tr>
+                    <tr>
+                        <td>..............................</td>
+                        <td>..............................</td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_award_memo">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="Purchasing_alternatives.report_award_memo_document" t-lang="doc._citadel_report_lang()"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_award_memo" model="ir.actions.report">
+        <field name="name">مذكرة ترسية</field>
+        <field name="model">purchase.alternative.comparison</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">Purchasing_alternatives.report_award_memo</field>
+        <field name="print_report_name">'مذكرة ترسية - %s' % object.order_id.name</field>
+        <field name="paperformat_id" ref="citadel_authority.paperformat_citadel_committee"/>
+        <field name="binding_model_id" ref="model_purchase_alternative_comparison"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

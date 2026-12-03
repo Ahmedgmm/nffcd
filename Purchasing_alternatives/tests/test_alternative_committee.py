@@ -288,3 +288,16 @@ class TestAlternativeCommittee(TransactionCase):
         self.assertEqual((order | new_order).mapped("state"), ["purchase", "purchase"])
         with self.assertRaisesRegex(UserError, "تم تطبيق"):
             comparison.action_delete_comparison()
+
+    def test_procurement_prints(self):
+        """P2a-2: «عرض أسعار» per comparison vendor, «أمر توريد», «مذكرة ترسية»."""
+        order = self._order()
+        comparison, vendor = self._comparison(order)
+        self.assertIn(self.vendor_b, order._nffcd_rfq_partners())
+        report = self.env["ir.actions.report"]
+        html = report._render_qweb_html("Purchasing_alternatives.action_report_price_request", order.ids)[0].decode()
+        self.assertIn("ممارسة رقم", html)
+        html = report._render_qweb_html("Purchasing_alternatives.action_report_supply_order", order.ids)[0].decode()
+        self.assertIn("خصم الضرائب المستحقة", html)
+        html = report._render_qweb_html("Purchasing_alternatives.action_report_award_memo", comparison.ids)[0].decode()
+        self.assertIn("إدارة الحسابات", html)

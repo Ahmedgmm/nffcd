@@ -23,6 +23,18 @@ class ResCompany(models.Model):
         string="يُعرض طلب الشراء على", default="السيد / المدير التنفيذي للمؤسسة",
     )
 
+    # P2a-2 S1: procurement bylaw ceilings per purchase method (0 = no limit)
+    citadel_ceiling_direct = fields.Monetary(
+        string="حد الأمر المباشر", currency_field="currency_id", default=10000000.0,
+        help="أقصى قيمة للشراء بالأمر المباشر (اللائحة: حتى 5 مليون، ومن 5 حتى 10 مليون بعد عروض أسعار).",
+    )
+    citadel_ceiling_practice = fields.Monetary(
+        string="حد الممارسة", currency_field="currency_id", default=15000000.0,
+    )
+    citadel_ceiling_limited = fields.Monetary(
+        string="حد المناقصة المحدودة", currency_field="currency_id", default=20000000.0,
+    )
+
     citadel_letterhead_inherit = fields.Boolean(
         string="استخدام ترويسة الجهة الأم", default=True,
         help="عند التفعيل تُطبع بيانات الترويسة من الجهة الأم، ويظهر اسم هذه الجهة كوحدة تابعة.",
@@ -96,3 +108,11 @@ class ResCompany(models.Model):
             "addressee": first("citadel_purchase_addressee") or "",
             "logo": next((company.logo for company in full_chain if company.logo), False),
         }
+
+
+class ResConfigSettings(models.TransientModel):
+    _inherit = "res.config.settings"
+
+    citadel_ceiling_direct = fields.Monetary(related="company_id.citadel_ceiling_direct", readonly=False)
+    citadel_ceiling_practice = fields.Monetary(related="company_id.citadel_ceiling_practice", readonly=False)
+    citadel_ceiling_limited = fields.Monetary(related="company_id.citadel_ceiling_limited", readonly=False)

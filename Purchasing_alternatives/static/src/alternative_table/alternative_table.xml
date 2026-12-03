@@ -55,6 +55,9 @@
                             <button class="btn btn-outline-secondary btn-sm" t-on-click="() => this.callAction('action_print_offers_sheet')">
                                 <i class="fa fa-print me-1"/> كشف التفريغ
                             </button>
+                            <button t-if="this.state.data.decision_type" class="btn btn-outline-secondary btn-sm" t-on-click="() => this.callAction('action_print_award_memo')">
+                                <i class="fa fa-print me-1"/> مذكرة الترسية
+                            </button>
                             <button class="btn btn-outline-secondary btn-sm" t-on-click="() => this.callAction('action_open_form')">
                                 <i class="fa fa-pencil me-1"/> <t t-if="this.authority.paper">اللجنة والمحضر الموقع</t><t t-else="">اللجنة</t>
                             </button>

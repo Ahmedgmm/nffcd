@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P2a-2 C1: «محضر شراء» (bought without official invoices; same committee as the pricing committee) -->
+    <template id="report_purchase_record_document">
+        <t t-set="company" t-value="doc.company_id"/>
+        <t t-set="order" t-value="doc.order_id"/>
+        <t t-call="web.basic_layout">
+            <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+            <t t-set="day_date" t-value="doc._citadel_day_and_date()"/>
+            <t t-set="members" t-value="doc._citadel_ordered_members()"/>
+            <t t-set="lines" t-value="doc._citadel_report_lines()"/>
+            <t t-set="priced" t-value="all(line.price_unit &gt; 0 for line in lines)"/>
+            <t t-set="total" t-value="sum(lines.mapped('price_subtotal'))"/>
+            <div class="page o_citadel_minutes">
+                <t t-call="citadel_authority.committee_report_style"/>
+                <t t-call="citadel_authority.committee_letterhead"/>
+                <h2>محضر شراء</h2>
+                <div class="o_sub">طلب الشراء رقم <t t-out="rtl(order.name)"/></div>
+                <table class="o_text">
+                    <tr><td>إنه في يوم <t t-out="day_date[0]"/> الموافق <t t-out="rtl(day_date[1])"/></td></tr>
+                    <tr><td>بالمرور على عدد من أماكن بيع هذه الأصناف، وبيانها كالآتي:</td></tr>
+                </table>
+                <table class="o_grid">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">م</th>
+                            <th style="width: 40%;">اسم الصنف</th>
+                            <th style="width: 10%;">الوحدة</th>
+                            <th style="width: 10%;">الكمية</th>
+                            <th style="width: 15%;">قيمة الوحدة</th>
+                            <th style="width: 20%;">إجمالي القيمة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="lines" t-as="line">
+                            <td class="c" t-out="line_index + 1"/>
+                            <td t-out="rtl(line.name or line.product_id.display_name)"/>
+                            <td class="c" t-out="rtl(line.uom_id.name)"/>
+                            <td class="c" t-out="line.product_qty" t-options="{'widget': 'float', 'precision': 2}"/>
+                            <t t-if="priced">
+                                <td class="c" dir="ltr" t-out="line.price_unit" t-options="{'widget': 'float', 'precision': 2}"/>
+                                <td class="c" dir="ltr" t-out="line.price_subtotal" t-options="{'widget': 'float', 'precision': 2}"/>
+                            </t>
+                            <t t-else=""><td class="blank"/><td class="blank"/></t>
+                        </tr>
+                        <tr>
+                            <td colspan="5" style="text-align: left; font-weight: bold;">الإجمالي</td>
+                            <td t-if="priced" class="c" dir="ltr" style="font-weight: bold;" t-out="total" t-options="{'widget': 'float', 'precision': 2}"/>
+                            <td t-else="" class="blank"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <t t-set="words" t-value="priced and order._nffcd_amount_words(total)"/>
+                <table class="o_text"><tr><td>فقط <t t-out="rtl(words or '............................................................')"/> لا غير</td></tr></table>
+                <table class="o_text"><tr><td>فقد تم شراؤها بموجب محضر شراء لعدم وجود فواتير رسمية، بمعرفة اللجنة المشكلة من السادة:</td></tr></table>
+                <t t-call="citadel_authority.committee_signature_block"/>
+                <table class="o_approve">
+                    <tr><td/><td>يعتمد،،</td></tr>
+                    <tr><td/><td>..............................</td></tr>
+                </table>
+                <table class="o_text o_note"><tr><td>ترفع نسخة ممسوحة من المحضر بعد التوقيع على الفاتورة في النظام بدلاً من الفاتورة الرسمية</td></tr></table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_purchase_record">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="citadel_authority.report_purchase_record_document" t-lang="doc._citadel_report_lang()"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_purchase_record" model="ir.actions.report">
+        <field name="name">محضر شراء (بدون فواتير رسمية)</field>
+        <field name="model">citadel.purchase.pricing.committee</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">citadel_authority.report_purchase_record</field>
+        <field name="print_report_name">'محضر شراء - %s' % object.order_id.name</field>
+        <field name="paperformat_id" ref="paperformat_citadel_committee"/>
+        <field name="binding_model_id" ref="model_citadel_purchase_pricing_committee"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- P2a-2 P4: «خطاب مستندات الشيك» to the accounts department (one letter for the selected bills) -->
+    <template id="report_cheque_letter">
+        <t t-call="web.html_container">
+            <t t-call="citadel_authority.report_cheque_letter_document" t-lang="docs[:1]._citadel_report_lang()"/>
+        </t>
+    </template>
+
+    <template id="report_cheque_letter_document">
+        <t>
+            <t t-set="doc" t-value="docs[:1]"/>
+            <t t-set="company" t-value="doc.company_id"/>
+            <t t-call="web.basic_layout">
+                <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+                <t t-set="rows" t-value="[move._nffcd_cheque_letter_row() for move in docs]"/>
+                <t t-set="partners" t-value="docs.partner_id.commercial_partner_id"/>
+                <t t-set="net" t-value="sum(row['net'] for row in rows)"/>
+                <div class="page o_citadel_minutes">
+                    <t t-call="citadel_authority.committee_report_style"/>
+                    <t t-call="citadel_authority.committee_letterhead"/>
+                    <table class="o_text">
+                        <tr><td style="font-weight: bold;">السادة / إدارة الحسابات بالمؤسسة</td></tr>
+                        <tr><td>تحية طيبة وبعد،،</td></tr>
+                        <tr><td>مرفق طيه مستندات الشيك رقم .................... باسم / <strong t-out="rtl(partners.name if len(partners) == 1 else '..............................')"/> بتاريخ ..../..../........ بمبلغ <strong dir="ltr" style="unicode-bidi: embed;" t-out="net" t-options="{'widget': 'float', 'precision': 2}"/> جنيه، والخاص بـ <t t-out="rtl(', '.join(filter(None, docs.mapped('invoice_origin'))) or '..............................')"/></td></tr>
+                    </table>
+                    <table class="o_grid">
+                        <thead>
+                            <tr>
+                                <th style="width: 5%;">م</th>
+                                <th style="width: 10%;">عدد المرفقات</th>
+                                <th style="width: 30%;">البيان</th>
+                                <th style="width: 14%;">القيمة</th>
+                                <th style="width: 13%;">ض. ق. مضافة</th>
+                                <th style="width: 13%;">ض. أ. ت. ص</th>
+                                <th style="width: 15%;">الصافي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="rows" t-as="row">
+                                <td class="c" t-out="row_index + 1"/>
+                                <td class="c" t-out="row['attachments']"/>
+                                <td t-out="rtl(row['label'])"/>
+                                <td class="c" dir="ltr" t-out="row['untaxed']" t-options="{'widget': 'float', 'precision': 2}"/>
+                                <td class="c" dir="ltr" t-out="row['vat']" t-options="{'widget': 'float', 'precision': 2}"/>
+                                <td class="c" dir="ltr" t-out="row['wht']" t-options="{'widget': 'float', 'precision': 2}"/>
+                                <td class="c" dir="ltr" t-out="row['net']" t-options="{'widget': 'float', 'precision': 2}"/>
+                            </tr>
+                            <tr style="font-weight: bold;">
+                                <td colspan="3" style="text-align: left;">الإجمالي</td>
+                                <td class="c" dir="ltr" t-out="sum(row['untaxed'] for row in rows)" t-options="{'widget': 'float', 'precision': 2}"/>
+                                <td class="c" dir="ltr" t-out="sum(row['vat'] for row in rows)" t-options="{'widget': 'float', 'precision': 2}"/>
+                                <td class="c" dir="ltr" t-out="sum(row['wht'] for row in rows)" t-options="{'widget': 'float', 'precision': 2}"/>
+                                <td class="c" dir="ltr" t-out="net" t-options="{'widget': 'float', 'precision': 2}"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="o_text"><tr><td>برجاء المراجعة الحسابية واتخاذ اللازم، وتفضلوا بقبول فائق الاحترام،،</td></tr></table>
+                    <table class="o_approve">
+                        <tr>
+                            <td>تحريراً في : ..../..../........<br/>المشتريات</td>
+                            <td>مدير المخازن</td>
+                        </tr>
+                        <tr>
+                            <td>..............................</td>
+                            <td>..............................</td>
+                        </tr>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_cheque_letter" model="ir.actions.report">
+        <field name="name">خطاب مستندات الشيك</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">citadel_authority.report_cheque_letter</field>
+        <field name="print_report_name">'خطاب مستندات الشيك - %s' % (object.partner_id.name or '')</field>
+        <field name="paperformat_id" ref="paperformat_citadel_committee"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

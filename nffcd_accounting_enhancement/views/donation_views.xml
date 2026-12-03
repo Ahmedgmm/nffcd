@@ -20,6 +20,9 @@
                 <field name="nffcd_program_id" invisible="not nffcd_donation_type"
                        required="nffcd_donation_type == 'receive' and nffcd_donation_restricted"
                        readonly="state != 'draft'" options="{'no_create': True}"/>
+                <field name="nffcd_sharia_class" invisible="nffcd_donation_type != 'receive'"
+                       readonly="state != 'draft'"/>
+                <field name="nffcd_donor_anonymous" invisible="nffcd_donation_type != 'receive'"/>
             </field>
             <xpath expr="//group[@name='group1']/field[@name='partner_id'][1]" position="attributes">
                 <attribute name="invisible" add="nffcd_donation_type == 'receive'" separator=" or "/>
@@ -75,6 +78,8 @@
                 <field name="nffcd_donation_type"/>
                 <field name="nffcd_donation_restricted" optional="show"/>
                 <field name="nffcd_program_id" optional="show"/>
+                <field name="nffcd_sharia_class" optional="show"/>
+                <field name="nffcd_donor_anonymous" optional="hide"/>
                 <field name="journal_id" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="currency_id" column_invisible="True"/>
@@ -96,7 +101,9 @@
                 <filter name="nffcd_donation_restricted" string="مقيد ببرنامج" domain="[('nffcd_donation_restricted', '=', True)]"/>
                 <filter name="nffcd_donation_bill" string="سداد فواتير من تبرع" domain="[('nffcd_donation_type', '=', 'bill')]"/>
                 <filter name="group_nffcd_donor" string="المتبرع" context="{'group_by': 'nffcd_donor_id'}"/>
+                <filter name="nffcd_donor_anonymous" string="لا يرغب في ذكر اسمه" domain="[('nffcd_donor_anonymous', '=', True)]"/>
                 <filter name="group_nffcd_program" string="البرنامج" context="{'group_by': 'nffcd_program_id'}"/>
+                <filter name="group_nffcd_sharia" string="التصنيف الشرعي" context="{'group_by': 'nffcd_sharia_class'}"/>
             </xpath>
         </field>
     </record>
@@ -183,4 +190,19 @@
         <menuitem id="menu_nffcd_donations_list" action="action_nffcd_donations" sequence="1"/>
         <menuitem id="menu_nffcd_donation_report" action="action_nffcd_donation_report" sequence="2"/>
     </menuitem>
+    <record id="res_config_settings_nffcd_donation_cap" model="ir.ui.view">
+        <field name="name">res.config.settings.nffcd.donation.cap</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="default_taxes_setting_container" position="before">
+                <block title="التبرعات" name="nffcd_donations_settings">
+                    <setting string="الحد الأقصى للتبرع النقدي"
+                             help="أكبر تبرع يُستلم نقداً في الخزينة طبقاً للقانون. صفر = بدون حد. الأكبر منه يُستلم بشيك أو تحويل.">
+                        <field name="nffcd_cash_donation_cap"/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
 </odoo>

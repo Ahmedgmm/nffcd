@@ -16,6 +16,13 @@
                         </list>
                     </field>
                 </page>
+                <page string="توقيعات الشيكات" name="nffcd_signers" invisible="type not in ('bank', 'cash')">
+                    <p class="text-muted">اكتب مرة واحدة اسم وصفة صاحبي التوقيع؛ بيظهروا تلقائياً على «إذن صرف بنك».</p>
+                    <group>
+                        <field name="nffcd_signer1" placeholder="مثال: رئيس مجلس الأمناء"/>
+                        <field name="nffcd_signer2" placeholder="مثال: أمين الصندوق"/>
+                    </group>
+                </page>
             </notebook>
         </field>
     </record>

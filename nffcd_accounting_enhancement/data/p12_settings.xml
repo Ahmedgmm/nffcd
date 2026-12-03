@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P1-2 S1: 1% withholding tax in every company (idempotent, runs on each update) -->
+    <function model="res.company" name="_nffcd_setup_withholding_all"/>
+    <!-- P1-2 S3: outgoing-cheque reminders, only when gm_pdc is installed -->
+    <function model="res.company" name="_nffcd_setup_pdc_reminders"/>
+
+    <data noupdate="1">
+        <!-- P1-2 S3: advance reminder by a standard automation rule -->
+        <record id="auto_advance_settle_30d" model="base.automation">
+            <field name="name">تنبيه: تسوية السلفة المؤقتة خلال 30 يوم</field>
+            <field name="model_id" ref="account.model_account_payment"/>
+            <field name="trigger">on_create</field>
+            <field name="filter_domain">[('cash_is_internal_transfer', '=', True), ('cash_destination_fund_id.name', 'ilike', 'سلف')]</field>
+        </record>
+        <record id="auto_advance_settle_30d_action" model="ir.actions.server">
+            <field name="name">نشاط تسوية السلفة</field>
+            <field name="model_id" ref="account.model_account_payment"/>
+            <field name="base_automation_id" ref="auto_advance_settle_30d"/>
+            <field name="state">next_activity</field>
+            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
+            <field name="activity_summary">سوّ السلفة المؤقتة ورجّع الباقي للبنك</field>
+            <field name="activity_date_deadline_range">30</field>
+            <field name="activity_date_deadline_range_type">days</field>
+            <field name="activity_user_type">generic</field>
+            <field name="activity_user_field_name">create_uid</field>
+        </record>
+    </data>
+</odoo>

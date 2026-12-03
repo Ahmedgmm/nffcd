@@ -237,3 +237,31 @@ class TestCitadelPurchaseWorkflow(TransactionCase):
         self.assertEqual((lh["phone"], lh["address"]), ("222", "عنوان الجهة الأم"))
         self.assertFalse(unit.citadel_letterhead_source_id)
         self.assertIn("222", unit.citadel_letterhead_preview)
+
+    # ---- P2a-2: method ceilings + procurement prints ----
+    def test_method_ceiling_blocks_and_suggests(self):
+        self.company.write({"citadel_ceiling_direct": 100.0, "citadel_ceiling_practice": 1000.0, "citadel_ceiling_limited": 0.0})
+        order = self._order(price=50.0)  # 4 x 50 = 200
+        order.citadel_purchase_method = "direct"
+        with self.assertRaisesRegex(UserError, "ممارسة"):
+            order._citadel_check_method_ceiling()
+        order.citadel_purchase_method = "practice"
+        order._citadel_check_method_ceiling()
+        self.assertEqual(order._citadel_method_for_amount(5000.0), "limited_tender")
+
+    def test_purchase_record_and_cheque_letter_render(self):
+        order = self._order()
+        committee = self.env["citadel.purchase.pricing.committee"].create({
+            "order_id": order.id, "employee_ids": [Command.set(self.employees.ids)],
+            "chairman_id": self.employees[:1].id,
+        })
+        report = self.env["ir.actions.report"]
+        html = report._render_qweb_html("citadel_authority.action_report_purchase_record", committee.ids)[0].decode()
+        self.assertIn("لعدم وجود فواتير رسمية", html)
+        bill = self.env["account.move"].create({
+            "move_type": "in_invoice", "partner_id": self.vendor.id, "invoice_date": "2026-12-01",
+            "invoice_line_ids": [Command.create({"name": "x", "quantity": 1, "price_unit": 100.0, "tax_ids": False})],
+        })
+        html = report._render_qweb_html("citadel_authority.action_report_cheque_letter", bill.ids)[0].decode()
+        self.assertIn("مستندات الشيك", html)
+        self.assertEqual(bill._nffcd_cheque_letter_row()["net"], 100.0)

@@ -65,6 +65,33 @@ class AccountMove(models.Model):
         self.filtered(lambda move: move.state == "cancel")._citadel_authority_cancel_open()
         return result
 
+    # ---- P2a-2 P4: «خطاب مستندات الشيك» ----
+    def _citadel_report_lang(self):
+        return "ar_001" if self.env["res.lang"]._lang_get("ar_001") else self.env.lang
+
+    def _nffcd_cheque_letter_row(self):
+        """One letter row: attachments, description, untaxed, VAT, withholding, net."""
+        self.ensure_one()
+        sign = -1 if self.move_type in ("in_refund", "out_refund") else 1
+        vat = wht = 0.0
+        for line in self.line_ids.filtered("tax_line_id"):
+            amount = abs(line.amount_currency)
+            if line.tax_line_id.amount < 0:
+                wht += amount
+            else:
+                vat += amount
+        attachments = self.env["ir.attachment"].sudo().search_count([
+            ("res_model", "=", "account.move"), ("res_id", "=", self.id)])
+        origin = self.invoice_origin or self.ref or ""
+        return {
+            "attachments": attachments,
+            "label": " - ".join(filter(None, [self.name if self.name != "/" else "", origin])),
+            "untaxed": sign * self.amount_untaxed,
+            "vat": sign * vat,
+            "wht": sign * wht,
+            "net": sign * self.amount_total,
+        }
+
 
 class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
@@ -96,4 +123,3 @@ class AccountMoveLine(models.Model):
         result = super().unlink()
         self._citadel_invalidate_moves(moves)
         return result
-

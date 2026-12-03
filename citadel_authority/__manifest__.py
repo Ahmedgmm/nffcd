@@ -1,6 +1,6 @@
 {
     "name": "Authority",
-    "version": "20.0.1.21.0",
+    "version": "20.0.1.22.0",
     "category": "Productivity/Approvals",
     "summary": "Company-wide authority matrix, approval limits, delegation, and audit trail",
     "author": "NFFCD",
@@ -18,6 +18,7 @@
         "views/delegation_views.xml",
         "views/document_views.xml",
         "report/purchase_committee_reports.xml",
+        "report/procurement_forms_report.xml",
         "views/dashboard_views.xml",
         "views/menus.xml",
     ],

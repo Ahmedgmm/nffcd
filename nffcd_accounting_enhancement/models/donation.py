@@ -10,6 +10,8 @@ Approvals: the normal payment approval (Authority); nothing extra.
 """
 from odoo import api, Command, fields, models, _
 from odoo.exceptions import UserError
+
+from .vouchers import amount_words_ar
 from odoo.tools import format_amount
 
 DEFERRED_CODE = '2121'      # إيرادات منح مؤجلة
@@ -111,6 +113,15 @@ class AccountPayment(models.Model):
     nffcd_program_id = fields.Many2one(
         'account.analytic.account', string='البرنامج', copy=False, tracking=True, check_company=True,
         domain=_program_domain)
+    # P1-2 C2 (donations bylaw art. 6, 13, 14)
+    nffcd_sharia_class = fields.Selection(
+        [('sadaqa', 'صدقات'), ('zakat', 'زكاة'), ('waqf', 'وقف'), ('wasiya', 'وصية'),
+         ('hiba', 'هبة'), ('kafala', 'كفالة')], string='التصنيف الشرعي', default='sadaqa',
+        copy=False, tracking=True,
+        help='يُصرف كل تبرع في أوجه استحقاقه الشرعي. الوقف والوصية والهبة والكفالة تراجعها الشئون القانونية.')
+    nffcd_donor_anonymous = fields.Boolean(
+        string='لا يرغب في ذكر اسمه', copy=False, tracking=True,
+        help='يُسجل المتبرع في السجل، لكن الإيصال والتقارير المطبوعة تكتب «فاعل خير».')
     nffcd_donation_release_ids = fields.One2many('account.move', 'nffcd_donation_payment_id',
                                                  string='قيود التحويل للإيراد')
     nffcd_donation_released = fields.Monetary(string='حُوِّل للإيراد', compute='_compute_nffcd_donation_released')
@@ -228,6 +239,13 @@ class AccountPayment(models.Model):
                     raise UserError(_(
                         "المشكلة: التبرع المقيد بدون برنامج.\n"
                         "الحل: اختر «البرنامج» أو ألغِ علامة «مقيد ببرنامج»."))
+                cap = payment.company_id.nffcd_cash_donation_cap
+                if cap and payment.journal_id.type == 'cash' and payment.currency_id.compare_amounts(
+                        payment.amount, cap) > 0:
+                    raise UserError(_(
+                        "المشكلة: التبرع النقدي أكبر من الحد القانوني لاستلام النقدية (%(cap)s).\n"
+                        "الحل: استلم المبلغ بشيك أو تحويل بنكي أو دفع إلكتروني، واختر البنك بدل الخزينة.",
+                        cap=payment.currency_id.format(cap)))
                 if payment.partner_id != payment.nffcd_donor_id:
                     payment.partner_id = payment.nffcd_donor_id
             elif payment.nffcd_donation_type == 'bill':
@@ -376,3 +394,34 @@ class DonationBill(models.TransientModel):
         })
         return {'type': 'ir.actions.act_window', 'res_model': 'account.payment', 'view_mode': 'form',
                 'res_id': payment.id}
+
+
+class ResCompanyDonationCap(models.Model):
+    _inherit = 'res.company'
+
+    nffcd_cash_donation_cap = fields.Monetary(
+        string='الحد الأقصى للتبرع النقدي', currency_field='currency_id',
+        help='أكبر تبرع يُستلم نقداً في الخزينة. صفر = بدون حد.')
+
+
+class ResConfigSettingsDonationCap(models.TransientModel):
+    _inherit = 'res.config.settings'
+
+    nffcd_cash_donation_cap = fields.Monetary(
+        related='company_id.nffcd_cash_donation_cap', readonly=False, currency_field='currency_id')
+
+
+class AccountPaymentDonationReceipt(models.Model):
+    _inherit = 'account.payment'
+
+    def _nffcd_donation_receipt_values(self):
+        self.ensure_one()
+        return {
+            'donor': 'فاعل خير' if self.nffcd_donor_anonymous else (self.nffcd_donor_id.name or ''),
+            'words': amount_words_ar(self.amount, self.currency_id),
+            'method': 'نقداً' if self.journal_id.type == 'cash' else 'بنك / شيك / تحويل',
+            'journal': self.journal_id.name,
+            'sharia': dict(self._fields['nffcd_sharia_class']._description_selection(self.env)).get(
+                self.nffcd_sharia_class, ''),
+            'program': self.nffcd_program_id.name if self.nffcd_donation_restricted else 'تبرع عام',
+        }

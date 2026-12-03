@@ -1,0 +1,178 @@
+<odoo>
+    <!-- P1-2 P1: «إذن صرف بنك» -->
+    <record id="action_report_bank_voucher" model="ir.actions.report">
+        <field name="name">إذن صرف بنك</field>
+        <field name="model">account.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_accounting_enhancement.report_bank_voucher</field>
+        <field name="print_report_name">'إذن صرف بنك - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="account.model_account_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_bank_voucher">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="v" t-value="o._nffcd_voucher_values()"/>
+            <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+            <div class="page nf-doc" dir="rtl">
+                <style>
+                    .nf-doc { direction: rtl; text-align: right; font-size: 13px; width: 100%; padding: 0 12px; box-sizing: border-box; }
+                    .nf-doc table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+                    .nf-doc th, .nf-doc td { border: 1px solid #444; padding: 4px 6px; vertical-align: top; }
+                    .nf-doc th { background: #f1f3f5; }
+                    .nf-doc .sign td { height: 48px; }
+                    .nf-doc .num { direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+                    .nf-doc table.nf-line td { border: none; padding: 3px 30px 3px 0; }
+                    .nf-doc h3 { text-align: center; margin: 6px 0 12px; }
+                </style>
+                <h3 class="text-center">إذن صرف بنك</h3>
+                <table>
+                    <tr><th style="width: 25%;">القطاع / المؤسسة</th><td><span t-field="o.company_id.name"/></td>
+                        <th style="width: 15%;">رقم الإذن</th><td><span class="num" t-field="o.name"/></td></tr>
+                </table>
+                <table class="nf-line"><tr><td>المبلغ المقتضي صرفه للسيد/ <strong t-out="v['receiver']"/></td></tr></table>
+                <table class="table table-sm table-bordered">
+                    <thead><tr><th>البيان</th><th>المبلغ</th><th>التوجيه المحاسبي</th></tr></thead>
+                    <tbody><tr>
+                        <td t-out="v['statement']"/>
+                        <td class="num" t-out="o.amount" t-options="money"/>
+                        <td style="padding: 0;">
+                            <table style="margin: 0;">
+                                <tr t-foreach="v['lines']" t-as="l">
+                                    <td style="border: none; width: 22%;" t-out="'من' if l['debit'] else 'إلى'"/>
+                                    <td style="border: none;">ح/ <span t-out="l['account']"/> (<span class="num" t-out="l['code']"/>)</td>
+                                    <td class="num" style="border: none; width: 30%;" t-out="l['debit'] or l['credit']" t-options="money"/>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr></tbody>
+                    <tfoot><tr><th>الإجمالي</th><th t-out="o.amount" t-options="money"/><th t-out="v['words']"/></tr></tfoot>
+                </table>
+                <table class="nf-line"><tr><td>تحريراً في: <span class="num" t-field="o.date"/></td></tr></table>
+                <table class="table table-sm table-bordered text-center" style="margin-top: 16px;">
+                    <tr><th>المحاسب</th><th>المراجع</th><th>مدير الشئون المالية</th><th>المستشار المالي للمؤسسة</th><th>المدير التنفيذي للمؤسسة</th></tr>
+                    <tr class="sign"><td/><td/><td/><td/><td/></tr>
+                </table>
+                <table class="nf-line"><tr><td>يعتمد صرف القيمة الموضحة أعلاه،،</td></tr></table>
+                <table class="table table-sm table-bordered text-center">
+                    <tr><th>توقيع أول</th><th>توقيع ثاني</th></tr>
+                    <tr><td t-out="v['signer1']"/><td t-out="v['signer2']"/></tr>
+                    <tr class="sign"><td/><td/></tr>
+                </table>
+                <table class="nf-line"><tr><td>استلمت المبلغ المبين أعلاه وقدره: <strong t-out="o.amount" t-options="money"/> (<span t-out="v['words']"/>)</td></tr></table>
+                <table>
+                    <tr><th>بشيك رقم</th><th>على بنك</th><th>حساب رقم</th><th>بتاريخ</th></tr>
+                    <tr><td class="num" t-out="v['cheque'] or '..........'"/><td t-out="v['bank']"/>
+                        <td class="num" t-out="v['bank_account'] or '..........'"/><td><span class="num" t-field="o.date"/></td></tr>
+                </table>
+                <table class="table table-sm table-bordered text-center">
+                    <tr><th>اسم المستلم</th><th>توقيع المستلم</th></tr>
+                    <tr class="sign"><td t-out="v['receiver']"/><td/></tr>
+                </table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <!-- P1-2 P2: «بيان تسوية السلفة / الشيك» -->
+    <record id="action_report_advance_settlement" model="ir.actions.report">
+        <field name="name">بيان تسوية السلفة</field>
+        <field name="model">account.cash.fund</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_accounting_enhancement.report_advance_settlement</field>
+        <field name="print_report_name">'بيان تسوية - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="model_account_cash_fund"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_advance_settlement">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="s" t-value="o._nffcd_settlement_values()"/>
+            <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+            <div class="page nf-doc" dir="rtl">
+                <style>
+                    .nf-doc { direction: rtl; text-align: right; font-size: 13px; width: 100%; padding: 0 12px; box-sizing: border-box; }
+                    .nf-doc table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+                    .nf-doc th, .nf-doc td { border: 1px solid #444; padding: 4px 6px; vertical-align: top; }
+                    .nf-doc th { background: #f1f3f5; }
+                    .nf-doc .sign td { height: 48px; }
+                    .nf-doc .num { direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+                    .nf-doc table.nf-line td { border: none; padding: 3px 30px 3px 0; }
+                    .nf-doc h3 { text-align: center; margin: 6px 0 12px; }
+                </style>
+                <h3 class="text-center">بيان تسوية السلفة: <span t-field="o.name"/></h3>
+                <table class="nf-line"><tr><td>
+                    <t t-foreach="s['received']" t-as="r">الشيك/التحويل <strong t-out="r.memo or r.name"/> بتاريخ <span t-field="r.date"/> — </t>
+                    بمبلغ <strong t-out="s['advance']" t-options="money"/> (<span t-out="s['advance_words']"/>)، وهو كالآتي:
+                </td></tr></table>
+                <table class="table table-sm table-bordered">
+                    <thead><tr><th>م</th><th>البيان</th><th>القيمة</th><th>الضرائب</th><th>الصافي</th><th>ملاحظات</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="s['rows']" t-as="r">
+                            <td t-out="r_index + 1"/><td t-out="r['name']"/>
+                            <td t-out="r['gross']" t-options="money"/><td t-out="r['tax']" t-options="money"/>
+                            <td t-out="r['net']" t-options="money"/><td t-out="r['ref']"/>
+                        </tr>
+                    </tbody>
+                    <tfoot><tr><th/><th>الإجمالي</th>
+                        <th t-out="s['gross']" t-options="money"/><th t-out="s['tax']" t-options="money"/>
+                        <th t-out="s['net']" t-options="money"/><th/></tr></tfoot>
+                </table>
+                <table style="width: 60%;">
+                    <tr><th>قيمة السلفة</th><td t-out="s['advance']" t-options="money"/></tr>
+                    <tr><th>الضريبة المخصومة</th><td t-out="s['tax']" t-options="money"/></tr>
+                    <tr><th>باقي القيمة (المراد توريده)</th><td><span t-out="s['remainder']" t-options="money"/> — <span t-out="s['remainder_words']"/></td></tr>
+                    <tr><th>تم توريده للبنك</th><td t-out="s['returned']" t-options="money"/></tr>
+                    <tr><th>المتبقي على المندوب</th><td t-out="s['open']" t-options="money"/></tr>
+                </table>
+                <table class="table table-sm table-bordered text-center" style="margin-top: 16px;">
+                    <tr><th>مندوب الصرف</th><th>الحسابات</th><th>مدير المؤسسة</th></tr>
+                    <tr class="sign"><td/><td/><td/></tr>
+                </table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <!-- P1-2 P3: «إيصال تبرع» -->
+    <record id="action_report_donation_receipt" model="ir.actions.report">
+        <field name="name">إيصال تبرع</field>
+        <field name="model">account.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_accounting_enhancement.report_donation_receipt</field>
+        <field name="print_report_name">'إيصال تبرع - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="account.model_account_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_donation_receipt">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="v" t-value="o._nffcd_donation_receipt_values()"/>
+            <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+            <div class="page nf-doc" dir="rtl">
+                <style>
+                    .nf-doc { direction: rtl; text-align: right; font-size: 13px; width: 100%; padding: 0 12px; box-sizing: border-box; }
+                    .nf-doc table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+                    .nf-doc th, .nf-doc td { border: 1px solid #444; padding: 4px 6px; vertical-align: top; }
+                    .nf-doc th { background: #f1f3f5; }
+                    .nf-doc .sign td { height: 48px; }
+                    .nf-doc .num { direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+                    .nf-doc table.nf-line td { border: none; padding: 3px 30px 3px 0; }
+                    .nf-doc h3 { text-align: center; margin: 6px 0 12px; }
+                </style>
+                <h3>إيصال تبرع</h3>
+                <t t-if="o.nffcd_donation_type != 'receive'"><table class="nf-line"><tr><td>هذه الدفعة ليست تبرعاً مستلماً.</td></tr></table></t>
+                <t t-else="">
+                <table>
+                    <tr><th style="width: 25%;">رقم الإيصال</th><td><span class="num" t-field="o.name"/></td>
+                        <th style="width: 15%;">التاريخ</th><td><span class="num" t-field="o.date"/></td></tr>
+                    <tr><th>استلمنا من</th><td colspan="3" t-out="v['donor']"/></tr>
+                    <tr><th>مبلغ</th><td colspan="3"><span class="num" t-out="o.amount" t-options="money"/> — <span t-out="v['words']"/></td></tr>
+                    <tr><th>طريقة الاستلام</th><td t-out="v['method']"/><th>البنك / الخزينة</th><td t-out="v['journal']"/></tr>
+                    <tr><th>التصنيف الشرعي</th><td t-out="v['sharia']"/><th>الغرض</th><td t-out="v['program']"/></tr>
+                </table>
+                <table class="nf-line"><tr><td>تتقدم المؤسسة بخالص الشكر والتقدير على تبرعكم، وسيُصرف في الغرض المخصص له.</td></tr></table>
+                <table>
+                    <tr><th>المستلم</th><th>الحسابات</th><th>الختم</th></tr>
+                    <tr class="sign"><td/><td/><td/></tr>
+                </table>
+                </t>
+            </div>
+        </t></t></t>
+    </template>
+</odoo>

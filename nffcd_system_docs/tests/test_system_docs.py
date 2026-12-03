@@ -536,3 +536,27 @@ class TestSystemDocs(TransactionCase):
         setup = str(self.env.ref('nffcd_system_docs.doc_mrp_estimate_setup').body)
         self.assertIn('مقايسة تصنيع', setup)
         self.assertIn('الأجور الخارجية', str(self.env.ref('nffcd_system_docs.doc_mrp_percent').body))
+
+    def test_p12_advance_wht_article(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_p12_advance_wht').body)
+        for text in ['سلفة مؤقتة', 'خصم تحت حساب الضريبة 1%', 'كشف الحركة', 'التصنيف المستلم',
+                     'دفتر النقدية', 'فروق نقدية', 'جدده', 'ألغه']:
+            self.assertIn(text, body)
+
+    def test_p12_vouchers_article(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_p12_vouchers').body)
+        for text in ['إذن صرف بنك', 'بيان تسوية السلفة', 'توقيعات الشيكات', 'التوقيع الأول',
+                     'المحاسبة ← دفاتر اليومية', 'المتبقي على المندوب']:
+            self.assertIn(text, body)
+
+    def test_p2a2_purchase_forms_article(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_purchase_forms').body)
+        for text in ['عرض أسعار', 'أمر توريد', 'مذكرة الترسية', 'محضر شراء (بدون فواتير رسمية)',
+                     'خطاب مستندات الشيك', 'حدود طرق الشراء (لائحة المشتريات)', 'ممنوع تجزئة الشراء']:
+            self.assertIn(text, body)
+
+    def test_p12_donation_fields_article(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_p12_donation_fields').body)
+        for text in ['التصنيف الشرعي', 'فاعل خير', 'الحد الأقصى للتبرع النقدي', 'إيصال تبرع',
+                     'المحاسبة ← التبرعات ← التبرعات', 'المشكلة / الحل']:
+            self.assertIn(text, body)

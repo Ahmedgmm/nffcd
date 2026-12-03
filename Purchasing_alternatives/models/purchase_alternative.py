@@ -361,6 +361,19 @@ class PurchaseAlternativeComparison(models.Model):
         start = value.year if value.month >= 7 else value.year - 1
         return "%s/%s" % (start, start + 1)
 
+    def _nffcd_award_rows(self):
+        """[(vendor name, amount)] for «مذكرة ترسية»; empty until the committee decides."""
+        self.ensure_one()
+        rows = {}
+        for line in self._citadel_decision_lines():
+            name = line.vendor_id.partner_id.name or ""
+            rows[name] = rows.get(name, 0.0) + line.price_subtotal
+        return list(rows.items())
+
+    def action_print_award_memo(self):
+        self.ensure_one()
+        return self.env.ref("Purchasing_alternatives.action_report_award_memo").report_action(self)
+
     def _citadel_sheet_opinion(self):
         """One-line committee opinion derived from the decision."""
         self.ensure_one()
@@ -558,6 +571,7 @@ class PurchaseAlternativeComparison(models.Model):
         return {
             "id": self.id,
             "name": self.name,
+            "decision_type": self.decision_type or False,
             "state": self.state if self.is_editable or self.state != "draft" else "review",
             "authority": authority,
             "technical_opinion": self.technical_opinion or "",

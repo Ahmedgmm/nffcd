@@ -20,6 +20,8 @@
                     <button name="action_print_committee_minutes" type="object" string="طباعة محضر اللجنة" icon="fa-print"
                             invisible="not citadel_committee_employee_ids"/>
                     <button name="action_print_offers_sheet" type="object" string="طباعة كشف التفريغ" icon="fa-print"/>
+                    <button name="action_print_award_memo" type="object" string="طباعة مذكرة الترسية" icon="fa-print"
+                            invisible="not decision_type"/>
                     <button name="action_delete_comparison" type="object" string="حذف المقارنة" icon="fa-trash"
                             invisible="state != 'draft' or citadel_authority_state in ['pending', 'approved']"
                             confirm="ستُحذف المقارنة ولجنة البت والمفاضلة الخاصة بها. متابعة؟"/>

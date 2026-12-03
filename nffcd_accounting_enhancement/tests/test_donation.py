@@ -117,3 +117,40 @@ class TestDonation(TransactionCase):
             'partner_type': 'supplier', 'partner_id': self.vendor.id, 'amount': 10.0})
         with self.assertRaises(UserError):
             payment.action_post()
+
+    # -- P1-2 C2 / P3 ------------------------------------------------------
+    def test_sharia_class_anonymous_and_receipt(self):
+        payment = self.env['account.payment'].create({
+            'company_id': self.company.id, 'journal_id': self.bank.id, 'cash_operation': 'donation',
+            'nffcd_donor_id': self.donor.id, 'amount': 2500.0,
+            'nffcd_sharia_class': 'zakat', 'nffcd_donor_anonymous': True})
+        payment.action_post()
+        self.assertEqual(payment.nffcd_sharia_class, 'zakat')
+        self.assertEqual(payment.partner_id, self.donor)
+        values = payment._nffcd_donation_receipt_values()
+        self.assertEqual(values['donor'], 'فاعل خير')
+        self.assertEqual(values['sharia'], 'زكاة')
+        html = self.env['ir.actions.report']._render_qweb_html(
+            'nffcd_accounting_enhancement.report_donation_receipt', payment.ids)[0].decode()
+        self.assertIn('إيصال تبرع', html)
+        self.assertIn('فاعل خير', html)
+        self.assertNotIn(self.donor.name, html)
+
+    def test_default_sharia_class_is_sadaqa(self):
+        self.assertEqual(self._receive().nffcd_sharia_class, 'sadaqa')
+
+    def test_cash_donation_cap_blocks_cash_only(self):
+        safe = self.env['account.journal'].create({
+            'name': 'خزينة اختبار التبرع', 'code': 'DSF', 'type': 'cash', 'company_id': self.company.id})
+        self.company.nffcd_cash_donation_cap = 1000.0
+        vals = {'company_id': self.company.id, 'cash_operation': 'donation',
+                'nffcd_donor_id': self.donor.id, 'amount': 1500.0}
+        cash = self.env['account.payment'].create(dict(vals, journal_id=safe.id))
+        with self.assertRaisesRegex(UserError, 'الحد القانوني'):
+            cash.action_post()
+        bank = self.env['account.payment'].create(dict(vals, journal_id=self.bank.id))
+        bank.action_post()
+        self.assertNotEqual(bank.state, 'draft')
+        small = self.env['account.payment'].create(dict(vals, journal_id=safe.id, amount=900.0))
+        small.action_post()
+        self.assertNotEqual(small.state, 'draft')
