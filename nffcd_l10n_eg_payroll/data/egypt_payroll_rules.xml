@@ -44,21 +44,21 @@ result = min(max(wage, parameters.EG_SS_MIN_WAGE), parameters.EG_SS_MAX_WAGE) if
     </record>
     <record id="rule_ss_employee" model="hr.salary.rule">
       <field name="name">NOSI - employee contribution</field><field name="code">EGSSEMP</field><field name="sequence">120</field><field name="category_id" ref="om_hr_payroll.DED"/>
-      <field name="amount_select">code</field><field name="amount_python_compute">result = -rules.EGSSBASE * parameters.EG_SS_EMPLOYEE_RATE / 100.0</field><field name="company_id" eval="False"/>
+      <field name="amount_select">code</field><field name="amount_python_compute">result = -EGSSBASE * parameters.EG_SS_EMPLOYEE_RATE / 100.0</field><field name="company_id" eval="False"/>
     </record>
     <record id="rule_ss_employer" model="hr.salary.rule">
       <field name="name">NOSI - employer contribution</field><field name="code">EGSSCOMP</field><field name="sequence">125</field><field name="category_id" ref="om_hr_payroll.COMP"/>
-      <field name="amount_select">code</field><field name="amount_python_compute">result = rules.EGSSBASE * parameters.EG_SS_EMPLOYER_RATE / 100.0</field><field name="company_id" eval="False"/>
+      <field name="amount_select">code</field><field name="amount_python_compute">result = EGSSBASE * parameters.EG_SS_EMPLOYER_RATE / 100.0</field><field name="company_id" eval="False"/>
     </record>
     <record id="rule_taxable_year" model="hr.salary.rule">
       <field name="name">Egypt annual taxable income</field><field name="code">EGTAXBASE</field><field name="sequence">170</field><field name="category_id" ref="category_eg_info"/><field name="appears_on_payslip" eval="False"/>
       <field name="amount_select">code</field><field name="amount_python_compute">annual_income = categories.GROSS * 12.0
-annual_insurance = abs(rules.EGSSEMP) * 12.0
+annual_insurance = abs(EGSSEMP) * 12.0
 result = max(0.0, annual_income - annual_insurance - parameters.EG_TAX_PERSONAL_EXEMPTION)</field><field name="company_id" eval="False"/>
     </record>
     <record id="rule_tax" model="hr.salary.rule">
       <field name="name">Egypt income tax</field><field name="code">EGTAX</field><field name="sequence">180</field><field name="category_id" ref="om_hr_payroll.DED"/>
-      <field name="amount_select">code</field><field name="amount_python_compute">result = -brackets.EG_INCOME_TAX.compute(rules.EGTAXBASE) / 12.0</field><field name="company_id" eval="False"/>
+      <field name="amount_select">code</field><field name="amount_python_compute">result = -brackets.EG_INCOME_TAX.compute(EGTAXBASE) / 12.0</field><field name="company_id" eval="False"/>
     </record>
     <record id="rule_overtime_day" model="hr.salary.rule">
       <field name="name">Egypt overtime - daytime</field><field name="code">EGOTDAY</field><field name="sequence">150</field><field name="category_id" ref="om_hr_payroll.ALW"/>

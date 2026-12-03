@@ -235,6 +235,17 @@ class NffcdFundingVisit(models.Model):
         amount = self.tranche_id.amount
         return round(min(100.0, self.disbursed_total * 100.0 / amount), 2) if amount and self.disbursed_total else 0.0
 
+    def _fill_from_lists(self):
+        """Empty «إجمالي تمويلات منصرفة» / «عدد المشروعات» → take them from the tranche's execution lists."""
+        for visit in self.filtered("is_followup_form"):
+            lists = visit.tranche_id.beneficiary_ids if "beneficiary_ids" in visit.tranche_id._fields else []
+            if not lists:
+                continue
+            if not visit.disbursed_total:
+                visit.disbursed_total = sum(lists.mapped("amount"))
+            if not visit.projects_count:
+                visit.projects_count = len(lists)
+
     @api.onchange("disbursed_total")
     def _onchange_disbursed_total(self):
         for visit in self.filtered("is_followup_form"):
@@ -278,6 +289,7 @@ class NffcdFundingVisit(models.Model):
         elif not (self.reasons or "").strip():
             raise UserError(_("المشكلة: المتابعة غير مرضية ومفيش أسباب.\n"
                               "الحل: اكتب أسباب عدم الصرف أو الإرجاء في «الأسباب»."))
+        self._fill_from_lists()
         if self.disbursed_total and not self.use_percent:
             self.use_percent = self._use_percent_from_total()
         self.recommendation = DECISION_TO_RECOMMENDATION[self.decision]

@@ -1,6 +1,6 @@
 {
     "name": "NFFCD Egypt Payroll Rules",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "category": "Human Resources/Payroll",
     "summary": "Date-effective Egyptian payroll rules for the NFFCD HR payroll engine",
     "license": "LGPL-3",

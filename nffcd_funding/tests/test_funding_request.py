@@ -177,6 +177,9 @@ class TestFundingRequest(TransactionCase):
         self.assertEqual((contract.partner_id, contract.amount, contract.request_id),
                          (self.association, 50000, request))
         self.assertEqual(self.association.nffcd_funding_contract_count, 1)
+        # Pilot 2026-12-04: the officer stays «المسؤول», so the manager can still approve the contract.
+        self.assertEqual(contract.user_id, request.user_id)
+        self.assertNotEqual(contract.user_id, self.manager)
         with self.assertRaises(UserError):
             request.with_user(self.manager).unlink()
 

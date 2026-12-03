@@ -426,6 +426,8 @@ class NffcdFundingRequest(models.Model):
                     "company_id": request.company_id.id,
                     "amount": request.amount,
                     "request_id": request.id,
+                    # The officer stays «المسؤول» (and Authority requester), not the approving manager.
+                    **({"user_id": request.user_id.id} if request.user_id else {}),
                     **({"programme_id": request.programme_id.id} if request.programme_id else {}),
                 })
                 request.write({"state": "approved", "contract_id": contract.id})

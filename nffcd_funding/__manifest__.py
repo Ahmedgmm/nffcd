@@ -1,6 +1,6 @@
 {
     "name": "NFFCD Association Funding",
-    "version": "20.0.1.24.0",
+    "version": "20.0.1.25.0",
     "category": "Accounting/Accounting",
     "summary": "تمويل الجمعيات: عقد بعائد ثابت، أقساط متساوية على الرصيد المتناقص، صرف دفعات، فواتير أقساط تلقائية، غرامة تأخير، إعادة جدولة",
     "author": "NFFCD",

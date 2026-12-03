@@ -188,4 +188,7 @@ class NffcdFundingVisitLists(models.Model):
             picked = random.sample(list(pool), min(need, len(pool)))
             visit.sample_ids = [(0, 0, {"name": b.name, "address": b.address, "sector": b.sector,
                                         "amount": b.amount}) for b in picked]
+            visit._fill_from_lists()
+            if visit.disbursed_total and not visit.use_percent:
+                visit.use_percent = visit._use_percent_from_total()
         return True

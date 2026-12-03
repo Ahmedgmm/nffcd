@@ -289,7 +289,7 @@ class TestSystemDocs(TransactionCase):
         self.assertEqual(followup_form.parent_id, section)
         for text in ['برنامج تمويل', 'العينة العشوائية', 'عدد المشروعات المنفذة', 'إجمالي تمويلات منصرفة',
                      'كشف تنفيذ الدفعة', 'مستوفى', 'صرف الدفعة', 'بمبلغ', 'إرجاء صرف الدفعة', 'الصرف مؤجل',
-                     'دفعات الصرف', 'زيارة المتابعة بالنموذج الرسمي']:
+                     'دفعات الصرف', 'زيارة المتابعة بالنموذج الرسمي', 'بيتملوا لوحدهم من الكشوف']:
             self.assertIn(text, str(followup_form.body))
         self.assertIn('نموذج متابعة الجمعيات', str(self.env.ref('nffcd_system_docs.doc_funding_followup').body))
         alerts_doc = self.env.ref('nffcd_system_docs.doc_funding_alerts')
@@ -577,4 +577,10 @@ class TestSystemDocs(TransactionCase):
         body = str(self.env.ref('nffcd_system_docs.doc_p12_fundraising').body)
         for text in ['ترخيص جمع المال', 'حالة الصنف', 'محضر تقييم تبرعات عينية', 'عن طريق فريق التنمية',
                      'المحاسبة ← التبرعات ← تقرير تنمية الموارد', '12%', '45%', 'المشكلة / الحل']:
+            self.assertIn(text, body)
+
+    def test_hr_payroll_article(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_hr_payroll').body)
+        for text in ['الأجر التأميني', 'مش مؤمن عليه', 'المرتبات ← قسيمات المرتب', 'احسب الورقة',
+                     'المرتبات ← دفعات المرتب', 'المشكلة / الحل']:
             self.assertIn(text, body)

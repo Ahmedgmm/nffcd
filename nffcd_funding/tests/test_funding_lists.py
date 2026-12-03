@@ -76,3 +76,6 @@ class TestFundingLists(test_funding.FundingCase):
         visit.action_sample_from_lists()
         self.assertEqual(len(visit.sample_ids), visit.sample_size)
         self.assertTrue(set(visit.sample_ids.mapped("name")) <= set(tranche.beneficiary_ids.mapped("name")))
+        # Pilot 2026-12-04: spent total, projects and use % come from the lists (no retyping).
+        self.assertEqual((visit.disbursed_total, visit.projects_count), (50000, 10))
+        self.assertAlmostEqual(visit.use_percent, round(50000 * 100.0 / tranche.amount, 2))
