@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_nffcd_volunteer_certificate" model="ir.sequence">
+            <field name="name">شهادة إتمام تطوع</field>
+            <field name="code">nffcd.hr.volunteer.certificate</field>
+            <field name="prefix">تطوع/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <!-- end of volunteering = std employee archive with this reason -->
+        <record id="departure_reason_volunteer_end" model="hr.departure.reason">
+            <field name="name">انتهاء التطوع</field>
+            <field name="sequence">90</field>
+            <field name="country_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

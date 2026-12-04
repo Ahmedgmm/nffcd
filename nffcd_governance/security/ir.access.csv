@@ -65,3 +65,4 @@ gov_letter_route_executive,Letter route: executive director,nffcd.gov.letter.rou
 gov_archive_office,Archive: technical office,nffcd.gov.archive,nffcd_governance.group_gov_office,cru,
 gov_archive_executive,Archive: executive director,nffcd.gov.archive,nffcd_governance.group_gov_executive,ru,
 gov_archive_company,Archive: allowed companies,nffcd.gov.archive,,crud,"[('company_id', 'in', company_ids)]"
+gov_policy_ack_user,Strategy ack: every user reads,nffcd.gov.policy.ack,base.group_user,r,

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «تقرير الأداء الدوري» (P4d plan R2): the dashboard numbers of the chosen period + the lists the board
+         needs (late items, open deviations, KPIs, budget per department). Committee print style. -->
+    <record id="action_report_gov_dashboard" model="ir.actions.report">
+        <field name="name">تقرير الأداء الدوري</field>
+        <field name="model">nffcd.gov.dashboard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_governance.report_gov_dashboard</field>
+        <field name="print_report_name">'تقرير الأداء - %s' % object._nffcd_gov_period_name()</field>
+        <field name="paperformat_id" ref="citadel_authority.paperformat_citadel_committee"/>
+    </record>
+
+    <template id="report_gov_dashboard">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <t t-set="data" t-value="o._nffcd_gov_report_data()"/>
+                <t t-call="web.basic_layout">
+                    <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+                    <div class="page o_citadel_minutes">
+                        <t t-call="citadel_authority.committee_report_style"/>
+                        <t t-call="citadel_authority.committee_letterhead"/>
+                        <h2>تقرير الأداء الدوري</h2>
+                        <div class="o_sub" t-out="rtl(o._nffcd_gov_period_name())"/>
+                        <div class="o_sub" t-out="rtl(o.period_label)"/>
+
+                        <table class="o_grid">
+                            <thead><tr><th style="width: 34%;">البند</th><th>العدد</th><th>البند</th><th>العدد</th></tr></thead>
+                            <tbody>
+                                <tr><td>قرارات صادرة</td><td class="c" t-out="o.res_issued"/><td>قرارات منفذة</td><td class="c" t-out="o.res_done"/></tr>
+                                <tr><td>قرارات قيد التنفيذ</td><td class="c" t-out="o.res_in_progress"/><td>قرارات متأخرة</td><td class="c" t-out="o.res_late"/></tr>
+                                <tr><td>نسبة التنفيذ</td><td class="c" t-out="rtl(str(o.res_rate) + ' %')"/><td>نفذ في موعده</td><td class="c" t-out="rtl(str(o.res_on_time) + ' %')"/></tr>
+                                <tr><td>مذكرات تنتظر القرار</td><td class="c" t-out="o.memo_waiting"/><td>مذكرات متأخرة</td><td class="c" t-out="o.memo_late"/></tr>
+                                <tr><td>مذكرات قيد التنفيذ</td><td class="c" t-out="o.memo_in_progress"/><td>مذكرات مغلقة</td><td class="c" t-out="o.memo_closed"/></tr>
+                                <tr><td>انحرافات مفتوحة</td><td class="c" t-out="o.dev_open + o.dev_correcting"/><td>انحرافات جسيمة</td><td class="c" t-out="o.dev_high"/></tr>
+                                <tr><td>مؤشرات على المسار</td><td class="c" t-out="o.kpi_green"/><td>مؤشرات متأخرة</td><td class="c" t-out="o.kpi_red"/></tr>
+                                <tr><td>مذكرات قرر فيها المدير</td><td class="c" t-out="o.ed_decided"/><td>متوسط أيام القرار</td><td class="c" t-out="o.ed_avg_days"/></tr>
+                                <tr><td>قرارات تصحيحية</td><td class="c" t-out="o.ed_dev_decided"/><td>سياسات سارية</td><td class="c" t-out="o.pol_active"/></tr>
+                            </tbody>
+                        </table>
+
+                        <h3>الموازنة مقابل الفعلي</h3>
+                        <table class="o_grid">
+                            <thead><tr><th style="width: 40%;">الإدارة</th><th>الموازنة</th><th>الفعلي</th><th>المتبقي</th><th>نسبة الصرف</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['departments']" t-as="d">
+                                    <td t-out="rtl(d['name'])"/>
+                                    <td class="c" t-out="d['budget']" t-options="{'widget': 'float', 'precision': 0}"/>
+                                    <td class="c" t-out="d['actual']" t-options="{'widget': 'float', 'precision': 0}"/>
+                                    <td class="c" t-out="d['remaining']" t-options="{'widget': 'float', 'precision': 0}"/>
+                                    <td class="c" t-out="rtl(str(int(d['used_pct'])) + ' %')"/>
+                                </tr>
+                                <tr>
+                                    <td><strong>الإجمالي</strong></td>
+                                    <td class="c" t-out="o.budget_total" t-options="{'widget': 'float', 'precision': 0}"/>
+                                    <td class="c" t-out="o.budget_actual" t-options="{'widget': 'float', 'precision': 0}"/>
+                                    <td class="c" t-out="o.budget_total - o.budget_actual" t-options="{'widget': 'float', 'precision': 0}"/>
+                                    <td class="c" t-out="rtl(str(o.budget_rate) + ' %')"/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h3>مؤشرات الأداء</h3>
+                        <table class="o_grid" t-if="data['kpis']">
+                            <thead><tr><th style="width: 40%;">المؤشر</th><th>الإدارة</th><th>المستهدف</th><th>الحالة</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['kpis']" t-as="k">
+                                    <td t-out="rtl(k.name)"/>
+                                    <td t-out="rtl(k.department_id.name)"/>
+                                    <td class="c" t-out="k.target" t-options="{'widget': 'float', 'precision': 0}"/>
+                                    <td class="c" t-out="dict(k._fields['status']._description_selection(k.env))[k.status]"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div t-else="" class="o_note">لا توجد مؤشرات للسنة.</div>
+
+                        <h3>قرارات متأخرة</h3>
+                        <table class="o_grid" t-if="data['late_res']">
+                            <thead><tr><th>الرقم</th><th style="width: 50%;">القرار</th><th>الإدارة</th><th>الموعد</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['late_res']" t-as="r">
+                                    <td class="c" t-out="rtl(r.name)"/>
+                                    <td t-out="rtl((r.text or '')[:120])"/>
+                                    <td t-out="rtl(r.department_id.name)"/>
+                                    <td class="c" t-out="r.date_due and r.date_due.strftime('%d/%m/%Y')"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div t-else="" class="o_note">لا توجد قرارات متأخرة.</div>
+
+                        <h3>مذكرات متأخرة</h3>
+                        <table class="o_grid" t-if="data['late_memos']">
+                            <thead><tr><th>الرقم</th><th style="width: 50%;">الموضوع</th><th>المسؤول</th><th>الموعد</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['late_memos']" t-as="m">
+                                    <td class="c" t-out="rtl(m.name)"/>
+                                    <td t-out="rtl(m.subject)"/>
+                                    <td t-out="rtl(m.owner_id.name)"/>
+                                    <td class="c" t-out="m.date_due and m.date_due.strftime('%d/%m/%Y')"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div t-else="" class="o_note">لا توجد مذكرات متأخرة.</div>
+
+                        <h3>انحرافات مفتوحة</h3>
+                        <table class="o_grid" t-if="data['open_devs']">
+                            <thead><tr><th>الرقم</th><th style="width: 50%;">الموضوع</th><th>الإدارة</th><th>الحالة</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['open_devs']" t-as="d">
+                                    <td class="c" t-out="rtl(d.name)"/>
+                                    <td t-out="rtl(d.subject)"/>
+                                    <td t-out="rtl(d.department_id.name)"/>
+                                    <td class="c" t-out="dict(d._fields['state']._description_selection(d.env))[d.state]"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div t-else="" class="o_note">لا توجد انحرافات مفتوحة.</div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

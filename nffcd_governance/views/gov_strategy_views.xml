@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- SP1–SP3: strategic plan = policy of type «خطة استراتيجية» -->
+    <record id="view_gov_policy_form_strategy" model="ir.ui.view">
+        <field name="name">nffcd.gov.policy.form.strategy</field>
+        <field name="model">nffcd.gov.policy</field>
+        <field name="inherit_id" ref="nffcd_governance.view_gov_policy_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_print']" position="before">
+                <field name="can_ack" invisible="1"/>
+                <button name="action_acknowledge" type="object" string="تم الاطلاع" class="oe_highlight"
+                        invisible="not can_ack"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_strategy_kpis" type="object" class="oe_stat_button" icon="fa-bar-chart"
+                        invisible="policy_type != 'strategy' or state != 'active'">
+                    <field name="kpi_count" widget="statinfo" string="المؤشرات"/>
+                </button>
+                <button name="action_open_strategy_decisions" type="object" class="oe_stat_button" icon="fa-gavel"
+                        invisible="policy_type != 'strategy' or state != 'active'">
+                    <field name="decision_count" widget="statinfo" string="القرارات"/>
+                </button>
+                <div class="oe_stat_button" invisible="policy_type != 'strategy' or state != 'active'">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="execution_rate"/> %</span>
+                        <span class="o_stat_text">نسبة التنفيذ</span>
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='policy_type']" position="after">
+                <label for="year_from" string="مدة الخطة" invisible="policy_type != 'strategy'"/>
+                <div class="d-flex gap-2 align-items-center" invisible="policy_type != 'strategy'">
+                    <span>من سنة</span>
+                    <field name="year_from" options="{'enable_formatting': false}" class="w-auto"
+                           readonly="state not in ('draft', 'approval') or not is_editor"/>
+                    <span>إلى سنة</span>
+                    <field name="year_to" options="{'enable_formatting': false}" class="w-auto"
+                           readonly="state not in ('draft', 'approval') or not is_editor"/>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='summary']" position="after">
+                <div class="text-muted small" invisible="policy_type != 'strategy'">
+                    الخطة الاستراتيجية = الملف + مؤشرات الأداء. أول ما تبقى «سارية» كل مدير إدارة بيجيله نشاط «اطلاع»،
+                    وكل إدارة تربط مؤشراتها بالخطة من «الحوكمة ← المؤشرات». «نسبة التنفيذ» = متوسط إنجاز المؤشرات في سنين الخطة.
+                </div>
+                <group string="الاطلاع على الخطة" invisible="policy_type != 'strategy' or not ack_ids">
+                    <div colspan="2" class="text-muted">
+                        اطلع <field name="ack_done" class="d-inline"/> من <field name="ack_total" class="d-inline"/> مدير إدارة.
+                    </div>
+                    <field name="ack_ids" nolabel="1" colspan="2" readonly="1">
+                        <list decoration-success="date_ack" decoration-muted="not date_ack" create="0" delete="0">
+                            <field name="department_id"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                            <field name="date_ack" string="تم الاطلاع في"/>
+                        </list>
+                    </field>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_gov_kpi_form_strategy" model="ir.ui.view">
+        <field name="name">nffcd.gov.kpi.form.strategy</field>
+        <field name="model">nffcd.gov.kpi</field>
+        <field name="inherit_id" ref="nffcd_governance.view_gov_kpi_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='year']" position="after">
+                <field name="strategy_id" readonly="not is_office" options="{'no_create': true}"
+                       placeholder="الخطة اللي المؤشر بيقيسها (اختياري)"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_gov_kpi_search_strategy" model="ir.ui.view">
+        <field name="name">nffcd.gov.kpi.search.strategy</field>
+        <field name="model">nffcd.gov.kpi</field>
+        <field name="inherit_id" ref="nffcd_governance.view_gov_kpi_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='year']" position="after">
+                <field name="strategy_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- SD1–SD3: strategic proposal memo -->
+    <record id="view_gov_memo_form_strategy" model="ir.ui.view">
+        <field name="name">nffcd.gov.memo.form.strategy</field>
+        <field name="model">nffcd.gov.memo</field>
+        <field name="inherit_id" ref="nffcd_governance.view_gov_memo_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_decide_approve']" position="before">
+                <field name="can_send_board" invisible="1"/>
+                <button name="action_send_board" type="object" string="رفع للمجلس" class="btn-success"
+                        invisible="not can_send_board" confirm="الموافقة على المقترح وإضافته لجدول أعمال مجلس الأمناء؟"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_decide_approve']" position="attributes">
+                <attribute name="invisible">not can_decide or memo_type == 'strategic'</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_decide_route']" position="attributes">
+                <attribute name="invisible">not can_decide or memo_type == 'strategic'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='memo_type']" position="after">
+                <field name="proposal_kind" widget="radio" options="{'horizontal': true}"
+                       invisible="memo_type != 'strategic'" required="memo_type == 'strategic'"
+                       readonly="state != 'draft'"/>
+                <field name="strategy_id" invisible="memo_type != 'strategic'" readonly="state != 'draft'"
+                       options="{'no_create': true}"/>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="before">
+                <field name="board_state" invisible="not board_state" decoration-success="board_state == 'issued'"
+                       decoration-danger="board_state == 'rejected'" decoration-info="board_state == 'board'"
+                       widget="badge"/>
+                <field name="board_resolution_id" invisible="not board_resolution_id"
+                       groups="nffcd_governance.group_gov_member"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- SP3: one card on «لوحة المدير التنفيذي» -->
+    <record id="view_gov_dashboard_form_strategy" model="ir.ui.view">
+        <field name="name">nffcd.gov.dashboard.form.strategy</field>
+        <field name="model">nffcd.gov.dashboard</field>
+        <field name="inherit_id" ref="nffcd_governance.view_gov_dashboard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='kpi_none']/ancestor::div[hasclass('d-flex')][1]" position="after">
+                <h4 class="mt-4 mb-2">الخطة الاستراتيجية</h4>
+                <div class="d-flex flex-wrap gap-2">
+                    <button name="action_open_strategy" type="object" class="btn btn-light border text-center p-2"
+                            style="min-width: 150px;">
+                        <div class="fs-2 fw-bold text-primary"><field name="strategy_rate"/></div>
+                        <div class="text-muted">نسبة تنفيذ الخطة %</div>
+                    </button>
+                    <div class="border rounded text-center p-2" style="min-width: 150px;">
+                        <div class="fw-bold"><field name="strategy_plan_id" readonly="1" placeholder="مفيش خطة سارية"/></div>
+                        <div class="text-muted">الخطة السارية</div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

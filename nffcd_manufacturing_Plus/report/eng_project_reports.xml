@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P3b engineering projects prints: «دراسة فنية وحصر كميات»، «محضر استلام ابتدائي»، «محضر استلام نهائي وتسليم أصل» -->
+    <record id="action_report_eng_study" model="ir.actions.report">
+        <field name="name">دراسة فنية وحصر كميات</field>
+        <field name="model">project.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_manufacturing_Plus.report_eng_study</field>
+        <field name="print_report_name">'حصر كميات - %s' % object.name</field>
+        <field name="binding_model_id" ref="project.model_project_project"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_eng_initial" model="ir.actions.report">
+        <field name="name">محضر استلام ابتدائي</field>
+        <field name="model">project.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_manufacturing_Plus.report_eng_initial</field>
+        <field name="print_report_name">'محضر استلام ابتدائي - %s' % object.name</field>
+        <field name="binding_model_id" ref="project.model_project_project"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_eng_final" model="ir.actions.report">
+        <field name="name">محضر استلام نهائي وتسليم أصل</field>
+        <field name="model">project.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_manufacturing_Plus.report_eng_final</field>
+        <field name="print_report_name">'محضر استلام نهائي - %s' % object.name</field>
+        <field name="binding_model_id" ref="project.model_project_project"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="eng_header">
+        <p>
+            المشروع: <strong t-out="o.name"/> — الإدارة / الفرع الطالب: <strong t-out="o.nffcd_eng_department_id.name or ''"/><br/>
+            طريقة التنفيذ: <span t-field="o.nffcd_eng_execution"/>
+            <t t-if="o.nffcd_eng_contractor_id"> — المقاول: <strong t-out="o.nffcd_eng_contractor_id.name"/></t>
+        </p>
+    </template>
+
+    <template id="eng_committee">
+        <table class="table table-sm table-bordered mt-4">
+            <thead><tr><th>عضو اللجنة</th><th>الوظيفة</th><th>التوقيع</th></tr></thead>
+            <tbody>
+                <tr t-foreach="o.nffcd_eng_committee_ids" t-as="m"><td t-out="m.name"/><td t-out="m.job_title or ''"/><td/></tr>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="report_eng_study">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="cur" t-value="o.currency_id"/>
+                    <t t-set="b" t-value="o._nffcd_eng_breakdown()"/>
+                    <div class="page" dir="rtl" style="text-align: right;">
+                        <h3 class="text-center">دراسة فنية وحصر كميات</h3>
+                        <t t-call="nffcd_manufacturing_Plus.eng_header"/>
+                        <p t-if="o.nffcd_eng_need">مذكرة الاحتياج: <span t-out="o.nffcd_eng_need"/></p>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>م</th><th>النوع</th><th>البند</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.nffcd_boq_line_ids" t-as="l">
+                                    <td t-out="l_index + 1"/><td><span t-field="l.kind"/></td><td t-out="l.name"/><td t-out="l.uom_name or ''"/>
+                                    <td t-out="l.quantity"/>
+                                    <td t-out="l.price_unit" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                    <td t-out="l.subtotal" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm table-bordered w-50">
+                            <tr><td>خامات</td><td t-out="b['material']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr><td>أجور خارجية</td><td t-out="b['external']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr><td>أجور داخلية</td><td t-out="b['internal']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr t-foreach="b['rows']" t-as="r"><td t-out="r[0]"/><td t-out="r[1]" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr class="fw-bold"><td>التكلفة التقديرية</td><td t-out="b['total']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                        </table>
+                        <p t-if="o.citadel_authority_approved_by">اعتمد فنيًا: <span t-out="o.citadel_authority_approved_by"/></p>
+                        <t t-call="nffcd_manufacturing_Plus.nffcd_estimate_signatures">
+                            <t t-set="signers" t-value="['المهندس المسئول', 'مدير الإدارة الهندسية', 'الاعتماد الفني']"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_eng_initial">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" dir="rtl" style="text-align: right;">
+                        <h3 class="text-center">محضر استلام ابتدائي</h3>
+                        <p>إنه في يوم <strong t-out="o.nffcd_eng_initial_date or ''"/> اجتمعت اللجنة المشكلة لمعاينة واستلام الأعمال ابتدائيًا:</p>
+                        <t t-call="nffcd_manufacturing_Plus.eng_header"/>
+                        <p><strong>ملاحظات اللجنة:</strong></p>
+                        <p t-if="o.nffcd_eng_initial_notes" style="white-space: pre-line;" t-out="o.nffcd_eng_initial_notes"/>
+                        <p t-else="">لا توجد ملاحظات، والأعمال مطابقة للمواصفات.</p>
+                        <p>ويلتزم المنفذ بمعالجة الملاحظات قبل الاستلام النهائي.</p>
+                        <t t-call="nffcd_manufacturing_Plus.eng_committee"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_eng_final">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="cur" t-value="o.currency_id"/>
+                    <div class="page" dir="rtl" style="text-align: right;">
+                        <h3 class="text-center">محضر استلام نهائي وتسليم أصل</h3>
+                        <p>إنه في يوم <strong t-out="o.nffcd_eng_final_date or ''"/> اجتمعت اللجنة وتأكدت من معالجة ملاحظات الاستلام الابتدائي
+                            (بتاريخ <span t-out="o.nffcd_eng_initial_date or ''"/>) وتم استلام الأعمال نهائيًا:</p>
+                        <t t-call="nffcd_manufacturing_Plus.eng_header"/>
+                        <table class="table table-sm table-bordered w-75">
+                            <tr><td>التكلفة التقديرية</td><td t-out="o.nffcd_eng_estimate" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr><td>التكلفة الفعلية</td><td t-out="o.nffcd_eng_actual" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <t t-if="o.nffcd_eng_execution == 'contractor'">
+                                <tr><td>قيمة أوامر شراء المقاول</td><td t-out="o.nffcd_eng_contract_total" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                                <tr><td>التأمين المحجوز (<span t-out="o.nffcd_eng_retention_percent"/>%) — يُرد للمقاول بعد هذا المحضر</td>
+                                    <td t-out="o.nffcd_eng_retention" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            </t>
+                            <tr><td>يُسلَّم الأصل إلى</td><td t-out="o.nffcd_eng_receiving_department_id.name or ''"/></tr>
+                            <tr t-if="o.nffcd_eng_asset_id"><td>الأصل</td><td t-out="o.nffcd_eng_asset_id.display_name"/></tr>
+                        </table>
+                        <t t-call="nffcd_manufacturing_Plus.eng_committee"/>
+                        <t t-call="nffcd_manufacturing_Plus.nffcd_estimate_signatures">
+                            <t t-set="signers" t-value="['المستلم (الإدارة المختصة)', 'مدير الإدارة الهندسية', 'المدير التنفيذي']"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

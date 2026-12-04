@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- noupdate: HR can change the hours and the rules later from the screens; upgrades keep their edits -->
+    <data noupdate="1">
+
+        <record id="calendar_nffcd_sun_thu" model="resource.calendar">
+            <field name="name">دوام المؤسسة: الأحد – الخميس 9:00 – 17:00</field>
+            <field name="company_id" eval="False"/>
+            <field name="hours_per_day">8</field>
+            <field name="attendance_ids" eval="[(5, 0, 0)] + [(0, 0, {
+                'dayofweek': str(day), 'hour_from': 9.0, 'hour_to': 17.0, 'day_period': 'full_day',
+                'duration_based': False}) for day in (6, 0, 1, 2, 3)]"/>
+        </record>
+
+        <record id="lateness_policy_nffcd" model="hr.lateness.policy">
+            <field name="name">لائحة التأخير والانصراف المبكر</field>
+            <field name="company_id" eval="False"/>
+            <field name="grace_in">15</field>
+            <field name="early_out" eval="True"/>
+            <field name="grace_out">15</field>
+            <field name="monthly_cap_days">5</field>
+            <field name="description">سماح 15 دقيقة في الحضور والانصراف. من 16 إلى 30 دقيقة: إنذار أول مرتين، ثم ربع يوم من المرة الثالثة، ثم نصف يوم من المرة الخامسة. من 31 إلى 60 دقيقة: ربع يوم، ثم نصف يوم من المرة الثانية، ثم يوم من المرة الرابعة. أكثر من ساعة: نصف يوم، ثم يوم من المرة الثانية. الخصم في الشهر لا يزيد عن 5 أيام أجر. العدد يبدأ من جديد كل شهر.</field>
+            <field name="line_ids" eval="[(5, 0, 0),
+                (0, 0, {'applies_to': 'both', 'minutes_from': 0, 'minutes_to': 30, 'occurrence': 1, 'penalty': 'warning'}),
+                (0, 0, {'applies_to': 'both', 'minutes_from': 0, 'minutes_to': 30, 'occurrence': 3, 'penalty': 'daily_percent', 'percent': 25}),
+                (0, 0, {'applies_to': 'both', 'minutes_from': 0, 'minutes_to': 30, 'occurrence': 5, 'penalty': 'daily_percent', 'percent': 50}),
+                (0, 0, {'applies_to': 'both', 'minutes_from': 31, 'minutes_to': 60, 'occurrence': 1, 'penalty': 'daily_percent', 'percent': 25}),
+                (0, 0, {'applies_to': 'both', 'minutes_from': 31, 'minutes_to': 60, 'occurrence': 2, 'penalty': 'daily_percent', 'percent': 50}),
+                (0, 0, {'applies_to': 'both', 'minutes_from': 31, 'minutes_to': 60, 'occurrence': 4, 'penalty': 'daily_percent', 'percent': 100}),
+                (0, 0, {'applies_to': 'both', 'minutes_from': 61, 'minutes_to': 0, 'occurrence': 1, 'penalty': 'daily_percent', 'percent': 50}),
+                (0, 0, {'applies_to': 'both', 'minutes_from': 61, 'minutes_to': 0, 'occurrence': 2, 'penalty': 'daily_percent', 'percent': 100})]"/>
+        </record>
+
+        <function model="res.company" name="_nffcd_setup_lateness"/>
+    </data>
+</odoo>

@@ -1,0 +1,290 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* om_hr_lateness_payroll
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261017\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 17:54+0000\n"
+"PO-Revision-Date: 2026-12-04 17:54+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.module.module,description:base.module_om_hr_lateness_payroll
+msgid ""
+"===================\n"
+"HR Lateness Payroll\n"
+"===================\n"
+"\n"
+"Part of `Odoo Mates HR <https://github.com/odoomates/hr>`_, the HR suite of Odoo Mates for Odoo 20\n"
+"Community.\n"
+"\n"
+"Bridge between HR Lateness and Payroll Adjustments: the lateness penalties of a\n"
+"month are taken off the payslips.\n"
+"\n"
+"Features\n"
+"========\n"
+"\n"
+"* Payroll > Adjustments > Lateness Penalties: for a month, and for some or all\n"
+"  employees, the latenesses are counted again, then their penalties become one\n"
+"  *Lateness* adjustment per employee (type ``ADJ_LATE``, a deduction, its own\n"
+"  payslip line), taken by the payslip of the month.\n"
+"* Or tick *Lateness Penalties Every Month* in the Attendances settings: it runs\n"
+"  on the 1st for the month before.\n"
+"* The penalties: a fixed amount, a percentage of the daily wage, or the minutes\n"
+"  at the hourly wage, from the wage rates of the payroll (days per month of the\n"
+"  company, hours per day of the schedule), within the monthly cap of the\n"
+"  policy. Warnings cost nothing.\n"
+"* A penalty of minutes is left out for a contract paid on attendances: the\n"
+"  Attendance Adjustment rule takes the hours missed off already.\n"
+"* Computed again, or after an excuse, the adjustment follows the latenesses;\n"
+"  once a confirmed payslip took it, it no longer changes and the latenesses it\n"
+"  penalised are no longer excused.\n"
+"* Each lateness shows its penalty amount and its adjustment; the adjustment\n"
+"  lists the latenesses it penalises.\n"
+"\n"
+"Configuration\n"
+"=============\n"
+"\n"
+"* Attendances > Configuration > Settings > *Lateness Penalties Every Month*,\n"
+"  per company.\n"
+"* Payroll > Configuration > Adjustment Types > *Lateness*: a deduction with no\n"
+"  approval, whatever is still due taken by the final settlement of an employee\n"
+"  leaving.\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"#. Early in the month, open Payroll > Adjustments > Lateness Penalties, choose\n"
+"   the month before (the default) and click *Compute*.\n"
+"#. Check the adjustments, then compute the payslips of the month.\n"
+"\n"
+"Dependencies\n"
+"============\n"
+"\n"
+"* Installs by itself with HR Lateness (``om_hr_lateness``) and Payroll\n"
+"  Adjustments (``om_hr_payroll_adjustment``).\n"
+"\n"
+"Support\n"
+"=======\n"
+"\n"
+"Odoo Mates, odoomates@gmail.com\n"
+msgstr ""
+
+#. module: om_hr_lateness_payroll
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness_payroll.om_hr_lateness_penalty_wizard_view_form
+msgid "All the employees"
+msgstr "كل الموظفين"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model,name:om_hr_lateness_payroll.model_res_company
+msgid "Company"
+msgstr "الشركة"
+
+#. module: om_hr_lateness_payroll
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness_payroll.om_hr_lateness_penalty_wizard_view_form
+msgid "Compute"
+msgstr "احسب"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model,name:om_hr_lateness_payroll.model_hr_lateness_penalty_wizard
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness_payroll.om_hr_lateness_penalty_wizard_view_form
+msgid "Compute Lateness Penalties"
+msgstr "حساب جزاءات التأخير"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model,name:om_hr_lateness_payroll.model_res_config_settings
+msgid "Config Settings"
+msgstr "الإعدادات"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness_penalty_wizard__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness_penalty_wizard__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: om_hr_lateness_payroll
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness_payroll.om_hr_lateness_penalty_wizard_view_form
+msgid "Discard"
+msgstr "إلغاء"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness__display_name
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness_penalty_wizard__display_name
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_payroll_adjustment__display_name
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_res_company__display_name
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness_penalty_wizard__employee_ids
+msgid "Employees"
+msgstr "الموظفون"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.module.module,shortdesc:base.module_om_hr_lateness_payroll
+msgid "HR Lateness Payroll"
+msgstr "خصم التأخير من المرتب"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness__id
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness_penalty_wizard__id
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_payroll_adjustment__id
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_res_company__id
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_res_config_settings__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness_penalty_wizard__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness_penalty_wizard__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: om_hr_lateness_payroll
+#: model:hr.payroll.adjustment.type,name:om_hr_lateness_payroll.adjustment_type_lateness
+#: model:ir.model,name:om_hr_lateness_payroll.model_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_payroll_adjustment__lateness_ids
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness_payroll.om_hr_payroll_adjustment_view_form_lateness
+msgid "Lateness"
+msgstr "التأخير"
+
+#. module: om_hr_lateness_payroll
+#. odoo-python
+#: code:addons/om_hr_lateness_payroll/wizard/hr_lateness_penalty_wizard.py:0
+#: code:addons/om_hrms/om_hr_lateness_payroll/wizard/hr_lateness_penalty_wizard.py:0
+#: model:ir.actions.act_window,name:om_hr_lateness_payroll.om_hr_lateness_penalty_wizard_action
+#: model:ir.ui.menu,name:om_hr_lateness_payroll.menu_om_hr_lateness_penalties
+msgid "Lateness Penalties"
+msgstr "جزاءات التأخير"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_res_company__lateness_auto_penalties
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_res_config_settings__lateness_auto_penalties
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness_payroll.res_config_settings_view_form_om_lateness_payroll
+msgid "Lateness Penalties Every Month"
+msgstr "خصم جزاءات التأخير كل شهر لوحده"
+
+#. module: om_hr_lateness_payroll
+#. odoo-python
+#: code:addons/om_hr_lateness_payroll/models/hr_lateness.py:0
+#: code:addons/om_hrms/om_hr_lateness_payroll/models/hr_lateness.py:0
+msgid ""
+"Lateness of %(month)s: %(late)s late arrivals, %(early)s early departures"
+msgstr "تأخير شهر %(month)s: %(late)s تأخير حضور، %(early)s انصراف مبكر"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.actions.server,name:om_hr_lateness_payroll.ir_cron_lateness_penalties_ir_actions_server
+msgid "Lateness: penalties of the month before, as payroll adjustments"
+msgstr "التأخير: جزاءات الشهر اللي فات كخصم على المرتب"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,help:om_hr_lateness_payroll.field_hr_lateness_penalty_wizard__employee_ids
+msgid "Leave empty for all the employees."
+msgstr "سيبه فاضي لكل الموظفين."
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness_penalty_wizard__month
+msgid "Month"
+msgstr "الشهر"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,help:om_hr_lateness_payroll.field_res_company__lateness_auto_penalties
+#: model:ir.model.fields,help:om_hr_lateness_payroll.field_res_config_settings__lateness_auto_penalties
+msgid ""
+"On the 1st of each month, the lateness penalties of the month before become "
+"payroll adjustments."
+msgstr "يوم 1 كل شهر، جزاءات الشهر اللي فات بتتحول خصم على المرتب."
+
+#. module: om_hr_lateness_payroll
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness_payroll.res_config_settings_view_form_om_lateness_payroll
+msgid ""
+"On the 1st, the penalties of the month before become payroll adjustments. "
+"Otherwise, Payroll > Adjustments > Lateness Penalties. A penalty of minutes "
+"is not taken from a contract paid on attendances: its Attendance Adjustment "
+"takes the hours off already."
+msgstr ""
+"يوم 1 كل شهر جزاءات الشهر اللي فات بتنزل خصم على المرتب. أو يدوي من: "
+"المرتبات ← الإضافات والخصومات ← جزاءات التأخير."
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model,name:om_hr_lateness_payroll.model_hr_payroll_adjustment
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness__adjustment_id
+msgid "Payroll Adjustment"
+msgstr "إضافة/خصم المرتب"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,field_description:om_hr_lateness_payroll.field_hr_lateness__penalty_amount
+msgid "Penalty Amount"
+msgstr "مبلغ الجزاء"
+
+#. module: om_hr_lateness_payroll
+#: model:ir.model.fields,help:om_hr_lateness_payroll.field_hr_lateness__penalty_amount
+msgid "Set when the penalties of the month become a payroll adjustment."
+msgstr "بيتملى لما جزاءات الشهر تتحول خصم على المرتب."
+
+#. module: om_hr_lateness_payroll
+#: model:ir.module.module,summary:base.module_om_hr_lateness_payroll
+msgid ""
+"The lateness penalties of a month taken off the payslips, as payroll "
+"adjustments"
+msgstr "جزاءات تأخير الشهر بتتخصم من المرتب"
+
+#. module: om_hr_lateness_payroll
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness_payroll.om_hr_lateness_penalty_wizard_view_form
+msgid ""
+"The latenesses of the month are counted again, then their penalties become one Lateness adjustment\n"
+"                    per employee, taken by the payslip of the month. Computed again, the adjustments follow the\n"
+"                    latenesses, except those a confirmed payslip took already."
+msgstr ""
+"تأخير الشهر بيتحسب من جديد، وجزاءاته بتبقى خصم واحد لكل موظف على مرتب الشهر."
+" لو اتحسب تاني الخصم بيتعدل، إلا اللي اتأكد في قسيمة مرتب."
+
+#. module: om_hr_lateness_payroll
+#: model:hr.payroll.adjustment.type,description:om_hr_lateness_payroll.adjustment_type_lateness
+msgid ""
+"The penalties of the late arrivals and early departures of a month, from the\n"
+"lateness policy."
+msgstr "جزاءات التأخير والانصراف المبكر في الشهر حسب لائحة التأخير."
+
+#. module: om_hr_lateness_payroll
+#. odoo-python
+#: code:addons/om_hr_lateness_payroll/models/hr_lateness.py:0
+#: code:addons/om_hrms/om_hr_lateness_payroll/models/hr_lateness.py:0
+msgid ""
+"The penalty of %s is taken off a payslip already: refund the payslip first."
+msgstr "جزاء %s اتخصم في قسيمة مرتب خلاص: اعمل رد للقسيمة الأول."
+
+#. module: om_hr_lateness_payroll
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness_payroll.om_hr_lateness_view_list_payroll
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness_payroll.om_hr_payroll_adjustment_view_form_lateness
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: om_hr_lateness_payroll
+#. odoo-python
+#: code:addons/om_hr_lateness_payroll/wizard/hr_lateness_penalty_wizard.py:0
+#: code:addons/om_hrms/om_hr_lateness_payroll/wizard/hr_lateness_penalty_wizard.py:0
+msgid "id"
+msgstr "المعرف"

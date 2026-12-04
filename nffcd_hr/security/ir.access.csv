@@ -15,3 +15,6 @@ access_fuel_line_user,Fuel lines: fleet user,nffcd.fleet.fuel.line,fleet.fleet_g
 access_fuel_line_manager,Fuel lines: fleet manager,nffcd.fleet.fuel.line,fleet.fleet_group_manager,crud,
 access_trip_employee,Trips: employees request,nffcd.fleet.trip,base.group_user,cru,
 access_trip_fleet,Trips: fleet manager,nffcd.fleet.trip,fleet.fleet_group_manager,crud,
+access_volunteer_assign_user,Volunteer assignments: HR officer,nffcd.hr.volunteer.assignment,hr.group_hr_user,cru,
+access_volunteer_assign_manager,Volunteer assignments: HR manager,nffcd.hr.volunteer.assignment,hr.group_hr_manager,crud,
+access_volunteer_eval_user,Volunteer evaluation lines: HR officer,nffcd.hr.volunteer.eval.line,hr.group_hr_user,crud,

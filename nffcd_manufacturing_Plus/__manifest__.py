@@ -1,10 +1,10 @@
 {
     "name": "NFFCD Manufacturing Plus",
-    "version": "20.0.2.2.0",
+    "version": "20.0.2.4.0",
     "category": "Manufacturing/Manufacturing",
-    "summary": "كل تخصيصات التصنيع في NFFCD: تفعيل التصنيع للجهة بزرار واحد (3 مخازن)، بنود تكلفة بنسبة مئوية في قائمة المواد، وسعر البيع من هامش الربح، والمقايسات من أمر البيع",
+    "summary": "كل تخصيصات التصنيع في NFFCD: تفعيل التصنيع للجهة بزرار واحد (3 مخازن)، بنود تكلفة بنسبة مئوية في قائمة المواد، وسعر البيع من هامش الربح، والمقايسات من أمر البيع، والمشروعات الهندسية (حصر كميات، اعتماد فني، مقاول، استلام، أصل)",
     "description": "Merged 2026-11-29 from nffcd_mrp_percentage_cost (20.0.1.1.0) and nffcd_product_profit_margin (20.0.1.0.0).",
-    "depends": ["mrp_account", "sale_mrp", "citadel_authority", "hr"],
+    "depends": ["mrp_account", "sale_mrp", "citadel_authority", "hr", "project_purchase", "om_account_asset"],
     "data": [
         "security/ir.access.csv",
         "data/estimate_data.xml",
@@ -14,6 +14,9 @@
         "views/mrp_bom_views.xml",
         "views/product_profit_margin_views.xml",
         "views/sale_order_views.xml",
+        "views/mrp_quality_views.xml",
+        "views/eng_project_views.xml",
+        "report/eng_project_reports.xml",
         "report/mrp_report_mo_overview.xml",
     ],
     "assets": {

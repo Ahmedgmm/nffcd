@@ -1,0 +1,679 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* om_hr_lateness
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261017\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 17:54+0000\n"
+"PO-Revision-Date: 2026-12-04 17:54+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__percent
+msgid "% of Daily Wage"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields.selection,name:om_hr_lateness.selection__hr_lateness_policy_line__penalty__daily_percent
+msgid "% of the Daily Wage"
+msgstr ""
+
+#. module: om_hr_lateness
+#. odoo-python
+#: code:addons/om_hr_lateness/models/hr_lateness_policy.py:0
+#: code:addons/om_hrms/om_hr_lateness/models/hr_lateness_policy.py:0
+msgid "%(band)s min, #%(occurrence)s: %(penalty)s"
+msgstr ""
+
+#. module: om_hr_lateness
+#. odoo-python
+#: code:addons/om_hr_lateness/models/hr_lateness.py:0
+#: code:addons/om_hrms/om_hr_lateness/models/hr_lateness.py:0
+msgid "%(employee)s, %(kind)s of %(minutes)s min on %(date)s"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_hr_lateness_policy_line__minutes_to
+msgid "0 for no limit."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.module.module,description:base.module_om_hr_lateness
+msgid ""
+"===========\n"
+"HR Lateness\n"
+"===========\n"
+"\n"
+"Part of `Odoo Mates HR <https://github.com/odoomates/hr>`_, the HR suite of Odoo Mates for Odoo 20\n"
+"Community.\n"
+"\n"
+"Late arrivals and early departures, counted against the working schedule and\n"
+"penalised by a lateness policy.\n"
+"\n"
+"Features\n"
+"========\n"
+"\n"
+"* Each working day with attendances, the first check-in is compared with the\n"
+"  start of the working schedule and the last check-out with its end. Time off\n"
+"  and public holidays are left out, so a half day off or a holiday never counts\n"
+"  as late; a night shift ends the next morning; flexible schedules are skipped.\n"
+"  The schedules of the shift rosters are read the same way.\n"
+"* Recorded as soon as the attendance is, and again every night for the last\n"
+"  week, to follow the time off and the attendances changed since.\n"
+"* **Lateness policy**: grace minutes on arrival and on departure, whether early\n"
+"  departures count, a monthly cap in days of wage, and a matrix of penalties: a\n"
+"  band of minutes, from an occurrence in the month on, gives a warning, a fixed\n"
+"  amount, a percentage of the daily wage, or the minutes at the hourly wage\n"
+"  times a factor. Late arrivals and early departures are numbered apart; the\n"
+"  numbering starts again each month. A *Standard* policy is provided: beyond 10\n"
+"  minutes, the time late or left early at the hourly wage.\n"
+"* A warning messages the employee.\n"
+"* The attendance managers excuse a lateness, with a reason: it is no longer\n"
+"  counted, and the numbering of the month follows. *Count Again* undoes it.\n"
+"* Attendances > Management > Lateness for the managers, with a pivot by month;\n"
+"  My HR > My Lateness for the employees.\n"
+"\n"
+"With Payroll Adjustments, *HR Lateness Payroll* takes the penalties off the\n"
+"payslips.\n"
+"\n"
+"Configuration\n"
+"=============\n"
+"\n"
+"* Attendances > Configuration > Lateness Policies: the grace minutes and the\n"
+"  penalties.\n"
+"* Attendances > Configuration > Settings > Lateness Policy: the policy of the\n"
+"  company; the employee form sets a policy of its own. Without one, the first\n"
+"  policy of the company, or shared by all companies, applies.\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"#. Employees check in and out as usual.\n"
+"#. The managers review Attendances > Management > Lateness and excuse what\n"
+"   should not count.\n"
+"#. The employees follow theirs in My HR > My Lateness.\n"
+"\n"
+"Dependencies\n"
+"============\n"
+"\n"
+"* ``hr_attendance``\n"
+"* ``om_hr_base`` (HR Base)\n"
+"\n"
+"Support\n"
+"=======\n"
+"\n"
+"Odoo Mates, odoomates@gmail.com\n"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_hr_lateness_policy__grace_out
+msgid "A departure up to this early is not counted."
+msgstr ""
+
+#. module: om_hr_lateness
+#. odoo-python
+#: code:addons/om_hr_lateness/models/hr_lateness_policy.py:0
+#: code:addons/om_hrms/om_hr_lateness/models/hr_lateness_policy.py:0
+msgid "A lateness penalty is not negative."
+msgstr ""
+
+#. module: om_hr_lateness
+#. odoo-python
+#: code:addons/om_hr_lateness/models/hr_lateness_policy.py:0
+#: code:addons/om_hrms/om_hr_lateness/models/hr_lateness_policy.py:0
+msgid "A lateness penalty starts from 0 minutes and the first occurrence."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__active
+msgid "Active"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__actual_at
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_list
+msgid "Actual"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.actions.act_window,help:om_hr_lateness.om_hr_lateness_action_my
+msgid "Always on time"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__amount
+msgid "Amount"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_hr_lateness_policy__grace_in
+msgid "An arrival up to this late is not counted."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.constraint,message:om_hr_lateness.constraint_hr_lateness_employee_day_kind_uniq
+msgid "An employee is late once a day in each way."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__applies_to
+msgid "Applies To"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_policy_view_form
+msgid "Archived"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model,name:om_hr_lateness.model_hr_attendance
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__attendance_id
+msgid "Attendance"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:hr.lateness.policy,description:om_hr_lateness.policy_standard
+msgid ""
+"Beyond 10 minutes, the time late, or left early, is taken off at the hourly "
+"wage."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields.selection,name:om_hr_lateness.selection__hr_lateness_policy_line__applies_to__both
+msgid "Both"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model,name:om_hr_lateness.model_res_company
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__company_id
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__company_id
+msgid "Company"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model,name:om_hr_lateness.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_form
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_list
+msgid "Count Again"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__early_out
+msgid "Count Early Departures"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields.selection,name:om_hr_lateness.selection__hr_lateness__state__counted
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_search
+msgid "Counted"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__create_uid
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_excuse__create_uid
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__create_uid
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__create_date
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_excuse__create_date
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__create_date
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__date
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_search
+msgid "Date"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__department_id
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_search
+msgid "Department"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__description
+msgid "Description"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_excuse_view_form
+msgid "Discard"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_attendance__display_name
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__display_name
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_excuse__display_name
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__display_name
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__display_name
+#: model:ir.model.fields,field_description:om_hr_lateness.field_res_company__display_name
+#: model:ir.model.fields,field_description:om_hr_lateness.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_policy_view_form
+msgid ""
+"Each line is a band of minutes late, or early, from an occurrence in the month on: the 3rd time\n"
+"                        and after, unless a line starts at a later occurrence. Without a matching line, a lateness is\n"
+"                        recorded but not penalised."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields.selection,name:om_hr_lateness.selection__hr_lateness__kind__early_out
+#: model:ir.model.fields.selection,name:om_hr_lateness.selection__hr_lateness_policy_line__applies_to__early_out
+msgid "Early Departure"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_search
+msgid "Early Departures"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model,name:om_hr_lateness.model_hr_employee
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__employee_id
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_search
+msgid "Employee"
+msgstr ""
+
+#. module: om_hr_lateness
+#. odoo-python
+#: code:addons/om_hr_lateness/models/hr_lateness.py:0
+#: code:addons/om_hrms/om_hr_lateness/models/hr_lateness.py:0
+#: model:ir.actions.act_window,name:om_hr_lateness.om_hr_lateness_action_excuse
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__excuse_reason
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_excuse_view_form
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_form
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_list
+msgid "Excuse"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model,name:om_hr_lateness.model_hr_lateness_excuse
+msgid "Excuse a Lateness"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields.selection,name:om_hr_lateness.selection__hr_lateness__state__excused
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_search
+msgid "Excused"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__factor
+msgid "Factor"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields.selection,name:om_hr_lateness.selection__hr_lateness_policy_line__penalty__fixed
+msgid "Fixed Amount"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__minutes_from
+msgid "From (Minutes)"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__occurrence
+msgid "From Occurrence"
+msgstr ""
+
+#. module: om_hr_lateness
+#. odoo-python
+#: code:addons/om_hr_lateness/models/hr_lateness.py:0
+#: code:addons/om_hrms/om_hr_lateness/models/hr_lateness.py:0
+msgid "Give the reason of the excuse."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.res_config_settings_view_form_om_lateness
+msgid ""
+"Grace minutes and penalties of the late arrivals and early departures, for "
+"the employees with no policy of their own."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__grace_in
+msgid "Grace on Arrival (Minutes)"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__grace_out
+msgid "Grace on Departure (Minutes)"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.module.module,shortdesc:base.module_om_hr_lateness
+msgid "HR Lateness"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_attendance__id
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_employee__id
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__id
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_excuse__id
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__id
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__id
+#: model:ir.model.fields,field_description:om_hr_lateness.field_res_company__id
+#: model:ir.model.fields,field_description:om_hr_lateness.field_res_config_settings__id
+msgid "ID"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__kind
+msgid "Kind"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__write_uid
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_excuse__write_uid
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__write_uid
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__write_date
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_excuse__write_date
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__write_date
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields.selection,name:om_hr_lateness.selection__hr_lateness__kind__late_in
+#: model:ir.model.fields.selection,name:om_hr_lateness.selection__hr_lateness_policy_line__applies_to__late_in
+msgid "Late Arrival"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_search
+msgid "Late Arrivals"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.module.module,summary:base.module_om_hr_lateness
+msgid ""
+"Late arrivals and early departures against the working schedule: grace "
+"minutes, penalty matrix, warnings, excuses"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.actions.act_window,name:om_hr_lateness.om_hr_lateness_action
+#: model:ir.model,name:om_hr_lateness.model_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_excuse__lateness_ids
+#: model:ir.ui.menu,name:om_hr_lateness.menu_om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_form
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_list
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_pivot
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_search
+msgid "Lateness"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model,name:om_hr_lateness.model_hr_lateness_policy_line
+msgid "Lateness Penalty"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.actions.act_window,name:om_hr_lateness.om_hr_lateness_policy_action
+#: model:ir.ui.menu,name:om_hr_lateness.menu_om_hr_lateness_policy
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_policy_view_list
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.res_config_settings_view_form_om_lateness
+msgid "Lateness Policies"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model,name:om_hr_lateness.model_hr_lateness_policy
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_employee__lateness_policy_id
+#: model:ir.model.fields,field_description:om_hr_lateness.field_res_company__lateness_policy_id
+#: model:ir.model.fields,field_description:om_hr_lateness.field_res_config_settings__lateness_policy_id
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_policy_view_form
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.res_config_settings_view_form_om_lateness
+msgid "Lateness Policy"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.actions.server,name:om_hr_lateness.ir_cron_compute_lateness_ir_actions_server
+msgid "Lateness: late arrivals and early departures of the last days"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_hr_employee__lateness_policy_id
+msgid "Leave empty for the policy of the company."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_hr_lateness_policy__company_id
+msgid "Leave empty to share the policy with all the companies."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__minutes
+msgid "Minutes"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields.selection,name:om_hr_lateness.selection__hr_lateness_policy_line__penalty__minutes
+msgid "Minutes at the Hourly Wage"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_search
+msgid "Month"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__monthly_cap_days
+msgid "Monthly Cap (Days of Wage)"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.actions.act_window,name:om_hr_lateness.om_hr_lateness_action_my
+#: model:ir.ui.menu,name:om_hr_lateness.menu_om_hr_lateness_my
+msgid "My Lateness"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__name
+msgid "Name"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.actions.act_window,help:om_hr_lateness.om_hr_lateness_action
+msgid "Nobody late"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__occurrence
+msgid "Occurrence"
+msgstr ""
+
+#. module: om_hr_lateness
+#. odoo-python
+#: code:addons/om_hr_lateness/models/hr_lateness.py:0
+#: code:addons/om_hrms/om_hr_lateness/models/hr_lateness.py:0
+msgid ""
+"Only the attendance manager of the employee, or the attendance officers, "
+"excuse a lateness."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy__line_ids
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_policy_view_form
+msgid "Penalties"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__penalty
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__penalty
+msgid "Penalty"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__policy_line_id
+msgid "Penalty Rule"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__policy_id
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__policy_id
+msgid "Policy"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_excuse__reason
+msgid "Reason"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__scheduled_at
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_list
+msgid "Scheduled"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:hr.lateness.policy,name:om_hr_lateness.policy_standard
+msgid "Standard"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__state
+msgid "State"
+msgstr ""
+
+#. module: om_hr_lateness
+#. odoo-python
+#: code:addons/om_hr_lateness/models/hr_lateness_policy.py:0
+#: code:addons/om_hrms/om_hr_lateness/models/hr_lateness_policy.py:0
+msgid "The band of minutes of a lateness penalty ends after it starts."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.res_config_settings_view_form_om_lateness
+msgid "The first policy"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_hr_lateness_policy_line__amount
+msgid "The fixed amount."
+msgstr ""
+
+#. module: om_hr_lateness
+#. odoo-python
+#: code:addons/om_hr_lateness/models/hr_lateness_policy.py:0
+#: code:addons/om_hrms/om_hr_lateness/models/hr_lateness_policy.py:0
+msgid "The grace minutes and the cap of %s cannot be negative."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.actions.act_window,help:om_hr_lateness.om_hr_lateness_action
+msgid ""
+"The late arrivals and the early departures beyond the grace minutes of the lateness policy, against the\n"
+"                working schedule, time off and public holidays left out."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_hr_lateness_policy__monthly_cap_days
+msgid ""
+"The lateness penalties of a month never go beyond this many days of wage; 0 "
+"for no cap."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_hr_lateness_policy_line__factor
+msgid "The minutes late are paid back at the hourly wage times this."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_policy_view_form
+msgid "The policy in a few words, for the employees"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_res_company__lateness_policy_id
+#: model:ir.model.fields,help:om_hr_lateness.field_res_config_settings__lateness_policy_id
+msgid "The policy of the employees with none of their own."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_hr_lateness__occurrence
+msgid ""
+"The time in the month the employee is late in this way, the excused ones not"
+" counted."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_hr_lateness_policy_line__occurrence
+msgid ""
+"The time in the month, counted from 1: 3 is the third time and the ones "
+"after, unless a line has a higher occurrence."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness_policy_line__minutes_to
+msgid "To (Minutes)"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_view_list
+msgid "Total"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,field_description:om_hr_lateness.field_hr_lateness__warned
+msgid "Warned"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields.selection,name:om_hr_lateness.selection__hr_lateness_policy_line__penalty__warning
+msgid "Warning"
+msgstr ""
+
+#. module: om_hr_lateness
+#. odoo-python
+#: code:addons/om_hr_lateness/models/hr_lateness.py:0
+#: code:addons/om_hrms/om_hr_lateness/models/hr_lateness.py:0
+msgid "Warning: %(lateness)s. Please keep to your working hours."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.actions.act_window,help:om_hr_lateness.om_hr_lateness_action_my
+msgid ""
+"Your late arrivals and early departures beyond the grace minutes show here."
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_policy_view_form
+msgid "e.g. Office Staff"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model_terms:ir.ui.view,arch_db:om_hr_lateness.om_hr_lateness_excuse_view_form
+msgid "e.g. an errand for the company"
+msgstr ""
+
+#. module: om_hr_lateness
+#: model:ir.model.fields,help:om_hr_lateness.field_hr_lateness_excuse__reason
+msgid "e.g. an errand for the company, a traffic accident"
+msgstr ""

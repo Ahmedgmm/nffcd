@@ -6,3 +6,5 @@ from . import appraisal
 from . import penalty
 from . import payroll_inputs
 from . import fleet
+from . import volunteer
+from . import attendance

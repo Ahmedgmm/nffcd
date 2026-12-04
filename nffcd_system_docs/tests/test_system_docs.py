@@ -464,6 +464,14 @@ class TestSystemDocs(TransactionCase):
                      'انتهت مدة الحفظ', 'طلب إتلاف', 'اعتماد الإتلاف', 'رفض الإتلاف', 'سبب / محضر الإتلاف']:
             self.assertIn(text, str(art.body))
 
+    def test_governance_strategy_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_gov_strategy')
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
+        for text in ['خطة استراتيجية', 'من سنة / إلى سنة', 'تم الاطلاع', 'الاطلاع على الخطة', 'نسبة التنفيذ',
+                     'لوحة المدير التنفيذي', 'نسخ للسنة الجاية', 'مقترح استراتيجي', 'برنامج / مشروع / توسع',
+                     'رفع للمجلس', 'مجلس الأمناء', 'وافق المجلس', 'رفض المجلس', 'الحوكمة ← مذكرات العرض']:
+            self.assertIn(text, str(art.body))
+
     def test_governance_tech_office_article(self):
         art = self.env.ref('nffcd_system_docs.doc_gov_tech_office')
         self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
@@ -491,6 +499,11 @@ class TestSystemDocs(TransactionCase):
                      'تقرير المؤشرات', 'الموازنة مقابل الفعلي', 'طريقة الحساب']:
             self.assertIn(text, str(art.body))
         self.assertIn('المؤشرات والتقارير', str(self.env.ref('nffcd_system_docs.doc_gov_setup').body))
+        rep = self.env.ref('nffcd_system_docs.doc_gov_reports')
+        self.assertEqual(rep.parent_id, section)
+        for text in ['السنة المالية', 'ربع سنوي', 'طباعة التقرير', 'تقرير الأداء الدوري', 'إعداد تقرير للمجلس',
+                     'تقرير أداء للمجلس', 'تقرير الربع للمجلس', 'عرض على المدير', 'جدول أعمال', 'يعتمد الموازنة']:
+            self.assertIn(text, str(rep.body))
 
     def test_governance_final_pass_texts(self):
         meeting = str(self.env.ref('nffcd_system_docs.doc_gov_meeting').body)
@@ -620,6 +633,8 @@ class TestSystemDocs(TransactionCase):
             'doc_hr_exit': ['30 يوم', 'إخلاء الطرف', 'الشئون القانونية', 'طباعة إخلاء الطرف'],
             'doc_hr_funding_pay': ['مستحقات التمويل', '125', 'إضافة على المرتب', '95%'],
             'doc_fleet_fuel_trip': ['كروت الوقود', 'أوامر الحركة', 'تم المشوار', 'دفتر حركة السيارات'],
+            'doc_hr_volunteer': ['تكليف ببرنامج', 'شهادة إتمام', 'اعتماد الشهادة', 'انتهاء التطوع'],
+            'doc_hr_attendance_lateness': ['نموذج إكسل لاستيراد الحضور والانصراف', 'سماح 15 دقيقة', 'جزاءات التأخير', 'لوائح التأخير', 'المشكلة / الحل'],
         }
         for xmlid, texts in checks.items():
             body = str(self.env.ref('nffcd_system_docs.' + xmlid).body)
@@ -637,3 +652,15 @@ class TestSystemDocs(TransactionCase):
         for text in ['المحاسبة ← إعداد التقارير ← الإدارة ← الميزانية مقابل الفعلي حسب الإدارة',
                      'طباعة ← تقرير الميزانية حسب الإدارة', 'المرحّلة', 'التوزيع التحليلي', 'المشكلة / الحل']:
             self.assertIn(text, body)
+
+    def test_mrp_qc_approval_article(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_mrp_qc_approval').body)
+        for text in ['فحص جودة أمر تشغيل', 'طلب فحص الجودة', 'ينتج', 'الجودة سليمة (اعتماد)', 'رفض الجودة',
+                     'التصنيع ← أوامر التصنيع', 'MFG_QC_28', 'المشكلة / الحل']:
+            self.assertIn(text, body)
+
+    def test_eng_projects_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_mrp_eng_projects')
+        for text in ['المشروع ← المشروعات الهندسية', 'اطلب الاعتماد الفني', 'أمر شراء للمقاول', 'استلام ابتدائي',
+                     'تمت معالجة الملاحظات', 'تسليم الأصل', 'التأمين المحجوز']:
+            self.assertIn(text, art.body)

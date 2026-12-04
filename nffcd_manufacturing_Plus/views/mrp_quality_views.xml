@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_production_form_nffcd_qc" model="ir.ui.view">
+        <field name="name">mrp.production.form.nffcd.qc</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="citadel_authority_state" invisible="1"/>
+                <field name="citadel_authority_can_approve" invisible="1"/>
+                <field name="citadel_authority_requires_approval" invisible="1"/>
+                <button name="action_nffcd_request_qc" type="object" string="طلب فحص الجودة" class="oe_highlight"
+                        invisible="not citadel_authority_requires_approval or citadel_authority_state == 'pending'"/>
+                <button name="action_citadel_approve" type="object" string="الجودة سليمة (اعتماد)" class="btn-success"
+                        invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                <button name="action_citadel_reject" type="object" string="رفض الجودة" class="btn-danger"
+                        invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+            </xpath>
+            <xpath expr="(//header/button[@name='button_mark_done'])[1]" position="attributes">
+                <attribute name="invisible" add="citadel_authority_requires_approval" separator=" or "/>
+            </xpath>
+            <xpath expr="(//header/button[@name='button_mark_done'])[2]" position="attributes">
+                <attribute name="invisible" add="citadel_authority_requires_approval" separator=" or "/>
+            </xpath>
+            <xpath expr="(//header/button[@name='button_mark_done'])[3]" position="attributes">
+                <attribute name="invisible" add="citadel_authority_requires_approval" separator=" or "/>
+            </xpath>
+            <xpath expr="(//header/button[@name='button_mark_done'])[4]" position="attributes">
+                <attribute name="invisible" add="citadel_authority_requires_approval" separator=" or "/>
+            </xpath>
+            <xpath expr="//sheet/*[1]" position="before">
+                <group invisible="not citadel_authority_request_id" col="1">
+                    <field name="citadel_authority_request_id" invisible="1"/>
+                    <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_production_list_nffcd_qc" model="ir.ui.view">
+        <field name="name">mrp.production.list.nffcd.qc</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="citadel_authority_state" string="فحص الجودة" widget="badge" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

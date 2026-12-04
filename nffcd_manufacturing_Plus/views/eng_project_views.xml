@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P3b engineering projects «المشروعات الهندسية»: one simple screen on the standard Project app. -->
+    <record id="nffcd_eng_project_form" model="ir.ui.view">
+        <field name="name">project.project.form.nffcd.eng</field>
+        <field name="model">project.project</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="مشروع هندسي">
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <button name="action_nffcd_eng_start_study" type="object" string="ابدأ الدراسة الفنية" class="oe_highlight"
+                            invisible="nffcd_eng_stage != 'request'"/>
+                    <button name="action_nffcd_eng_request_approval" type="object" string="اطلب الاعتماد الفني" class="oe_highlight"
+                            invisible="nffcd_eng_stage != 'study'"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد فني" class="btn-success"
+                            invisible="nffcd_eng_stage != 'approval' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="nffcd_eng_stage != 'approval' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_nffcd_eng_back_to_study" type="object" string="عدّل الدراسة"
+                            invisible="nffcd_eng_stage != 'approval'"/>
+                    <button name="action_nffcd_eng_contractor_po" type="object" string="أمر شراء للمقاول" class="oe_highlight"
+                            invisible="nffcd_eng_stage != 'execution' or nffcd_eng_execution != 'contractor' or nffcd_eng_po_count"/>
+                    <button name="action_nffcd_eng_contractor_po" type="object" string="أمر شراء إضافي للمقاول"
+                            invisible="nffcd_eng_stage != 'execution' or nffcd_eng_execution != 'contractor' or not nffcd_eng_po_count"/>
+                    <button name="action_nffcd_eng_initial" type="object" string="استلام ابتدائي"
+                            class="oe_highlight" invisible="nffcd_eng_stage != 'execution'"/>
+                    <button name="action_nffcd_eng_final" type="object" string="استلام نهائي" class="oe_highlight"
+                            invisible="nffcd_eng_stage != 'initial'"/>
+                    <button name="action_nffcd_eng_deliver_asset" type="object" string="تسليم الأصل" class="oe_highlight"
+                            invisible="nffcd_eng_stage != 'final'"/>
+                    <field name="nffcd_eng_stage" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_nffcd_eng_view_pos" type="object" class="oe_stat_button" icon="fa-shopping-cart"
+                                invisible="not nffcd_eng_po_count">
+                            <field name="nffcd_eng_po_count" widget="statinfo" string="أوامر الشراء"/>
+                        </button>
+                    </div>
+                    <field name="nffcd_is_engineering" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="citadel_authority_request_id" invisible="1"/>
+                    <group invisible="not citadel_authority_request_id" col="1">
+                        <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                    <div class="oe_title"><h1><field name="name" placeholder="مثلاً: ترميم سور فرع المنصورة" required="1"/></h1></div>
+                    <group string="1) طلب الاحتياج">
+                        <div class="text-muted" colspan="2">اكتب مين طالب الشغل وإيه المطلوب. بعدها اضغط «ابدأ الدراسة الفنية».</div>
+                        <field name="nffcd_eng_department_id" readonly="nffcd_eng_stage not in ('request', 'study')"/>
+                        <field name="user_id" string="المهندس المسئول"/>
+                        <field name="nffcd_eng_need" readonly="nffcd_eng_stage not in ('request', 'study')"/>
+                        <field name="company_id" groups="base.group_multi_company" readonly="nffcd_eng_stage != 'request'"/>
+                    </group>
+                    <notebook>
+                        <page string="2) حصر الكميات والتكلفة" name="boq" invisible="nffcd_eng_stage == 'request'">
+                            <div class="text-muted">كل بند في سطر: النوع، البند، الوحدة، الكمية، السعر. الإشراف والضميمة والعائد بيتحسبوا لوحدهم. بعدها «اطلب الاعتماد الفني».</div>
+                            <field name="nffcd_boq_line_ids" readonly="nffcd_eng_stage not in ('request', 'study')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="kind"/>
+                                    <field name="product_id" optional="hide"/>
+                                    <field name="name"/>
+                                    <field name="uom_name"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="subtotal" sum="الإجمالي"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group string="التكلفة التقديرية">
+                                    <field name="nffcd_eng_material"/>
+                                    <field name="nffcd_eng_external"/>
+                                    <field name="nffcd_eng_internal"/>
+                                    <field name="nffcd_eng_percentage"/>
+                                    <field name="nffcd_eng_estimate" class="fw-bold"/>
+                                </group>
+                                <group string="التنفيذ">
+                                    <field name="nffcd_eng_execution" readonly="nffcd_eng_stage not in ('request', 'study', 'approval', 'execution')"/>
+                                    <field name="nffcd_eng_contractor_id" invisible="nffcd_eng_execution != 'contractor'"
+                                           readonly="nffcd_eng_stage not in ('request', 'study', 'approval', 'execution')"/>
+                                    <field name="nffcd_eng_actual" invisible="nffcd_eng_stage in ('request', 'study', 'approval')"/>
+                                    <field name="nffcd_eng_contract_total" invisible="nffcd_eng_execution != 'contractor' or nffcd_eng_stage in ('request', 'study', 'approval')"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="3) الاستلام" name="acceptance" invisible="nffcd_eng_stage in ('request', 'study', 'approval')">
+                            <div class="text-muted">اختار لجنة الاستلام واضغط «استلام ابتدائي». اكتب الملاحظات، وبعد ما تتصلح علّم «تمت معالجة الملاحظات» واضغط «استلام نهائي».</div>
+                            <group>
+                                <group string="الاستلام الابتدائي">
+                                    <field name="nffcd_eng_committee_ids" widget="many2many_tags" readonly="nffcd_eng_stage not in ('execution', 'initial')"/>
+                                    <field name="nffcd_eng_initial_date" readonly="1"/>
+                                    <field name="nffcd_eng_initial_notes" readonly="nffcd_eng_stage != 'initial'"/>
+                                    <field name="nffcd_eng_notes_fixed" invisible="nffcd_eng_stage == 'execution'" readonly="nffcd_eng_stage != 'initial'"/>
+                                </group>
+                                <group string="الاستلام النهائي وتسليم الأصل">
+                                    <field name="nffcd_eng_retention_percent" invisible="nffcd_eng_execution != 'contractor'"
+                                           readonly="nffcd_eng_stage in ('final', 'delivered')"/>
+                                    <field name="nffcd_eng_retention" invisible="nffcd_eng_execution != 'contractor'"/>
+                                    <field name="nffcd_eng_final_date" readonly="1"/>
+                                    <field name="nffcd_eng_asset_category_id" invisible="nffcd_eng_stage not in ('final', 'delivered')"
+                                           readonly="nffcd_eng_stage == 'delivered'" options="{'no_create': True}"/>
+                                    <field name="nffcd_eng_receiving_department_id" invisible="nffcd_eng_stage not in ('final', 'delivered')"
+                                           readonly="nffcd_eng_stage == 'delivered'"/>
+                                    <field name="nffcd_eng_asset_id" invisible="not nffcd_eng_asset_id"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="nffcd_eng_project_list" model="ir.ui.view">
+        <field name="name">project.project.list.nffcd.eng</field>
+        <field name="model">project.project</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="المشروعات الهندسية">
+                <field name="name"/>
+                <field name="nffcd_eng_department_id"/>
+                <field name="nffcd_eng_contractor_id" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="nffcd_eng_estimate" sum="الإجمالي"/>
+                <field name="nffcd_eng_actual" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="nffcd_eng_stage" widget="badge" decoration-info="nffcd_eng_stage in ('request', 'study')"
+                       decoration-warning="nffcd_eng_stage in ('approval', 'initial')" decoration-primary="nffcd_eng_stage in ('execution', 'final')"
+                       decoration-success="nffcd_eng_stage == 'delivered'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="nffcd_eng_project_search" model="ir.ui.view">
+        <field name="name">project.project.search.nffcd.eng</field>
+        <field name="model">project.project</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="nffcd_eng_contractor_id"/>
+                <filter name="open" string="مفتوحة" domain="[('nffcd_eng_stage', '!=', 'delivered')]"/>
+                <group>
+                    <filter name="by_stage" string="المرحلة" context="{'group_by': 'nffcd_eng_stage'}"/>
+                    <filter name="by_dept" string="الإدارة الطالبة" context="{'group_by': 'nffcd_eng_department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_nffcd_eng_projects" model="ir.actions.act_window">
+        <field name="name">المشروعات الهندسية</field>
+        <field name="res_model">project.project</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('nffcd_is_engineering', '=', True)]</field>
+        <field name="context">{'default_nffcd_is_engineering': True, 'search_default_open': 1}</field>
+        <field name="search_view_id" ref="nffcd_eng_project_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('nffcd_eng_project_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('nffcd_eng_project_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">سجّل أول مشروع هندسي</p>
+            <p>طلب احتياج ← دراسة وحصر كميات ← اعتماد فني ← تنفيذ ← استلام ابتدائي ← استلام نهائي ← تسليم الأصل. زرار واحد في كل خطوة.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_nffcd_eng_projects" name="المشروعات الهندسية" parent="project.menu_main_pm"
+              action="action_nffcd_eng_projects" sequence="2"/>
+</odoo>

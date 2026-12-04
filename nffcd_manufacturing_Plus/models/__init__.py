@@ -6,3 +6,5 @@ from . import product_profit_margin
 from . import mfg_enable
 from . import authority
 from . import sale_order
+from . import mrp_quality
+from . import eng_project

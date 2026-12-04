@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P2b «المتطوعين»: ملف المتطوع ← تكليف ببرنامج (مشروع) ← الساعات ← التقييم ← اعتماد ← «شهادة إتمام». -->
+    <record id="action_nffcd_volunteer_employee" model="ir.actions.act_window">
+        <field name="name">المتطوعين</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('nffcd_is_volunteer', '=', True)]</field>
+        <field name="context">{'default_nffcd_is_volunteer': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش متطوعين لسه</p>
+            <p>اضغط «جديد»، اكتب الاسم والتليفون والقسم «وحدة المتطوعين». المتطوع ملوش مرتب ولا دخول على السيستم.</p>
+        </field>
+    </record>
+
+    <record id="view_nffcd_volunteer_assignment_form" model="ir.ui.view">
+        <field name="name">nffcd.hr.volunteer.assignment.form</field>
+        <field name="model">nffcd.hr.volunteer.assignment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <button name="action_evaluate" type="object" string="انتهى التكليف: تقييم" class="btn-primary"
+                            invisible="state != 'active'"/>
+                    <button name="action_send_approval" type="object" string="إرسال للاعتماد" class="btn-primary"
+                            invisible="state != 'evaluation'"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد الشهادة" class="btn-success"
+                            invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_print" type="object" string="طباعة شهادة الإتمام" class="btn-primary"
+                            invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="text-muted mb-2">اختار المتطوع والبرنامج ← سجّل الساعات أول بأول في «الساعات» ← في الآخر «انتهى التكليف: تقييم» ← اختار الدرجات ← «إرسال للاعتماد». بعد موافقة رئيس الوحدة والمدير التنفيذي تتطبع «شهادة الإتمام».</div>
+                    <h2><field name="name" readonly="1" invisible="state != 'done'"/></h2>
+                    <group>
+                        <group string="التكليف">
+                            <field name="employee_id" readonly="state != 'active'" options="{'no_create': True}"/>
+                            <field name="project_id" readonly="state != 'active'"/>
+                            <field name="supervisor_id" readonly="state != 'active'"/>
+                        </group>
+                        <group string="المدة">
+                            <field name="date_start" readonly="state != 'active'"/>
+                            <field name="date_end" readonly="state not in ('active', 'evaluation')"/>
+                            <field name="hours" widget="float_time"/>
+                            <field name="citadel_authority_next_approval" string="بانتظار" invisible="state != 'approval'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="الساعات">
+                            <div class="text-muted">سطر لكل يوم: التاريخ، اللي اتعمل، وعدد الساعات.</div>
+                            <field name="timesheet_ids" readonly="state != 'active'"
+                                   context="{'default_employee_id': employee_id, 'default_project_id': project_id}">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="name" string="اللي اتعمل"/>
+                                    <field name="unit_amount" string="الساعات" widget="float_time" sum="الإجمالي"/>
+                                    <field name="employee_id" column_invisible="1"/>
+                                    <field name="project_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="المطلوب">
+                            <field name="tasks" placeholder="المطلوب من المتطوع في البرنامج..."/>
+                        </page>
+                        <page string="التقييم" invisible="state == 'active'">
+                            <field name="line_ids" readonly="state != 'evaluation'">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="name" readonly="1"/>
+                                    <field name="score" widget="selection_badge"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="score"/>
+                                <field name="grade"/>
+                                <field name="notes" readonly="state != 'evaluation'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_nffcd_volunteer_assignment_list" model="ir.ui.view">
+        <field name="name">nffcd.hr.volunteer.assignment.list</field>
+        <field name="model">nffcd.hr.volunteer.assignment</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="employee_id"/>
+                <field name="project_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="hours" widget="float_time" sum="الإجمالي"/>
+                <field name="grade"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'approval'"
+                       decoration-info="state in ('active', 'evaluation')"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_nffcd_volunteer_assignment_search" model="ir.ui.view">
+        <field name="name">nffcd.hr.volunteer.assignment.search</field>
+        <field name="model">nffcd.hr.volunteer.assignment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="project_id"/>
+                <filter name="running" string="جاري التنفيذ" domain="[('state', '=', 'active')]"/>
+                <filter name="to_approve" string="بانتظار الاعتماد" domain="[('state', '=', 'approval')]"/>
+                <filter name="group_project" string="البرنامج" context="{'group_by': 'project_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_nffcd_volunteer_assignment" model="ir.actions.act_window">
+        <field name="name">تكليفات المتطوعين</field>
+        <field name="res_model">nffcd.hr.volunteer.assignment</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش تكليفات</p>
+            <p>اضغط «جديد»، اختار المتطوع والبرنامج (المشروع)، وسجّل الساعات أول بأول.</p>
+        </field>
+    </record>
+
+    <!-- «تقرير المتطوعين»: std timesheet lines of volunteer assignments. -->
+    <record id="action_nffcd_volunteer_report" model="ir.actions.act_window">
+        <field name="name">تقرير المتطوعين</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">pivot,list,graph</field>
+        <field name="domain">[('nffcd_volunteer_assignment_id', '!=', False)]</field>
+        <field name="context">{'pivot_row_groupby': ['employee_id'], 'pivot_column_groupby': ['project_id'],
+                               'pivot_measures': ['unit_amount']}</field>
+        <field name="help" type="html"><p>ساعات المتطوعين لكل متطوع وبرنامج. غيّر التجميع بالشهر من «التاريخ».</p></field>
+    </record>
+
+    <record id="view_employee_form_nffcd_volunteer" model="ir.ui.view">
+        <field name="name">hr.employee.form.nffcd.volunteer</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_nffcd_volunteer_assign" type="object" string="تكليف ببرنامج" class="btn-primary"
+                        groups="hr.group_hr_user" invisible="not nffcd_is_volunteer"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(nffcd_hr.action_nffcd_volunteer_assignment)d" type="action" class="oe_stat_button"
+                        icon="fa-clock-o" groups="hr.group_hr_user" invisible="not nffcd_is_volunteer"
+                        context="{'search_default_employee_id': id, 'default_employee_id': id}">
+                    <field name="nffcd_volunteer_hours" widget="statinfo" string="ساعات التطوع"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='work_email']" position="before">
+                <field name="nffcd_is_volunteer" groups="hr.group_hr_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_nffcd_volunteer_root" name="المتطوعين" parent="hr.menu_hr_root" groups="hr.group_hr_user" sequence="45"/>
+    <menuitem id="menu_nffcd_volunteer_employee" name="المتطوعين" parent="menu_nffcd_volunteer_root"
+              action="action_nffcd_volunteer_employee" sequence="1"/>
+    <menuitem id="menu_nffcd_volunteer_assignment" name="تكليفات المتطوعين" parent="menu_nffcd_volunteer_root"
+              action="action_nffcd_volunteer_assignment" sequence="2"/>
+    <menuitem id="menu_nffcd_volunteer_report" name="تقرير المتطوعين" parent="menu_nffcd_volunteer_root"
+              action="action_nffcd_volunteer_report" sequence="3"/>
+</odoo>

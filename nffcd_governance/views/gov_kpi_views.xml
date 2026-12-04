@@ -146,11 +146,20 @@
         <field name="arch" type="xml">
             <form string="لوحة المدير التنفيذي" create="false" delete="false">
                 <sheet>
-                    <div class="oe_title d-flex align-items-center gap-3">
+                    <div class="oe_title d-flex flex-wrap align-items-center gap-3">
                         <h1 class="mb-0">لوحة المدير التنفيذي</h1>
+                        <field name="period" widget="radio" options="{'horizontal': true}" class="w-auto"/>
+                        <field name="quarter" invisible="period != 'quarter'" required="period == 'quarter'" class="w-auto"/>
+                        <field name="month" invisible="period != 'month'" required="period == 'month'" class="w-auto"/>
                         <field name="year" options="{'enable_formatting': false}" class="w-auto fs-4"/>
                         <button name="action_refresh" type="object" string="تحديث" icon="fa-refresh" class="btn-secondary"/>
                     </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                        <span class="text-muted"><field name="period_label" readonly="1"/></span>
+                        <button name="action_print_report" type="object" string="طباعة التقرير" icon="fa-print" class="btn-secondary"/>
+                        <button name="action_board_report" type="object" string="إعداد تقرير للمجلس" icon="fa-paper-plane" class="btn-primary"/>
+                    </div>
+                    <div class="text-muted small mt-1">اختار الفترة (شهري / ربع سنوي / سنوي) والسنة المالية. «إعداد تقرير للمجلس» يعمل مذكرة عرض فيها التقرير، تمشي للمدير التنفيذي ثم جدول أعمال مجلس الأمناء.</div>
                     <field name="company_id" invisible="1"/>
                     <field name="currency_id" invisible="1"/>
                     <h4 class="mt-4 mb-2">قرارات المجالس</h4>

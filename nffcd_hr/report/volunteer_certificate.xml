@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «شهادة إتمام» A4 landscape; prints only when the assignment is approved (state done). -->
+    <record id="paperformat_nffcd_certificate" model="report.paperformat">
+        <field name="name">شهادة A4 بالعرض</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+    <record id="action_report_nffcd_volunteer_certificate" model="ir.actions.report">
+        <field name="name">شهادة إتمام</field>
+        <field name="model">nffcd.hr.volunteer.assignment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_volunteer_certificate</field>
+        <field name="paperformat_id" ref="paperformat_nffcd_certificate"/>
+        <field name="print_report_name">'شهادة إتمام - %s' % object.employee_id.name</field>
+    </record>
+    <template id="report_nffcd_volunteer_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+                    <div class="page" dir="rtl" style="font-family: 'Cairo', 'Amiri', serif;">
+                        <div style="border: 10px double #b08d3c; padding: 6px; height: 248mm; page-break-inside: avoid; -webkit-box-sizing: border-box; box-sizing: border-box;">
+                            <div style="border: 2px solid #b08d3c; height: 100%; -webkit-box-sizing: border-box; box-sizing: border-box; padding: 22px 50px; text-align: center; background: #fffdf6; position: relative;">
+                                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 70px;"/>
+                                <div style="font-size: 18px; color: #555; margin-top: 6px;" t-out="company.name"/>
+                                <div style="font-size: 64px; font-weight: bold; color: #1f4e79; margin: 14px 0 4px;">شهادة إتمام</div>
+                                <div style="width: 220px; margin: 0 auto 18px; border-top: 3px solid #b08d3c;"/>
+                                <div style="font-size: 22px; color: #333;">تشهد المؤسسة بأن</div>
+                                <div style="font-size: 44px; font-weight: bold; color: #b08d3c; margin: 22px 0;" t-out="o.employee_id.name"/>
+                                <div style="font-size: 22px; color: #333;">قد أتمّ التطوع بنجاح، مع خالص الشكر والتقدير على عطائه.</div>
+                                <table style="width: 86%; margin: 40px auto 0; font-size: 22px; border-collapse: collapse; text-align: center;">
+                                    <tr style="color: #777; font-size: 14px;">
+                                        <td style="padding: 4px;">البرنامج</td><td>من</td><td>إلى</td><td>عدد الساعات</td><td>التقدير</td>
+                                    </tr>
+                                    <tr style="font-weight: bold; color: #1f4e79; border-top: 1px solid #b08d3c; border-bottom: 1px solid #b08d3c;">
+                                        <td style="padding: 8px;" t-out="o.project_id.name"/>
+                                        <td t-out="o.date_start.strftime('%d/%m/%Y')"/>
+                                        <td t-out="o.date_end and o.date_end.strftime('%d/%m/%Y') or ''"/>
+                                        <td t-out="'%g' % round(o.hours, 1)"/>
+                                        <td><span t-field="o.grade"/></td>
+                                    </tr>
+                                </table>
+                                <table style="width: 100%; margin-top: 90px; font-size: 20px;">
+                                    <tr>
+                                        <td style="width: 33%; text-align: center;">رئيس وحدة المتطوعين<br/><br/>....................</td>
+                                        <td style="width: 34%; text-align: center; color: #777; font-size: 14px;">
+                                            رقم الشهادة<br/><span t-out="o.name"/><br/>
+                                            تاريخ الاعتماد<br/><span t-out="context_timestamp(o.write_date).strftime('%d/%m/%Y')"/>
+                                        </td>
+                                        <td style="width: 33%; text-align: center;">المدير التنفيذي<br/><br/>....................</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

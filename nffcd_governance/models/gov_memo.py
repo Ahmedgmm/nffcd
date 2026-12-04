@@ -27,6 +27,7 @@ MEMO_TYPES = [
     ("legal", "قانونية"),
     ("purchase", "مشتريات"),
     ("programs", "برامج"),
+    ("board_report", "تقرير أداء للمجلس"),
 ]
 DECISIONS = [
     ("approve", "اعتماد"),
