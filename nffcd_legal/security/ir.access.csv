@@ -12,3 +12,20 @@ legal_warning_company,Legal warning: allowed companies,nffcd.legal.warning,,crud
 legal_contract_user,Legal contract: user,nffcd.legal.contract,nffcd_legal.group_legal_user,crud,
 legal_contract_exec,Legal contract: executive,nffcd.legal.contract,nffcd_legal.group_legal_executive,r,
 legal_contract_company,Legal contract: allowed companies,nffcd.legal.contract,,crud,"[('company_id', 'in', company_ids)]"
+legal_opinion_employee,Legal opinion: employee,nffcd.legal.opinion,base.group_user,cru,"['|', ('requested_by_id', '=', user.id), ('message_partner_ids', 'in', [user.partner_id.id])]"
+legal_opinion_user,Legal opinion: legal user,nffcd.legal.opinion,nffcd_legal.group_legal_user,crud,
+legal_opinion_exec,Legal opinion: executive,nffcd.legal.opinion,nffcd_legal.group_legal_executive,r,
+legal_opinion_company,Legal opinion: allowed companies,nffcd.legal.opinion,,crud,"[('company_id', 'in', company_ids)]"
+legal_case_user,Legal case: user,nffcd.legal.case,nffcd_legal.group_legal_user,crud,
+legal_case_exec,Legal case: executive,nffcd.legal.case,nffcd_legal.group_legal_executive,r,
+legal_case_company,Legal case: allowed companies,nffcd.legal.case,,crud,"[('company_id', 'in', company_ids)]"
+legal_hearing_user,Legal hearing: user,nffcd.legal.hearing,nffcd_legal.group_legal_user,crud,
+legal_hearing_exec,Legal hearing: executive,nffcd.legal.hearing,nffcd_legal.group_legal_executive,r,
+legal_hearing_company,Legal hearing: allowed companies,nffcd.legal.hearing,,crud,"[('company_id', 'in', company_ids)]"
+legal_case_money_user,Legal case money: user,nffcd.legal.case.money,nffcd_legal.group_legal_user,crud,
+legal_case_money_exec,Legal case money: executive,nffcd.legal.case.money,nffcd_legal.group_legal_executive,r,
+legal_case_money_company,Legal case money: allowed companies,nffcd.legal.case.money,,crud,"[('company_id', 'in', company_ids)]"
+legal_funding_document_read,Funding document: legal read,nffcd.funding.document,nffcd_legal.group_legal_user,r,
+legal_funding_request_read,Funding request: legal read,nffcd.funding.request,nffcd_legal.group_legal_user,r,
+legal_funding_document_exec,Funding document: executive read,nffcd.funding.document,nffcd_legal.group_legal_executive,r,
+legal_funding_request_exec,Funding request: executive read,nffcd.funding.request,nffcd_legal.group_legal_executive,r,

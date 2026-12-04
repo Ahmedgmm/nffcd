@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- P1 Budget: budget vs billed per department (Ahmed 2026-12-04). Data = eh.budget.report (posted only). -->
+    <record id="nffcd_budget_dept_pivot" model="ir.ui.view">
+        <field name="name">nffcd.budget.dept.pivot</field>
+        <field name="model">eh.budget.report</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <pivot string="الميزانية مقابل الفعلي حسب الإدارة" disable_linking="0">
+                <field name="analytic_account_id" type="row"/>
+                <field name="budgeted_amount" type="measure" string="الميزانية"/>
+                <field name="actual_amount" type="measure" string="المصروف الفعلي (فواتير مرحّلة)"/>
+                <field name="variance_amount" type="measure" string="الفرق"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="nffcd_budget_dept_list" model="ir.ui.view">
+        <field name="name">nffcd.budget.dept.list</field>
+        <field name="model">eh.budget.report</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="الميزانية مقابل الفعلي" create="0" delete="0" edit="0">
+                <field name="company_id" string="الشركة" optional="show" groups="base.group_multi_company"/>
+                <field name="analytic_account_id" string="الإدارة"/>
+                <field name="account_id" string="الحساب"/>
+                <field name="budget_id" string="الميزانية" optional="hide"/>
+                <field name="period_from" string="من" optional="hide"/>
+                <field name="period_to" string="إلى" optional="hide"/>
+                <field name="budgeted_amount" string="الميزانية" sum="1"/>
+                <field name="actual_amount" string="المصروف الفعلي" sum="1"/>
+                <field name="variance_amount" string="الفرق" sum="1"
+                       decoration-danger="variance_amount &lt; 0"
+                       decoration-success="variance_amount &gt;= 0"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="nffcd_action_budget_dept_report" model="ir.actions.act_window">
+        <field name="name">الميزانية مقابل الفعلي حسب الإدارة</field>
+        <field name="res_model">eh.budget.report</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'pivot', 'view_id': ref('nffcd_budget_dept_pivot')}),
+            Command.create({'view_mode': 'list', 'view_id': ref('nffcd_budget_dept_list')})]"/>
+        <field name="context">{'group_by': ['company_id', 'analytic_account_id']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد ميزانية معتمدة بعد.</p>
+            <p>اعمل الميزانية من «المحاسبة ← المحاسبة ← التخطيط والتكاليف ← الميزانيات» واختار الإدارة على كل سطر، وبعد التأكيد تظهر هنا: الميزانية، المصروف الفعلي (الفواتير المرحّلة)، والفرق. الأحمر = تجاوز.</p>
+        </field>
+    </record>
+
+    <menuitem id="nffcd_menu_budget_dept_report"
+              name="الميزانية مقابل الفعلي حسب الإدارة"
+              parent="account.account_reports_management_menu"
+              action="nffcd_action_budget_dept_report"
+              sequence="29"
+              groups="eh_account_base.group_eh_user"/>
+
+    <function model="ir.ui.menu" name="_nffcd_hide_old_budget_menus"/>
+</odoo>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- P1 Budget: one-page print per budget, grouped by department; company from the budget. -->
+    <record id="nffcd_report_budget_department" model="ir.actions.report">
+        <field name="name">تقرير الميزانية حسب الإدارة</field>
+        <field name="model">eh.budget.budget</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_accounting_enhancement.report_budget_department_doc</field>
+        <field name="print_report_name">'تقرير الميزانية - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="eh_account_budget_pro.model_eh_budget_budget"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_budget_department_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="budget">
+                <t t-call="web.external_layout" company="(budget.company_id or env.company).sudo()">
+                    <t t-set="rows" t-value="budget.nffcd_department_summary()"/>
+                    <t t-set="cur" t-value="budget.currency_id"/>
+                    <div class="page" dir="rtl" style="text-align: right;">
+                        <h3 class="text-center">تقرير الميزانية مقابل الفعلي حسب الإدارة</h3>
+                        <p class="text-center">
+                            <strong t-out="budget.company_id.name"/> —
+                            <span t-out="budget.name"/> —
+                            من <span t-out="budget.date_from"/> إلى <span t-out="budget.date_to"/>
+                        </p>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr style="background-color: #eef4fb;">
+                                    <th>الإدارة</th>
+                                    <th class="text-end">الميزانية</th>
+                                    <th class="text-end">المصروف الفعلي</th>
+                                    <th class="text-end">المتبقي</th>
+                                    <th class="text-end">نسبة الصرف</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="rows" t-as="row"
+                                    t-att-style="'background-color: ' + {'over': '#fde8e8', 'warn': '#fff6e0'}.get(row['status'], '#ffffff') + ';'">
+                                    <td t-out="row['name']"/>
+                                    <td class="text-end"><span t-out="row['budget']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end"><span t-out="row['actual']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end"><span t-out="row['remaining']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end" t-out="'{:.0f}%'.format(row['used_pct'])"/>
+                                    <td t-out="{'over': 'تجاوز', 'warn': 'قرب الحد'}.get(row['status'], 'تمام')"/>
+                                </tr>
+                                <tr t-if="not rows"><td colspan="6" class="text-center">لا توجد سطور في الميزانية.</td></tr>
+                                <tr t-if="rows" style="font-weight: bold; background-color: #f3f3f3;">
+                                    <td>الإجمالي</td>
+                                    <td class="text-end"><span t-out="sum(r['budget'] for r in rows)" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end"><span t-out="sum(r['actual'] for r in rows)" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end"><span t-out="sum(r['remaining'] for r in rows)" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td colspan="2"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="font-size: 9pt;">المصروف الفعلي = الفواتير والقيود المرحّلة فقط. الأصفر = صرف 80% أو أكثر، الأحمر = تجاوز الميزانية.</p>
+                        <div class="row mt-4">
+                            <div class="col-4 text-center">المحاسب<br/>..................</div>
+                            <div class="col-4 text-center">المدير المالي<br/>..................</div>
+                            <div class="col-4 text-center">المدير التنفيذي<br/>..................</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

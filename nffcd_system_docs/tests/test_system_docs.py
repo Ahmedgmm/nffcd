@@ -351,6 +351,22 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, str(setup.body))
         self.assertEqual((how | setup).parent_id, section)
 
+    def test_legal_p4b_articles(self):
+        section = self.env.ref('nffcd_system_docs.doc_legal')
+        checks = {
+            'doc_legal_opinion': ['الشئون القانونية ← طلبات الرأي القانوني', 'استلام الطلب', 'إرسال للاعتماد',
+                                  'اعتماد الرأي', 'رأي ملزم', '7 أيام', 'تعديل المذكرة'],
+            'doc_legal_case': ['الشئون القانونية ← القضايا', 'أجندة الجلسات', 'تسجيل حكم أول درجة',
+                               'تسجيل حكم نهائي', 'إغلاق القضية', 'إرسال للمالية', 'تاريخ حكم أول درجة'],
+            'doc_legal_review_reports': ['الفحص القانوني للجمعيات', 'اعتماد قانوني', 'الجمعيات غير الملتزمة',
+                                         'المخاطر القانونية', 'تحليلي قضايا الجمعيات', '500 ألف'],
+        }
+        for xmlid, texts in checks.items():
+            article = self.env.ref('nffcd_system_docs.%s' % xmlid)
+            self.assertEqual(article.parent_id, section)
+            for text in texts:
+                self.assertIn(text, str(article.body))
+
     def test_governance_articles(self):
         section = self.env.ref('nffcd_system_docs.doc_gov')
         self.assertEqual(section.parent_id, self.root)
@@ -446,6 +462,14 @@ class TestSystemDocs(TransactionCase):
         for text in ['الحوكمة ← الأرشيف الإلكتروني', 'ARC/2026/00001', 'رقم الصندوق / الملف', 'الصورة الممسوحة',
                      'كعوب الشيكات 5 سنين', 'حفظ دائم', 'احفظ لحد', 'أرشفة', 'فتح في الأرشيف',
                      'انتهت مدة الحفظ', 'طلب إتلاف', 'اعتماد الإتلاف', 'رفض الإتلاف', 'سبب / محضر الإتلاف']:
+            self.assertIn(text, str(art.body))
+
+    def test_governance_tech_office_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_gov_tech_office')
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
+        for text in ['المكتب الفني', 'المتابعة', 'نظم المعلومات', 'كاميرات المراقبة', 'الوصف الوظيفي',
+                     'مؤقت - المكتب الفني', 'الموظفون ← الأقسام', 'الصيانة ← الصيانة ← طلبات الصيانة',
+                     'أعضاء الفريق', 'مسئول تسجيل وتوزيع البوسطة']:
             self.assertIn(text, str(art.body))
 
     def test_governance_statute_article(self):
@@ -601,3 +625,15 @@ class TestSystemDocs(TransactionCase):
             body = str(self.env.ref('nffcd_system_docs.' + xmlid).body)
             for text in texts:
                 self.assertIn(text, body, '%s: %s' % (xmlid, text))
+
+    def test_warehouse_item_coding_article(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_warehouse_item_coding').body)
+        for text in ['بادئة الكود', 'RM-0001', 'طلبات الصرف ← طلب صنف جديد', 'إرسال للجنة التكويد',
+                     'اعتماد وتكويد', 'المخزون ← الإعدادات ← الفئات', 'المشكلة / الحل']:
+            self.assertIn(text, body)
+
+    def test_p1_budget_department_report_article(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_budget_dept_report').body)
+        for text in ['المحاسبة ← إعداد التقارير ← الإدارة ← الميزانية مقابل الفعلي حسب الإدارة',
+                     'طباعة ← تقرير الميزانية حسب الإدارة', 'المرحّلة', 'التوزيع التحليلي', 'المشكلة / الحل']:
+            self.assertIn(text, body)

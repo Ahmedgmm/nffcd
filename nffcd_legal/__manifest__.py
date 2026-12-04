@@ -1,11 +1,11 @@
 {
     "name": "NFFCD Legal Affairs",
-    "version": "20.0.1.3.0",
+    "version": "20.0.1.4.0",
     "category": "Services/Legal",
     "summary": "الشئون القانونية: ملفات المخالفات، الإنذار والمهلة، قرار الفسخ بالصلاحيات، الإحالة التلقائية لتعثر التمويل",
     "author": "NFFCD",
     "license": "LGPL-3",
-    "depends": ["mail", "purchase", "nffcd_funding", "citadel_authority"],
+    "depends": ["mail", "calendar", "purchase", "nffcd_funding", "citadel_authority"],
     "data": [
         "security/security.xml",
         "security/ir.access.csv",
@@ -13,6 +13,9 @@
         "views/legal_violation_views.xml",
         "views/legal_contract_views.xml",
         "views/funding_contract_views.xml",
+        "views/legal_opinion_views.xml",
+        "views/legal_case_views.xml",
+        "views/legal_partner_views.xml",
         "views/res_config_settings_views.xml",
         "views/menus.xml",
     ],

@@ -27,6 +27,30 @@ class EhBudget(models.Model):
     # NFFCD rule (2026-11-29): budgets block overruns by default.
     overrun_policy = fields.Selection(default='block')
 
+    def nffcd_department_summary(self):
+        """Budget vs billed per department (analytic account) for the print.
+
+        Actual = posted bills/entries only (Ahmed 2026-12-04: «billed amount»).
+        """
+        self.ensure_one()
+        _nffcd_refresh_availability(self.env, self.line_ids)
+        rows = {}
+        for line in self.line_ids:
+            key = line.analytic_account_id.id or 0
+            row = rows.setdefault(key, {
+                'name': line.analytic_account_id.display_name or _('بدون إدارة'),
+                'budget': 0.0, 'actual': 0.0})
+            row['budget'] += line.budgeted_amount
+            row['actual'] += line.normalised_actual_amount
+        result = []
+        for row in sorted(rows.values(), key=lambda r: r['name']):
+            row['remaining'] = row['budget'] - row['actual']
+            row['used_pct'] = (row['actual'] / row['budget'] * 100.0) if row['budget'] else 0.0
+            row['status'] = ('over' if row['remaining'] < 0
+                             else 'warn' if row['used_pct'] >= 80.0 else 'ok')
+            result.append(row)
+        return result
+
 
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
@@ -275,3 +299,19 @@ class AccountMove(models.Model):
                 amount=format_amount(self.env, amount, move.company_currency_id),
                 detail=move._nffcd_violation_text(violations)))
         return True
+
+
+class IrUiMenu(models.Model):
+    _inherit = 'ir.ui.menu'
+
+    @api.model
+    def _nffcd_hide_old_budget_menus(self):
+        """One budget app for users (Ahmed 2026-12-04): om_account_budget cannot be
+        uninstalled (om_account_accountant depends on it), so its menus go to debug only."""
+        debug = self.env.ref('base.group_no_one')
+        for xmlid in ('om_account_budget.menu_account_budget',
+                      'om_account_budget.menu_account_budget_line_analysis',
+                      'om_account_budget.menu_account_budget_position'):
+            menu = self.env.ref(xmlid, raise_if_not_found=False)
+            if menu:
+                menu.sudo().group_ids = [fields.Command.set(debug.ids)]

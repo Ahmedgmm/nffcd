@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_legal_case_form" model="ir.ui.view">
+        <field name="name">nffcd.legal.case.form</field>
+        <field name="model">nffcd.legal.case</field>
+        <field name="arch" type="xml">
+            <form string="قضية">
+                <header>
+                    <button name="action_first_judgment" type="object" string="تسجيل حكم أول درجة" class="oe_highlight"
+                            invisible="state != 'open'"/>
+                    <button name="action_final_judgment" type="object" string="تسجيل حكم نهائي" class="oe_highlight"
+                            invisible="state != 'first'"/>
+                    <button name="action_close" type="object" string="إغلاق القضية" class="oe_highlight"
+                            invisible="state != 'final'"/>
+                    <button name="action_send_to_finance" type="object" string="إرسال للمالية"
+                            invisible="state == 'closed'"/>
+                    <button name="action_reopen" type="object" string="إعادة فتح" invisible="state != 'closed'"
+                            groups="nffcd_legal.group_legal_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-money"
+                                string="قيود المالية" invisible="not money_ids"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h3><field name="subject" placeholder="موضوع الدعوى"/></h3>
+                    </div>
+                    <group string="بيانات الدعوى">
+                        <group>
+                            <field name="court"/>
+                            <field name="case_number"/>
+                            <field name="case_type"/>
+                            <field name="our_role" widget="radio"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="violation_id" options="{'no_create': True}"/>
+                            <field name="funding_contract_id" options="{'no_create': True}"/>
+                            <field name="contract_id" options="{'no_create': True}"/>
+                            <field name="user_id"/>
+                            <field name="claim_amount"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="الجلسات" name="hearings">
+                            <div class="text-muted small">كل جلسة بتتسجل في التقويم للمحامي المسؤول تلقائياً.</div>
+                            <field name="hearing_ids">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="decision"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="الحكم" name="judgment">
+                            <div class="text-muted small">اكتب بيانات الحكم ثم اضغط «تسجيل حكم أول درجة» أو «تسجيل حكم نهائي».
+                                حكم أول درجة لصالحنا على عقد تمويل يكوّن المخصص تلقائياً.</div>
+                            <group>
+                                <group>
+                                    <field name="judgment_result"/>
+                                    <field name="judgment_date"/>
+                                </group>
+                                <group>
+                                    <field name="judgment_amount"/>
+                                    <field name="judgment_text"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="المبالغ المالية" name="money">
+                            <div class="text-muted small">الرسوم والغرامات تروح للمالية مسودة فاتورة مورد، والمبلغ المحكوم لنا مسودة فاتورة عميل.
+                                أضف السطر ثم اضغط «إرسال للمالية».</div>
+                            <field name="money_ids">
+                                <list editable="bottom">
+                                    <field name="money_type"/>
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="move_id" readonly="1"/>
+                                    <field name="move_state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_legal_case_list" model="ir.ui.view">
+        <field name="name">nffcd.legal.case.list</field>
+        <field name="model">nffcd.legal.case</field>
+        <field name="arch" type="xml">
+            <list string="القضايا">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="court"/>
+                <field name="case_number" optional="show"/>
+                <field name="case_type" optional="show"/>
+                <field name="next_hearing"/>
+                <field name="claim_amount" sum="الإجمالي"/>
+                <field name="judgment_amount" optional="hide" sum="الإجمالي"/>
+                <field name="user_id" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'open'"
+                       decoration-warning="state == 'first'" decoration-success="state in ('final', 'closed')"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Funding analytic report «تحليلي قضايا الجمعيات» -->
+    <record id="view_legal_case_funding_list" model="ir.ui.view">
+        <field name="name">nffcd.legal.case.funding.list</field>
+        <field name="model">nffcd.legal.case</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list string="تحليلي قضايا الجمعيات">
+                <field name="partner_id" string="الجمعية"/>
+                <field name="funding_contract_id"/>
+                <field name="funding_amount" sum="الإجمالي"/>
+                <field name="funding_date"/>
+                <field name="funding_debt" sum="الإجمالي"/>
+                <field name="state" string="الموقف القانوني" widget="badge"/>
+                <field name="court"/>
+                <field name="case_number"/>
+                <field name="next_hearing"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_legal_case_pivot" model="ir.ui.view">
+        <field name="name">nffcd.legal.case.pivot</field>
+        <field name="model">nffcd.legal.case</field>
+        <field name="arch" type="xml">
+            <pivot string="القضايا">
+                <field name="case_type" type="row"/>
+                <field name="state" type="col"/>
+                <field name="claim_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_legal_case_search" model="ir.ui.view">
+        <field name="name">nffcd.legal.case.search</field>
+        <field name="model">nffcd.legal.case</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="court"/>
+                <field name="case_number"/>
+                <filter name="open" string="مفتوحة" domain="[('state', '!=', 'closed')]"/>
+                <filter name="funding" string="قضايا جمعيات التمويل" domain="[('funding_contract_id', '!=', False)]"/>
+                <filter name="defendant" string="المؤسسة مدعى عليها" domain="[('our_role', '=', 'defendant')]"/>
+                <filter name="mine" string="قضاياي" domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_state" string="الحالة" context="{'group_by': 'state'}"/>
+                    <filter name="group_type" string="النوع" context="{'group_by': 'case_type'}"/>
+                    <filter name="group_partner" string="الخصم" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_legal_case" model="ir.actions.act_window">
+        <field name="name">القضايا</field>
+        <field name="res_model">nffcd.legal.case</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">سجّل أول قضية</p>
+            <p>اضغط «جديد»: المحكمة، الخصم، قيمة المطالبة. أضف الجلسات وهتظهر في «أجندة الجلسات» والتقويم.</p>
+        </field>
+    </record>
+
+    <record id="action_legal_case_funding_report" model="ir.actions.act_window">
+        <field name="name">تحليلي قضايا الجمعيات</field>
+        <field name="res_model">nffcd.legal.case</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_legal_case_funding_list"/>
+        <field name="domain">[('funding_contract_id', '!=', False)]</field>
+    </record>
+
+    <!-- Hearings calendar «أجندة الجلسات» -->
+    <record id="view_legal_hearing_calendar" model="ir.ui.view">
+        <field name="name">nffcd.legal.hearing.calendar</field>
+        <field name="model">nffcd.legal.hearing</field>
+        <field name="arch" type="xml">
+            <calendar string="أجندة الجلسات" date_start="date" mode="month" color="user_id" quick_create="0"
+                      event_open_popup="1">
+                <field name="case_id"/>
+                <field name="court"/>
+                <field name="partner_id"/>
+                <field name="decision"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_legal_hearing_list" model="ir.ui.view">
+        <field name="name">nffcd.legal.hearing.list</field>
+        <field name="model">nffcd.legal.hearing</field>
+        <field name="arch" type="xml">
+            <list string="الجلسات" editable="bottom" create="0">
+                <field name="date"/>
+                <field name="case_id" readonly="1"/>
+                <field name="court"/>
+                <field name="partner_id"/>
+                <field name="decision"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_legal_hearing_form" model="ir.ui.view">
+        <field name="name">nffcd.legal.hearing.form</field>
+        <field name="model">nffcd.legal.hearing</field>
+        <field name="arch" type="xml">
+            <form string="جلسة" create="0">
+                <group>
+                    <field name="case_id" readonly="1"/>
+                    <field name="date"/>
+                    <field name="decision"/>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_legal_hearing" model="ir.actions.act_window">
+        <field name="name">أجندة الجلسات</field>
+        <field name="res_model">nffcd.legal.hearing</field>
+        <field name="view_mode">calendar,list</field>
+        <field name="help" type="html">
+            <p>الجلسات بتتضاف من داخل القضية (تبويب «الجلسات»).</p>
+        </field>
+    </record>
+</odoo>

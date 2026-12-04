@@ -260,4 +260,4 @@ class TestStockIssue(TransactionCase):
         self.assertIn(menu.id, visible)
         self.assertNotIn(self.env.ref("stock.menu_stock_root").id, visible, "requesters do not see Inventory")
         app_items = self.env["ir.ui.menu"].search([("parent_id", "=", menu.id)]).filtered(lambda m: m.id in visible)
-        self.assertEqual(app_items.mapped("name"), ["طلب جديد", "طلباتي", "طلبات فريقي"], "the app has only these 3 items")
+        self.assertEqual(app_items.mapped("name"), ["طلب جديد", "طلباتي", "طلبات فريقي", "طلب صنف جديد"], "the app has only these 4 items")

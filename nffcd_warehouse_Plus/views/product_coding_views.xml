@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Category: the code prefix right under the parent -->
+    <record id="product_category_form_nffcd_code" model="ir.ui.view">
+        <field name="name">product.category.form.nffcd.code</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <field name="parent_id" position="after">
+                <field name="nffcd_code_prefix" class="oe_inline" placeholder="مثل RM"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_nffcd_product_request_form" model="ir.ui.view">
+        <field name="name">nffcd.product.request.form</field>
+        <field name="model">nffcd.product.request</field>
+        <field name="arch" type="xml">
+            <form string="طلب صنف جديد">
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <field name="state" invisible="1"/>
+                    <button name="action_submit" type="object" string="إرسال للجنة التكويد" class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد وتكويد" class="oe_highlight"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض"
+                            invisible="state != 'pending' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_back_to_draft" type="object" string="تعديل"
+                            invisible="state != 'pending' or citadel_authority_state == 'pending'"/>
+                    <button name="action_cancel" type="object" string="إلغاء" invisible="state not in ('draft', 'pending')"/>
+                    <field name="nffcd_status" widget="statusbar" statusbar_visible="draft,pending,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_product" type="object" class="oe_stat_button" icon="fa-cube"
+                                invisible="not product_id" string="الصنف"/>
+                    </div>
+                    <div class="text-muted mb-2" invisible="state != 'draft'">
+                        اكتب اسم الصنف واختار الفئة والوحدة، ثم «إرسال للجنة التكويد». بعد الاعتماد الصنف بيتعمل تلقائي بكود زي RM-0001.
+                    </div>
+                    <div class="oe_title"><h1><field name="name" placeholder="اسم الصنف" readonly="state != 'draft'"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="categ_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="uom_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="default_code" invisible="not product_id"/>
+                        </group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="citadel_authority_next_approval" string="بانتظار" invisible="state != 'pending'"/>
+                            <field name="product_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="الوصف أو سبب الطلب (اختياري)" readonly="state != 'draft'"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_nffcd_product_request_list" model="ir.ui.view">
+        <field name="name">nffcd.product.request.list</field>
+        <field name="model">nffcd.product.request</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="categ_id"/>
+                <field name="uom_id"/>
+                <field name="user_id"/>
+                <field name="default_code"/>
+                <field name="nffcd_status" widget="badge" decoration-info="nffcd_status == 'pending'"
+                       decoration-success="nffcd_status == 'done'" decoration-danger="nffcd_status == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_nffcd_product_request" model="ir.actions.act_window">
+        <field name="name">طلبات الأصناف الجديدة</field>
+        <field name="res_model">nffcd.product.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش طلبات أصناف</p>
+            <p>محتاج صنف مش موجود؟ اضغط «جديد»، اكتب الاسم والفئة والوحدة وابعته للجنة التكويد. بعد الاعتماد الصنف بيتعمل بكوده تلقائي.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_nffcd_product_request_issue" name="طلب صنف جديد" parent="menu_nffcd_issue_root" sequence="40"
+              action="action_nffcd_product_request"/>
+    <menuitem id="menu_nffcd_product_request_stock" name="طلبات الأصناف الجديدة" parent="stock.menu_stock_inventory_control"
+              sequence="90" action="action_nffcd_product_request"/>
+</odoo>

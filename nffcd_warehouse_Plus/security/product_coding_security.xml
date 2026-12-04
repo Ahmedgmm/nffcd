@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="access_product_request_stock" model="ir.access">
+        <field name="name">طلبات الأصناف: مستخدمو المخازن</field>
+        <field name="model_id" ref="model_nffcd_product_request"/>
+        <field name="group_id" ref="stock.group_stock_user"/>
+        <field name="operation">cru</field>
+        <field name="domain">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="access_product_request_requester" model="ir.access">
+        <field name="name">طلبات الأصناف: الطالب والمعتمد</field>
+        <field name="model_id" ref="model_nffcd_product_request"/>
+        <field name="group_id" ref="group_issue_requester"/>
+        <field name="operation">cru</field>
+        <field name="domain">[('company_id', 'in', company_ids), '|', ('user_id', '=', user.id),
+            ('citadel_authority_request_id.step_ids.eligible_user_ids', 'in', [user.id])]</field>
+    </record>
+</odoo>

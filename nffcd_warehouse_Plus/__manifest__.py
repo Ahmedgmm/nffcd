@@ -1,6 +1,6 @@
 {
     "name": "NFFCD Warehouse Plus",
-    "version": "20.0.1.9.0",
+    "version": "20.0.1.10.0",
     "category": "Inventory/Inventory",
     "summary": "كل تخصيصات المخازن في NFFCD: قصر المستخدمين على مخازنهم بخطوة واحدة، تثبيت أماكن التحويل، وإخفاء التكلفة، وتطبيق «طلبات الصرف» للإدارات، والمعارض (نقطة بيع لكل معرض + تحويل بين المعارض باعتماد)",
     "author": "NFFCD",
@@ -26,6 +26,8 @@
         "views/exhibition_sales_views.xml",
         "data/exhibition_sales_data.xml",
         "views/exhibition_profit_views.xml",
+        "security/product_coding_security.xml",
+        "views/product_coding_views.xml",
     ],
     "installable": True,
 }

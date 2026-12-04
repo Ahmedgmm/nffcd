@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_legal_opinion_form" model="ir.ui.view">
+        <field name="name">nffcd.legal.opinion.form</field>
+        <field name="model">nffcd.legal.opinion</field>
+        <field name="arch" type="xml">
+            <form string="طلب رأي قانوني">
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <button name="action_start" type="object" string="استلام الطلب" class="oe_highlight"
+                            invisible="state != 'new'" groups="nffcd_legal.group_legal_user"/>
+                    <button name="action_submit_memo" type="object" string="إرسال للاعتماد" class="oe_highlight"
+                            invisible="state != 'study'" groups="nffcd_legal.group_legal_user"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد الرأي" class="btn-success"
+                            invisible="state != 'memo' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="state != 'memo' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_back_to_study" type="object" string="تعديل المذكرة"
+                            invisible="state != 'memo' or citadel_authority_state == 'pending'"
+                            groups="nffcd_legal.group_legal_user"/>
+                    <button name="action_cancel" type="object" string="إلغاء الطلب"
+                            invisible="state not in ('new', 'study')" confirm="إلغاء طلب الرأي؟"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,study,memo,binding"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info mb-2" role="status" invisible="state != 'new'">
+                        اكتب موضوع وسؤالك واحفظ. الشئون القانونية هترد خلال المدة المحددة، والرأي يوصلك في الرسائل.
+                    </div>
+                    <group invisible="not citadel_authority_request_id" col="1">
+                        <field name="citadel_authority_request_id" invisible="1"/>
+                        <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                    <widget name="web_ribbon" title="متأخر" bg_color="text-bg-danger" invisible="not is_late"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h3><field name="subject" placeholder="موضوع الطلب" readonly="state != 'new'"/></h3>
+                    </div>
+                    <group string="الطلب">
+                        <group>
+                            <field name="requested_by_id"/>
+                            <field name="date"/>
+                            <field name="deadline"/>
+                            <field name="is_late" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="partner_id" readonly="state not in ('new', 'study')"/>
+                            <field name="contract_id" readonly="state not in ('new', 'study')"
+                                   groups="nffcd_legal.group_legal_user"/>
+                            <field name="user_id" invisible="not user_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'new'"/>
+                        </group>
+                    </group>
+                    <field name="question" placeholder="اكتب السؤال أو المطلوب بوضوح، وأرفق المستندات من المرفقات." readonly="state != 'new'"/>
+                    <separator string="المذكرة / الرأي" invisible="state == 'new'"/>
+                    <div class="text-muted small" invisible="state != 'study'">
+                        اكتب المذكرة ثم اضغط «إرسال للاعتماد». بعد اعتماد مدير الشئون القانونية تصبح رأياً ملزماً.
+                    </div>
+                    <field name="memo" invisible="state == 'new'" readonly="state != 'study'"/>
+                    <group invisible="not opinion_date">
+                        <field name="opinion_date"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_legal_opinion_list" model="ir.ui.view">
+        <field name="name">nffcd.legal.opinion.list</field>
+        <field name="model">nffcd.legal.opinion</field>
+        <field name="arch" type="xml">
+            <list string="طلبات الرأي القانوني" decoration-danger="is_late">
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="requested_by_id"/>
+                <field name="date"/>
+                <field name="deadline"/>
+                <field name="user_id" optional="show"/>
+                <field name="is_late" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state in ('new', 'study')"
+                       decoration-warning="state == 'memo'" decoration-success="state == 'binding'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_legal_opinion_search" model="ir.ui.view">
+        <field name="name">nffcd.legal.opinion.search</field>
+        <field name="model">nffcd.legal.opinion</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="subject"/>
+                <field name="requested_by_id"/>
+                <filter name="open" string="مفتوحة" domain="[('state', 'in', ('new', 'study', 'memo'))]"/>
+                <filter name="binding" string="آراء ملزمة" domain="[('state', '=', 'binding')]"/>
+                <filter name="mine" string="طلباتي" domain="[('requested_by_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_state" string="الحالة" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_legal_opinion" model="ir.actions.act_window">
+        <field name="name">طلبات الرأي القانوني</field>
+        <field name="res_model">nffcd.legal.opinion</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">اطلب رأي قانوني</p>
+            <p>أي موظف يقدر يسأل الشئون القانونية: اضغط «جديد»، اكتب الموضوع والسؤال، واحفظ.
+               الرد خلال 7 أيام، ويصلك الرأي الملزم في الرسائل.</p>
+        </field>
+    </record>
+</odoo>

@@ -19,6 +19,19 @@
                             </div>
                         </setting>
                     </block>
+                    <block title="الآراء القانونية والمخاطر" name="nffcd_legal_opinions_risk">
+                        <setting string="مدة الرد والمخاطر" company_dependent="1"
+                                 help="الافتراضي: الرد على طلب الرأي خلال 7 أيام. الخطر عالي من 500 ألف، ومتوسط من 100 ألف.">
+                            <div class="content-group">
+                                <div class="row mt8"><label for="nffcd_legal_opinion_days" class="col-lg-6"/>
+                                    <field name="nffcd_legal_opinion_days"/></div>
+                                <div class="row"><label for="nffcd_legal_risk_high" class="col-lg-6"/>
+                                    <field name="nffcd_legal_risk_high"/></div>
+                                <div class="row"><label for="nffcd_legal_risk_medium" class="col-lg-6"/>
+                                    <field name="nffcd_legal_risk_medium"/></div>
+                            </div>
+                        </setting>
+                    </block>
                 </app>
             </xpath>
         </field>
