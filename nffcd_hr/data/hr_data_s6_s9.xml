@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_nffcd_hr_penalty" model="ir.sequence">
+            <field name="name">قرار جزاء</field>
+            <field name="code">nffcd.hr.penalty</field>
+            <field name="prefix">جزاء/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_nffcd_fleet_trip" model="ir.sequence">
+            <field name="name">أمر حركة</field>
+            <field name="code">nffcd.fleet.trip</field>
+            <field name="prefix">حركة/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- S7/S9 payslip lines (std payroll adjustments, NFFCD monthly structure, no extra approval:
+             the penalty is already approved by the Executive Director; the others are computed by rule). -->
+        <record id="adjustment_type_penalty" model="hr.payroll.adjustment.type">
+            <field name="name">جزاء خصم من المرتب</field>
+            <field name="code">NFFCD_PENALTY</field>
+            <field name="kind">deduction</field>
+            <field name="category_id" ref="om_hr_payroll.DED"/>
+            <field name="structure_ids" eval="[(6, 0, [ref('nffcd_l10n_eg_payroll.structure_egypt')])]"/>
+            <field name="require_approval" eval="False"/>
+        </record>
+        <record id="adjustment_type_sitting" model="hr.payroll.adjustment.type">
+            <field name="name">بدل حضور لجان</field>
+            <field name="code">NFFCD_SITTING</field>
+            <field name="kind">addition</field>
+            <field name="category_id" ref="om_hr_payroll.ALW"/>
+            <field name="structure_ids" eval="[(6, 0, [ref('nffcd_l10n_eg_payroll.structure_egypt')])]"/>
+            <field name="require_approval" eval="False"/>
+        </record>
+        <record id="adjustment_type_incentive" model="hr.payroll.adjustment.type">
+            <field name="name">حافز التحصيل</field>
+            <field name="code">NFFCD_INCENTIVE</field>
+            <field name="kind">addition</field>
+            <field name="category_id" ref="om_hr_payroll.ALW"/>
+            <field name="structure_ids" eval="[(6, 0, [ref('nffcd_l10n_eg_payroll.structure_egypt')])]"/>
+            <field name="require_approval" eval="False"/>
+        </record>
+        <record id="adjustment_type_bonus" model="hr.payroll.adjustment.type">
+            <field name="name">مكافأة التحصيل</field>
+            <field name="code">NFFCD_BONUS</field>
+            <field name="kind">addition</field>
+            <field name="category_id" ref="om_hr_payroll.ALW"/>
+            <field name="structure_ids" eval="[(6, 0, [ref('nffcd_l10n_eg_payroll.structure_egypt')])]"/>
+            <field name="require_approval" eval="False"/>
+        </record>
+
+        <!-- S8 «إخلاء طرف» (forms pack p1): the departments that sign; HR ticks each after the signature. -->
+        <record id="exit_clear_treasury" model="hr.exit.checklist">
+            <field name="name">الخزينة</field><field name="sequence">1</field>
+            <field name="responsible_type">group</field><field name="group_id" ref="hr.group_hr_user"/>
+        </record>
+        <record id="exit_clear_stores" model="hr.exit.checklist">
+            <field name="name">المخازن</field><field name="sequence">2</field>
+            <field name="responsible_type">group</field><field name="group_id" ref="hr.group_hr_user"/>
+        </record>
+        <record id="exit_clear_hr" model="hr.exit.checklist">
+            <field name="name">شئون العاملين</field><field name="sequence">3</field>
+            <field name="responsible_type">group</field><field name="group_id" ref="hr.group_hr_user"/>
+        </record>
+        <record id="exit_clear_accounts" model="hr.exit.checklist">
+            <field name="name">الحسابات</field><field name="sequence">4</field>
+            <field name="responsible_type">group</field><field name="group_id" ref="hr.group_hr_user"/>
+        </record>
+        <record id="exit_clear_hq_hr" model="hr.exit.checklist">
+            <field name="name">شئون عاملين المركز الرئيسي</field><field name="sequence">5</field>
+            <field name="responsible_type">group</field><field name="group_id" ref="hr.group_hr_user"/>
+        </record>
+        <record id="exit_clear_legal" model="hr.exit.checklist">
+            <field name="name">الشئون القانونية</field><field name="sequence">6</field>
+            <field name="responsible_type">group</field><field name="group_id" ref="hr.group_hr_user"/>
+        </record>
+        <record id="exit_clear_hq_finance" model="hr.exit.checklist">
+            <field name="name">الشئون المالية بالمركز الرئيسي</field><field name="sequence">7</field>
+            <field name="responsible_type">group</field><field name="group_id" ref="hr.group_hr_user"/>
+        </record>
+
+        <!-- P3c: fuel issues are std Fleet services of this type. -->
+        <record id="fleet_service_fuel" model="fleet.service.type">
+            <field name="name">وقود</field>
+            <field name="category">service</field>
+        </record>
+    </data>
+    <!-- Keep only the NFFCD clearance list (the om defaults are English and generic). -->
+    <function model="hr.exit.checklist" name="write">
+        <value eval="[ref('om_hr_exit.checklist_handover'), ref('om_hr_exit.checklist_assets'), ref('om_hr_exit.checklist_access'), ref('om_hr_exit.checklist_dues'), ref('om_hr_exit.checklist_interview')]"/>
+        <value eval="{'active': False}"/>
+    </function>
+    <!-- Arabic names for the om_hrms menus used by S8/S9 (those modules ship no Arabic). -->
+    <record id="om_hr_exit.menu_om_hr_exits" model="ir.ui.menu" context="{'lang': 'ar_001'}"><field name="name">إنهاء الخدمة</field></record>
+    <record id="om_hr_exit.menu_om_hr_exit_all" model="ir.ui.menu" context="{'lang': 'ar_001'}"><field name="name">الاستقالات وإنهاء الخدمة</field></record>
+    <record id="om_hr_exit.menu_om_hr_exit_clearance" model="ir.ui.menu" context="{'lang': 'ar_001'}"><field name="name">إخلاء الطرف</field></record>
+    <record id="om_hr_exit.menu_om_hr_exit_to_approve" model="ir.ui.menu" context="{'lang': 'ar_001'}"><field name="name">بانتظار الموافقة</field></record>
+    <record id="om_hr_exit.menu_om_hr_exit_my" model="ir.ui.menu" context="{'lang': 'ar_001'}"><field name="name">استقالتي</field></record>
+    <record id="om_hr_payroll_adjustment.menu_om_hr_payroll_adjustments" model="ir.ui.menu" context="{'lang': 'ar_001'}"><field name="name">إضافات وخصومات</field></record>
+    <record id="om_hr_payroll_adjustment.menu_om_hr_payroll_adjustment" model="ir.ui.menu" context="{'lang': 'ar_001'}"><field name="name">إضافات وخصومات المرتب</field></record>
+</odoo>

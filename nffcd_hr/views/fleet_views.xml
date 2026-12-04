@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P3c «كارت صرف وقود». -->
+    <record id="view_nffcd_fuel_card_form" model="ir.ui.view">
+        <field name="name">nffcd.fleet.fuel.card.form</field>
+        <field name="model">nffcd.fleet.fuel.card</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print" type="object" string="طباعة الكارت"/>
+                </header>
+                <sheet>
+                    <div class="text-muted mb-2">اكتب المبلغ المشحون، وكل مرة بنزين ضيف سطر (المبلغ والكمية والعداد). المتبقي بيتحسب لوحده، وكل صرفة بتتسجل في مصروفات السيارة.</div>
+                    <group>
+                        <group>
+                            <field name="vehicle_id"/>
+                            <field name="card_number" password="True"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="loaded_amount"/>
+                            <field name="spent_amount"/>
+                            <field name="remaining" decoration-danger="remaining &lt; 0"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="date"/>
+                            <field name="amount" sum="الإجمالي"/>
+                            <field name="quantity" sum="الإجمالي"/>
+                            <field name="odometer"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_nffcd_fuel_card_list" model="ir.ui.view">
+        <field name="name">nffcd.fleet.fuel.card.list</field>
+        <field name="model">nffcd.fleet.fuel.card</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="vehicle_id"/>
+                <field name="date"/>
+                <field name="loaded_amount" sum="الإجمالي"/>
+                <field name="spent_amount" sum="الإجمالي"/>
+                <field name="remaining" sum="الإجمالي"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nffcd_fuel_card" model="ir.actions.act_window">
+        <field name="name">كروت الوقود</field>
+        <field name="res_model">nffcd.fleet.fuel.card</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش كروت وقود لسه</p>
+            <p>اضغط «جديد» واختار السيارة واكتب المبلغ المشحون.</p>
+        </field>
+    </record>
+    <menuitem id="menu_nffcd_fuel_card" name="كروت الوقود" parent="fleet.fleet_vehicles"
+              action="action_nffcd_fuel_card" sequence="50"/>
+
+    <!-- P3c «أمر حركة» / «دفتر حركة السيارات». -->
+    <record id="view_nffcd_fleet_trip_form" model="ir.ui.view">
+        <field name="name">nffcd.fleet.trip.form</field>
+        <field name="model">nffcd.fleet.trip</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" type="object" string="موافقة" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="تم المشوار" class="btn-primary" invisible="state != 'approved'"/>
+                    <button name="action_print_log" type="object" string="طباعة" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="text-muted mb-2">اكتب المشوار ← مدير القسم يضغط «موافقة» ← الشئون الإدارية تحدد السيارة والعداد ← بعد الرجوع اكتب عداد العودة واضغط «تم المشوار».</div>
+                    <h2><field name="name" readonly="1"/></h2>
+                    <group>
+                        <group string="الطلب">
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="department_id" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state == 'done'"/>
+                            <field name="purpose" readonly="state == 'done'"/>
+                            <field name="approved_by" invisible="not approved_by"/>
+                        </group>
+                        <group string="السيارة" invisible="state == 'draft'">
+                            <field name="vehicle_id" readonly="state == 'done'"/>
+                            <field name="driver_id" readonly="state == 'done'"/>
+                            <field name="km_out" readonly="state == 'done'"/>
+                            <field name="km_in" readonly="state == 'done'"/>
+                            <field name="distance"/>
+                            <field name="note" readonly="state == 'done'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_nffcd_fleet_trip_list" model="ir.ui.view">
+        <field name="name">nffcd.fleet.trip.list</field>
+        <field name="model">nffcd.fleet.trip</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="vehicle_id"/>
+                <field name="purpose"/>
+                <field name="department_id"/>
+                <field name="km_out"/>
+                <field name="km_in"/>
+                <field name="distance" sum="الإجمالي"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'approved'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nffcd_fleet_trip" model="ir.actions.act_window">
+        <field name="name">أوامر الحركة</field>
+        <field name="res_model">nffcd.fleet.trip</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش أوامر حركة لسه</p>
+            <p>اضغط «جديد» واكتب المشوار. لطباعة «دفتر حركة السيارات» علّم الأوامر واضغط طباعة.</p>
+        </field>
+    </record>
+    <menuitem id="menu_nffcd_fleet_trip" name="أوامر الحركة" parent="fleet.fleet_vehicles"
+              action="action_nffcd_fleet_trip" sequence="51"/>
+    <menuitem id="menu_nffcd_fleet_trip_request" name="أوامر الحركة" parent="hr.menu_hr_root"
+              action="action_nffcd_fleet_trip" groups="base.group_user" sequence="80"/>
+</odoo>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S6/S7: the Executive Director approves appraisals; penalty decisions go through the Authority policy
+         «اعتماد الجزاءات» whose role uses this group. -->
+    <record id="group_hr_executive" model="res.groups">
+        <field name="name">شئون العاملين: المدير التنفيذي</field>
+        <field name="implied_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+</odoo>

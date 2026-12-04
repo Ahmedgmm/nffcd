@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S6 «تقرير كفاءة سنوي» (100 درجة). -->
+    <record id="view_nffcd_hr_appraisal_form" model="ir.ui.view">
+        <field name="name">nffcd.hr.appraisal.form</field>
+        <field name="model">nffcd.hr.appraisal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_send_ed" type="object" string="إرسال للمدير التنفيذي" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="اعتماد" class="btn-primary" invisible="state != 'ed'"
+                            groups="nffcd_hr.group_hr_executive"/>
+                    <button name="action_reset" type="object" string="تعديل" invisible="state == 'draft'" groups="hr.group_hr_manager"/>
+                    <button name="action_print" type="object" string="طباعة التقرير"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="text-muted mb-2">الرئيس المباشر يكتب الدرجة قدام كل بند ويضغط «إرسال للمدير التنفيذي»؛ المدير التنفيذي يراجع الدرجات ويضغط «اعتماد».</div>
+                    <group>
+                        <group string="العامل">
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="job_id"/>
+                            <field name="department_id"/>
+                            <field name="year" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="النتيجة">
+                            <field name="manager_id" readonly="state != 'draft'"/>
+                            <field name="manager_total"/>
+                            <field name="ed_total" invisible="state == 'draft'"/>
+                            <field name="final_score"/>
+                            <field name="grade" widget="badge"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state == 'done'">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="section"/>
+                            <field name="name" readonly="1"/>
+                            <field name="max_score" readonly="1" sum="المجموع"/>
+                            <field name="manager_score" readonly="parent.state != 'draft'" sum="المجموع"/>
+                            <field name="ed_score" column_invisible="parent.state == 'draft'" readonly="parent.state != 'ed'" sum="المجموع"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="ملاحظات..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_nffcd_hr_appraisal_list" model="ir.ui.view">
+        <field name="name">nffcd.hr.appraisal.list</field>
+        <field name="model">nffcd.hr.appraisal</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="year"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="final_score"/>
+                <field name="grade" widget="badge"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'ed'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nffcd_hr_appraisal" model="ir.actions.act_window">
+        <field name="name">تقارير الكفاءة</field>
+        <field name="res_model">nffcd.hr.appraisal</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش تقارير كفاءة لسه</p>
+            <p>اضغط «جديد» واختار العامل؛ البنود العشرة (100 درجة) بتظهر لوحدها.</p>
+        </field>
+    </record>
+    <menuitem id="menu_nffcd_hr_appraisal" name="تقارير الكفاءة" parent="hr.menu_hr_employee_payroll"
+              action="action_nffcd_hr_appraisal" groups="hr.group_hr_user" sequence="41"/>
+</odoo>

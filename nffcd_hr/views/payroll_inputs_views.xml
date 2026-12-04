@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S9 «مستحقات التمويل على المرتب». -->
+    <record id="view_nffcd_hr_pay_input_wizard" model="ir.ui.view">
+        <field name="name">nffcd.hr.pay.input.wizard.form</field>
+        <field name="model">nffcd.hr.pay.input.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="text-muted mb-2">اختار النوع والأشخاص؛ المبلغ بيتحسب من الإعدادات وينزل على مرتب الشهر المختار.</div>
+                <group>
+                    <field name="kind" widget="radio"/>
+                    <field name="date"/>
+                    <field name="hint" string="القاعدة" readonly="1"/>
+                </group>
+                <group invisible="kind != 'sitting'">
+                    <field name="sittings"/>
+                    <field name="member_ids" widget="many2many_tags"/>
+                    <field name="secretary_ids" widget="many2many_tags"/>
+                </group>
+                <group invisible="kind == 'sitting'">
+                    <field name="collection_rate"/>
+                    <field name="collected_amount" invisible="kind != 'incentive'"/>
+                    <field name="employee_ids" widget="many2many_tags"/>
+                    <field name="amount_each"/>
+                </group>
+                <footer>
+                    <button name="action_create" type="object" string="إضافة على المرتب" class="btn-primary"/>
+                    <button special="cancel" string="إلغاء"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_nffcd_hr_pay_input_wizard" model="ir.actions.act_window">
+        <field name="name">مستحقات التمويل</field>
+        <field name="res_model">nffcd.hr.pay.input.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_nffcd_hr_pay_input_wizard" name="مستحقات التمويل" parent="om_hr_payroll_adjustment.menu_om_hr_payroll_adjustments"
+              action="action_nffcd_hr_pay_input_wizard" groups="hr.group_hr_manager" sequence="30"/>
+
+    <!-- Values (company settings) on the company form, HR tab-free: one small group. -->
+    <record id="view_company_form_nffcd_hr" model="ir.ui.view">
+        <field name="name">res.company.form.nffcd.hr</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="شئون العاملين" groups="hr.group_hr_manager">
+                    <group>
+                        <group string="الجزاءات">
+                            <field name="nffcd_penalty_max_days"/>
+                        </group>
+                        <group string="مستحقات التمويل">
+                            <field name="nffcd_sitting_fee_member"/>
+                            <field name="nffcd_sitting_fee_secretary"/>
+                            <field name="nffcd_incentive_percent"/>
+                            <field name="nffcd_incentive_min_rate"/>
+                            <field name="nffcd_bonus_93"/>
+                            <field name="nffcd_bonus_97"/>
+                            <field name="nffcd_bonus_100"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

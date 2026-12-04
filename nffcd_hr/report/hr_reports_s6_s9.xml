@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S6 «تقرير كفاءة سنوي» (forms pack p3). -->
+    <record id="action_report_nffcd_appraisal" model="ir.actions.report">
+        <field name="name">تقرير كفاءة سنوي</field>
+        <field name="model">nffcd.hr.appraisal</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_appraisal</field>
+        <field name="print_report_name">'تقرير كفاءة %s - %s' % (object.year, object.employee_id.name)</field>
+        <field name="binding_model_id" ref="model_nffcd_hr_appraisal"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_nffcd_appraisal">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" dir="rtl" style="text-align:right; font-size:14px">
+                        <h3 class="text-center">تقرير كفاءة سنوي عن عام <span t-out="o.year"/></h3>
+                        <p>الاسم: <strong t-field="o.employee_id"/> — الوظيفة الحالية: <span t-out="o.job_id.name or '..........'"/>
+                            — <span t-out="o.department_id.name or ''"/> — <span t-field="o.company_id"/></p>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>مواد التقدير</th><th>الدرجة المقررة</th><th>تقدير الرئيس المباشر</th><th>تقدير المدير التنفيذي</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="l">
+                                    <td><span t-field="l.section"/>: <span t-field="l.name"/></td>
+                                    <td t-out="'%g' % l.max_score"/>
+                                    <td t-out="'%g' % l.manager_score"/>
+                                    <td t-out="o.state != 'draft' and '%g' % l.ed_score or ''"/>
+                                </tr>
+                                <tr class="fw-bold"><td>المجموع الكلي</td><td>100</td>
+                                    <td t-out="'%g' % o.manager_total"/><td t-out="o.state != 'draft' and '%g' % o.ed_total or ''"/></tr>
+                            </tbody>
+                        </table>
+                        <p>التقدير: <strong t-field="o.grade"/></p>
+                        <div class="row mt-5">
+                            <div class="col-6">الرئيس المباشر<br/><span t-out="o.manager_id.name or ''"/><br/>التوقيع ................</div>
+                            <div class="col-6">يعتمد،، مدير تنفيذي المؤسسة<br/><br/>التوقيع ................</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- S7 «قرار جزاء». -->
+    <record id="action_report_nffcd_penalty" model="ir.actions.report">
+        <field name="name">قرار جزاء</field>
+        <field name="model">nffcd.hr.penalty</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_penalty</field>
+        <field name="print_report_name">'قرار جزاء - %s' % object.employee_id.name</field>
+    </record>
+    <template id="report_nffcd_penalty">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" dir="rtl" style="text-align:right; font-size:16px; line-height:2">
+                        <h3 class="text-center">قرار جزاء رقم <span t-field="o.name"/></h3>
+                        <p>بعد الاطلاع على لائحة النظام الداخلي (باب الجزاءات)، وعلى محضر التحقيق بتاريخ
+                            <span t-out="o.investigation_date and o.investigation_date.strftime('%Y/%m/%d') or '....'"/>
+                            مع السيد / <strong t-field="o.employee_id"/> (<span t-out="o.department_id.name or ''"/>)
+                            فيما نُسب إليه: <span t-field="o.violation"/></p>
+                        <p>تقرر: مجازاة المذكور بـ <strong t-field="o.penalty"/>
+                            <t t-if="o.penalty in ('deduction', 'suspension')"> لمدة <strong t-out="o.days"/> يوم</t>
+                            <t t-if="o.amount"> (مبلغ <span t-field="o.amount"/>)</t>.</p>
+                        <p>وللعامل حق التظلم من هذا القرار إلى السيد المدير التنفيذي.</p>
+                        <p t-if="o.citadel_authority_approved_by">اعتمد: <span t-out="o.citadel_authority_approved_by"/></p>
+                        <div class="mt-5" style="text-align:left">يعتمد،، مدير تنفيذي المؤسسة<br/>التوقيع ................</div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- S8 «إخلاء طرف» (forms pack p1) on the std exit. -->
+    <record id="action_report_nffcd_clearance" model="ir.actions.report">
+        <field name="name">إخلاء طرف</field>
+        <field name="model">hr.exit</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_clearance</field>
+        <field name="print_report_name">'إخلاء طرف - %s' % object.employee_id.name</field>
+        <field name="binding_model_id" ref="om_hr_exit.model_hr_exit"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_nffcd_clearance">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" dir="rtl" style="text-align:right; font-size:15px; line-height:2">
+                        <h3 class="text-center">إخلاء طرف</h3>
+                        <p>بناء على موافقة السيد المدير التنفيذي للمؤسسة القومية لتنمية الأسرة والمجتمع بإخلاء طرف السيد /
+                            <strong t-field="o.employee_id"/>، بناء على <span t-out="o.departure_reason_id.name or 'استقالته'"/>
+                            بتاريخ <span t-out="o.date_notice.strftime('%Y/%m/%d')"/>، وآخر يوم عمل
+                            <span t-out="o.last_working_day.strftime('%Y/%m/%d')"/>.</p>
+                        <p>تم إخلاء طرف المذكور وأصبح خالي الطرف وليس لديه أي عهد مالية أو مخزنية، وهو مسئول عن الأعمال التي كلف بها طوال فترة عمله. وهذه شهادة منا بذلك،،</p>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>م</th><th>القسم</th><th>الحالة</th><th>التاريخ</th><th>التوقيع</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.clearance_ids" t-as="c">
+                                    <td t-out="c_index + 1"/><td t-field="c.name"/>
+                                    <td t-out="c.state == 'done' and 'خالي الطرف' or c.state == 'not_needed' and 'لا ينطبق' or ''"/>
+                                    <td t-out="c.date and c.date.strftime('%Y/%m/%d') or ''"/><td/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="row mt-5">
+                            <div class="col-6">مدير (المؤسسة / المركز / المجمع)<br/>التوقيع ................</div>
+                            <div class="col-6">يعتمد،، مدير تنفيذي المؤسسة<br/>التوقيع ................</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- P3c «كارت صرف وقود». -->
+    <record id="action_report_nffcd_fuel_card" model="ir.actions.report">
+        <field name="name">كارت صرف وقود</field>
+        <field name="model">nffcd.fleet.fuel.card</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_fuel_card</field>
+        <field name="binding_model_id" ref="model_nffcd_fleet_fuel_card"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_nffcd_fuel_card">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" dir="rtl" style="text-align:right; font-size:14px">
+                        <h3 class="text-center">كارت صرف وقود</h3>
+                        <p>رقم السيارة: <strong t-out="o.vehicle_id.license_plate or o.vehicle_id.name"/> — تاريخ الصرف:
+                            <span t-out="o.date and o.date.strftime('%Y/%m/%d') or ''"/> — إجمالي المبلغ: <span t-field="o.loaded_amount"/></p>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>م</th><th>المبلغ</th><th>التاريخ</th><th>الكمية</th><th>المتبقي</th><th>رقم العداد</th><th>ملاحظات</th></tr></thead>
+                            <tbody>
+                                <t t-set="left" t-value="o.loaded_amount"/>
+                                <tr t-foreach="o.line_ids" t-as="l">
+                                    <t t-set="left" t-value="left - l.amount"/>
+                                    <td t-out="l_index + 1"/><td t-field="l.amount"/><td t-out="l.date.strftime('%Y/%m/%d')"/>
+                                    <td t-out="'%g' % l.quantity"/><td t-out="'%.2f' % left"/><td t-out="'%g' % l.odometer"/><td t-out="l.note or ''"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- P3c «دفتر حركة السيارات»: the selected movement orders in one table. -->
+    <record id="action_report_nffcd_trip_log" model="ir.actions.report">
+        <field name="name">دفتر حركة السيارات</field>
+        <field name="model">nffcd.fleet.trip</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_trip_log</field>
+        <field name="binding_model_id" ref="model_nffcd_fleet_trip"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_nffcd_trip_log">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page" dir="rtl" style="text-align:right; font-size:13px">
+                    <h3 class="text-center">دفتر حركة السيارات</h3>
+                    <table class="table table-sm table-bordered">
+                        <thead><tr><th>م</th><th>التاريخ</th><th>رقم السيارة</th><th>الموضوع والتحركات</th><th>العداد عند القيام</th>
+                            <th>قيادة السائق</th><th>العداد عند العودة</th><th>إصلاحات / زيت / بنزين</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="o">
+                                <td t-out="o_index + 1"/><td t-out="o.date.strftime('%Y/%m/%d')"/>
+                                <td t-out="o.vehicle_id.license_plate or ''"/><td t-out="o.purpose"/>
+                                <td t-out="'%g' % o.km_out"/><td t-out="o.driver_id.name or ''"/>
+                                <td t-out="'%g' % o.km_in"/><td t-out="o.note or ''"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

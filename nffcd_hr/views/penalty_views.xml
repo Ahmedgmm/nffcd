@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S7 «الجزاءات»: مخالفة ← تحقيق ← قرار المدير التنفيذي ← جزاء. -->
+    <record id="view_nffcd_hr_penalty_form" model="ir.ui.view">
+        <field name="name">nffcd.hr.penalty.form</field>
+        <field name="model">nffcd.hr.penalty</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <button name="action_investigate" type="object" string="إحالة للتحقيق" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_send_decision" type="object" string="إرسال للمدير التنفيذي" class="btn-primary"
+                            invisible="state != 'investigation'"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد الجزاء" class="btn-success"
+                            invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_print" type="object" string="طباعة القرار" invisible="state != 'done'"/>
+                    <button name="action_cancel" type="object" string="حفظ التحقيق" invisible="state in ('done', 'cancel')"
+                            confirm="هيتقفل الموضوع من غير جزاء. متأكد؟"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,investigation,decision,done"/>
+                </header>
+                <sheet>
+                    <div class="text-muted mb-2">اكتب المخالفة ← «إحالة للتحقيق» ← اكتب محضر التحقيق والجزاء المقترح ← «إرسال للمدير التنفيذي». بعد اعتماده يتوقع الجزاء، والخصم ينزل على المرتب لوحده.</div>
+                    <h2><field name="name" readonly="1"/></h2>
+                    <group>
+                        <group string="المخالفة">
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="department_id"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="violation" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="الجزاء" invisible="state == 'draft'">
+                            <field name="penalty" readonly="state != 'investigation'"/>
+                            <field name="days" invisible="penalty not in ('deduction', 'suspension')" readonly="state != 'investigation'"/>
+                            <field name="amount" invisible="penalty != 'deduction'"/>
+                            <field name="adjustment_id" invisible="not adjustment_id"/>
+                            <field name="citadel_authority_next_approval" string="بانتظار" invisible="state != 'decision'"/>
+                        </group>
+                    </group>
+                    <notebook invisible="state == 'draft'">
+                        <page string="محضر التحقيق">
+                            <group>
+                                <field name="investigator_id" readonly="state != 'investigation'"/>
+                                <field name="investigation_date" readonly="state != 'investigation'"/>
+                            </group>
+                            <field name="investigation" readonly="state != 'investigation'"/>
+                            <field name="recommendation" placeholder="التوصية..." readonly="state != 'investigation'"/>
+                        </page>
+                        <page string="التظلم" invisible="state != 'done'">
+                            <field name="appeal" placeholder="التظلم يكون للمدير التنفيذي..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_nffcd_hr_penalty_list" model="ir.ui.view">
+        <field name="name">nffcd.hr.penalty.list</field>
+        <field name="model">nffcd.hr.penalty</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="penalty"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'decision'"
+                       decoration-info="state in ('draft', 'investigation')" decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nffcd_hr_penalty" model="ir.actions.act_window">
+        <field name="name">الجزاءات</field>
+        <field name="res_model">nffcd.hr.penalty</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش مخالفات مسجلة</p>
+            <p>اضغط «جديد» واكتب العامل والمخالفة.</p>
+        </field>
+    </record>
+    <menuitem id="menu_nffcd_hr_penalty" name="الجزاءات" parent="hr.menu_hr_employee_payroll"
+              action="action_nffcd_hr_penalty" groups="hr.group_hr_user" sequence="42"/>
+
+    <!-- S8 «إخلاء طرف» print on the std exit (om_hr_exit). -->
+    <record id="view_hr_exit_form_nffcd" model="ir.ui.view">
+        <field name="name">hr.exit.form.nffcd</field>
+        <field name="model">hr.exit</field>
+        <field name="inherit_id" ref="om_hr_exit.om_hr_exit_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="%(nffcd_hr.action_report_nffcd_clearance)d" type="action" string="طباعة إخلاء الطرف"
+                        invisible="state not in ('approved', 'done')"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
