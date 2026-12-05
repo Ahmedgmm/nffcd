@@ -670,6 +670,11 @@ class TestSystemDocs(TransactionCase):
                      'المحاسبة ← التهيئة ← فئات الأصول']:
             self.assertIn(text, art.body)
 
+    def test_printing_letterhead_lines(self):
+        art = self.env.ref('nffcd_system_docs.doc_companies')
+        for text in ['كل المطبوعات بالعربي', 'نموذج أودو الافتراضي متخفي', 'الإعدادات ← الشركات ← الشركة', 'تفاصيل الشركة']:
+            self.assertIn(text, art.body)
+
     def test_guide_diagrams(self):
         """Each guide diagram <img> is in its article body and the PNG ships with the module."""
         from odoo.tools.misc import file_path

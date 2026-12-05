@@ -873,7 +873,3 @@ msgstr "الإيرادات"
 msgid "Expenses"
 msgstr "المصروفات"
 
-#. module: nffcd_accounting_enhancement
-#: model_terms:ir.ui.view,arch_db:nffcd_accounting_enhancement.sale_order_quantity_heading
-msgid "Quantity"
-msgstr "الكمية"

@@ -19,6 +19,6 @@
     </template>
     <!-- Standard sale order leaves the quantity column without a heading. -->
     <template id="sale_order_quantity_heading" inherit_id="sale.report_saleorder_document">
-        <xpath expr="//th[@name='th_quantity']" position="inside">Quantity</xpath>
+        <xpath expr="//th[@name='th_quantity']" position="inside"><span t-out="doc.order_line._fields['product_uom_qty']._description_string(doc.env)"/></xpath>
     </template>
 </odoo>
