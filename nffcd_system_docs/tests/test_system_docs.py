@@ -180,8 +180,8 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, str(setup.body))
         for text in ['للتجهيز والصرف', 'تم الصرف']:
             self.assertNotIn(text, str(issue.body))
-        for text in ['مفيش إعداد يدوي', 'مخزن واحد بسيط باسم الجهة', 'مخزن الخامات / المخزون',
-                     'قاعدة إعادة تزويد تلقائية', 'حساب المصروفات الافتراضي للجهة']:
+        for text in ['الفكرة باختصار', 'المطلوب منك (خطوتين بس)', 'النظام بيعمل إيه لوحده؟',
+                     'مخزن واحد باسمها', 'مخزن الخامات', 'طلب شراء مسودة', 'الحساب الافتراضي للجهة']:
             self.assertIn(text, str(setup.body))
         self.assertNotIn('مرة واحدة لكل جهة', str(setup.summary))
 
