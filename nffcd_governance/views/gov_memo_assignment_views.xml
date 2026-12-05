@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- G5 «تكليفات المكتب الفني»: assignment line form (owner), follow-up list, office dashboard. -->
+    <record id="view_gov_memo_assignment_form" model="ir.ui.view">
+        <field name="name">nffcd.gov.memo.assignment.form</field>
+        <field name="model">nffcd.gov.memo.assignment</field>
+        <field name="arch" type="xml">
+            <form string="تكليف" create="false">
+                <header>
+                    <field name="can_act" invisible="1"/>
+                    <button name="action_done" type="object" string="تم التنفيذ" class="btn-success"
+                            invisible="not can_act"/>
+                    <button name="action_wait" type="object" string="بانتظار مستندات" class="btn-warning"
+                            invisible="not can_act or state != 'open'"/>
+                    <button name="action_resume" type="object" string="المستندات وصلت" class="btn-secondary"
+                            invisible="not can_act or state != 'waiting'"/>
+                    <button name="action_open_memo" type="object" string="فتح المذكرة" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,waiting,done"/>
+                </header>
+                <div class="alert alert-info mb-0 text-center" role="status" invisible="not can_act">
+                    <strong>الخطوة الجاية: </strong>اكتب «نتيجة التنفيذ» أو ارفق الإثبات، ثم اضغط «تم التنفيذ».
+                    لو مستني ورق من حد اضغط «بانتظار مستندات».
+                </div>
+                <sheet>
+                    <widget name="web_ribbon" title="متأخر" bg_color="text-bg-danger" invisible="follow_status != 'late'"/>
+                    <field name="follow_status" invisible="1"/>
+                    <div class="oe_title">
+                        <h2><field name="name" readonly="1"/></h2>
+                        <div class="text-muted"><field name="memo_id" readonly="1"/></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="department_id" readonly="1"/>
+                            <field name="user_id" widget="many2one_avatar_user" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="date_due" readonly="1"/>
+                            <field name="done_date" invisible="not done_date"/>
+                            <field name="depends_on_id" readonly="1" invisible="not depends_on_id"/>
+                        </group>
+                    </group>
+                    <group string="نتيجة التنفيذ" col="1">
+                        <div class="text-muted small">اكتب اللي اتعمل، أو ارفق صورة / ملف يثبت التنفيذ.</div>
+                        <field name="result" nolabel="1" readonly="not can_act" placeholder="اللي اتعمل في التكليف..."/>
+                        <field name="attachment_ids" widget="many2many_binary" readonly="not can_act"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gov_memo_assignment_list" model="ir.ui.view">
+        <field name="name">nffcd.gov.memo.assignment.list</field>
+        <field name="model">nffcd.gov.memo.assignment</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-danger="follow_status == 'late'" decoration-muted="state == 'cancel'">
+                <field name="memo_id"/>
+                <field name="name"/>
+                <field name="department_id" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="date_due"/>
+                <field name="state" column_invisible="1"/>
+                <field name="can_act" column_invisible="1"/>
+                <field name="follow_status" widget="badge"
+                       decoration-info="follow_status == 'open'" decoration-warning="follow_status == 'waiting'"
+                       decoration-danger="follow_status == 'late'" decoration-success="follow_status == 'done'"/>
+                <field name="result" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <button name="action_open_line" type="object" string="تم التنفيذ" icon="fa-check"
+                        class="btn-link text-success" invisible="not can_act"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gov_memo_assignment_search" model="ir.ui.view">
+        <field name="name">nffcd.gov.memo.assignment.search</field>
+        <field name="model">nffcd.gov.memo.assignment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="memo_id"/>
+                <field name="department_id"/>
+                <field name="user_id"/>
+                <filter name="mine" string="عليّ" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="open" string="جار التنفيذ" domain="[('state', '=', 'open')]"/>
+                <filter name="waiting" string="بانتظار مستندات" domain="[('state', '=', 'waiting')]"/>
+                <filter name="late" string="متأخر" domain="[('follow_status', '=', 'late')]"/>
+                <filter name="done" string="تم" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter name="group_department" string="الجهة" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_user" string="المسؤول" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_memo" string="المذكرة" context="{'group_by': 'memo_id'}"/>
+                </group>
+                <searchpanel>
+                    <field name="follow_status" string="المتابعة" enable_counters="1" icon="fa-tasks"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gov_memo_assignment" model="ir.actions.act_window">
+        <field name="name">متابعة التكليفات</field>
+        <field name="res_model">nffcd.gov.memo.assignment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('memo_id.state', 'in', ('in_progress', 'closed'))]</field>
+        <field name="context">{'search_default_mine': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش تكليفات عليك</p>
+            <p>التكليفات بتيجي من قرارات المدير التنفيذي على مذكرات العرض، والمكتب الفني بيوزعها.
+               افتح التكليف واكتب النتيجة واضغط «تم التنفيذ». شيل فلتر «عليّ» عشان تشوف الكل.</p>
+        </field>
+    </record>
+
+    <!-- ===================================================== office dashboard -->
+    <record id="view_gov_office_dashboard_form" model="ir.ui.view">
+        <field name="name">nffcd.gov.office.dashboard.form</field>
+        <field name="model">nffcd.gov.office.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="لوحة المكتب الفني" create="false" delete="false">
+                <sheet>
+                    <div class="oe_title d-flex flex-wrap align-items-center gap-3">
+                        <h1 class="mb-0">لوحة المكتب الفني</h1>
+                        <button name="action_refresh" type="object" string="تحديث" icon="fa-refresh" class="btn-secondary"/>
+                    </div>
+                    <div class="text-muted small mt-1">رحلة المذكرة: وارد ← فحص ← عرض على المدير ← قرار ← توزيع التكليفات ← تنفيذ ← إغلاق الملف. اضغط أي رقم يفتح القائمة.</div>
+                    <field name="company_id" invisible="1"/>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button name="action_open_card" type="object" context="{'card': 'new_in'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-primary"><field name="new_in"/></div><div class="text-muted">وارد جديد</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'preparing'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold"><field name="preparing"/></div><div class="text-muted">تحت التجهيز</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'waiting'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-warning"><field name="waiting"/></div><div class="text-muted">بانتظار القرار</div></button>
+                        <button name="action_open_card" type="object" context="{'card': 'late_lines'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-danger"><field name="late_lines"/></div><div class="text-muted">تكليفات متأخرة</div></button>
+                    </div>
+                    <h4 class="mt-4 mb-1">موضوعات تحتاج إجراء</h4>
+                    <div class="text-muted small mb-1">وارد للفحص، قرارات محتاجة توزيع تكليفات، وملفات خلصت تكليفاتها ومستنية الإغلاق.</div>
+                    <field name="action_memo_ids" nolabel="1" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="subject"/>
+                            <field name="department_id"/>
+                            <field name="stage" widget="badge"/>
+                            <field name="next_step"/>
+                        </list>
+                    </field>
+                    <h4 class="mt-4 mb-1">آخر القرارات</h4>
+                    <field name="decided_memo_ids" nolabel="1" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="subject"/>
+                            <field name="decision" widget="badge" decoration-success="decision in ('approve', 'route')"
+                                   decoration-danger="decision == 'reject'"/>
+                            <field name="decision_date"/>
+                            <field name="assignment_progress"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gov_office_dashboard" model="ir.actions.server">
+        <field name="name">لوحة المكتب الفني</field>
+        <field name="model_id" ref="model_nffcd_gov_office_dashboard"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_dashboard()</field>
+    </record>
+</odoo>

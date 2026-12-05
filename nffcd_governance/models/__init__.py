@@ -2,6 +2,7 @@ from . import gov_board
 from . import gov_meeting
 from . import gov_resolution
 from . import gov_memo
+from . import gov_memo_assignment
 from . import authority
 from . import gov_budget
 from . import gov_policy

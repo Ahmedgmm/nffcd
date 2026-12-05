@@ -9,6 +9,11 @@
               action="action_gov_resolution" sequence="20" groups="nffcd_governance.group_gov_member"/>
     <menuitem id="menu_gov_memos" name="مذكرات العرض" parent="menu_gov_root"
               action="action_gov_memo" sequence="30"/>
+    <menuitem id="menu_gov_office_dashboard" name="لوحة المكتب الفني" parent="menu_gov_root"
+              action="action_gov_office_dashboard" sequence="28"
+              groups="nffcd_governance.group_gov_office,nffcd_governance.group_gov_executive"/>
+    <menuitem id="menu_gov_memo_assignments" name="متابعة التكليفات" parent="menu_gov_root"
+              action="action_gov_memo_assignment" sequence="32"/>
     <menuitem id="menu_gov_policies" name="السياسات واللوائح" parent="menu_gov_root"
               action="action_gov_policy" sequence="35"/>
     <menuitem id="menu_gov_deviations" name="الانحرافات" parent="menu_gov_root"

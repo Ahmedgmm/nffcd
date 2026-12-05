@@ -472,6 +472,18 @@ class TestSystemDocs(TransactionCase):
                      'رفع للمجلس', 'مجلس الأمناء', 'وافق المجلس', 'رفض المجلس', 'الحوكمة ← مذكرات العرض']:
             self.assertIn(text, str(art.body))
 
+    def test_governance_memo_assignment_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_gov_memo_assignment')
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
+        for text in ['توزيع التكليفات', 'إصدار التكليفات', 'تم التنفيذ', 'بانتظار مستندات', 'مرفقات الإثبات',
+                     'اعتماد التكليفات وإغلاق الملف', 'الحوكمة ← متابعة التكليفات', 'الحوكمة ← لوحة المكتب الفني',
+                     'وارد جديد', 'تحت التجهيز', 'بانتظار القرار', 'تكليفات متأخرة', 'موضوعات تحتاج إجراء',
+                     'آخر القرارات', 'المشكلة', 'الحل']:
+            self.assertIn(text, str(art.body))
+        memo = self.env.ref('nffcd_system_docs.doc_gov_memo')
+        for text in ['توزيع التكليفات', 'إصدار التكليفات', 'اعتماد التكليفات وإغلاق الملف', 'وارد', 'فحص']:
+            self.assertIn(text, str(memo.body))
+
     def test_governance_tech_office_article(self):
         art = self.env.ref('nffcd_system_docs.doc_gov_tech_office')
         self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))

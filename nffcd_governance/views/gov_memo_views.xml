@@ -10,23 +10,30 @@
                     <field name="can_screen" invisible="1"/>
                     <field name="can_decide" invisible="1"/>
                     <field name="can_close" invisible="1"/>
+                    <field name="can_issue" invisible="1"/>
+                    <field name="assignment_count" invisible="1"/>
                     <field name="is_office" invisible="1"/>
                     <button name="action_submit" type="object" string="إرسال للمكتب الفني" class="oe_highlight"
                             invisible="not can_submit"/>
                     <button name="action_screen" type="object" string="عرض على المدير" class="oe_highlight"
                             invisible="not can_screen"/>
                     <button name="action_decide_approve" type="object" string="اعتماد" class="btn-success"
-                            invisible="not can_decide" confirm="اعتماد المذكرة وتنفيذها عن طريق مسؤول المتابعة؟"/>
+                            invisible="not can_decide" confirm="اعتماد المذكرة؟ المكتب الفني هيوزع التكليفات بعدها."/>
                     <button name="action_decide_route" type="object" string="تحويل" class="btn-primary"
                             invisible="not can_decide"/>
                     <button name="action_decide_reject" type="object" string="رفض" class="btn-danger"
                             invisible="not can_decide" confirm="رفض المذكرة وقفلها؟"/>
                     <button name="action_clarify" type="object" string="استيضاح" class="btn-secondary"
                             invisible="not can_screen and not can_decide"/>
+                    <button name="action_issue_assignments" type="object" string="إصدار التكليفات" class="oe_highlight"
+                            invisible="not can_issue" confirm="إرسال كل تكليف لمسؤوله؟"/>
                     <button name="action_close" type="object" string="إغلاق" class="btn-success"
-                            invisible="not can_close" confirm="المطلوب اتنفذ؟ المذكرة هتتقفل."/>
+                            invisible="not can_close or assignment_count" confirm="المطلوب اتنفذ؟ المذكرة هتتقفل."/>
+                    <button name="action_close" type="object" string="اعتماد التكليفات وإغلاق الملف" class="btn-success"
+                            invisible="not can_close or not assignment_count" confirm="كل التكليفات خلصت؟ الملف هيتقفل."/>
                     <button name="action_print" type="object" string="طباعة المذكرة" invisible="name == '/'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,registered,decision,in_progress,closed"/>
+                    <field name="state" invisible="1"/>
+                    <field name="stage" widget="statusbar" statusbar_visible="incoming,screening,presented,decided,executing,closed"/>
                 </header>
                 <div class="alert alert-info mb-0 text-center" role="status" invisible="not next_step">
                     <strong>الخطوة الجاية: </strong><field name="next_step" class="d-inline"/>
@@ -40,6 +47,7 @@
                 <sheet>
                     <widget name="web_ribbon" title="متأخرة" bg_color="text-bg-danger"
                             invisible="not is_late or state != 'in_progress'"/>
+                    <widget name="web_ribbon" title="توزيع التكليفات" bg_color="text-bg-warning" invisible="state != 'assign'"/>
                     <widget name="web_ribbon" title="مرفوضة" bg_color="text-bg-danger" invisible="decision != 'reject'"/>
                     <widget name="web_ribbon" title="مغلقة" bg_color="text-bg-success"
                             invisible="state != 'closed' or decision == 'reject'"/>
@@ -88,7 +96,35 @@
                         <field name="decision_note" readonly="not can_decide" nolabel="1" colspan="2"
                                placeholder="ملاحظة المدير (مطلوبة في الرفض والاستيضاح)..."/>
                     </group>
-                    <group string="التنفيذ" invisible="state not in ('in_progress', 'closed') or decision == 'reject'">
+                    <group string="التكليفات" invisible="state not in ('assign', 'in_progress', 'closed') or not assignment_count" col="1">
+                        <div class="text-muted small">كل سطر = إجراء على جهة ومسؤول بموعد. المكتب الفني يضيف السطور ثم «إصدار التكليفات»؛ كل مسؤول يضغط «تم التنفيذ» على سطره.</div>
+                        <field name="assignment_progress" invisible="not assignment_progress" readonly="1"/>
+                        <field name="assignment_ids" nolabel="1"
+                               readonly="not is_office or state not in ('assign', 'in_progress')"
+                               context="{'default_memo_id': id}">
+                            <list editable="bottom" decoration-danger="follow_status == 'late'"
+                                  decoration-muted="state == 'cancel'" decoration-success="state == 'done'">
+                                <field name="sequence" widget="handle"/>
+                                <field name="name" placeholder="المطلوب عمله..."/>
+                                <field name="department_id" options="{'no_create': true}"/>
+                                <field name="user_id" widget="many2one_avatar_user" options="{'no_create': true}"/>
+                                <field name="date_due"/>
+                                <field name="depends_on_id" groups="base.group_no_one" optional="hide" options="{'no_create': true}"/>
+                                <field name="state" column_invisible="1"/>
+                                <field name="can_act" column_invisible="1"/>
+                                <field name="follow_status" widget="badge" readonly="1"
+                                       decoration-info="follow_status == 'open'" decoration-warning="follow_status == 'waiting'"
+                                       decoration-danger="follow_status == 'late'" decoration-success="follow_status == 'done'"/>
+                                <field name="result" optional="show" readonly="1"/>
+                                <button name="action_open_line" type="object" string="تم التنفيذ" icon="fa-check"
+                                        class="btn-link text-success" invisible="not can_act"/>
+                                <button name="action_cancel" type="object" string="إلغاء" icon="fa-ban"
+                                        class="btn-link text-danger" invisible="not can_act or parent.state != 'in_progress'"
+                                        groups="nffcd_governance.group_gov_office" confirm="إلغاء التكليف ده؟"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="التنفيذ" invisible="state not in ('in_progress', 'closed') or decision == 'reject' or assignment_count">
                         <field name="close_note" readonly="not can_close" nolabel="1" colspan="2"
                                placeholder="اللي اتعمل في التنفيذ..."/>
                         <field name="closed_date" invisible="not closed_date"/>
@@ -119,7 +155,8 @@
                 <field name="owner_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="date_due" optional="show"/>
                 <field name="is_late" optional="hide"/>
-                <field name="state" widget="badge" decoration-info="state in ('registered', 'decision')"
+                <field name="assignment_progress" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state in ('registered', 'decision', 'assign')"
                        decoration-warning="state == 'in_progress'" decoration-success="state == 'closed'"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
@@ -138,10 +175,11 @@
                 <filter name="waiting_me" string="تنتظر قراري"
                         domain="[('citadel_authority_request_id.waiting_for_me', '=', True)]"/>
                 <filter name="mine" string="مذكراتي" domain="[('user_id', '=', uid)]"/>
-                <filter name="follow_up" string="متابعتي" domain="[('owner_id', '=', uid), ('state', '=', 'in_progress')]"/>
+                <filter name="follow_up" string="متابعتي" domain="[('state', '=', 'in_progress'), '|', ('owner_id', '=', uid), ('assignment_ids.user_id', '=', uid)]"/>
                 <separator/>
                 <filter name="draft" string="مسودة" domain="[('state', '=', 'draft')]"/>
                 <filter name="open" string="عند المكتب أو المدير" domain="[('state', 'in', ('registered', 'decision'))]"/>
+                <filter name="assign" string="توزيع التكليفات" domain="[('state', '=', 'assign')]"/>
                 <filter name="in_progress" string="قيد التنفيذ" domain="[('state', '=', 'in_progress')]"/>
                 <filter name="late" string="متأخرة" domain="[('state', '=', 'in_progress'), ('is_late', '=', True)]"/>
                 <filter name="closed" string="مغلقة" domain="[('state', '=', 'closed')]"/>

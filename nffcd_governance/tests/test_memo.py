@@ -54,6 +54,10 @@ class TestGovernanceMemo(TransactionCase):
         self._as(memo, self.office).action_screen()
         return memo
 
+    def _issue(self, memo):
+        self._as(memo, self.office).action_issue_assignments()
+        return memo
+
     # ------------------------------------------------------------------ create / submit
     def test_defaults_and_numbering(self):
         memo = self._memo()
@@ -107,14 +111,23 @@ class TestGovernanceMemo(TransactionCase):
         self.assertTrue(self._as(memo, self.executive).can_decide)
         self.assertFalse(self._as(memo, self.office).can_decide)
         self._as(memo, self.executive).action_decide_approve()
-        self.assertEqual(memo.state, "in_progress")
+        self.assertEqual(memo.state, "assign", "G5: decision → «توزيع التكليفات»")
+        self.assertEqual(memo.stage, "decided")
         self.assertEqual(memo.decision, "approve")
         self.assertEqual(memo.decided_by_id, self.executive)
         self.assertEqual(memo.owner_id, self.employee, "approve without owner → requester follows up")
         self.assertEqual(memo.date_due, fields.Date.context_today(memo) + timedelta(days=14))
         self.assertEqual(memo.citadel_authority_state, "completed")
-        activity = memo.activity_ids.filtered(lambda a: a.user_id == self.employee)
-        self.assertEqual(activity.date_deadline, memo.date_due)
+        line = memo.assignment_ids
+        self.assertEqual((len(line), line.user_id, line.date_due, line.department_id),
+                         (1, self.employee, memo.date_due, self.dept), "one line pre-filled from the decision")
+        self.assertTrue(memo.activity_ids.filtered(lambda a: a.user_id == self.office), "office distributes")
+        self.assertTrue(self._as(memo, self.office).can_issue)
+        self.assertFalse(self._as(memo, self.executive).can_issue)
+        self._issue(memo)
+        self.assertEqual(memo.state, "in_progress")
+        activity = line.activity_ids.filtered(lambda a: a.user_id == self.employee)
+        self.assertEqual(activity.date_deadline, line.date_due)
 
     def test_route_to_department(self):
         memo = self._to_decision(self._memo())
@@ -124,19 +137,32 @@ class TestGovernanceMemo(TransactionCase):
         self._as(memo, self.executive).write({"routed_department_id": self.other_dept.id, "date_due": due,
                                              "decision_note": "تنفذ الإدارة الأخرى"})
         self._as(memo, self.executive).action_decide_route()
-        self.assertEqual(memo.state, "in_progress")
+        self.assertEqual(memo.state, "assign")
         self.assertEqual(memo.decision, "route")
         self.assertEqual(memo.owner_id, self.target_manager, "owner = routed department manager")
-        self.assertEqual(memo.date_due, due)
-        self.assertTrue(memo.activity_ids.filtered(lambda a: a.user_id == self.target_manager))
-        # The routed owner reads it and closes it; the requester cannot close.
+        line = memo.assignment_ids
+        self.assertEqual((line.department_id, line.user_id, line.date_due, line.name),
+                         (self.other_dept, self.target_manager, due, "تنفذ الإدارة الأخرى"))
+        self._issue(memo)
+        self.assertTrue(line.activity_ids.filtered(lambda a: a.user_id == self.target_manager))
+        # The routed owner reads it and finishes the line; only the office closes the file.
         self.assertTrue(self._as(memo, self.target_manager).subject)
         with self.assertRaises(UserError):
             self._as(memo, self.employee).action_close()
-        self._as(memo, self.target_manager).write({"close_note": "تم"})
-        self._as(memo, self.target_manager).action_close()
+        with self.assertRaises(UserError):
+            self._as(memo, self.office).action_close()  # line still open
+        with self.assertRaises(UserError):
+            self._as(line, self.target_manager).action_done()  # no result / proof
+        self._as(line, self.target_manager).write({"result": "تم"})
+        self._as(line, self.target_manager).action_done()
+        self.assertEqual(line.state, "done")
+        self.assertFalse(line.activity_ids)
+        self.assertTrue(memo.activity_ids.filtered(lambda a: a.user_id == self.office), "office: close the file")
+        with self.assertRaises(UserError):
+            self._as(memo, self.target_manager).action_close()  # office only
+        self._as(memo, self.office).action_close()
         self.assertEqual(memo.state, "closed")
-        self.assertEqual(memo.close_note, "تم")
+        self.assertIn("تم", memo.close_note)
         self.assertFalse(memo.activity_ids)
 
     def test_route_department_without_manager_needs_owner(self):
@@ -204,20 +230,23 @@ class TestGovernanceMemo(TransactionCase):
         self.assertFalse(self._as(memo, self.office).can_screen)
         self.assertTrue(self._as(memo, self.executive).can_decide)
         self._as(memo, self.executive).action_decide_approve()
-        self.assertEqual(memo.state, "in_progress")
+        self.assertEqual(memo.state, "assign")
 
     # ------------------------------------------------------------------ follow-up
     def test_late_cron(self):
         memo = self._to_decision(self._memo())
         self._as(memo, self.executive).action_decide_approve()
+        self._issue(memo)
         model = self.env["nffcd.gov.memo"]
-        self.assertFalse(model._cron_nffcd_gov_memo_late(today=memo.date_due))
+        mine = lambda memos: memos.filtered(lambda m: m.company_id == self.company)  # noqa: E731 (dev DB data)
+        self.assertFalse(mine(model._cron_nffcd_gov_memo_late(today=memo.date_due)))
         late = model._cron_nffcd_gov_memo_late(today=memo.date_due + timedelta(days=1))
-        self.assertEqual(late, memo)
+        self.assertEqual(mine(late), memo)
         self.assertTrue(memo.is_late)
         self.assertIn(self.office.partner_id, memo.message_follower_ids.partner_id)
-        self.assertFalse(model._cron_nffcd_gov_memo_late(today=memo.date_due + timedelta(days=2)))
+        self.assertFalse(mine(model._cron_nffcd_gov_memo_late(today=memo.date_due + timedelta(days=2))))
         self.assertIn(memo, model.search([("state", "=", "in_progress"), ("is_late", "=", True)]))
+        self.assertEqual(memo.assignment_ids.follow_status, "late")
 
     # ------------------------------------------------------------------ access
     def test_access(self):
@@ -247,11 +276,13 @@ class TestGovernanceMemo(TransactionCase):
     def test_pdf_and_agenda_link(self):
         memo = self._to_decision(self._memo(body="أولاً: شراء أجهزة. ثانياً، تدريب الموظفين"))
         self._as(memo, self.executive).action_decide_approve()
+        self._issue(memo)
         html = self.env["ir.actions.report"]._render_qweb_html(
             "nffcd_governance.action_report_gov_memo", memo.ids)[0].decode()
         self.assertIn(memo.name, html)
         self.assertIn("شراء أجهزة", html)
         self.assertIn("المدير التنفيذي", html)
+        self.assertIn("التكليفات", html)
         self.assertEqual(memo._nffcd_gov_pdf_lines("أولاً: شراء. ثانياً، تدريب"), ["أولاً", "شراء", "ثانياً", "تدريب"])
         board = self.env["nffcd.gov.board"].with_company(self.company).create({
             "name": "مجلس (اختبار مذكرات)", "company_id": self.company.id,
@@ -269,3 +300,117 @@ class TestGovernanceMemo(TransactionCase):
             self.env.ref("nffcd_governance.%s" % view)
         self.env["nffcd.gov.memo"].with_user(self.employee).get_views([(False, "form"), (False, "list"),
                                                                         (False, "search")])
+
+    # ------------------------------------------------------------------ G5 assignments
+    def _assigned(self):
+        memo = self._to_decision(self._memo())
+        self._as(memo, self.executive).action_decide_approve()
+        return memo
+
+    def test_multi_assignments_issue(self):
+        memo = self._assigned()
+        office = self._as(memo, self.office)
+        office.write({"assignment_ids": [Command.create({"name": "تجهيز العرض", "department_id": self.other_dept.id})]})
+        second = memo.assignment_ids.filtered(lambda l: l.name == "تجهيز العرض")
+        self.assertEqual(second.user_id, self.target_manager, "default owner = department manager")
+        self.assertEqual(second.date_due, fields.Date.context_today(memo) + timedelta(days=14))
+        second.with_user(self.office).date_due = False
+        with self.assertRaises(UserError):
+            office.action_issue_assignments()  # «المشكلة / الحل»: missing الموعد
+        second.with_user(self.office).date_due = fields.Date.context_today(memo) + timedelta(days=3)
+        with self.assertRaises(UserError):
+            self._as(memo, self.employee).action_issue_assignments()
+        self._issue(memo)
+        self.assertEqual(memo.state, "in_progress")
+        self.assertEqual(memo.stage, "executing")
+        for line in memo.assignment_ids:
+            self.assertTrue(line.activity_ids.filtered(lambda a: a.user_id == line.user_id))
+        self.assertEqual(memo.date_due, max(memo.assignment_ids.mapped("date_due")))
+        self.assertEqual(memo.assignment_progress, "0 من 2 تم")
+        with self.assertRaises(UserError):
+            memo.assignment_ids.with_user(self.office).unlink()  # issued → cancel instead
+
+    def test_line_access_and_waiting(self):
+        memo = self._assigned()
+        self._as(memo, self.office).write({"assignment_ids": [
+            Command.create({"name": "تكليف الإدارة الأخرى", "department_id": self.other_dept.id})]})
+        self._issue(memo)
+        mine = memo.assignment_ids.filtered(lambda l: l.user_id == self.target_manager)
+        other = memo.assignment_ids - mine
+        Line = self.env["nffcd.gov.memo.assignment"].with_user(self.target_manager)
+        self.assertEqual(Line.search([("memo_id", "=", memo.id)]), mine, "owner sees only own line")
+        self.assertTrue(self._as(memo, self.target_manager).subject, "owner reads the memo")
+        with self.assertRaises((AccessError, UserError)):
+            self._as(other, self.target_manager).write({"result": "ليس لي"})
+        with self.assertRaises(UserError):
+            self._as(mine, self.target_manager).write({"name": "تغيير الإجراء"})
+        with self.assertRaises(UserError):
+            self._as(other, self.target_manager).action_done()
+        with self.assertRaises(AccessError):
+            self._as(mine, self.stranger).read(["name"])
+        self._as(mine, self.target_manager).action_wait()
+        self.assertEqual(mine.follow_status, "waiting")
+        self._as(mine, self.target_manager).action_resume()
+        self.assertEqual(mine.state, "open")
+        # proof file instead of a written result
+        proof = self.env["ir.attachment"].with_user(self.target_manager).create(
+            {"name": "إثبات.pdf", "raw": b"%PDF-1.4", "res_model": mine._name, "res_id": mine.id})
+        self._as(mine, self.target_manager).write({"attachment_ids": [Command.link(proof.id)]})
+        self._as(mine, self.target_manager).action_done()
+        self.assertEqual(mine.state, "done")
+        self.assertFalse(self._as(memo, self.office).can_close, "other line still open")
+        with self.assertRaises(UserError):
+            self._as(other, self.employee).action_cancel()  # office only
+        self._as(other, self.office).action_cancel()
+        self.assertTrue(self._as(memo, self.office).can_close)
+        self._as(memo, self.office).action_close()
+        self.assertEqual(memo.state, "closed")
+        with self.assertRaises(UserError):
+            self._as(mine, self.office).write({"name": "بعد الإغلاق"})
+
+    def test_line_depends_on(self):
+        memo = self._assigned()
+        first = memo.assignment_ids
+        self._as(memo, self.office).write({"assignment_ids": [Command.create({
+            "name": "بعد الأول", "department_id": self.other_dept.id, "depends_on_id": first.id})]})
+        self._issue(memo)
+        second = memo.assignment_ids - first
+        self._as(second, self.target_manager).write({"result": "تم"})
+        with self.assertRaises(UserError):
+            self._as(second, self.target_manager).action_done()
+        self._as(first, self.employee).write({"result": "تم"})
+        self._as(first, self.employee).action_done()
+        self._as(second, self.target_manager).action_done()
+        self.assertTrue(memo.assignments_done)
+
+    def test_line_added_after_issue_notifies(self):
+        memo = self._issue(self._assigned())
+        self._as(memo, self.office).write({"assignment_ids": [
+            Command.create({"name": "إضافي", "department_id": self.other_dept.id})]})
+        extra = memo.assignment_ids.filtered(lambda l: l.name == "إضافي")
+        self.assertTrue(extra.activity_ids.filtered(lambda a: a.user_id == self.target_manager))
+
+    def test_office_dashboard(self):
+        fresh = self._memo(subject="وارد")
+        self._as(fresh, self.employee).action_submit()
+        waiting = self._to_decision(self._memo(subject="عند المدير"))
+        assign = self._assigned()
+        late = self._issue(self._assigned())
+        self.env["nffcd.gov.memo"]._cron_nffcd_gov_memo_late(today=late.date_due + timedelta(days=1))
+        board = self.env["nffcd.gov.office.dashboard"].with_user(self.office).with_company(self.company).create({})
+        self.assertEqual((board.new_in, board.preparing, board.waiting, board.late_lines), (1, 1, 1, 1))
+        self.assertIn(fresh, board.action_memo_ids)
+        self.assertIn(assign, board.action_memo_ids)
+        self.assertNotIn(waiting, board.action_memo_ids)
+        self.assertIn(late, board.decided_memo_ids)
+        for card in ("new_in", "preparing", "waiting", "late_lines"):
+            action = board.with_context(card=card).action_open_card()
+            self.env[action["res_model"]].with_user(self.office).search(action["domain"])
+        with self.assertRaises(AccessError):
+            self.env["nffcd.gov.office.dashboard"].with_user(self.stranger).create({})
+        menus = self.env["ir.ui.menu"].with_user(self.stranger)._visible_menu_ids()
+        self.assertIn(self.env.ref("nffcd_governance.menu_gov_memo_assignments").id, menus)
+        self.assertNotIn(self.env.ref("nffcd_governance.menu_gov_office_dashboard").id, menus)
+        self.env["nffcd.gov.memo.assignment"].with_user(self.employee).get_views(
+            [(False, "form"), (False, "list"), (False, "search")])
+        self.env["nffcd.gov.office.dashboard"].with_user(self.office).get_views([(False, "form")])

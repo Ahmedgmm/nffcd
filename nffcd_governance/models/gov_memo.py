@@ -2,7 +2,10 @@
 
 Flow: مسودة ─«إرسال للمكتب الفني»─▶ مسجل (MEMO/year/seq, Authority request starts)
 ─«عرض على المدير» (technical office approves its step)─▶ قيد القرار
-─ ED: «اعتماد» / «تحويل» (final approval) ─▶ قيد التنفيذ (activity to the follow-up owner) ─«إغلاق»─▶ مغلق
+─ ED: «اعتماد» / «تحويل» (final approval) ─▶ توزيع التكليفات (G5: one line pre-filled from the decision)
+─ office «إصدار التكليفات» ─▶ قيد التنفيذ (activity per line owner; each owner «تم التنفيذ»)
+─ office «اعتماد التكليفات وإغلاق الملف» (all lines تم / ملغي) ─▶ مغلق.
+Memos without lines (board report, strategic proposal, older memos) keep the single owner and «إغلاق».
                 «رفض» (Authority reject) ─▶ مغلق · «استيضاح» (request cancelled) ─▶ مسودة with the question.
 The Authority policy (default «المكتب الفني» → «المدير التنفيذي») stays changeable in Authority:
 whoever approves the last step sees the decision buttons, earlier steps see «عرض على المدير».
@@ -17,6 +20,7 @@ STATES = [
     ("draft", "مسودة"),
     ("registered", "مسجل"),
     ("decision", "قيد القرار"),
+    ("assign", "توزيع التكليفات"),
     ("in_progress", "قيد التنفيذ"),
     ("closed", "مغلق"),
 ]
@@ -35,6 +39,18 @@ DECISIONS = [
     ("route", "تحويل"),
     ("clarify", "استيضاح"),
 ]
+# Status bar on the memo (G5): the technical office's words for the same states.
+STAGES = [
+    ("draft", "مسودة"),
+    ("incoming", "وارد"),
+    ("screening", "فحص"),
+    ("presented", "عرض"),
+    ("decided", "قرار"),
+    ("executing", "تنفيذ"),
+    ("closed", "مغلق"),
+]
+# Memo types that go to the board after the ED instead of being split into assignments.
+NO_ASSIGNMENT_TYPES = ("board_report", "strategic")
 FOLLOW_UP_DAYS = 14
 DRAFT_FIELDS = {"memo_type", "subject", "body", "department_id", "attachment_ids"}
 
@@ -79,11 +95,18 @@ class NffcdGovMemo(models.Model):
     agenda_ids = fields.One2many("nffcd.gov.agenda", "memo_id", string="بنود الاجتماعات")
     state = fields.Selection(STATES, string="الحالة", default="draft", required=True, tracking=True, copy=False,
                              index=True)
+    stage = fields.Selection(STAGES, string="المرحلة", compute="_compute_stage")
+    assignment_ids = fields.One2many("nffcd.gov.memo.assignment", "memo_id", string="التكليفات", copy=False)
+    assignment_count = fields.Integer(string="عدد التكليفات", compute="_compute_assignment_info")
+    assignment_progress = fields.Char(string="التنفيذ", compute="_compute_assignment_info")
+    assignments_done = fields.Boolean(compute="_compute_assignment_info")
+    issued_by_id = fields.Many2one("res.users", string="أصدر التكليفات", readonly=True, copy=False)
 
     can_submit = fields.Boolean(compute="_compute_permissions")
     can_screen = fields.Boolean(compute="_compute_permissions")
     can_decide = fields.Boolean(compute="_compute_permissions")
     can_close = fields.Boolean(compute="_compute_permissions")
+    can_issue = fields.Boolean(compute="_compute_permissions")
     is_office = fields.Boolean(compute="_compute_permissions")
     next_step = fields.Char(string="الخطوة الجاية", compute="_compute_permissions")
 
@@ -94,8 +117,28 @@ class NffcdGovMemo(models.Model):
             lambda e: e.company_id == self.env.company)[:1].department_id or \
             self.env.user.sudo().employee_ids[:1].department_id
 
+    @api.depends("state", "screening_note")
+    def _compute_stage(self):
+        stages = {"draft": "draft", "decision": "presented", "assign": "decided", "in_progress": "executing",
+                  "closed": "closed"}
+        for memo in self:
+            if memo.state == "registered":
+                memo.stage = "screening" if memo.screening_note else "incoming"
+            else:
+                memo.stage = stages.get(memo.state, "draft")
+
+    @api.depends("assignment_ids.state")
+    def _compute_assignment_info(self):
+        for memo in self:
+            lines = memo.sudo().assignment_ids
+            done = lines.filtered(lambda l: l.state == "done")
+            active = lines.filtered(lambda l: l.state != "cancel")
+            memo.assignment_count = len(lines)
+            memo.assignment_progress = _("%(d)s من %(n)s تم", d=len(done), n=len(active)) if lines else False
+            memo.assignments_done = bool(lines) and all(l.state in ("done", "cancel") for l in lines)
+
     @api.depends_context("uid")
-    @api.depends("state", "user_id", "owner_id", "citadel_authority_request_id.state",
+    @api.depends("state", "user_id", "owner_id", "assignment_ids.state", "assignment_ids.user_id", "citadel_authority_request_id.state",
                  "citadel_authority_request_id.step_ids.state")
     def _compute_permissions(self):
         user = self.env.user
@@ -109,7 +152,13 @@ class NffcdGovMemo(models.Model):
             memo.can_submit = memo.state == "draft" and (memo.user_id == user or office)
             memo.can_screen = memo.state in ("registered", "decision") and my_turn and not last_step
             memo.can_decide = memo.state in ("registered", "decision") and my_turn and last_step
-            memo.can_close = memo.state == "in_progress" and (user == memo.owner_id or office or executive)
+            lines = memo.sudo().assignment_ids
+            memo.can_issue = memo.state == "assign" and office
+            if lines:  # G5: only the technical office closes the file, after every line is تم / ملغي
+                memo.can_close = memo.state == "in_progress" and office and memo.assignments_done
+            else:
+                memo.can_close = memo.state == "in_progress" and (user == memo.owner_id or office or executive)
+            my_lines = lines.filtered(lambda l: l.user_id == user and l.state in ("open", "waiting"))
             if memo.state == "draft":
                 step = (_("ردّ على الاستيضاح وعدّل المذكرة ثم اضغط «إرسال للمكتب الفني».")
                         if memo.decision == "clarify" else
@@ -122,6 +171,16 @@ class NffcdGovMemo(models.Model):
                 step = _("المذكرة عند المكتب الفني للمراجعة.")
             elif memo.state == "decision":
                 step = _("المذكرة عند المدير التنفيذي للقرار.")
+            elif memo.state == "assign" and office:
+                step = _("وزّع التكليفات: راجع السطر الجاهز، ضيف إجراء لكل جهة، ثم اضغط «إصدار التكليفات».")
+            elif memo.state == "assign":
+                step = _("المدير التنفيذي قرر. المكتب الفني بيوزع التكليفات.")
+            elif memo.state == "in_progress" and lines and memo.can_close:
+                step = _("كل التكليفات خلصت. راجع النتائج ثم اضغط «اعتماد التكليفات وإغلاق الملف».")
+            elif memo.state == "in_progress" and my_lines:
+                step = _("عليك تكليف: في «التكليفات» اضغط «تم التنفيذ» واكتب النتيجة أو ارفق الإثبات.")
+            elif memo.state == "in_progress" and lines:
+                step = _("التكليفات قيد التنفيذ (%s).", memo.assignment_progress)
             elif memo.state == "in_progress" and user == memo.owner_id:
                 step = _("نفّذ المطلوب واكتب «نتيجة التنفيذ» ثم اضغط «إغلاق».")
             elif memo.state == "in_progress" and memo.can_close:
@@ -198,8 +257,13 @@ class NffcdGovMemo(models.Model):
             else:
                 vals["owner_id"] = (memo.owner_id or memo.user_id).id
             vals["date_due"] = memo.date_due or today + timedelta(days=FOLLOW_UP_DAYS)
+            if memo.memo_type not in NO_ASSIGNMENT_TYPES:
+                vals["state"] = "assign"
             memo.with_context(nffcd_gov_unlock=True).write(vals)
             memo._citadel_authority_complete()
+            if memo.state == "assign":
+                memo._nffcd_gov_prefill_assignment()
+                continue
             memo.activity_schedule(
                 "mail.mail_activity_data_todo", date_deadline=memo.date_due, user_id=memo.owner_id.id,
                 summary=_("تنفيذ مذكرة %s", memo.name),
@@ -209,6 +273,60 @@ class NffcdGovMemo(models.Model):
                 body=_("قرار المدير التنفيذي: %(d)s. مسؤول المتابعة %(o)s وموعد التنفيذ %(due)s.",
                        d=dict(DECISIONS)[memo.decision], o=memo.owner_id.name, due=memo.date_due),
                 partner_ids=memo.user_id.partner_id.ids, message_type="comment", subtype_xmlid="mail.mt_comment")
+        return True
+
+    def _nffcd_gov_prefill_assignment(self):
+        """G5: the ED decision becomes the first assignment line; the office gets «توزيع التكليفات»."""
+        self.ensure_one()
+        department = self.routed_department_id or self.owner_id.sudo().employee_ids.filtered(
+            lambda e: e.company_id == self.company_id)[:1].department_id or self.department_id
+        self.env["nffcd.gov.memo.assignment"].sudo().create({
+            "memo_id": self.id, "name": (self.decision_note or "").strip() or _("تنفيذ: %s", self.subject),
+            "department_id": department.id, "user_id": self.owner_id.id, "date_due": self.date_due,
+        })
+        office = self._nffcd_gov_office_users()
+        for user in office:
+            self.activity_schedule("mail.mail_activity_data_todo", user_id=user.id,
+                                   summary=_("توزيع تكليفات مذكرة %s", self.name),
+                                   note=_("المدير التنفيذي قرر. وزّع التكليفات واضغط «إصدار التكليفات»."))
+        self.message_post(
+            body=_("قرار المدير التنفيذي: %(d)s. المكتب الفني بيوزع التكليفات.",
+                   d=dict(DECISIONS)[self.decision]),
+            partner_ids=self.user_id.partner_id.ids, message_type="comment", subtype_xmlid="mail.mt_comment")
+
+    def _nffcd_gov_office_users(self):
+        self.ensure_one()
+        return self.env.ref("nffcd_governance.group_gov_office").sudo().all_user_ids.filtered(
+            lambda u: self.company_id in u.company_ids and not u.share)
+
+    def action_issue_assignments(self):
+        """«إصدار التكليفات»: every line goes to its owner (activity + message); memo → قيد التنفيذ."""
+        for memo in self:
+            if not memo.can_issue:
+                raise UserError(_("المشكلة: إصدار التكليفات للمكتب الفني والمذكرة في «توزيع التكليفات».\n"
+                                  "الحل: اطلب من المكتب الفني يضغط «إصدار التكليفات»."))
+            lines = memo.assignment_ids.filtered(lambda l: l.state != "cancel")
+            if not lines:
+                raise UserError(_("المشكلة: مفيش تكليفات.\nالحل: ضيف سطر في «التكليفات» (الإجراء والجهة والمسؤول)."))
+            for line in lines:
+                missing = [label for field, label in (("name", _("الإجراء")), ("department_id", _("الجهة")),
+                                                      ("user_id", _("المسؤول")), ("date_due", _("الموعد")))
+                           if not line[field]]
+                if missing:
+                    raise UserError(_("المشكلة: تكليف «%(l)s» ناقصه: %(m)s.\nالحل: كمّل البيانات في جدول «التكليفات».",
+                                      l=line.name or "-", m="، ".join(missing)))
+            memo.sudo().with_context(nffcd_gov_unlock=True).write({
+                "state": "in_progress", "issued_by_id": self.env.user.id,
+                "owner_id": lines[:1].user_id.id, "date_due": max(lines.mapped("date_due")),
+            })
+            memo.sudo().activity_unlink(["mail.mail_activity_data_todo"])
+            lines.sudo()._nffcd_gov_notify_owner()
+            memo.sudo().message_subscribe(partner_ids=lines.user_id.partner_id.ids)
+            memo.message_post(
+                body=_("اتصدرت %(n)s تكليفات: %(l)s.", n=len(lines),
+                       l="، ".join("%s (%s)" % (l.name, l.user_id.name) for l in lines)),
+                partner_ids=(lines.user_id | memo.user_id).partner_id.ids,
+                message_type="comment", subtype_xmlid="mail.mt_comment")
         return True
 
     def _nffcd_gov_memo_advanced(self):
@@ -318,8 +436,21 @@ class NffcdGovMemo(models.Model):
     def action_close(self):
         today = fields.Date.context_today(self)
         for memo in self:
+            if memo.assignment_ids and not memo.can_close:
+                open_lines = memo.assignment_ids.filtered(lambda l: l.state in ("open", "waiting"))
+                if open_lines:
+                    raise UserError(_("المشكلة: لسه في %(n)s تكليف مفتوح (%(l)s).\n"
+                                      "الحل: كل مسؤول يضغط «تم التنفيذ»، أو المكتب الفني يلغي التكليف اللي مش محتاجينه.",
+                                      n=len(open_lines), l="، ".join(open_lines.mapped("name"))))
+                raise UserError(_("المشكلة: اعتماد التكليفات وإغلاق الملف للمكتب الفني فقط.\n"
+                                  "الحل: اطلب من المكتب الفني يراجع النتائج ويقفل الملف."))
             if not memo.can_close:
                 raise UserError(_("المشكلة: «إغلاق» لمسؤول المتابعة أو المكتب الفني وهي «قيد التنفيذ».\nالحل: مسؤول المتابعة يكتب «نتيجة التنفيذ» ويضغط «إغلاق»."))
+            if memo.assignment_ids and not (memo.close_note or "").strip():
+                done = _("تم")
+                memo.sudo().with_context(nffcd_gov_unlock=True).write({"close_note": "\n".join(
+                    "%s: %s" % (line.name, line.result or done)
+                    for line in memo.sudo().assignment_ids if line.state == "done")})
             memo.sudo().with_context(nffcd_gov_unlock=True).write(
                 {"state": "closed", "closed_date": today, "close_note": memo.close_note})
             memo.sudo().activity_unlink(["mail.mail_activity_data_todo"])
@@ -332,16 +463,24 @@ class NffcdGovMemo(models.Model):
     def _cron_nffcd_gov_memo_late(self, today=None):
         """Daily: memos «قيد التنفيذ» past their due date are flagged «متأخرة»; owner + office are told."""
         today = today or fields.Date.context_today(self)
-        late = self.sudo().search([("state", "=", "in_progress"), ("is_late", "=", False),
-                                   ("date_due", "<", today)])
+        # G5: lines first; a memo with lines is late as soon as one of its lines is late.
+        self.env["nffcd.gov.memo.assignment"]._nffcd_gov_flag_late(today)
+        late = self.sudo().search([("state", "=", "in_progress"), ("is_late", "=", False), "|",
+                                   "&", ("assignment_ids", "=", False), ("date_due", "<", today),
+                                   ("assignment_ids.is_late", "=", True)])
         office = self.env.ref("nffcd_governance.group_gov_office").sudo().all_user_ids
         for memo in late:
             memo.with_context(nffcd_gov_unlock=True).write({"is_late": True})
-            users = memo.owner_id | office.filtered(lambda u: memo.company_id in u.company_ids and not u.share)
+            late_lines = memo.assignment_ids.filtered("is_late")
+            users = (late_lines.user_id or memo.owner_id) | office.filtered(
+                lambda u: memo.company_id in u.company_ids and not u.share)
             memo.message_subscribe(partner_ids=users.partner_id.ids)
+            body = _("المذكرة %(num)s متأخرة: تكليفات عدّى موعدها: %(l)s.", num=memo.name,
+                     l="، ".join("%s (%s)" % (l.name, l.user_id.name) for l in late_lines)) if late_lines else \
+                _("المذكرة %(num)s متأخرة: موعد التنفيذ كان %(due)s. نفذها واضغط «إغلاق».",
+                  num=memo.name, due=memo.date_due)
             memo.message_post(
-                body=_("المذكرة %(num)s متأخرة: موعد التنفيذ كان %(due)s. نفذها واضغط «إغلاق».",
-                       num=memo.name, due=memo.date_due),
+                body=body,
                 partner_ids=users.partner_id.ids, message_type="comment", subtype_xmlid="mail.mt_comment")
         return late
 

@@ -205,7 +205,7 @@ class NffcdGovDashboard(models.TransientModel):
             "res_late": ("nffcd.gov.resolution", res + [("execution_state", "=", "late")]),
             "res_done": ("nffcd.gov.resolution", res + [("execution_state", "=", "done")]),
             "memo_waiting": ("nffcd.gov.memo", company + [("state", "in", OPEN_MEMO)]),
-            "memo_in_progress": ("nffcd.gov.memo", company + [("state", "=", "in_progress")]),
+            "memo_in_progress": ("nffcd.gov.memo", company + [("state", "in", ("assign", "in_progress"))]),
             "memo_late": ("nffcd.gov.memo", company + [("state", "=", "in_progress"), ("is_late", "=", True)]),
             "memo_closed": ("nffcd.gov.memo", memo + [("state", "=", "closed")]),
             "dev_open": ("nffcd.gov.deviation", company + [("state", "=", "reported")]),

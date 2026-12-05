@@ -23,7 +23,7 @@ gov_vote_member,Vote: member reads own boards,nffcd.gov.vote,nffcd_governance.gr
 gov_vote_secretary,Vote: secretary records in the room,nffcd.gov.vote,nffcd_governance.group_gov_secretary,ru,"[('resolution_id.board_id.secretary_id', '=', user.id)]"
 gov_vote_manager,Vote: manager,nffcd.gov.vote,nffcd_governance.group_gov_manager,crud,
 gov_vote_company,Vote: allowed companies,nffcd.gov.vote,,crud,"[('company_id', 'in', company_ids)]"
-gov_memo_user_read,Memo: own / department / follow-up,nffcd.gov.memo,base.group_user,r,"['|', '|', '|', ('user_id', '=', user.id), ('owner_id', '=', user.id), ('department_id.member_ids.user_id', 'in', [user.id]), ('routed_department_id.member_ids.user_id', 'in', [user.id])]"
+gov_memo_user_read,Memo: own / department / follow-up,nffcd.gov.memo,base.group_user,r,"['|', '|', '|', '|', ('user_id', '=', user.id), ('owner_id', '=', user.id), ('department_id.member_ids.user_id', 'in', [user.id]), ('routed_department_id.member_ids.user_id', 'in', [user.id]), ('assignment_ids.user_id', 'in', [user.id])]"
 gov_memo_user_draft,Memo: requester edits own draft,nffcd.gov.memo,base.group_user,cud,"[('user_id', '=', user.id), ('state', '=', 'draft')]"
 gov_memo_owner,Memo: follow-up owner writes the result,nffcd.gov.memo,base.group_user,u,"[('owner_id', '=', user.id), ('state', '=', 'in_progress')]"
 gov_memo_secretary,Memo: secretary links decided memos to agenda,nffcd.gov.memo,nffcd_governance.group_gov_secretary,r,"[('state', 'in', ('in_progress', 'closed'))]"
@@ -66,3 +66,11 @@ gov_archive_office,Archive: technical office,nffcd.gov.archive,nffcd_governance.
 gov_archive_executive,Archive: executive director,nffcd.gov.archive,nffcd_governance.group_gov_executive,ru,
 gov_archive_company,Archive: allowed companies,nffcd.gov.archive,,crud,"[('company_id', 'in', company_ids)]"
 gov_policy_ack_user,Strategy ack: every user reads,nffcd.gov.policy.ack,base.group_user,r,
+gov_memo_assign_user_read,Assignment: own line / requester / requester department,nffcd.gov.memo.assignment,base.group_user,r,"['|', '|', ('user_id', '=', user.id), ('memo_id.user_id', '=', user.id), ('memo_id.department_id.member_ids.user_id', 'in', [user.id])]"
+gov_memo_assign_owner,Assignment: owner writes result / proof,nffcd.gov.memo.assignment,base.group_user,u,"[('user_id', '=', user.id), ('memo_id.state', '=', 'in_progress')]"
+gov_memo_assign_secretary,Assignment: secretary reads decided memos,nffcd.gov.memo.assignment,nffcd_governance.group_gov_secretary,r,"[('memo_id.state', 'in', ('in_progress', 'closed'))]"
+gov_memo_assign_office,Assignment: technical office,nffcd.gov.memo.assignment,nffcd_governance.group_gov_office,crud,
+gov_memo_assign_executive,Assignment: executive director,nffcd.gov.memo.assignment,nffcd_governance.group_gov_executive,r,
+gov_memo_assign_company,Assignment: allowed companies,nffcd.gov.memo.assignment,,crud,"[('company_id', 'in', company_ids)]"
+gov_office_dashboard_office,Office dashboard: technical office,nffcd.gov.office.dashboard,nffcd_governance.group_gov_office,crud,
+gov_office_dashboard_executive,Office dashboard: executive director,nffcd.gov.office.dashboard,nffcd_governance.group_gov_executive,crud,

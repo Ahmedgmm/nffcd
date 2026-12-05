@@ -156,6 +156,7 @@ class TestGovernanceDeviation(TransactionCase):
         self._as(memo, self.office).action_screen()
         self._as(memo, self.executive).write({"routed_department_id": self.dept.id})
         self._as(memo, self.executive).action_decide_route()
+        self._as(memo, self.office).action_issue_assignments()
         Memo = self.env["nffcd.gov.memo"]
         Memo._cron_nffcd_gov_memo_late(today=memo.date_due + timedelta(days=1))
         dev = self.env["nffcd.gov.deviation"].search([("memo_id", "=", memo.id)])

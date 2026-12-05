@@ -61,6 +61,25 @@
                                 </td>
                             </tr></tbody>
                         </table>
+                        <t t-set="assignments" t-value="o.sudo().assignment_ids"/>
+                        <table class="o_grid" t-if="assignments">
+                            <thead>
+                                <tr><th colspan="6">التكليفات</th></tr>
+                                <tr><th style="width: 26%;">الإجراء</th><th style="width: 15%;">الجهة</th>
+                                    <th style="width: 15%;">المسؤول</th><th style="width: 11%;">الموعد</th>
+                                    <th style="width: 11%;">الحالة</th><th style="width: 22%;">النتيجة</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="assignments" t-as="line">
+                                    <td><t t-foreach="o._nffcd_gov_pdf_lines(line.name, 30)" t-as="al"><div t-out="rtl(al)"/></t></td>
+                                    <td t-out="rtl(line.department_id.name or '')"/>
+                                    <td t-out="rtl(line.user_id.name or '')"/>
+                                    <td class="c" t-out="line.date_due and line.date_due.strftime('%d/%m/%Y') or ''"/>
+                                    <td class="c" t-out="line.follow_status and dict(line._fields['follow_status']._description_selection(line.env))[line.follow_status] or ''"/>
+                                    <td><t t-foreach="o._nffcd_gov_pdf_lines(line.result, 25)" t-as="rl"><div t-out="rtl(rl)"/></t></td>
+                                </tr>
+                            </tbody>
+                        </table>
                         <table class="o_text" t-if="o.close_note">
                             <tr><td><strong>نتيجة التنفيذ</strong></td></tr>
                             <tr t-foreach="o._nffcd_gov_pdf_lines(o.close_note)" t-as="line"><td t-out="rtl(line)"/></tr>
