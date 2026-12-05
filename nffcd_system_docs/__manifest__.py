@@ -1,6 +1,6 @@
 {
     "name": "NFFCD System Guide",
-    "version": "20.0.1.82.0",
+    "version": "20.0.1.83.0",
     "category": "Productivity",
     "summary": "دليل النظام: مقالات بالعربي تشرح كل أجزاء نظام NFFCD للمستخدمين والإدارة",
     "author": "NFFCD",

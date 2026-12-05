@@ -1137,3 +1137,23 @@ msgstr "بند استقطاع"
 #: model:ir.ui.menu,name:om_hr_base.menu_my_hr
 msgid "My HR"
 msgstr "خدماتي"
+
+#. module: om_hr_payroll
+#: model:ir.ui.menu,name:om_hr_payroll.menu_my_hr_payslips
+msgid "My Payslips"
+msgstr "قسائم مرتبي"
+
+#. module: om_hr_approval
+#: model:ir.ui.menu,name:om_hr_approval.menu_om_hr_request_my
+msgid "My Requests"
+msgstr "طلباتي"
+
+#. module: om_hr_approval
+#: model:ir.ui.menu,name:om_hr_approval.menu_my_hr_to_approve
+msgid "To Approve"
+msgstr "مطلوب اعتمادي"
+
+#. module: om_hr_payroll_adjustment
+#: model:ir.ui.menu,name:om_hr_payroll_adjustment.menu_om_hr_payroll_adjustment_my
+msgid "My Adjustments"
+msgstr "تسوياتي"

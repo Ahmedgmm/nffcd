@@ -20,38 +20,41 @@ PAYMENT_METHOD_LINE_NAMES = {
 }
 
 
-# Home-screen layout (Ahmed 2026-12-06): apps grouped daily → operations → finance →
-# programs → HR → admin. Re-applied on every upgrade and server start, because the
-# owning modules rewrite their root menus when they are upgraded.
+# Home-screen layout (Ahmed 2026-12-06): main business apps first, then programs → HR →
+# daily → admin. Re-applied on every upgrade and server start, because the owning
+# modules rewrite their root menus when they are upgraded.
 HOME_SEQUENCE = [
-    # daily
-    "nffcd_system_docs.menu_doc_root", "mail.menu_root_discuss", "calendar.mail_menu_calendar",
-    "project_todo.menu_todo_todos", "contacts.menu_contacts", "om_hr_base.menu_my_hr",
-    # operations
-    "nffcd_warehouse_Plus.menu_nffcd_issue_root", "purchase.menu_purchase_root", "stock.menu_stock_root",
-    "mrp.menu_mrp_root", "sale.sale_menu_root", "point_of_sale.menu_point_root",
-    # finance
-    "account.menu_finance", "spreadsheet_dashboard.spreadsheet_dashboard_menu_root",
-    "citadel_authority.menu_citadel_authority_root",
+    # main business
+    "account.menu_finance", "purchase.menu_purchase_root", "stock.menu_stock_root",
+    "nffcd_warehouse_Plus.menu_nffcd_issue_root", "mrp.menu_mrp_root", "sale.sale_menu_root",
+    "point_of_sale.menu_point_root", "citadel_authority.menu_citadel_authority_root",
     # programs
-    "nffcd_funding.menu_funding_root", "nffcd_social_care.menu_care_root", "nffcd_governance.menu_gov_root", "nffcd_governance.menu_gov_office_root",
-    "nffcd_legal.menu_legal_root", "project.menu_main_pm",
+    "nffcd_funding.menu_funding_root", "nffcd_social_care.menu_care_root", "nffcd_governance.menu_gov_root",
+    "nffcd_governance.menu_gov_office_root", "nffcd_legal.menu_legal_root", "project.menu_main_pm",
     # HR
     "hr.menu_hr_root", "hr_attendance.menu_hr_attendance_root", "hr_holidays.menu_hr_holidays_root",
     "om_hr_payroll.menu_hr_payroll_root", "hr_recruitment.menu_hr_recruitment_root",
-    "hr_expense.menu_hr_expense_root", "hr_timesheet.timesheet_menu_root", "fleet.menu_root",
+    "hr_expense.menu_hr_expense_root", "fleet.menu_root",
     "maintenance.menu_maintenance_title", "repair.menu_repair_order",
+    # daily
+    "om_hr_base.menu_my_hr", "mail.menu_root_discuss", "project_todo.menu_todo_todos",
+    "contacts.menu_contacts", "nffcd_system_docs.menu_doc_root",
+    # hidden (admin only)
+    "calendar.mail_menu_calendar", "spreadsheet_dashboard.spreadsheet_dashboard_menu_root",
+    "hr_timesheet.timesheet_menu_root",
 ]
 HOME_SEQUENCE_START = 2
 # Unused apps: kept installed, shown to the system administrator only. Surveys live in
-# «الرعاية الاجتماعية ← الإعدادات ← نماذج التقييم»; recruitment exams open from the job.
+# «الرعاية الاجتماعية ← الإعدادات ← نماذج التقييم»; recruitment exams open from the job;
+# volunteer hours from «الموظفون ← المتطوعين»; meetings from «الحوكمة» (Ahmed 2026-12-06).
 HOME_ADMIN_ONLY = [
     "crm.crm_menu_root", "om_approval.menu_om_approval_root", "survey.menu_surveys",
-    "base.menu_tests",
+    "base.menu_tests", "calendar.mail_menu_calendar", "hr_timesheet.timesheet_menu_root",
+    "spreadsheet_dashboard.spreadsheet_dashboard_menu_root",
 ]
-# Volunteer hours are entered by supervisors only (P2 V2), not by every employee.
+# Technical only: shown in developer mode, never on the normal home screen.
 HOME_GROUPS = {
-    "hr_timesheet.timesheet_menu_root": ["hr_timesheet.group_hr_timesheet_approver"],
+    "utm.menu_link_tracker_root": ["base.group_no_one"],
 }
 HOME_ICONS = {
     "citadel_authority.menu_citadel_authority_root": "nffcd_arabic_ui,static/description/authority_icon.png",
