@@ -80,6 +80,7 @@
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">من طلب الشراء لحد سداد المورد</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/purchase_cycle.png" alt="دورة الشراء من الطلب للدفع" style="max-width:100%;height:auto;"/></p>
 <p>دورة الشراء كلها بتمشي باعتمادات إلكترونية ولجان، والنظام بينفذ الخطوة اللي بعدها لوحده لما آخر واحد يعتمد.</p>
 <p>الخطوات: طلب الشراء ← لجنة التسعير (اختياري) ← مقارنة العروض والترسية ← اعتماد الطلب (يتأكد لوحده) ← الاستلام بلجنة الفحص ← فاتورة المورد ← الدفع.</p>
         </field>
@@ -173,6 +174,7 @@
         <field name="parent_id" ref="doc_purchase"/>
         <field name="summary">إزاي البضاعة تدخل المخزن بعد فحص اللجنة</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/purchase_receipt.png" alt="الاستلام بلجنة الفحص" style="max-width:100%;height:auto;"/></p>
 <ol>
 <li><b>مسؤول المخزن</b> يفتح إذن الاستلام ويكتب الكمية المستلمة (ورقم اللوط/السيريال لو الصنف متتبع).</li>
 <li>يدوس <b>طلب اعتماد الاستلام</b> (هو بس اللي يشوف الزرار).</li>
@@ -192,6 +194,7 @@
         <field name="parent_id" ref="doc_purchase"/>
         <field name="summary">تسجيل الفاتورة واعتمادها ثم السداد</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/purchase_bill_pay.png" alt="فاتورة المورد والدفع" style="max-width:100%;height:auto;"/></p>
 <ol>
 <li>المحاسب يفتح الطلب المستلم ← <b>إنشاء فاتورة</b>، ويكتب رقم فاتورة المورد ويرفع صورتها.</li>
 <li>يدوس <b>تأكيد</b>: الفاتورة تفضل مسودة وتروح للاعتماد.</li>
@@ -288,6 +291,7 @@
         <field name="parent_id" ref="doc_warehouse"/>
         <field name="summary">أي موظف يطلب مواد من المخزن من تطبيق «طلبات الصرف»</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/warehouse_issue.png" alt="طلب صرف من المخزن" style="max-width:100%;height:auto;"/></p>
 <p><b>إيه ده:</b> تطبيق <b>«طلبات الصرف»</b> لأي موظف. تطلب المواد، مديرك يعتمد، والمخزن يصرف. مش محتاج تعرف حاجة عن المخزن.</p>
 <p><b>القواعد:</b></p>
 <ul>
@@ -372,6 +376,7 @@
         <field name="parent_id" ref="doc_warehouse"/>
         <field name="summary">الخامات، الورشة، المنتج التام</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/warehouse_asmarat.png" alt="مخازن الأسمرات الثلاثة" style="max-width:100%;height:auto;"/></p>
 <table class="table table-bordered">
 <tr><th>المخزن</th><th>الاستخدام</th></tr>
 <tr><td>مخزن الخامات (AMRF)</td><td>المشتريات بتستلم فيه</td></tr>
@@ -439,6 +444,7 @@
         <field name="parent_id" ref="doc_mrp"/>
         <field name="summary">منين بتيجي الخامات لما تصنّع</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/mrp_flow.png" alt="أمر التصنيع بيجيب خاماته منين" style="max-width:100%;height:auto;"/></p>
 <ol>
 <li>أمر التصنيع بياخد الخامات من الورشة الأول.</li>
 <li>لو ناقص، بيعمل تحويل من مخزن الخامات للورشة لوحده.</li>
@@ -488,6 +494,7 @@
         <field name="parent_id" ref="doc_mrp"/>
         <field name="summary">مقايسة لكل طلب ← اعتماد ← سعر البيع ← أمر تشغيل لوحده</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/mrp_estimate.png" alt="المقايسة من أمر البيع لحد التسليم" style="max-width:100%;height:auto;"/></p>
 <h4>يعني إيه؟</h4>
 <ul>
 <li><b>المقايسة الابتدائية</b> = قائمة مواد خاصة بطلب واحد (مثلاً مطبخ لعميل معيّن) فيها الخامات والأجور والتكلفة.</li>
@@ -566,6 +573,7 @@
         <field name="parent_id" ref="doc_mrp"/>
         <field name="summary">«ينتج» يستنى اعتماد الجودة من «الصلاحيات»</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/mrp_qc.png" alt="فحص جودة أمر التشغيل" style="max-width:100%;height:auto;"/></p>
 <p><b>إيه ده:</b> قبل ما أمر التشغيل يتقفل لازم حد يعتمد إن المنتج سليم. المعتمدين بيتحددوا في «الصلاحيات ← الإعدادات ← مصفوفة الصلاحيات» بنوع المستند <b>«فحص جودة أمر تشغيل»</b>. في مركز الأسمرات المعتمد هو <b>مدير المركز</b> (سياسة MFG_QC_28). جهة من غير سياسة: «ينتج» بيشتغل عادي.</p>
 <p><b>مسئول التصنيع:</b></p>
 <ol>
@@ -587,6 +595,7 @@
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">الخزائن، التسويات، الشيكات، التقارير</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/accounting_levels.png" alt="القيود فين والتجميع فين" style="max-width:100%;height:auto;"/></p>
 <p>القيود بتتسجل في كل شركة تابعة لوحدها، والتجميع بيتم على مستوى القطاع ثم المؤسسة.</p>
 <p>في القائمة: «العملاء» اسمها <b>الإيرادات</b> و«الموردين» اسمها <b>المصروفات</b>.</p>
         </field>
@@ -636,6 +645,7 @@
         <field name="parent_id" ref="doc_accounting"/>
         <field name="summary">تسجيل الشيك وتحصيله أو ارتجاعه</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/accounting_pdc.png" alt="مراحل الشيك الآجل" style="max-width:100%;height:auto;"/></p>
 <ol>
 <li>افتح <b>الشيكات الآجلة</b>، أو من فاتورة مرحّلة اختار <b>تسجيل شيك آجل</b>.</li>
 <li>اختار وارد أو صادر، واكتب الطرف ورقم الشيك والبنك والقيمة والتواريخ، ثم <b>تسجيل الشيك</b>.</li>
@@ -653,6 +663,7 @@
         <field name="parent_id" ref="doc_accounting"/>
         <field name="summary">سلفة تحت العجز والزيادة، خصم تحت حساب الضريبة، تنبيهات الشيكات، جرد الخزينة</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/accounting_advance.png" alt="دورة السلفة المؤقتة" style="max-width:100%;height:auto;"/></p>
 <h3>معلومات عامة</h3>
 <ul>
 <li><b>السلفة المؤقتة</b> = تصنيف في الخزينة باسم «سلفة مؤقتة - اسم مندوب الصرف». رصيده هو اللي لسه مع المندوب، ولما يبقى صفر تبقى السلفة اتسوّت.</li>
@@ -751,6 +762,7 @@
         <field name="parent_id" ref="doc_accounting"/>
         <field name="summary">إرسال واستلام دعم نقدي أو عيني بين شركات المؤسسة</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/accounting_sister.png" alt="الدعم المؤسسي بين المؤسسات الشقيقة" style="max-width:100%;height:auto;"/></p>
 <h3>يعني إيه؟</h3>
 <p>أي مؤسسة تقدر تبعت دعم لمؤسسة شقيقة: <b>فلوس</b> أو <b>أصناف</b>. الدعم مش بيع: من غير أسعار ولا فواتير.
 المبلغ بيفضل في <b>حساب دعم مؤسسي تحت التسوية (112401)</b> لحد ما المؤسسة المستلمة تأكد الاستلام.</p>
@@ -874,6 +886,7 @@
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">منع الصرف فوق الموازنة وتوزيع التكاليف</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/budget_steps.png" alt="الموازنة خطوة بخطوة" style="max-width:100%;height:auto;"/></p>
 <p>الموازنة بتحدد أقصى مبلغ لكل حساب في فترة. النظام بيمنع أي شراء أو فاتورة تتخطاها إلا باعتماد خاص.</p>
 <p><b>الخطوات بالترتيب:</b></p>
 <ol>
@@ -1057,6 +1070,7 @@
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">المؤسسة، القطاعات، الوحدات التابعة</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/companies_structure.png" alt="هيكل الشركات: 36 شركة" style="max-width:100%;height:auto;"/></p>
 <p>النظام فيه <b>٣٦ شركة</b>: المؤسسة ← ١١ قطاع ← ٢٤ وحدة تابعة.</p>
 <ul>
 <li>كل الحركات (شراء، بيع، قيود) بتتسجل في <b>الوحدة التابعة</b>.</li>
@@ -1106,6 +1120,7 @@
         <field name="parent_id" ref="doc_admin"/>
         <field name="summary">«المشكلة» و«الحل»</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/admin_errors.png" alt="لو ظهرت لك رسالة" style="max-width:100%;height:auto;"/></p>
 <p>كل رسائل النظام مكتوبة على شكلين:</p>
 <ul>
 <li><b>المشكلة:</b> إيه اللي منع العملية.</li>
@@ -1140,6 +1155,7 @@
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">قروض للجمعيات: عقد، أقساط، صرف، تحصيل، غرامة، إعادة جدولة</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/funding_lifecycle.png" alt="رحلة التمويل من الطلب للإغلاق" style="max-width:100%;height:auto;"/></p>
 <h3>يعني إيه؟</h3>
 <p>المؤسسة بتدي الجمعيات تمويل (قرض) وبتحصّله أقساط. كل ده في تطبيق <b>تمويل الجمعيات</b>.</p>
 <ul>
@@ -1249,6 +1265,7 @@
         <field name="parent_id" ref="doc_funding"/>
         <field name="summary">2% شهرياً بعد 3 أيام، وتأخير أكتر من 3 شهور = العقد بيتفسخ لوحده</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/funding_late_fee.png" alt="القسط المتأخر: الغرامة والفسخ" style="max-width:100%;height:auto;"/></p>
 <h3>القاعدة (من لائحة التمويل)</h3>
 <ul>
 <li><b>غرامة التأخير</b>: <b>2% شهرياً</b> على المبلغ المتأخر، وبتبدأ لو القسط عدّى ميعاده بـ <b>3 أيام</b>. لو اتسدد جوه الـ 3 أيام مفيش غرامة.</li>
@@ -1854,6 +1871,7 @@
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">الإشراف على مؤسسات الرعاية: ملف، تراخيص، اعتماد، زيارات وتقييم، توصيات، مستفيدين</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/care_steps.png" alt="تسجيل مؤسسة رعاية واعتمادها" style="max-width:100%;height:auto;"/></p>
 <h3>يعني إيه؟</h3>
 <p>إدارة الرعاية الاجتماعية <b>بتشرف</b> على مؤسسات الرعاية (دور أيتام، مسنين، تأهيل، حضانات...) ومش بتقدم الخدمة بنفسها. كل ده في تطبيق <b>الرعاية الاجتماعية</b>.</p>
 <ul>
@@ -1925,6 +1943,7 @@
         <field name="parent_id" ref="doc_care"/>
         <field name="summary">أخصائي الفرع يزور ويقيّم، والإدارة تعتمد التقرير وتتابع التوصيات</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/care_visit.png" alt="زيارة الإشراف خطوة بخطوة" style="max-width:100%;height:auto;"/></p>
 <h3>الزيارة (أخصائي الفرع) — من الموبايل أو الكمبيوتر</h3>
 <ol>
 <li>الزيارة الدورية بتوصلك كـ <b>نشاط</b> قبل ميعادها بأسبوع. أو افتح <b>الرعاية الاجتماعية ← الزيارات</b> (بيفتح على <b>زياراتي</b>).</li>
@@ -2015,6 +2034,7 @@
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">ملفات المخالفات: تعثر التمويل ومخالفات الموردين، الإنذار والمهلة، قرار الفسخ</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/legal_violation.png" alt="ملف المخالفة لحد الفسخ" style="max-width:100%;height:auto;"/></p>
 <h3>يعني إيه؟</h3>
 <p>تطبيق <b>الشئون القانونية</b> بيتابع أي مخالفة لحد ما تتسوّى أو يصدر <b>قرار فسخ</b>. كل مخالفة ليها <b>ملف مخالفة</b> واحد.</p>
 <ul>
@@ -2080,6 +2100,7 @@
         <field name="parent_id" ref="doc_legal"/>
         <field name="summary">أي موظف يسأل، المستشار يكتب المذكرة، المدير يعتمد = رأي ملزم خلال 7 أيام</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/legal_opinion.png" alt="طلب رأي قانوني" style="max-width:100%;height:auto;"/></p>
 <h3>يعني إيه؟</h3>
 <p>أي موظف في أي إدارة يقدر يسأل الشئون القانونية سؤال مكتوب. الرد لازم يطلع خلال <b>7 أيام</b> (قابلة للتعديل في الإعدادات)، ولو اتأخر الطلب بيتعلّم <b>متأخر</b> بالأحمر.</p>
 <p>الخطوات: <b>طلب جديد</b> ← <b>قيد الدراسة</b> ← <b>مذكرة للاعتماد</b> ← <b>رأي ملزم</b>.</p>
@@ -2110,6 +2131,7 @@
         <field name="parent_id" ref="doc_legal"/>
         <field name="summary">المحكمة والخصم، الجلسات في التقويم، الحكم والمخصص، المبالغ للمالية</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/legal_case.png" alt="مراحل القضية" style="max-width:100%;height:auto;"/></p>
 <h3>يعني إيه؟</h3>
 <ul>
 <li>كل قضية ليها ملف: المحكمة، الخصم، قيمة المطالبة، الجلسات، الحكم، والمبالغ المالية.</li>
@@ -2246,6 +2268,7 @@
         <field name="parent_id" ref="doc_gov"/>
         <field name="summary">الاجتماع الجديد، جدول الأعمال والملفات، الدعوة، الحضور، المحضر، الاعتماد</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/gov_meeting.png" alt="الاجتماع من الدعوة لاعتماد المحضر" style="max-width:100%;height:auto;"/></p>
 <h3>قبل الاجتماع (أمين السر)</h3>
 <ol>
 <li>افتح <b>الحوكمة ← الاجتماعات</b> ودوس <b>جديد</b>.</li>
@@ -2320,6 +2343,7 @@
         <field name="parent_id" ref="doc_gov"/>
         <field name="summary">إضافة قرار من البند، فتح التصويت، صوت العضو، إغلاق التصويت وقاعدة المجلس</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/gov_resolution.png" alt="القرار من التصويت للتنفيذ" style="max-width:100%;height:auto;"/></p>
 <h3>القواعد</h3>
 <ul>
 <li>القرار بيتضاف والاجتماع <b>منعقد</b> بس، ومن بند في جدول الأعمال. بياخد رقم لوحده زي <b>BRD/2026/0001</b>.</li>
@@ -2389,6 +2413,7 @@
         <field name="parent_id" ref="doc_gov"/>
         <field name="summary">كتابة مذكرة، مراجعة المكتب الفني، قرار المدير، التحويل والمتابعة والإغلاق</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/gov_memo.png" alt="مذكرة العرض للمدير التنفيذي" style="max-width:100%;height:auto;"/></p>
 <h3>القواعد</h3>
 <ul>
 <li>أي موظف يكتب مذكرة لإدارته. بيشوف مذكراته ومذكرات إدارته بس. المكتب الفني والمدير التنفيذي بيشوفوا الكل.</li>
@@ -3009,6 +3034,7 @@
         <field name="parent_id" ref="doc_warehouse"/>
         <field name="summary">جرد المخزن والفروق تتطبق بعد اعتماد مدير المخازن</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/warehouse_count.png" alt="الجرد بالاعتماد" style="max-width:100%;height:auto;"/></p>
 <p><b>القواعد:</b></p>
 <ul>
 <li>أمين المخزن يجرد؛ الفروق <b>ما بتتطبقش</b> غير بعد اعتماد <b>رئيس لجنة الجرد</b> ثم <b>مدير المخازن</b> (سياسة صلاحيات بتتعمل لوحدها).</li>
@@ -3117,6 +3143,7 @@
         <field name="parent_id" ref="doc_funding"/>
         <field name="summary">زيارة ميدانية من الموبايل، تقييم بالنجوم، وقرار لجنة يعتمده مدير التمويل</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/funding_request_stages.png" alt="مراحل طلب التمويل" style="max-width:100%;height:auto;"/></p>
 <h3>يعني إيه؟</h3>
 <ul>
 <li>مراحل الطلب: <b>جديد ← قيد الدراسة ← زيارة ← تقييم ← لجنة ← مقبول / مرفوض / مؤجل</b>. كل مرحلة ليها زرار واحد.</li>
@@ -3351,6 +3378,7 @@
         <field name="parent_id" ref="doc_exhibitions"/>
         <field name="summary">أمين المعرض: استلام البضاعة، البيع، الإرجاع، قفل اليوم</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/exhibitions_daily.png" alt="يوم البيع في المعرض" style="max-width:100%;height:auto;"/></p>
 <p><b>1) استلام بضاعة من المخزن (أمين المخزن):</b></p>
 <ol>
 <li><b>المخزون ← نظرة عامة</b> ← كارت <b>«صرف من المخزن إلى (اسم المعرض)»</b> ← <b>جديد</b>.</li>
@@ -3375,6 +3403,7 @@
         <field name="parent_id" ref="doc_exhibitions"/>
         <field name="summary">نقل البضاعة الراكدة من معرض لمعرض باعتماد المدير التنفيذي</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/exhibitions_transfer.png" alt="تحويل بضاعة بين المعارض" style="max-width:100%;height:auto;"/></p>
 <ol>
 <li><b>المخزون ← نظرة عامة</b> ← كارت <b>«تحويل بين المعارض»</b> ← <b>جديد</b>.</li>
 <li>اختار المعرض المرسِل (من) والمستلِم (إلى) والأصناف والكميات.</li>
@@ -3548,6 +3577,7 @@
         <field name="parent_id" ref="doc_qw_admin_hr"/>
         <field name="summary">حساب قسيمة المرتب بالتأمينات والضريبة المصرية</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/hr_payroll.png" alt="المرتب بيتحسب إزاي" style="max-width:100%;height:auto;"/></p>
 <h3>الفكرة</h3>
 <p>النظام بيحسب مرتب كل موظف لوحده: الأساسي ← التأمينات (11% على الموظف و18.75% على المؤسسة) ← ضريبة كسب العمل بالشرائح ← <b>الصافي</b>. النسب والحدود متسجلة بتاريخ، ولما القانون يتغير المالية تضيف قيمة جديدة بتاريخها.</p>
 <ul>
@@ -3596,6 +3626,7 @@
         <field name="parent_id" ref="doc_qw_admin_hr"/>
         <field name="summary">إعلان الوظيفة، لجنة الاختبار، محضر النتيجة، وموافقة المدير التنفيذي قبل التعاقد</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/hr_recruitment.png" alt="مراحل المتقدم للوظيفة" style="max-width:100%;height:auto;"/></p>
 <h3>الفكرة</h3>
 <ul>
 <li>الإعلان 15 يوم ← اختبار تحريري وشفوي وحاسب آلي بلجنة 4 أعضاء ← محضر بالنتيجة والترتيب ← <b>موافقة المدير التنفيذي</b> ← عقد تحت الاختبار 3 شهور.</li>
@@ -3825,6 +3856,7 @@
         <field name="parent_id" ref="doc_qw_admin_hr"/>
         <field name="summary">رصيد كارت البنزين لكل سيارة، وأمر الحركة بموافقة مدير القسم ودفتر الحركة</field>
         <field name="body" type="html">
+<p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/hr_trip.png" alt="أمر الحركة (مشوار بعربية)" style="max-width:100%;height:auto;"/></p>
 <h3>الفكرة</h3>
 <ul>
 <li><b>كارت صرف وقود</b> لكل سيارة: المبلغ المشحون، وكل صرفة (مبلغ، كمية، عداد)، والمتبقي بيتحسب لوحده. كل صرفة بتتسجل في مصروفات السيارة نوع «وقود».</li>

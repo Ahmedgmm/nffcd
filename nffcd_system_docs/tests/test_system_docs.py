@@ -669,3 +669,45 @@ class TestSystemDocs(TransactionCase):
                      'تمت معالجة الملاحظات', 'تسليم الأصل', 'التأمين المحجوز',
                      'المحاسبة ← التهيئة ← فئات الأصول']:
             self.assertIn(text, art.body)
+
+    def test_guide_diagrams(self):
+        """Each guide diagram <img> is in its article body and the PNG ships with the module."""
+        from odoo.tools.misc import file_path
+        pairs = [
+        ('doc_purchase', 'purchase_cycle'),
+        ('doc_receipt_committee', 'purchase_receipt'),
+        ('doc_bills_payments', 'purchase_bill_pay'),
+        ('doc_warehouse_issue', 'warehouse_issue'),
+        ('doc_qw_stock_count', 'warehouse_count'),
+        ('doc_warehouse_asmarat', 'warehouse_asmarat'),
+        ('doc_mrp_estimate', 'mrp_estimate'),
+        ('doc_mrp_flow', 'mrp_flow'),
+        ('doc_mrp_qc_approval', 'mrp_qc'),
+        ('doc_accounting', 'accounting_levels'),
+        ('doc_pdc', 'accounting_pdc'),
+        ('doc_p12_advance_wht', 'accounting_advance'),
+        ('doc_sister_support', 'accounting_sister'),
+        ('doc_budget', 'budget_steps'),
+        ('doc_companies', 'companies_structure'),
+        ('doc_admin_errors', 'admin_errors'),
+        ('doc_funding', 'funding_lifecycle'),
+        ('doc_funding_visit_committee', 'funding_request_stages'),
+        ('doc_funding_late_fee', 'funding_late_fee'),
+        ('doc_care', 'care_steps'),
+        ('doc_care_visit', 'care_visit'),
+        ('doc_legal', 'legal_violation'),
+        ('doc_legal_opinion', 'legal_opinion'),
+        ('doc_legal_case', 'legal_case'),
+        ('doc_gov_meeting', 'gov_meeting'),
+        ('doc_gov_resolution', 'gov_resolution'),
+        ('doc_gov_memo', 'gov_memo'),
+        ('doc_hr_recruitment', 'hr_recruitment'),
+        ('doc_hr_payroll', 'hr_payroll'),
+        ('doc_fleet_fuel_trip', 'hr_trip'),
+        ('doc_exhibitions_sell', 'exhibitions_daily'),
+        ('doc_exhibitions_transfer', 'exhibitions_transfer'),
+        ]
+        for xmlid, slug in pairs:
+            src = '/nffcd_system_docs/static/img/diagrams/%s.png' % slug
+            self.assertIn(src, str(self.env.ref('nffcd_system_docs.' + xmlid).body), xmlid)
+            self.assertTrue(file_path('nffcd_system_docs/static/img/diagrams/%s.png' % slug), slug)
