@@ -58,6 +58,15 @@ class TestConsignment(TransactionCase):
         if "nffcd_profit_margin" in self.category._fields:
             self.assertEqual(self.category.nffcd_profit_margin, 25.0)
 
+    def test_existing_users_role_reused(self):
+        """Remote 2026-12-05: purchasing's «ACC_MANAGER» role (named users) must be reused, not re-created."""
+        company = self.env["res.company"].create({"name": "CS role company"})
+        self.executive.company_ids = [Command.link(company.id)]
+        Role = self.env["citadel.authority.role"].sudo()
+        existing = Role.create({"name": "مدير الحسابات", "code": "ACC_MANAGER", "company_id": company.id,
+                                "resolver": "users", "user_ids": [Command.set(self.executive.ids)]})
+        self.assertEqual(self.env["stock.location"]._nffcd_accounting_manager_role(company), existing)
+
     def test_wrong_category_blocked(self):
         other = self.env["product.product"].create({"name": "CS other", "is_storable": True})
         with self.assertRaisesRegex(UserError, "بضاعة أمانات"):

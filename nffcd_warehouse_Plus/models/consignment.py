@@ -36,6 +36,8 @@ class StockLocationConsignmentSetup(models.Model):
         group = self.env.ref("account.group_account_manager")
         Role = self.env["citadel.authority.role"].sudo().with_context(active_test=False)
         role = Role.search([("company_id", "=", company.id), ("resolver", "=", "group"), ("group_id", "=", group.id)], limit=1)
+        # an «ACC_MANAGER» role already set up by purchasing (e.g. named users) is reused, not duplicated
+        role = role or Role.search([("company_id", "=", company.id), ("code", "=", "ACC_MANAGER")], limit=1)
         if not role:
             role = Role.create({
                 "name": "مدير الحسابات", "code": "ACC_MANAGER", "company_id": company.id,
