@@ -10,3 +10,4 @@ from . import test_stock_forms
 from . import test_exhibition_sales
 from . import test_exhibition_profit
 from . import test_product_coding
+from . import test_waste

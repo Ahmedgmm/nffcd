@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «هالك» button on transfers (std scrap form, pre-filled; goes to the company «الهالك» location) -->
+    <record id="view_picking_form_nffcd_waste" model="ir.ui.view">
+        <field name="name">stock.picking.form.nffcd.waste</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_scrap" type="object" string="هالك" groups="stock.group_stock_user"
+                        invisible="state in ('draft', 'cancel')"
+                        help="تسجيل كمية تالفة من التحويل ده. اختار السبب، وقيمتها بتتقيد على «هالك المخزون» على طول."/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_location_form_nffcd_waste" model="ir.ui.view">
+        <field name="name">stock.location.form.nffcd.waste</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='usage']" position="after">
+                <field name="nffcd_is_waste" invisible="usage != 'inventory'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- «تقرير الهالك» = standard scrap moves, grouped by product / month / reason -->
+    <record id="view_waste_report_search" model="ir.ui.view">
+        <field name="name">stock.move.search.nffcd.waste</field>
+        <field name="model">stock.move</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search string="الهالك">
+                <field name="product_id"/>
+                <field name="scrap_reason_tag_ids"/>
+                <field name="origin"/>
+                <filter name="this_month" string="الشهر ده" domain="[('date', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="this_year" string="السنة دي" domain="[('date', '&gt;=', (context_today() + relativedelta(month=1, day=1)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="group_product" string="الصنف" context="{'group_by': 'product_id'}"/>
+                <filter name="group_month" string="الشهر" context="{'group_by': 'date:month'}"/>
+                <filter name="group_reason" string="السبب" context="{'group_by': 'scrap_reason_tag_ids'}"/>
+                <filter name="group_location" string="المكان" context="{'group_by': 'location_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_waste_report_list" model="ir.ui.view">
+        <field name="name">stock.move.list.nffcd.waste</field>
+        <field name="model">stock.move</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="الهالك" create="0" edit="0" delete="0">
+                <field name="date" string="التاريخ" widget="date"/>
+                <field name="reference" string="المرجع"/>
+                <field name="product_id" string="الصنف"/>
+                <field name="quantity" string="الكمية" sum="الإجمالي"/>
+                <field name="uom_id" string="الوحدة" groups="uom.group_uom"/>
+                <field name="scrap_reason_tag_ids" string="السبب" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                <field name="location_id" string="من" groups="stock.group_stock_multi_locations"/>
+                <field name="value" string="القيمة" sum="الإجمالي" groups="nffcd_warehouse_Plus.group_show_cost"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_waste_report_pivot" model="ir.ui.view">
+        <field name="name">stock.move.pivot.nffcd.waste</field>
+        <field name="model">stock.move</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <pivot string="الهالك" sample="1">
+                <field name="product_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="quantity" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_waste_report_graph" model="ir.ui.view">
+        <field name="name">stock.move.graph.nffcd.waste</field>
+        <field name="model">stock.move</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <graph string="الهالك" type="bar" sample="1">
+                <field name="date" interval="month"/>
+                <field name="quantity" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_waste_report" model="ir.actions.act_window">
+        <field name="name">تقرير الهالك</field>
+        <field name="res_model">stock.move</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="domain">[('is_scrap', '=', True), ('state', '=', 'done')]</field>
+        <field name="context">{'search_default_this_year': 1, 'search_default_group_product': 1, 'create': 0}</field>
+        <field name="search_view_id" ref="view_waste_report_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_waste_report_list')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_waste_report_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_waste_report_graph')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش هالك متسجل لسه</p>
+            <p>الهالك بيتسجل من زرار «هالك» في أمر التشغيل أو التحويل: تختار الصنف والكمية والسبب.
+               القيمة بتتقيد على حساب «هالك المخزون» على طول، والتقرير هنا بيجمعه بالصنف والشهر والسبب.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_waste_report" name="تقرير الهالك" parent="stock.menu_warehouse_report"
+              action="action_waste_report" sequence="40"/>
+</odoo>

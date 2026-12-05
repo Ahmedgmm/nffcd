@@ -15,6 +15,9 @@
                         invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
                 <button name="action_citadel_reject" type="object" string="رفض الجودة" class="btn-danger"
                         invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                <button name="action_scrap" type="object" string="هالك" groups="mrp.group_mrp_user"
+                        invisible="state in ('draft', 'cancel')"
+                        help="تسجيل كمية تالفة من الخامات أو المنتج. اختار السبب، وقيمتها بتتقيد على «هالك المخزون» على طول."/>
             </xpath>
             <xpath expr="(//header/button[@name='button_mark_done'])[1]" position="attributes">
                 <attribute name="invisible" add="citadel_authority_requires_approval" separator=" or "/>

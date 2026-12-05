@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Waste «الهالك»: 4 plain Arabic reasons (standard scrap reason tags) -->
+    <record id="waste_reason_production" model="stock.scrap.reason.tag">
+        <field name="name">تلف أثناء التشغيل</field>
+        <field name="sequence">1</field>
+        <field name="color">2</field>
+    </record>
+    <record id="waste_reason_material" model="stock.scrap.reason.tag">
+        <field name="name">عيب في الخامة</field>
+        <field name="sequence">2</field>
+        <field name="color">3</field>
+    </record>
+    <record id="waste_reason_quality" model="stock.scrap.reason.tag">
+        <field name="name">مرفوض من الجودة</field>
+        <field name="sequence">3</field>
+        <field name="color">1</field>
+    </record>
+    <record id="waste_reason_storage" model="stock.scrap.reason.tag">
+        <field name="name">تلف في التخزين أو النقل</field>
+        <field name="sequence">4</field>
+        <field name="color">4</field>
+    </record>
+</odoo>

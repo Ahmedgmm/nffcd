@@ -12,3 +12,4 @@ from . import stock_forms
 from . import exhibition_sales
 from . import exhibition_profit
 from . import product_coding
+from . import waste

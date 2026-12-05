@@ -67,4 +67,6 @@ class TestIssueAutoSetup(TransactionCase):
         company._nffcd_issue_ensure()
         self.assertTrue(department.nffcd_consumption_location_id)
         self.assertTrue(department.nffcd_analytic_account_id)
-        self.assertEqual(department.nffcd_consumption_location_id.valuation_account_id, company.expense_account_id)
+        # waste plan (2026-12-04): new consumption locations use «مصروف مستلزمات مستهلكة»
+        self.assertEqual(department.nffcd_consumption_location_id.valuation_account_id,
+                         company._nffcd_waste_account("consumption"))
