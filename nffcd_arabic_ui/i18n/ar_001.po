@@ -1132,3 +1132,8 @@ msgstr "التتبع"
 #: model:ir.model,name:l10n_account_withholding_tax.model_account_withholding_line
 msgid "withholding line"
 msgstr "بند استقطاع"
+
+#. module: om_hr_base
+#: model:ir.ui.menu,name:om_hr_base.menu_my_hr
+msgid "My HR"
+msgstr "خدماتي"

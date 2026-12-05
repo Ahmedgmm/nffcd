@@ -476,7 +476,7 @@ class TestSystemDocs(TransactionCase):
         art = self.env.ref('nffcd_system_docs.doc_gov_memo_assignment')
         self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
         for text in ['توزيع التكليفات', 'إصدار التكليفات', 'تم التنفيذ', 'بانتظار مستندات', 'مرفقات الإثبات',
-                     'اعتماد التكليفات وإغلاق الملف', 'الحوكمة ← متابعة التكليفات', 'الحوكمة ← لوحة المكتب الفني',
+                     'اعتماد التكليفات وإغلاق الملف', 'الحوكمة ← متابعة التكليفات', 'المكتب الفني', 'لوحة العمل', 'ملفات العرض', 'الأرشيف',
                      'وارد جديد', 'تحت التجهيز', 'بانتظار القرار', 'تكليفات متأخرة', 'موضوعات تحتاج إجراء',
                      'آخر القرارات', 'المشكلة', 'الحل']:
             self.assertIn(text, str(art.body))
@@ -728,3 +728,8 @@ class TestSystemDocs(TransactionCase):
             src = '/nffcd_system_docs/static/img/diagrams/%s.png' % slug
             self.assertIn(src, str(self.env.ref('nffcd_system_docs.' + xmlid).body), xmlid)
             self.assertTrue(file_path('nffcd_system_docs/static/img/diagrams/%s.png' % slug), slug)
+
+    def test_home_screen_article(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_home_screen').body)
+        for text in ['خدماتي', 'الرعاية الاجتماعية ← الإعدادات ← نماذج التقييم', 'الصلاحيات', 'مدير النظام بس']:
+            self.assertIn(text, body)

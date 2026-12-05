@@ -1,0 +1,54 @@
+// «لوحة المكتب الفني» — soft navy/gold look from the customer design, low colour intensity.
+$nffcd-navy: #34506f;
+$nffcd-gold: #c9a45f;
+$nffcd-line: #e6ebf1;
+
+.o_nffcd_office {
+    .o_form_sheet_bg { background: #f6f8fb; }
+    .o_form_sheet { background: transparent; border: 0; box-shadow: none; }
+
+    .o_nffcd_office_head {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding-bottom: 12px; border-bottom: 2px solid rgba($nffcd-gold, .35);
+        h1 { color: $nffcd-navy; font-size: 1.6rem; }
+    }
+    .o_nffcd_office_hint { color: #7b8794; font-size: .85rem; margin-top: 2px; }
+
+    .o_nffcd_office_journey {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 4px;
+        span { background: #fff; border: 1px solid $nffcd-line; color: $nffcd-navy; border-radius: 999px;
+               padding: 2px 12px; font-size: .85rem; }
+        i { color: $nffcd-gold; }
+    }
+
+    .o_nffcd_office_tiles {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0;
+    }
+    .o_nffcd_tile {
+        display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px;
+        border-radius: 12px; border: 1px solid $nffcd-line; background: #fff; color: $nffcd-navy;
+        transition: box-shadow .15s, transform .15s;
+        &:hover { box-shadow: 0 4px 14px rgba($nffcd-navy, .10); transform: translateY(-1px); }
+        > i { --oi-font-size: 1.6rem; opacity: .85; }
+        .o_nffcd_tile_label { font-size: .9rem; color: #5d6b7a; }
+        .o_nffcd_tile_num, .o_nffcd_tile_num span { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+    }
+    .o_nffcd_tile_new  { background: #eef4fb; > i { color: #4f79a8; } }
+    .o_nffcd_tile_prep { background: #f1f4f8; > i { color: $nffcd-navy; } }
+    .o_nffcd_tile_wait { background: #fbf6ea; > i { color: #b8923f; } }
+    .o_nffcd_tile_late { background: #fbefef; > i { color: #b9655f; } .o_nffcd_tile_num { color: #a5524c; } }
+
+    .o_nffcd_office_card {
+        background: #fff; border: 1px solid $nffcd-line; border-radius: 12px; padding: 14px 16px; margin-top: 14px;
+        .o_nffcd_office_card_title { color: $nffcd-navy; font-weight: 600; font-size: 1.05rem;
+                                     .oi { color: $nffcd-gold; } }
+        .o_list_renderer { margin-top: 8px; }
+        thead th { background: #f3f6fa; color: $nffcd-navy; }
+    }
+
+    // soft badges instead of Bootstrap's strong fills
+    .badge.text-bg-info    { background: #e7f0fa !important; color: #3d6a99 !important; }
+    .badge.text-bg-warning { background: #fbf1dc !important; color: #8a6a26 !important; }
+    .badge.text-bg-success { background: #e4f3ea !important; color: #2f7550 !important; }
+    .badge.text-bg-danger  { background: #f9e5e4 !important; color: #a5524c !important; }
+}

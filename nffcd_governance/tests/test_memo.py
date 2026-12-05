@@ -411,6 +411,11 @@ class TestGovernanceMemo(TransactionCase):
         menus = self.env["ir.ui.menu"].with_user(self.stranger)._visible_menu_ids()
         self.assertIn(self.env.ref("nffcd_governance.menu_gov_memo_assignments").id, menus)
         self.assertNotIn(self.env.ref("nffcd_governance.menu_gov_office_dashboard").id, menus)
+        self.assertNotIn(self.env.ref("nffcd_governance.menu_gov_office_root").id, menus)
+        office_menus = self.env["ir.ui.menu"].with_user(self.office)._visible_menu_ids()
+        for xid in ("menu_gov_office_root", "menu_gov_office_dashboard", "menu_gov_office_inbox", "menu_gov_office_files",
+                    "menu_gov_office_decisions", "menu_gov_office_assignments", "menu_gov_office_closed"):
+            self.assertIn(self.env.ref("nffcd_governance." + xid).id, office_menus)
         self.env["nffcd.gov.memo.assignment"].with_user(self.employee).get_views(
             [(False, "form"), (False, "list"), (False, "search")])
         self.env["nffcd.gov.office.dashboard"].with_user(self.office).get_views([(False, "form")])

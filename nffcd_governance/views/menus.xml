@@ -9,9 +9,22 @@
               action="action_gov_resolution" sequence="20" groups="nffcd_governance.group_gov_member"/>
     <menuitem id="menu_gov_memos" name="مذكرات العرض" parent="menu_gov_root"
               action="action_gov_memo" sequence="30"/>
-    <menuitem id="menu_gov_office_dashboard" name="لوحة المكتب الفني" parent="menu_gov_root"
-              action="action_gov_office_dashboard" sequence="28"
+    <!-- «المكتب الفني» own app (design «تصور شاشات المكتب الفني») -->
+    <menuitem id="menu_gov_office_root" name="المكتب الفني" sequence="45"
+              web_icon="nffcd_governance,static/description/office_icon.png"
               groups="nffcd_governance.group_gov_office,nffcd_governance.group_gov_executive"/>
+    <menuitem id="menu_gov_office_dashboard" name="لوحة العمل" parent="menu_gov_office_root"
+              action="action_gov_office_dashboard" sequence="10"/>
+    <menuitem id="menu_gov_office_inbox" name="الوارد" parent="menu_gov_office_root"
+              action="action_gov_office_inbox" sequence="20"/>
+    <menuitem id="menu_gov_office_files" name="ملفات العرض" parent="menu_gov_office_root"
+              action="action_gov_office_files" sequence="30"/>
+    <menuitem id="menu_gov_office_decisions" name="القرارات" parent="menu_gov_office_root"
+              action="action_gov_office_decisions" sequence="40"/>
+    <menuitem id="menu_gov_office_assignments" name="التكليفات" parent="menu_gov_office_root"
+              action="action_gov_office_assignments" sequence="50"/>
+    <menuitem id="menu_gov_office_closed" name="الأرشيف" parent="menu_gov_office_root"
+              action="action_gov_office_closed" sequence="60"/>
     <menuitem id="menu_gov_memo_assignments" name="متابعة التكليفات" parent="menu_gov_root"
               action="action_gov_memo_assignment" sequence="32"/>
     <menuitem id="menu_gov_policies" name="السياسات واللوائح" parent="menu_gov_root"

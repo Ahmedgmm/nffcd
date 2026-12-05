@@ -118,43 +118,67 @@
         <field name="name">nffcd.gov.office.dashboard.form</field>
         <field name="model">nffcd.gov.office.dashboard</field>
         <field name="arch" type="xml">
-            <form string="لوحة المكتب الفني" create="false" delete="false">
+            <form string="لوحة المكتب الفني" create="false" delete="false" class="o_nffcd_office">
                 <sheet>
-                    <div class="oe_title d-flex flex-wrap align-items-center gap-3">
-                        <h1 class="mb-0">لوحة المكتب الفني</h1>
-                        <button name="action_refresh" type="object" string="تحديث" icon="fa-refresh" class="btn-secondary"/>
-                    </div>
-                    <div class="text-muted small mt-1">رحلة المذكرة: وارد ← فحص ← عرض على المدير ← قرار ← توزيع التكليفات ← تنفيذ ← إغلاق الملف. اضغط أي رقم يفتح القائمة.</div>
                     <field name="company_id" invisible="1"/>
-                    <div class="d-flex flex-wrap gap-2 mt-3">
-                        <button name="action_open_card" type="object" context="{'card': 'new_in'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-primary"><field name="new_in"/></div><div class="text-muted">وارد جديد</div></button>
-                        <button name="action_open_card" type="object" context="{'card': 'preparing'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold"><field name="preparing"/></div><div class="text-muted">تحت التجهيز</div></button>
-                        <button name="action_open_card" type="object" context="{'card': 'waiting'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-warning"><field name="waiting"/></div><div class="text-muted">بانتظار القرار</div></button>
-                        <button name="action_open_card" type="object" context="{'card': 'late_lines'}" class="btn btn-light border text-center p-2" style="min-width: 150px;"><div class="fs-2 fw-bold text-danger"><field name="late_lines"/></div><div class="text-muted">تكليفات متأخرة</div></button>
+                    <div class="o_nffcd_office_head">
+                        <div>
+                            <h1 class="mb-0"><i class="oi me-2" data-icon="desktop_windows"/>لوحة المكتب الفني</h1>
+                            <div class="o_nffcd_office_hint">اضغط أي رقم عشان تفتح القائمة بتاعته.</div>
+                        </div>
+                        <button name="action_refresh" type="object" string="تحديث" icon="fa-refresh" class="btn-light border"/>
                     </div>
-                    <h4 class="mt-4 mb-1">موضوعات تحتاج إجراء</h4>
-                    <div class="text-muted small mb-1">وارد للفحص، قرارات محتاجة توزيع تكليفات، وملفات خلصت تكليفاتها ومستنية الإغلاق.</div>
-                    <field name="action_memo_ids" nolabel="1" readonly="1">
-                        <list>
-                            <field name="name"/>
-                            <field name="subject"/>
-                            <field name="department_id"/>
-                            <field name="stage" widget="badge"/>
-                            <field name="next_step"/>
-                        </list>
-                    </field>
-                    <h4 class="mt-4 mb-1">آخر القرارات</h4>
-                    <field name="decided_memo_ids" nolabel="1" readonly="1">
-                        <list>
-                            <field name="name"/>
-                            <field name="subject"/>
-                            <field name="decision" widget="badge" decoration-success="decision in ('approve', 'route')"
-                                   decoration-danger="decision == 'reject'"/>
-                            <field name="decision_date"/>
-                            <field name="assignment_progress"/>
-                            <field name="state" widget="badge"/>
-                        </list>
-                    </field>
+                    <div class="o_nffcd_office_journey">
+                        <span>وارد</span><i class="oi" data-icon="chevron_left"/><span>فحص</span><i class="oi" data-icon="chevron_left"/>
+                        <span>عرض</span><i class="oi" data-icon="chevron_left"/><span>قرار</span><i class="oi" data-icon="chevron_left"/>
+                        <span>تكليفات</span><i class="oi" data-icon="chevron_left"/><span>تنفيذ</span><i class="oi" data-icon="chevron_left"/>
+                        <span>إغلاق</span>
+                    </div>
+                    <div class="o_nffcd_office_tiles">
+                        <button name="action_open_card" type="object" context="{'card': 'new_in'}" class="o_nffcd_tile o_nffcd_tile_new">
+                            <i class="oi" data-icon="inbox"/><span class="o_nffcd_tile_label">وارد جديد</span>
+                            <span class="o_nffcd_tile_num"><field name="new_in"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'preparing'}" class="o_nffcd_tile o_nffcd_tile_prep">
+                            <i class="oi" data-icon="settings"/><span class="o_nffcd_tile_label">تحت التجهيز</span>
+                            <span class="o_nffcd_tile_num"><field name="preparing"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'waiting'}" class="o_nffcd_tile o_nffcd_tile_wait">
+                            <i class="oi" data-icon="hourglass_top"/><span class="o_nffcd_tile_label">بانتظار القرار</span>
+                            <span class="o_nffcd_tile_num"><field name="waiting"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'late_lines'}" class="o_nffcd_tile o_nffcd_tile_late">
+                            <i class="oi" data-icon="warning"/><span class="o_nffcd_tile_label">تكليفات متأخرة</span>
+                            <span class="o_nffcd_tile_num"><field name="late_lines"/></span>
+                        </button>
+                    </div>
+                    <div class="o_nffcd_office_card">
+                        <div class="o_nffcd_office_card_title"><i class="oi me-2" data-icon="description"/>موضوعات تحتاج إجراء</div>
+                        <div class="o_nffcd_office_hint">وارد للفحص، قرارات محتاجة توزيع تكليفات، وملفات خلصت تكليفاتها ومستنية الإغلاق.</div>
+                        <field name="action_memo_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="name" string="رقم الملف"/>
+                                <field name="subject"/>
+                                <field name="department_id" string="الإدارة"/>
+                                <field name="stage" string="الحالة" widget="badge" decoration-info="stage in ('incoming', 'screening')"
+                                       decoration-warning="stage in ('presented', 'decided')" decoration-success="stage in ('executing', 'closed')"/>
+                                <field name="next_step"/>
+                            </list>
+                        </field>
+                    </div>
+                    <div class="o_nffcd_office_card">
+                        <div class="o_nffcd_office_card_title"><i class="oi me-2" data-icon="gavel"/>آخر القرارات</div>
+                        <field name="decided_memo_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="name" string="رقم الملف"/>
+                                <field name="subject"/>
+                                <field name="decision_date" string="تاريخ القرار"/>
+                                <field name="decision" string="القرار" widget="badge" decoration-success="decision in ('approve', 'route')"
+                                       decoration-danger="decision == 'reject'"/>
+                                <field name="assignment_progress"/>
+                            </list>
+                        </field>
+                    </div>
                 </sheet>
             </form>
         </field>
@@ -165,5 +189,62 @@
         <field name="model_id" ref="model_nffcd_gov_office_dashboard"/>
         <field name="state">code</field>
         <field name="code">action = model.action_open_dashboard()</field>
+    </record>
+
+    <!-- ===================================================== «المكتب الفني» app lists -->
+    <record id="action_gov_office_inbox" model="ir.actions.act_window">
+        <field name="name">الوارد من الإدارات</field>
+        <field name="res_model">nffcd.gov.memo</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'registered')]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش وارد جديد</p>
+            <p>المذكرات اللي الإدارات بترسلها للمكتب الفني بتظهر هنا. افتح الملف، افحصه، واكتب ملاحظات الفحص ثم ارفعه للمدير.</p>
+        </field>
+    </record>
+    <record id="action_gov_office_files" model="ir.actions.act_window">
+        <field name="name">ملفات العرض</field>
+        <field name="res_model">nffcd.gov.memo</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'decision')]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش ملفات عند المدير دلوقتي</p>
+            <p>الملفات اللي اتعرضت على المدير التنفيذي ومستنية قراره.</p>
+        </field>
+    </record>
+    <record id="action_gov_office_decisions" model="ir.actions.act_window">
+        <field name="name">القرارات</field>
+        <field name="res_model">nffcd.gov.memo</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('decision_date', '!=', False)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لسه مفيش قرارات</p>
+            <p>كل الملفات اللي المدير التنفيذي أخد فيها قرار. افتح القرار عشان توزع تكليفاته.</p>
+        </field>
+    </record>
+    <record id="action_gov_office_assignments" model="ir.actions.act_window">
+        <field name="name">التكليفات</field>
+        <field name="res_model">nffcd.gov.memo.assignment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('memo_id.state', 'in', ('in_progress', 'closed'))]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش تكليفات صادرة</p>
+            <p>كل التكليفات اللي المكتب أصدرها، مع حالتها. استخدم القائمة الجانبية عشان تشوف المتأخر.</p>
+        </field>
+    </record>
+    <record id="action_gov_office_closed" model="ir.actions.act_window">
+        <field name="name">الأرشيف</field>
+        <field name="res_model">nffcd.gov.memo</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'closed')]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش ملفات مغلقة</p>
+            <p>الملفات اللي خلصت تكليفاتها واتقفلت.</p>
+        </field>
     </record>
 </odoo>

@@ -1,7 +1,7 @@
 {
     "name": "NFFCD Arabic UI",
-    "summary": "Arabic (ar_001) overrides for untranslated core terms in the purchasing cycle",
-    "version": "20.0.1.0.0",
+    "summary": "Arabic (ar_001) overrides and the grouped home-screen app layout",
+    "version": "20.0.1.1.0",
     "category": "Hidden",
     "author": "NFFCD",
     "license": "LGPL-3",
