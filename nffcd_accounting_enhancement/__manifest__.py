@@ -26,6 +26,7 @@
         'report/fundraising.xml',
         'views/budget_report_views.xml',
         'report/budget_department.xml',
+        'report/std_report_fixes.xml',
     ],
     'assets': {
         'web.assets_backend': [

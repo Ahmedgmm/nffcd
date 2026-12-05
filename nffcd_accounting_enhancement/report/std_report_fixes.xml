@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Space between the Arabic title and the number: «رقم أمر شراء P00010». -->
+    <template id="purchase_order_title_spacing" inherit_id="purchase.report_purchaseorder_document">
+        <xpath expr="//t[@t-set='layout_document_title']//span[@t-field='o.name']" position="attributes">
+            <attribute name="class">px-1</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='layout_document_title']/t[2]/span" position="attributes">
+            <attribute name="class">px-1</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='layout_document_title']/t[3]/span" position="attributes">
+            <attribute name="class">px-1</attribute>
+        </xpath>
+    </template>
+    <template id="purchase_quotation_title_spacing" inherit_id="purchase.report_purchasequotation_document">
+        <xpath expr="//t[@t-set='layout_document_title']//span[@t-field='o.name']" position="attributes">
+            <attribute name="class">px-1</attribute>
+        </xpath>
+    </template>
+    <!-- Standard sale order leaves the quantity column without a heading. -->
+    <template id="sale_order_quantity_heading" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//th[@name='th_quantity']" position="inside">Quantity</xpath>
+    </template>
+</odoo>

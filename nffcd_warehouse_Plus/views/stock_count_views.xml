@@ -103,4 +103,9 @@
 
     <menuitem id="menu_nffcd_stock_count" name="الجرد بالاعتماد" parent="stock.menu_stock_adjustments"
               action="action_nffcd_stock_count" sequence="5"/>
+
+    <!-- Our approval count replaces Odoo's «الجرد المادي»: hidden from users, admin sees it in debug mode only -->
+    <record id="stock.menu_action_inventory_tree" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
 </odoo>

@@ -100,6 +100,8 @@ class TestStockCount(TransactionCase):
 
     def test_menu(self):
         self.assertEqual(self.env.ref("nffcd_warehouse_Plus.menu_nffcd_stock_count").name, "الجرد بالاعتماد")
+        default_menu = self.env.ref("stock.menu_action_inventory_tree")
+        self.assertEqual(default_menu.group_ids, self.env.ref("base.group_no_one"))
 
     def test_minutes_print_and_unfit_to_scrap(self):
         count = self._count()
