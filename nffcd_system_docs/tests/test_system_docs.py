@@ -731,5 +731,5 @@ class TestSystemDocs(TransactionCase):
 
     def test_home_screen_article(self):
         body = str(self.env.ref('nffcd_system_docs.doc_home_screen').body)
-        for text in ['خدماتي', 'الرعاية الاجتماعية ← الإعدادات ← نماذج التقييم', 'الصلاحيات', 'مدير النظام بس', 'الموظفون ← المتطوعين', 'التطبيقات الأساسية']:
+        for text in ['خدماتي', 'الرعاية الاجتماعية ← الإعدادات ← نماذج التقييم', 'الصلاحيات', 'مدير النظام بس', 'الموظفون ← المتطوعين', 'التطبيقات الأساسية', 'مفيش سحب وإفلات']:
             self.assertIn(text, body)
