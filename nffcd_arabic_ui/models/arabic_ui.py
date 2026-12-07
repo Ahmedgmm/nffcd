@@ -39,23 +39,17 @@ HOME_SEQUENCE = [
     # daily
     "om_hr_base.menu_my_hr", "mail.menu_root_discuss", "project_todo.menu_todo_todos",
     "contacts.menu_contacts", "nffcd_system_docs.menu_doc_root",
-    # hidden (admin only)
-    "calendar.mail_menu_calendar", "spreadsheet_dashboard.spreadsheet_dashboard_menu_root",
-    "hr_timesheet.timesheet_menu_root",
 ]
 HOME_SEQUENCE_START = 2
-# Unused apps: kept installed, shown to the system administrator only. Surveys live in
-# «الرعاية الاجتماعية ← الإعدادات ← نماذج التقييم»; recruitment exams open from the job;
-# volunteer hours from «الموظفون ← المتطوعين»; meetings from «الحوكمة» (Ahmed 2026-12-06).
-HOME_ADMIN_ONLY = [
+# Unused apps: kept installed, but their home-screen tile is archived for everyone, admin
+# included (Ahmed 2026-12-07). Surveys live in «الرعاية الاجتماعية ← الإعدادات ← نماذج التقييم»;
+# recruitment exams open from the job; volunteer hours from «الموظفون ← المتطوعين»; meetings
+# from «الحوكمة». Module upgrades re-activate menuitems, so this is re-applied after each.
+HOME_HIDDEN = [
     "crm.crm_menu_root", "om_approval.menu_om_approval_root", "survey.menu_surveys",
     "base.menu_tests", "calendar.mail_menu_calendar", "hr_timesheet.timesheet_menu_root",
-    "spreadsheet_dashboard.spreadsheet_dashboard_menu_root",
+    "spreadsheet_dashboard.spreadsheet_dashboard_menu_root", "utm.menu_link_tracker_root",
 ]
-# Technical only: shown in developer mode, never on the normal home screen.
-HOME_GROUPS = {
-    "utm.menu_link_tracker_root": ["base.group_no_one"],
-}
 HOME_ICONS = {
     "citadel_authority.menu_citadel_authority_root": "nffcd_arabic_ui,static/description/authority_icon.png",
     "om_hr_base.menu_my_hr": "nffcd_arabic_ui,static/description/my_hr_icon.png",
@@ -94,23 +88,14 @@ class NffcdArabicUi(models.AbstractModel):
             record = self.env.ref(xmlid, raise_if_not_found=False)
             return record if record and record._name == "ir.ui.menu" else menus
 
-        def groups(xmlids):
-            return self.env["res.groups"].browse(
-                [g.id for g in map(lambda x: self.env.ref(x, raise_if_not_found=False), xmlids) if g])
-
         for index, xmlid in enumerate(HOME_SEQUENCE):
             record, sequence = menu(xmlid), HOME_SEQUENCE_START + index
             if record and record.sequence != sequence:
                 record.sequence = sequence
-        admin = groups(["base.group_system"])
-        for xmlid in HOME_ADMIN_ONLY:
+        for xmlid in HOME_HIDDEN:
             record = menu(xmlid)
-            if record and admin and record.group_ids != admin:
-                record.group_ids = admin
-        for xmlid, group_xmlids in HOME_GROUPS.items():
-            record, wanted = menu(xmlid), groups(group_xmlids)
-            if record and wanted and record.group_ids != wanted:
-                record.group_ids = wanted
+            if record and record.active:
+                record.active = False
         for xmlid, icon in HOME_ICONS.items():
             record = menu(xmlid)
             if record and record.web_icon != icon:

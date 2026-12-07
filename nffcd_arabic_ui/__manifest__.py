@@ -1,7 +1,7 @@
 {
     "name": "NFFCD Arabic UI",
     "summary": "Arabic (ar_001) overrides and the grouped home-screen app layout",
-    "version": "20.0.1.3.0",
+    "version": "20.0.1.4.0",
     "category": "Hidden",
     "author": "NFFCD",
     "license": "LGPL-3",
