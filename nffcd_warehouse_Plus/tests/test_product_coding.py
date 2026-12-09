@@ -26,6 +26,14 @@ class TestProductCoding(TransactionCase):
             "company_ids": [Command.set(cls.company.ids)],
             "group_ids": [Command.set([cls.env.ref("stock.group_stock_manager").id])],
         })
+        mgr_employee = cls.env["hr.employee"].create({"name": "مسؤول تكويد", "user_id": cls.manager.id,
+                                                      "company_id": cls.company.id})
+        cls.coding_committee = cls.env["citadel.committee"].create({
+            "name": "لجنة التكويد", "committee_type": "coding", "company_id": cls.company.id,
+            "member_ids": [Command.set((mgr_employee | cls.env["hr.employee"].create([
+                {"name": "عضو تكويد %s" % i, "company_id": cls.company.id} for i in (1, 2)])).ids)],
+        })
+        cls.coding_committee.action_activate()
         cls.raw = cls.env["product.category"].create({"name": "خامات اختبار", "nffcd_code_prefix": "zq"})
         cls.sub = cls.env["product.category"].create({"name": "أخشاب اختبار", "parent_id": cls.raw.id})
         cls.plain = cls.env["product.category"].create({"name": "بدون بادئة"})
@@ -48,7 +56,13 @@ class TestProductCoding(TransactionCase):
     def test_request_flow(self):
         Request = self.env["nffcd.product.request"].with_user(self.employee)
         request = Request.create({"name": "غراء خشب اختبار", "categ_id": self.raw.id})
+        self.coding_committee.active = False
+        with self.assertRaisesRegex(UserError, "لجنة تكويد"):
+            request.action_submit()  # no active standing coding committee
+        self.coding_committee.active = True
         request.action_submit()
+        self.assertEqual(request.citadel_committee_id, self.coding_committee)
+        self.assertEqual(request.citadel_committee_decision_id._citadel_members(), self.coding_committee.member_ids)
         self.assertEqual(request.nffcd_status, "pending")
         self.assertFalse(request.product_id)
         with self.assertRaises(UserError):

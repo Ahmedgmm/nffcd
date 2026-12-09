@@ -41,7 +41,7 @@
         <table class="table table-sm table-bordered mt-4">
             <thead><tr><th>عضو اللجنة</th><th>الوظيفة</th><th>التوقيع</th></tr></thead>
             <tbody>
-                <tr t-foreach="o.nffcd_eng_committee_ids" t-as="m"><td t-out="m.name"/><td t-out="m.job_title or ''"/><td/></tr>
+                <tr t-foreach="o._citadel_committee_sign_rows()" t-as="row"><td t-out="row['name']"/><td t-out="row['job'] or ''"/><td/></tr>
             </tbody>
         </table>
     </template>

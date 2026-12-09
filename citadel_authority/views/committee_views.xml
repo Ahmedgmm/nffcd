@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Committee -->
+    <record id="view_citadel_committee_form" model="ir.ui.view">
+        <field name="name">citadel.committee.form</field>
+        <field name="model">citadel.committee</field>
+        <field name="arch" type="xml">
+            <form string="اللجنة">
+                <header>
+                    <button name="action_activate" type="object" string="اعتماد التشكيل" class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_new_change" type="object" string="تغيير عضو" class="oe_highlight"
+                            invisible="state != 'active'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_changes" type="object" class="oe_stat_button" icon="fa-exchange">
+                            <field name="change_count" widget="statinfo" string="تغييرات الأعضاء"/>
+                        </button>
+                        <button name="action_view_decisions" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="decision_count" widget="statinfo" string="القرارات والمحاضر"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="مؤرشفة" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft'">
+                        اختر الأعضاء ورئيس اللجنة، ثم اضغط «اعتماد التشكيل». بعد الاعتماد لا يتغيّر الأعضاء إلا بزر «تغيير عضو» مع ذكر السبب.
+                    </div>
+                    <div class="alert alert-light" role="status" invisible="state != 'active'">
+                        اللجنة معتمدة. لتغيير عضو اضغط «تغيير عضو» واكتب السبب؛ المستندات القديمة تحتفظ بأعضائها وقت القرار.
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="مثال: لجنة الفحص والاستلام - المخزن الرئيسي"/></h1>
+                    </div>
+                    <group>
+                        <group string="بيانات اللجنة">
+                            <field name="committee_type" readonly="state != 'draft'"/>
+                            <field name="scope" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="الرئاسة والأمانة">
+                            <field name="chairman_id" readonly="state != 'draft'" options="{'no_create': True}"
+                                   domain="[('id', 'in', member_ids)]"/>
+                            <field name="secretary_id" readonly="state != 'draft'" options="{'no_create': True}"
+                                   domain="[('company_id', '=', company_id)]"/>
+                            <field name="min_members" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <separator string="الأعضاء"/>
+                    <div class="text-muted small mb-2">رئيس اللجنة واحد من الأعضاء. أمين اللجنة لا يُحسب ضمن الأعضاء إلا لو أضفته.</div>
+                    <field name="member_ids" readonly="state != 'draft'" options="{'no_create': True}"
+                           domain="[('company_id', '=', company_id)]">
+                        <list>
+                            <field name="name"/>
+                            <field name="job_title"/>
+                            <field name="department_id"/>
+                        </list>
+                    </field>
+                    <group string="قرار التشكيل / ملاحظات">
+                        <field name="note" nolabel="1" colspan="2" placeholder="رقم وتاريخ قرار تشكيل اللجنة (اختياري)"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_citadel_committee_list" model="ir.ui.view">
+        <field name="name">citadel.committee.list</field>
+        <field name="model">citadel.committee</field>
+        <field name="arch" type="xml">
+            <list string="اللجان">
+                <field name="name"/>
+                <field name="committee_type"/>
+                <field name="scope" optional="hide"/>
+                <field name="chairman_id"/>
+                <field name="member_count"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_citadel_committee_search" model="ir.ui.view">
+        <field name="name">citadel.committee.search</field>
+        <field name="model">citadel.committee</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="member_ids"/>
+                <filter name="standing" string="اللجان الدائمة" domain="[('scope', '=', 'standing')]"/>
+                <filter name="archived" string="المؤرشفة" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_type" string="نوع اللجنة" context="{'group_by': 'committee_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_citadel_committee" model="ir.actions.act_window">
+        <field name="name">اللجان</field>
+        <field name="res_model">citadel.committee</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_standing': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">أنشئ أول لجنة</p>
+            <p>اللجان الدائمة (تسعير، بت، فحص واستلام، جرد، تكويد…) تُختار تلقائياً في المستندات. تغيير أي عضو يتم بطلب «تغيير عضو» مع السبب واعتماده.</p>
+        </field>
+    </record>
+
+    <!-- Member change -->
+    <record id="view_citadel_committee_change_form" model="ir.ui.view">
+        <field name="name">citadel.committee.change.form</field>
+        <field name="model">citadel.committee.change</field>
+        <field name="arch" type="xml">
+            <form string="تغيير عضو لجنة">
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <button name="action_submit" type="object" string="إرسال للاعتماد" class="oe_highlight"
+                            invisible="status not in ['draft', 'rejected']"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد" class="btn-success"
+                            invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_reset_draft" type="object" string="رجوع لمسودة"
+                            invisible="status not in ['pending', 'rejected']"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,pending,applied"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="status != 'draft'">
+                        اختر نوع التغيير والعضو، واكتب السبب، وأرفق القرار إن وُجد، ثم اضغط «إرسال للاعتماد». يُطبَّق التغيير تلقائياً بعد الاعتماد.
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="status != 'pending'">
+                        بانتظار الاعتماد: <field name="citadel_authority_next_approval" readonly="1" nolabel="1" class="d-inline"/>
+                    </div>
+                    <div class="alert alert-danger" role="status" invisible="status != 'rejected'">
+                        رُفض الطلب. راجع سبب الرفض في السجل، عدّل ثم اضغط «إرسال للاعتماد» من جديد.
+                    </div>
+                    <div class="oe_title" invisible="name == '/'"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group string="التغيير">
+                            <field name="committee_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="committee_member_ids" invisible="1"/>
+                            <field name="change_type" readonly="state != 'draft'"/>
+                            <field name="member_out_id" readonly="state != 'draft'" options="{'no_create': True}"
+                                   invisible="change_type not in ['remove', 'replace']"
+                                   required="change_type in ['remove', 'replace']"/>
+                            <field name="member_in_id" readonly="state != 'draft'" options="{'no_create': True}"
+                                   invisible="change_type == 'remove'" required="change_type != 'remove'"
+                                   domain="[('company_id', '=', company_id)]"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group string="السبب والقرار">
+                            <field name="reason" readonly="state != 'draft'" placeholder="مثال: نقل العضو لجهة أخرى"/>
+                            <field name="effective_date" readonly="state != 'draft'"/>
+                            <field name="attachment_ids" widget="many2many_binary" readonly="state == 'applied'"/>
+                        </group>
+                    </group>
+                    <group string="السجل" invisible="not members_before">
+                        <field name="members_before"/>
+                        <field name="members_after" invisible="not members_after"/>
+                    </group>
+                    <group invisible="not citadel_authority_request_id" col="1">
+                        <field name="citadel_authority_request_id" invisible="1"/>
+                        <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_citadel_committee_change_list" model="ir.ui.view">
+        <field name="name">citadel.committee.change.list</field>
+        <field name="model">citadel.committee.change</field>
+        <field name="arch" type="xml">
+            <list string="تغييرات الأعضاء">
+                <field name="name"/>
+                <field name="committee_id"/>
+                <field name="change_type"/>
+                <field name="member_out_id"/>
+                <field name="member_in_id"/>
+                <field name="effective_date"/>
+                <field name="reason" optional="show"/>
+                <field name="status" widget="badge" decoration-success="status == 'applied'"
+                       decoration-warning="status == 'pending'" decoration-danger="status == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_citadel_committee_change" model="ir.actions.act_window">
+        <field name="name">تغييرات أعضاء اللجان</field>
+        <field name="res_model">citadel.committee.change</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد تغييرات بعد</p>
+            <p>من شاشة اللجنة اضغط «تغيير عضو»، اكتب السبب وأرسله للاعتماد. كل التغييرات تبقى هنا كسجل.</p>
+        </field>
+    </record>
+
+    <!-- Decisions / minutes -->
+    <record id="view_citadel_committee_decision_pricing_form" model="ir.ui.view">
+        <field name="name">citadel.committee.decision.pricing.form</field>
+        <field name="model">citadel.committee.decision</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="لجنة التسعير">
+                <sheet>
+                    <div class="alert alert-info" role="status">
+                        اختر لجنة التسعير (الدائمة تظهر تلقائياً)، اطبع المحضر، وقّعه من الأعضاء، ثم أرفق الصورة الموقّعة هنا.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1" invisible="name == '/'"/>
+                            <field name="committee_id" required="1"
+                                   domain="[('committee_type', '=', 'pricing'), ('company_id', '=', company_id)]"
+                                   context="{'default_committee_type': 'pricing', 'default_scope': 'document', 'default_company_id': company_id}"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="purpose"/>
+                            <field name="signed_attachment_ids" widget="many2many_binary"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1" invisible="not line_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="job"/>
+                            <field name="role"/>
+                        </list>
+                    </field>
+                    <field name="company_id" invisible="1"/>
+                    <field name="committee_type" invisible="1"/>
+                    <field name="res_model" invisible="1"/>
+                    <field name="res_id" invisible="1"/>
+                </sheet>
+                <footer>
+                    <button name="action_print" type="object" string="حفظ وطباعة المحضر" class="btn-primary"/>
+                    <button string="حفظ" special="save" class="btn-secondary"/>
+                    <button string="إغلاق" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_citadel_committee_decision_form" model="ir.ui.view">
+        <field name="name">citadel.committee.decision.form</field>
+        <field name="model">citadel.committee.decision</field>
+        <field name="arch" type="xml">
+            <form string="قرار / محضر لجنة" create="0">
+                <header>
+                    <button name="action_print" type="object" string="طباعة المحضر" icon="fa-print"/>
+                    <button name="action_open_document" type="object" string="فتح المستند"/>
+                </header>
+                <sheet>
+                    <div class="oe_title" invisible="name == '/'"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="committee_id" readonly="1"/>
+                            <field name="committee_type"/>
+                            <field name="document_name"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="purpose"/>
+                            <field name="signed_attachment_ids" widget="many2many_binary"/>
+                        </group>
+                    </group>
+                    <separator string="الأعضاء وقت القرار (لا تتغير بعد ذلك)"/>
+                    <field name="line_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="job"/>
+                            <field name="role"/>
+                        </list>
+                    </field>
+                    <field name="company_id" invisible="1"/>
+                    <field name="res_model" invisible="1"/>
+                    <field name="res_id" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_citadel_committee_decision_list" model="ir.ui.view">
+        <field name="name">citadel.committee.decision.list</field>
+        <field name="model">citadel.committee.decision</field>
+        <field name="arch" type="xml">
+            <list string="قرارات ومحاضر اللجان" create="0">
+                <field name="name"/>
+                <field name="committee_id"/>
+                <field name="document_name"/>
+                <field name="date"/>
+                <field name="members_display"/>
+                <field name="signed_attachment_ids" widget="many2many_tags" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_citadel_committee_decision" model="ir.actions.act_window">
+        <field name="name">قرارات ومحاضر اللجان</field>
+        <field name="res_model">citadel.committee.decision</field>
+        <field name="view_mode">list,form</field>
+        <field name="views" eval="[(ref('view_citadel_committee_decision_list'), 'list'), (ref('view_citadel_committee_decision_form'), 'form')]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد محاضر بعد</p>
+            <p>كل مستند تقرره لجنة (تسعير، استلام، جرد…) يحفظ هنا أعضاء اللجنة وقت القرار كما هم.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_citadel_committee_root" name="اللجان" parent="menu_citadel_authority_root" sequence="40"/>
+    <menuitem id="menu_citadel_committee" name="اللجان" parent="menu_citadel_committee_root"
+              action="action_citadel_committee" sequence="10"/>
+    <menuitem id="menu_citadel_committee_change" name="تغييرات الأعضاء" parent="menu_citadel_committee_root"
+              action="action_citadel_committee_change" sequence="20"/>
+    <menuitem id="menu_citadel_committee_decision" name="القرارات والمحاضر" parent="menu_citadel_committee_root"
+              action="action_citadel_committee_decision" sequence="30"/>
+</odoo>

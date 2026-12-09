@@ -32,6 +32,15 @@ class TestStockCount(TransactionCase):
             "company_ids": [Command.set(cls.company.ids)],
             "group_ids": [Command.set([cls.env.ref("stock.group_stock_user").id])],
         })
+        chair_employee = cls.env["hr.employee"].create({"name": "رئيس الجرد", "user_id": cls.chair_user.id,
+                                                        "company_id": cls.company.id})
+        cls.count_committee = cls.env["citadel.committee"].create({
+            "name": "لجنة الجرد", "committee_type": "count", "company_id": cls.company.id,
+            "chairman_id": chair_employee.id,
+            "member_ids": [Command.set((chair_employee | cls.env["hr.employee"].create([
+                {"name": "عضو جرد %s" % i, "company_id": cls.company.id} for i in (1, 2)])).ids)],
+        })
+        cls.count_committee.action_activate()
         Product = cls.env["product.product"]
         cls.chair = Product.create({"name": "CNT chair", "is_storable": True, "standard_price": 100})
         cls.table = Product.create({"name": "CNT table", "is_storable": True, "standard_price": 300})
@@ -43,7 +52,7 @@ class TestStockCount(TransactionCase):
         count = self.env["nffcd.stock.count"].with_user(self.keeper).create({})
         self.assertEqual(count.location_id, self.warehouse.lot_stock_id, "default = the issue/main store")
         count.action_load_stock()
-        count.nffcd_chair_id = self.chair_user
+        self.assertEqual(count.citadel_committee_id, self.count_committee, "standing count committee by default")
         self.env["ir.attachment"].create({"name": "محضر.pdf", "raw": b"x",
                                           "res_model": count._name, "res_id": count.id})
         return count
@@ -90,11 +99,11 @@ class TestStockCount(TransactionCase):
             self.env["nffcd.stock.count"].with_user(self.keeper).create({}).action_submit()
 
     def test_submit_needs_chair_and_signed_minutes(self):
-        count = self.env["nffcd.stock.count"].with_user(self.keeper).create({})
+        count = self.env["nffcd.stock.count"].with_user(self.keeper).create({"citadel_committee_id": False})
         count.action_load_stock()
-        with self.assertRaisesRegex(UserError, "رئيس لجنة الجرد"):
+        with self.assertRaisesRegex(UserError, "لجنة الجرد"):
             count.action_submit()
-        count.nffcd_chair_id = self.chair_user
+        count.citadel_committee_id = self.count_committee
         with self.assertRaisesRegex(UserError, "محضر لجنة الجرد"):
             count.action_submit()
 

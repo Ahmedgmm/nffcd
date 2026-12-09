@@ -77,8 +77,12 @@ class TestNffcdHrS6S9(TransactionCase):
 
     def test_s9_pay_inputs(self):
         Wiz = self.env["nffcd.hr.pay.input.wizard"]
-        wiz = Wiz.create({"kind": "sitting", "sittings": 2, "member_ids": [(6, 0, self.employee.ids)],
-                          "secretary_ids": [(6, 0, self.employee2.ids)]})
+        committee = self.env["citadel.committee"].create({
+            "name": "لجنة التمويل", "committee_type": "sitting", "company_id": self.company.id, "min_members": 1,
+            "member_ids": [(6, 0, self.employee.ids)], "secretary_id": self.employee2.id,
+        })
+        committee.action_activate()
+        wiz = Wiz.create({"kind": "sitting", "sittings": 2, "committee_id": committee.id})
         action = wiz.action_create()
         adjs = self.env["hr.payroll.adjustment"].search(action["domain"])
         self.assertEqual(sorted(adjs.mapped("amount")), [150, 250])

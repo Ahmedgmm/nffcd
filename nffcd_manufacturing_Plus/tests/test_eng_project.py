@@ -65,9 +65,19 @@ class TestEngProject(TransactionCase):
         self.assertAlmostEqual(project.nffcd_eng_retention, 150.0)
         with self.assertRaises(UserError):
             project.action_nffcd_eng_initial()  # committee missing
-        project.nffcd_eng_committee_ids = self.employee
+        committee = self.env["citadel.committee"].create({
+            "name": "لجنة استلام المبنى", "committee_type": "eng_receipt", "scope": "document",
+            "company_id": project.company_id.id or self.env.company.id,
+            "member_ids": [Command.set((self.employee | self.env["hr.employee"].create([
+                {"name": "مهندس استلام %s" % i, "company_id": project.company_id.id or self.env.company.id}
+                for i in (1, 2)])).ids)],
+        })
+        project.citadel_committee_id = committee
         project.action_nffcd_eng_initial()
         self.assertEqual(project.nffcd_eng_stage, "initial")
+        frozen = project.citadel_committee_decision_id
+        self.assertEqual(frozen._citadel_members(), committee.member_ids)
+        self.assertEqual(committee.state, "active", "used committee is formed and locked")
         project.nffcd_eng_initial_notes = "تشطيب الزاوية"
         with self.assertRaises(UserError):
             project.action_nffcd_eng_final()  # notes not fixed

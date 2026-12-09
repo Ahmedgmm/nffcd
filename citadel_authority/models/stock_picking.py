@@ -1,6 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from .committee import arabic_day_and_date
+
 
 class StockWarehouse(models.Model):
     _inherit = "stock.warehouse"
@@ -14,15 +16,15 @@ class StockWarehouse(models.Model):
 
 class StockPicking(models.Model):
     _name = "stock.picking"
-    _inherit = ["stock.picking", "citadel.authority.mixin"]
+    _inherit = ["stock.picking", "citadel.authority.mixin", "citadel.committee.mixin"]
+    _citadel_committee_type = "receipt"
 
-    _citadel_guard_fields = {"citadel_committee_employee_ids", "partner_id", "picking_type_id"}
+    _citadel_guard_fields = {"citadel_committee_id", "partner_id", "picking_type_id"}
     _citadel_auto_execute = True
 
-    citadel_committee_employee_ids = fields.Many2many(
-        "hr.employee", "citadel_picking_committee_employee_rel", "picking_id", "employee_id",
-        string="لجنة الفحص والاستلام", copy=True,
-        domain="[('company_id', '=', company_id)]",
+    citadel_committee_id = fields.Many2one(
+        string="لجنة الفحص والاستلام", readonly=True,
+        domain="[('committee_type', '=', 'receipt'), ('company_id', '=', company_id)]",
     )
     citadel_receipt_manager_id = fields.Many2one(
         "res.users", string="مسؤول المخزن", compute="_compute_citadel_receipt_manager",
@@ -36,7 +38,7 @@ class StockPicking(models.Model):
             picking.citadel_receipt_manager_id = picking.sudo().picking_type_id.warehouse_id.citadel_receipt_manager_id
 
     @api.depends_context("uid")
-    @api.depends("citadel_committee_employee_ids", "citadel_authority_request_id.state")
+    @api.depends("citadel_committee_id", "citadel_authority_request_id.state")
     def _compute_citadel_receipt_can_validate(self):
         for picking in self:
             if not picking._citadel_authority_committee_required():
@@ -61,11 +63,11 @@ class StockPicking(models.Model):
         return "stock_receipt"
 
     def _citadel_authority_committee_users(self):
-        return self.sudo().citadel_committee_employee_ids.user_id.with_env(self.env)
+        return self._citadel_committee_users()
 
     def _citadel_authority_committee_required(self):
         self.ensure_one()
-        return self.picking_type_code == "incoming" and bool(self.citadel_committee_employee_ids)
+        return self.picking_type_code == "incoming" and bool(self.citadel_committee_id)
 
     def _citadel_authority_matching_policy(self, create=True):
         self.ensure_one()
@@ -102,7 +104,7 @@ class StockPicking(models.Model):
             **super()._citadel_authority_fingerprint_values(),
             "partner_id": self.partner_id.id,
             "picking_type_id": self.picking_type_id.id,
-            "committee": sorted(self.citadel_committee_employee_ids.ids),
+            "committee": sorted(self._citadel_committee_members().ids),
             "moves": [
                 [move.product_id.id, move.product_uom_qty, move.quantity, move.uom_id.id]
                 for move in self.move_ids.filtered(lambda item: item.state != "cancel").sorted("id")
@@ -166,6 +168,9 @@ class StockPicking(models.Model):
                 continue
             picking._citadel_check_receipt_manager()
             picking._citadel_check_receipt_ready()
+            if not (picking.citadel_committee_decision_id and picking.sudo().citadel_authority_request_id.state == "pending"):
+                # Freeze the members now: a later member change never alters this receipt.
+                picking._citadel_committee_freeze(purpose=_("فحص واستلام الكميات الواردة"))
             request = picking._citadel_authority_start(require_policy=True)
             picking.message_post(body=_(
                 "أرسل مسؤول المخزن %(manager)s الكميات المستلمة لاعتماد لجنة الفحص والاستلام (%(request)s). "
@@ -255,7 +260,6 @@ class StockPicking(models.Model):
         return self.env.ref("citadel_authority.action_report_receipt_committee").report_action(self)
 
     def _citadel_receipt_day_and_date(self):
-        from .purchase_committee import arabic_day_and_date
         self.ensure_one()
         return arabic_day_and_date(fields.Date.context_today(self, self.date_done) if self.date_done else False)
 

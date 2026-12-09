@@ -125,11 +125,10 @@ class CitadelAuthorityMixin(models.AbstractModel):
         )
 
     @api.model
-    def _citadel_member_line(self, member, role=None):
-        """One plain text run per committee member (safe for right-to-left PDFs)."""
-        job = member.job_title or member.job_id.name
-        text = member.name + (" - %s" % job if job else "")
-        return text + (" (%s)" % role if role else "")
+    def _citadel_member_line(self, row):
+        """One plain text run per frozen committee row (safe for right-to-left PDFs)."""
+        text = row["name"] + (" - %s" % row["job"] if row.get("job") else "")
+        return text + (" (%s)" % row["role"] if row.get("role") else "")
 
     def _citadel_authority_committee_users(self):
         """Users chosen on this document for roles resolved as ``document``."""
@@ -157,33 +156,6 @@ class CitadelAuthorityMixin(models.AbstractModel):
             policy = policy_model._citadel_committee_default(document_type, self.company_id)
             amount = self._citadel_authority_convert_amount(abs(self._citadel_authority_amount()), policy.currency_id)
         return policy, amount
-
-    @api.model
-    def _citadel_check_committee_employees(self, employees, company, excluded_users=None, minimum=3, need_users=True):
-        """Validate committee employees and return their users."""
-        if len(employees) < minimum:
-            raise UserError(_("عدد أعضاء اللجنة أقل من الحد الأدنى (%s أعضاء).\n\nالحل: أضف أعضاء حتى يصل العدد إلى الحد الأدنى على الأقل، ثم احفظ.", minimum))
-        wrong_company = employees.filtered(lambda employee: employee.company_id != company)
-        if wrong_company:
-            raise UserError(_(
-                "بعض أعضاء اللجنة لا يتبعون %(company)s: %(names)s."
-                "\n\nالحل: اختر أعضاء من موظفي الجهة نفسها، أو صحّح جهة الموظف في ملفه.",
-                company=company.display_name, names=", ".join(wrong_company.mapped("name")),
-            ))
-        # User-account checks are disabled until HR data is loaded.
-        if not need_users:
-            return self.env["res.users"]
-        users = employees.sudo().user_id
-        if len(users) != len(employees.filtered(lambda employee: employee.sudo().user_id)):
-            raise UserError(_("عضوان في اللجنة مرتبطان بالمستخدم نفسه.\n\nالحل: الموظفون ← صحّح المستخدم المرتبط بأحد الموظفين، أو احذف أحدهما من اللجنة."))
-        conflict = users & (excluded_users or self.env["res.users"])
-        if conflict:
-            raise UserError(_(
-                "لا يجوز أن يكون %s عضواً في لجنة هذا المستند (مقدّم الطلب أو مسؤول المخزن)."
-                "\n\nالحل: احذفه من الأعضاء واختر موظفاً آخر.",
-                ", ".join(conflict.mapped("name")),
-            ))
-        return users
 
     def _citadel_authority_start(self, require_policy=True):
         self.ensure_one()

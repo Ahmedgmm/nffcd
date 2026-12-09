@@ -6,16 +6,10 @@
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//header" position="inside">
-                <field name="citadel_needs_receipt_committee" invisible="True"/>
-                <button name="action_open_receipt_committee" type="object" string="لجنة الفحص والاستلام"
-                        class="btn-secondary" icon="fa-truck"
-                        invisible="not citadel_needs_receipt_committee or state not in ['draft', 'sent']"/>
-            </xpath>
             <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
                 <button name="action_view_pricing_committees" type="object" class="oe_stat_button" icon="fa-gavel"
-                        invisible="not citadel_pricing_committee_count and state not in ['draft', 'sent']">
-                    <field name="citadel_pricing_committee_count" widget="statinfo" string="لجنة التسعير"/>
+                        invisible="not citadel_pricing_decision_count and state not in ['draft', 'sent']">
+                    <field name="citadel_pricing_decision_count" widget="statinfo" string="لجنة التسعير"/>
                 </button>
             </xpath>
 
@@ -38,6 +32,11 @@
                        readonly="state not in ['draft', 'sent']"/>
                 <field name="citadel_purchase_purpose" readonly="state not in ['draft', 'sent']"/>
                 <field name="citadel_purchase_method" readonly="state not in ['draft', 'sent']"/>
+                <field name="citadel_needs_receipt_committee" invisible="1"/>
+                <field name="citadel_committee_id" invisible="not citadel_needs_receipt_committee"
+                       readonly="state not in ['draft', 'sent']" required="citadel_needs_receipt_committee and state in ['draft', 'sent']"
+                       context="{'default_committee_type': 'receipt', 'default_company_id': company_id}"/>
+                <field name="citadel_committee_members" invisible="not citadel_committee_id or not citadel_needs_receipt_committee"/>
             </xpath>
         </field>
     </record>
@@ -50,84 +49,6 @@
             <field name="state" position="before">
                 <field name="citadel_request_department_id" optional="hide"/>
             </field>
-        </field>
-    </record>
-
-    <!-- Pricing committee -->
-    <record id="view_citadel_pricing_committee_form" model="ir.ui.view">
-        <field name="name">citadel.purchase.pricing.committee.form</field>
-        <field name="model">citadel.purchase.pricing.committee</field>
-        <field name="arch" type="xml">
-            <form string="لجنة تسعير">
-                <sheet>
-                    <div class="oe_title">
-                        <h1><field name="name"/></h1>
-                    </div>
-                    <group>
-                        <group>
-                            <field name="order_id" readonly="id"/>
-                            <field name="company_id" invisible="1"/>
-                            <field name="date"/>
-                        </group>
-                        <group>
-                            <field name="chairman_id" options="{'no_create': True}"/>
-                        </group>
-                    </group>
-                    <field name="employee_ids" widget="many2many_tags" options="{'no_create': True}"
-                           placeholder="اختر ثلاثة موظفين على الأقل من نفس الجهة"/>
-                    <group>
-                        <field name="purpose"/>
-                        <field name="signed_attachment_ids" widget="many2many_binary"/>
-                    </group>
-                </sheet>
-                <footer>
-                    <button name="action_save_and_print" type="object" string="حفظ وطباعة المحضر" class="btn-primary" icon="fa-print"/>
-                    <button string="إغلاق" special="cancel" class="btn-secondary"/>
-                </footer>
-                <chatter/>
-            </form>
-        </field>
-    </record>
-
-    <record id="view_citadel_pricing_committee_list" model="ir.ui.view">
-        <field name="name">citadel.purchase.pricing.committee.list</field>
-        <field name="model">citadel.purchase.pricing.committee</field>
-        <field name="arch" type="xml">
-            <list>
-                <field name="name"/>
-                <field name="order_id"/>
-                <field name="date"/>
-                <field name="employee_ids" widget="many2many_tags"/>
-                <field name="signed_attachment_ids" widget="many2many_tags" string="المحضر الموقّع"/>
-                <button name="action_print" type="object" string="طباعة" icon="fa-print"/>
-            </list>
-        </field>
-    </record>
-
-    <!-- Receipt committee wizard -->
-    <record id="view_citadel_receipt_committee_wizard_form" model="ir.ui.view">
-        <field name="name">citadel.purchase.receipt.committee.wizard.form</field>
-        <field name="model">citadel.purchase.receipt.committee.wizard</field>
-        <field name="arch" type="xml">
-            <form string="لجنة الفحص والاستلام">
-                <p class="text-muted">
-                    يختار المشتري ثلاثة موظفين على الأقل لفحص الأصناف عند وصولها. يعتمد الأعضاء الاستلام بالتوازي،
-                    وبعد اكتمال اعتمادهم يظهر زر التأكيد لمسؤول المخزن المستلم فقط.
-                </p>
-                <group>
-                    <field name="order_id" invisible="1"/>
-                    <field name="company_id" invisible="1"/>
-                    <field name="next_step" invisible="1"/>
-                    <field name="warehouse_id"/>
-                    <field name="manager_id"/>
-                </group>
-                <field name="employee_ids" widget="many2many_tags" options="{'no_create': True}"
-                       placeholder="اختر ثلاثة موظفين على الأقل لديهم حسابات مستخدمين"/>
-                <footer>
-                    <button name="action_apply" type="object" string="حفظ ومتابعة" class="btn-primary"/>
-                    <button string="إلغاء" special="cancel" class="btn-secondary"/>
-                </footer>
-            </form>
         </field>
     </record>
 
@@ -145,7 +66,7 @@
                 <field name="citadel_receipt_can_request" invisible="True"/>
                 <button name="action_citadel_request_approval" type="object" string="طلب اعتماد اللجنة"
                         class="oe_highlight"
-                        invisible="citadel_committee_employee_ids or state in ['done', 'cancel'] or not citadel_authority_requires_approval or citadel_authority_state == 'pending'"/>
+                        invisible="citadel_committee_id or state in ['done', 'cancel'] or not citadel_authority_requires_approval or citadel_authority_state == 'pending'"/>
                 <button name="action_citadel_request_receipt_approval" type="object" string="طلب اعتماد الاستلام"
                         class="oe_highlight" invisible="not citadel_receipt_can_request"/>
                 <button name="action_citadel_approve" type="object" string="اعتماد"
@@ -153,7 +74,7 @@
                 <button name="action_citadel_reject" type="object" string="رفض"
                         class="btn-danger" invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
                 <button name="action_citadel_print_receipt_committee" type="object" string="محضر الفحص والاستلام"
-                        icon="fa-print" invisible="not citadel_committee_employee_ids"/>
+                        icon="fa-print" invisible="not citadel_committee_id"/>
             </xpath>
             <xpath expr="//header/button[@name='button_validate'][1]" position="attributes">
                 <attribute name="invisible" add="not citadel_receipt_can_validate" separator=" or "/>
@@ -163,12 +84,12 @@
             </xpath>
             <xpath expr="//sheet/*[1]" position="before">
                 <div class="alert alert-info" role="status"
-                     invisible="not citadel_committee_employee_ids or state in ['done', 'cancel'] or citadel_authority_state == 'pending'">
+                     invisible="not citadel_committee_id or state in ['done', 'cancel'] or citadel_authority_state == 'pending'">
                     استلام خاضع للجنة الفحص والاستلام: يُدخل مسؤول المخزن الكميات المستلمة ثم يضغط «طلب اعتماد الاستلام».
                     يُرحّل الاستلام تلقائياً بعد اعتماد آخر عضو، دون الحاجة للضغط على «تأكيد».
                 </div>
                 <div class="alert alert-warning" role="status"
-                     invisible="not citadel_committee_employee_ids or state in ['done', 'cancel'] or citadel_authority_state != 'pending'">
+                     invisible="not citadel_committee_id or state in ['done', 'cancel'] or citadel_authority_state != 'pending'">
                     بانتظار اعتماد لجنة الفحص والاستلام: <field name="citadel_authority_next_approval" readonly="1" nolabel="1" class="d-inline"/>.
                     يُرحّل الاستلام تلقائياً بعد اعتماد آخر عضو.
                 </div>
@@ -177,9 +98,9 @@
                 </group>
             </xpath>
             <xpath expr="//field[@name='origin']" position="after">
-                <field name="citadel_committee_employee_ids" widget="many2many_tags" readonly="1"
-                       invisible="not citadel_committee_employee_ids"/>
-                <field name="citadel_receipt_manager_id" invisible="not citadel_committee_employee_ids"/>
+                <field name="citadel_committee_id" invisible="not citadel_committee_id"/>
+                <field name="citadel_committee_members" invisible="not citadel_committee_id"/>
+                <field name="citadel_receipt_manager_id" invisible="not citadel_committee_id"/>
             </xpath>
         </field>
     </record>

@@ -49,7 +49,7 @@
     </template>
 
     <template id="committee_signature_block">
-        <!-- members: hr.employee ordered, chairman first -->
+        <!-- rows: [{'name', 'job', 'role'}] frozen by the committee engine, chairman first -->
         <table class="o_grid o_sign">
             <thead>
                 <tr>
@@ -61,11 +61,11 @@
                 </tr>
             </thead>
             <tbody>
-                <tr t-foreach="members" t-as="member">
-                    <td class="c" t-out="member_index + 1"/>
-                    <td t-out="rtl(member.name)"/>
-                    <td t-out="rtl(member.job_title or member.job_id.name or '')"/>
-                    <td class="c" t-out="'رئيس اللجنة' if member_first else 'عضو'"/>
+                <tr t-foreach="rows" t-as="row">
+                    <td class="c" t-out="row_index + 1"/>
+                    <td t-out="rtl(row['name'])"/>
+                    <td t-out="rtl(row['job'] or '')"/>
+                    <td class="c" t-out="row['role']"/>
                     <td/>
                 </tr>
             </tbody>
@@ -128,11 +128,11 @@
     <!-- 1) Pricing committee minutes -->
     <template id="report_pricing_committee_document">
         <t t-set="company" t-value="doc.company_id"/>
-        <t t-set="order" t-value="doc.order_id"/>
+        <t t-set="order" t-value="doc._citadel_document()"/>
         <t t-call="web.basic_layout">
             <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
             <t t-set="day_date" t-value="doc._citadel_day_and_date()"/>
-            <t t-set="members" t-value="doc._citadel_ordered_members()"/>
+            <t t-set="rows" t-value="doc._citadel_sign_rows()"/>
             <div class="page o_citadel_minutes">
                 <t t-call="citadel_authority.committee_report_style"/>
                 <t t-call="citadel_authority.committee_letterhead"/>
@@ -151,7 +151,7 @@
                 <t t-call="citadel_authority.purchase_request_info"/>
 
                 <table class="o_text"><tr><td>إنه في يوم <t t-out="day_date[0]"/> الموافق <t t-out="rtl(day_date[1])"/></td></tr><tr><td>وبناءً على التكليف الصادر من إدارة <t t-out="rtl(company.name)"/></td></tr><tr><td>اجتمعت اللجنة المشكلة من السادة</td></tr></table>
-                <table class="o_text o_members"><tr t-foreach="members" t-as="member"><td style="width: 24px;" t-out="'%s.' % (member_index + 1)"/><td t-out="rtl(env['citadel.authority.mixin']._citadel_member_line(member, 'رئيساً' if member_first else 'عضواً'))"/></tr></table>
+                <table class="o_text o_members"><tr t-foreach="rows" t-as="row"><td style="width: 24px;" t-out="'%s.' % (row_index + 1)"/><td t-out="rtl(env['citadel.authority.mixin']._citadel_member_line(row))"/></tr></table>
                 <table class="o_text"><tr><td>وذلك لـ<t t-out="rtl(doc.purpose or 'تقدير القيمة السوقية العادلة للأصناف الواردة بطلب الشراء')"/></td></tr><tr><td>وقد قامت اللجنة بمعاينة المواصفات المطلوبة واستطلاع الأسعار السائدة في السوق</td></tr><tr><td>وانتهت إلى تقدير الأسعار المدونة بخط اليد في الجدول التالي</td></tr></table>
 
                 <table class="o_grid">
@@ -167,7 +167,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr t-foreach="doc._citadel_report_lines()" t-as="line">
+                        <tr t-foreach="order._citadel_committee_report_lines()" t-as="line">
                             <td class="c" t-out="line_index + 1"/>
                             <td t-out="rtl(line.name or line.product_id.display_name)"/>
                             <td class="c" t-out="rtl(line.uom_id.name)"/>
@@ -214,13 +214,11 @@
 
     <record id="action_report_pricing_committee" model="ir.actions.report">
         <field name="name">محضر لجنة تسعير</field>
-        <field name="model">citadel.purchase.pricing.committee</field>
+        <field name="model">citadel.committee.decision</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">citadel_authority.report_pricing_committee</field>
-        <field name="print_report_name">'محضر لجنة تسعير - %s' % object.order_id.name</field>
+        <field name="print_report_name">'محضر لجنة تسعير - %s' % object.document_name</field>
         <field name="paperformat_id" ref="paperformat_citadel_committee"/>
-        <field name="binding_model_id" ref="model_citadel_purchase_pricing_committee"/>
-        <field name="binding_type">report</field>
     </record>
 
     <!-- 2) Receipt inspection minutes -->
@@ -230,7 +228,7 @@
             <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
             <t t-set="order" t-value="doc.sudo().move_ids.purchase_line_id.order_id[:1]"/>
             <t t-set="day_date" t-value="doc._citadel_receipt_day_and_date()"/>
-            <t t-set="members" t-value="doc.citadel_committee_employee_ids.sorted('name')"/>
+            <t t-set="rows" t-value="doc._citadel_committee_sign_rows()"/>
             <div class="page o_citadel_minutes">
                 <t t-call="citadel_authority.committee_report_style"/>
                 <t t-call="citadel_authority.committee_letterhead"/>
@@ -248,7 +246,7 @@
                 </table>
                 <t t-if="order" t-call="citadel_authority.purchase_request_info"/>
                 <table class="o_text"><tr><td>إنه في يوم <t t-out="day_date[0] or '............'"/> الموافق <t t-out="rtl(day_date[1] or '..../..../........')"/></td></tr><tr><td>اجتمعت لجنة الفحص والاستلام المشكلة من السادة</td></tr></table>
-                <table class="o_text o_members"><tr t-foreach="members" t-as="member"><td style="width: 24px;" t-out="'%s.' % (member_index + 1)"/><td t-out="rtl(env['citadel.authority.mixin']._citadel_member_line(member))"/></tr></table>
+                <table class="o_text o_members"><tr t-foreach="rows" t-as="row"><td style="width: 24px;" t-out="'%s.' % (row_index + 1)"/><td t-out="rtl(env['citadel.authority.mixin']._citadel_member_line(row))"/></tr></table>
                 <table class="o_text"><tr><td>وذلك بمقر مخزن <t t-out="rtl(doc.picking_type_id.warehouse_id.name or '')"/></td></tr><tr><td>لفحص ومعاينة الأصناف الموردة من <t t-out="rtl(doc.partner_id.name or '')"/></td></tr><tr><td>بموجب أمر الشراء المشار إليه</td></tr><tr><td>وقد أسفر الفحص عما يلي</td></tr></table>
                 <table class="o_grid">
                     <thead>
@@ -469,5 +467,51 @@
         <field name="paperformat_id" ref="paperformat_citadel_committee"/>
         <field name="binding_model_id" ref="purchase.model_purchase_order"/>
         <field name="binding_type">report</field>
+    </record>
+
+    <!-- Generic committee minutes: any document decided by a committee -->
+    <template id="report_committee_decision_document">
+        <t t-set="company" t-value="doc.company_id"/>
+        <t t-call="web.basic_layout">
+            <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+            <t t-set="day_date" t-value="doc._citadel_day_and_date()"/>
+            <t t-set="rows" t-value="doc._citadel_sign_rows()"/>
+            <div class="page o_citadel_minutes">
+                <t t-call="citadel_authority.committee_report_style"/>
+                <t t-call="citadel_authority.committee_letterhead"/>
+                <h2>محضر <t t-out="dict(doc._fields['committee_type'].selection)[doc.committee_type]"/></h2>
+                <table class="o_ref">
+                    <tr>
+                        <td class="lbl">رقم المحضر</td><td><strong t-out="rtl(doc.name)"/></td>
+                        <td class="lbl">المستند</td><td><strong t-out="rtl(doc.document_name or '-')"/></td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">الجهة</td><td><strong t-out="rtl(company.name)"/></td>
+                        <td class="lbl">التاريخ</td><td><strong t-out="day_date[1]"/></td>
+                    </tr>
+                </table>
+                <table class="o_text"><tr><td>إنه في يوم <t t-out="day_date[0]"/> الموافق <t t-out="rtl(day_date[1])"/></td></tr><tr><td>اجتمعت <t t-out="rtl(doc.committee_id.name)"/> المشكلة من السادة</td></tr></table>
+                <table class="o_text o_members"><tr t-foreach="rows" t-as="row"><td style="width: 24px;" t-out="'%s.' % (row_index + 1)"/><td t-out="rtl(env['citadel.authority.mixin']._citadel_member_line(row))"/></tr></table>
+                <table class="o_text" t-if="doc.purpose"><tr><td>وذلك لـ<t t-out="rtl(doc.purpose)"/></td></tr></table>
+                <t t-call="citadel_authority.committee_signature_block"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_committee_decision">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="citadel_authority.report_committee_decision_document" t-lang="doc._citadel_report_lang()"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_committee_decision" model="ir.actions.report">
+        <field name="name">محضر لجنة</field>
+        <field name="model">citadel.committee.decision</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">citadel_authority.report_committee_decision</field>
+        <field name="print_report_name">'محضر لجنة - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_citadel_committee"/>
     </record>
 </odoo>

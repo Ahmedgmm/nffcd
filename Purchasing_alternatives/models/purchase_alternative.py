@@ -1,17 +1,18 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 import math
-from odoo.tools.float_utils import float_compare, float_is_zero
+from odoo.tools.float_utils import float_compare
 
 
 class PurchaseAlternativeComparison(models.Model):
     _name = "purchase.alternative.comparison"
     _description = "مقارنة العروض"
-    _inherit = ["mail.thread", "mail.activity.mixin", "citadel.authority.mixin"]
+    _inherit = ["mail.thread", "mail.activity.mixin", "citadel.authority.mixin", "citadel.committee.mixin"]
+    _citadel_committee_type = "award"
     _order = "id desc"
     _check_company_auto = True
 
-    _citadel_guard_fields = {"citadel_committee_employee_ids", "citadel_chairman_employee_id", "decision_type", "decision_vendor_id"}
+    _citadel_guard_fields = {"citadel_committee_id", "decision_type", "decision_vendor_id"}
 
     name = fields.Char(string="الاسم", required=True, copy=False, default=lambda self: _("مقارنة عروض جديدة"))
     order_id = fields.Many2one(
@@ -46,19 +47,14 @@ class PurchaseAlternativeComparison(models.Model):
         copy=False,
     )
 
-    citadel_committee_employee_ids = fields.Many2many(
-        "hr.employee", "purchase_alternative_committee_employee_rel", "comparison_id", "employee_id",
+    citadel_committee_id = fields.Many2one(
         string="لجنة البت والمفاضلة", copy=False, tracking=True,
-        domain="[('company_id', '=', company_id)]",
-    )
-    citadel_chairman_employee_id = fields.Many2one(
-        "hr.employee", string="رئيس اللجنة", copy=False, tracking=True,
-        domain="[('id', 'in', citadel_committee_employee_ids)]",
-        help="يظهر أولاً في المحاضر والكشوف. إن تُرك فارغاً يُعتبر أول عضو أبجدياً رئيساً.",
+        default=lambda self: self._citadel_committee_default(),
+        domain="[('committee_type', '=', 'award'), ('company_id', '=', company_id)]",
     )
     technical_opinion = fields.Char(string="الرأي الفني", copy=False, tracking=True)
     decision_type = fields.Selection(
-        [("main", "ترسية على مورد واحد"), ("split", "توزيع الكميات على عدة موردين")],
+        [("main", "ترسية على مورد واحد"), ("item", "ترسية بالبند")],
         string="قرار اللجنة", readonly=True, copy=False, tracking=True,
     )
     decision_vendor_id = fields.Many2one(
@@ -77,7 +73,7 @@ class PurchaseAlternativeComparison(models.Model):
         string="المحضر الموقع", copy=False,
         help="صورة محضر لجنة البت والمفاضلة بعد توقيع الأعضاء.",
     )
-    split_order_ids = fields.One2many(
+    award_order_ids = fields.One2many(
         "purchase.order", "alternative_source_comparison_id", string="أوامر الشراء الناتجة",
     )
 
@@ -85,7 +81,7 @@ class PurchaseAlternativeComparison(models.Model):
         "unique(order_id)", "يوجد بالفعل مقارنة عروض لطلب الشراء هذا. الحل: افتح المقارنة القائمة من زر «مقارنة العروض»."
     )
 
-    @api.depends("decision_type", "decision_vendor_id", "line_ids.price_subtotal", "line_ids.offered_qty")
+    @api.depends("decision_type", "decision_vendor_id", "line_ids.price_subtotal", "line_ids.is_awarded")
     def _compute_decision_amount(self):
         for comparison in self:
             comparison.decision_amount = comparison._citadel_decision_amount()
@@ -110,16 +106,14 @@ class PurchaseAlternativeComparison(models.Model):
             )
 
     @api.model
-    def create_from_order(self, order, employees=None, chairman=None):
+    def create_from_order(self, order, committee=None):
         order.ensure_one()
         vals = {
             "name": _("مقارنة العروض - %s") % order.name,
             "order_id": order.id,
         }
-        if employees:
-            vals["citadel_committee_employee_ids"] = [fields.Command.set(employees.ids)]
-        if chairman:
-            vals["citadel_chairman_employee_id"] = chairman.id
+        if committee:
+            vals["citadel_committee_id"] = committee.id
         comparison = self.create(vals)
         comparison.sync_from_order()
         return comparison
@@ -131,10 +125,10 @@ class PurchaseAlternativeComparison(models.Model):
         return "purchase_alternative"
 
     def _citadel_authority_committee_users(self):
-        return self.sudo().citadel_committee_employee_ids.user_id.with_env(self.env)
+        return self._citadel_committee_users()
 
     def _citadel_authority_committee_required(self):
-        return bool(self.citadel_committee_employee_ids)
+        return bool(self.citadel_committee_id)
 
     def _citadel_authority_currency(self):
         return self.currency_id
@@ -149,15 +143,55 @@ class PurchaseAlternativeComparison(models.Model):
     def _citadel_decision_lines(self):
         self.ensure_one()
         if self.decision_type == "main":
-            return self.decision_vendor_id.line_ids.filtered(lambda line: line._is_positive_qty())
-        if self.decision_type == "split":
-            return self._citadel_competing_lines().filtered(lambda line: line._is_positive_qty())
+            return self.decision_vendor_id.line_ids.filtered(lambda line: line._is_priced())
+        if self.decision_type == "item":
+            return self._citadel_item_award_lines()
         return self.env["purchase.alternative.line"]
 
     def _citadel_competing_lines(self):
         """Offer lines that take part in the comparison (the pricing-committee reference column does not)."""
         self.ensure_one()
         return self.line_ids.filtered(lambda line: not line.vendor_id.is_reference)
+
+    def _citadel_order_lines(self):
+        """Product lines of the purchase request (the rows of the comparison)."""
+        self.ensure_one()
+        return self.order_id.order_line.filtered(
+            lambda line: not line.display_type
+            and line.product_id
+            and not getattr(line, "is_downpayment", False)
+        )
+
+    def _citadel_item_winners(self):
+        """{request line: winning offer line}: the committee's pick, else the lowest priced offer.
+
+        Quantities are never split: each request line goes, at its full quantity, to one vendor.
+        Lines no vendor priced have no winner.
+        """
+        self.ensure_one()
+        winners = {}
+        candidates = self._citadel_competing_lines().filtered(
+            lambda line: line.vendor_id.partner_id and line._is_priced()
+        )
+        for order_line in self._citadel_order_lines():
+            offers = candidates.filtered(lambda line, order_line=order_line: line.purchase_order_line_id == order_line)
+            if offers:
+                winners[order_line] = offers.filtered("is_awarded")[:1] or offers.sorted(
+                    lambda line: (line.price_unit, line.vendor_id.sequence, line.vendor_id.id)
+                )[:1]
+        return winners
+
+    def _citadel_item_award_lines(self):
+        self.ensure_one()
+        return self.env["purchase.alternative.line"].union(self._citadel_item_winners().values())
+
+    def _citadel_lowest_total_vendor(self):
+        """Cheapest complete offer (every item priced); none when no offer is complete."""
+        self.ensure_one()
+        complete = self.vendor_ids.filtered(
+            lambda vendor: not vendor.is_reference and vendor.partner_id and vendor.line_ids and not vendor.missing_item_count
+        )
+        return complete.sorted(lambda vendor: (vendor.amount_total, vendor.sequence, vendor.id))[:1]
 
     def _citadel_decision_amount(self):
         self.ensure_one()
@@ -173,15 +207,18 @@ class PurchaseAlternativeComparison(models.Model):
             "order_id": self.order_id.id,
             "decision": self.decision_type,
             "decision_vendor": self.decision_vendor_id.id,
-            "committee": sorted(self.citadel_committee_employee_ids.ids),
+            "committee": sorted(self._citadel_committee_members().ids),
             "vendors": [
                 [vendor.id, vendor.partner_id.id, vendor.is_reference, fields.Datetime.to_string(vendor.date_planned) if vendor.date_planned else False]
                 for vendor in self.vendor_ids.sorted("id")
             ],
             "offers": [
-                [line.vendor_id.id, line.purchase_order_line_id.id, line.offered_qty, line.price_unit]
+                [line.vendor_id.id, line.purchase_order_line_id.id, line.requested_qty, line.price_unit]
                 for line in self.line_ids.sorted("id")
             ],
+            "awards": sorted(
+                [order_line.id, line.vendor_id.id] for order_line, line in self._citadel_item_winners().items()
+            ) if self.decision_type == "item" else [],
         }
 
     def _citadel_is_used(self):
@@ -191,9 +228,9 @@ class PurchaseAlternativeComparison(models.Model):
         (decision applied + signed minutes) or delete it.
         """
         self.ensure_one()
-        if self._citadel_paper_mode() and self.citadel_committee_employee_ids:
+        if self._citadel_paper_mode() and self.citadel_committee_id:
             return True
-        return len(self.vendor_ids) > 1 or bool(self.split_order_ids)
+        return len(self.vendor_ids) > 1 or bool(self.award_order_ids)
 
     def _citadel_committee_approved(self, decision_type=None, vendor=None):
         self.ensure_one()
@@ -214,46 +251,54 @@ class PurchaseAlternativeComparison(models.Model):
 
     def _citadel_check_committee(self):
         self.ensure_one()
-        if not self.citadel_committee_employee_ids:
-            raise UserError(_("لم تُحدد لجنة البت والمفاضلة لـ %s.""\n\nالحل: اضغط «اللجنة» واختر 3 أعضاء على الأقل ورئيساً للجنة، ثم أعد المحاولة.", self.name))
-        self._citadel_check_committee_employees(
-            self.citadel_committee_employee_ids, self.company_id,
-            excluded_users=self._citadel_authority_requester(),
-        )
+        self._citadel_committee_check(excluded_users=self._citadel_authority_requester(), need_users=True)
 
-    def _citadel_check_decision(self, decision_type):
-        if decision_type == "split":
-            self._check_split_allocations()
-            if not self._citadel_competing_lines().filtered(lambda line: line._is_positive_qty()):
-                raise UserError(_("لا توجد أي كمية معروضة في المقارنة.""\n\nالحل: أدخل الكمية والسعر لصنف واحد على الأقل في عمود المورد، ثم أعد إرسال القرار."))
-            for item in self.vendor_ids.filtered(lambda vendor: not vendor.is_reference):
-                if item.line_ids.filtered(lambda line: line._is_positive_qty()) and not item.partner_id:
-                    raise UserError(_("يوجد عمود به كميات لكن لم يُحدد مورده.""\n\nالحل: اختر المورد أعلى كل عمود به كميات، أو امسح كميات العمود."))
+    def _citadel_check_decision(self, decision_type, vendor=None):
+        self.ensure_one()
+        if decision_type == "main" and vendor.missing_item_count:
+            raise UserError(_(
+                "عرض المورد %(vendor)s ناقص %(count)s صنف بلا سعر، فلا تصح الترسية عليه وحده."
+                "\n\nالحل: أدخل سعر كل الأصناف لهذا المورد، أو اضغط «ترسية بالبند» ليأخذ كل صنف مورده الأفضل.",
+                vendor=vendor.partner_id.display_name, count=vendor.missing_item_count,
+            ))
+        if decision_type == "item":
+            winners = self._citadel_item_winners()
+            missing = self._citadel_order_lines().filtered(lambda order_line: order_line not in winners)
+            if missing:
+                raise UserError(_(
+                    "لا يوجد سعر من أي مورد للصنف: %s."
+                    "\n\nالحل: أدخل سعر الصنف لدى مورد واحد على الأقل (مع اختيار اسم المورد أعلى العمود)، أو احذف الصنف من طلب الشراء.",
+                    "، ".join(missing.product_id.mapped("display_name")),
+                ))
 
     def _citadel_paper_record_decision(self, decision_type, vendor=None):
         """Paper mode: record the committee decision; the signed minutes replace the electronic approval."""
         self.ensure_one()
         self._check_editable()
         self._citadel_check_committee()
-        self._citadel_check_decision(decision_type)
+        self._citadel_check_decision(decision_type, vendor)
         if not self.signed_attachment_ids:
-            raise UserError(_("لم يُرفق محضر لجنة البت والمفاضلة الموقع.""\n\nالحل: اضغط «المحضر» واطبعه، ووقّعه من جميع الأعضاء، ثم اضغط «اللجنة والمحضر الموقع» وأرفق الصورة في خانة «المحضر الموقع»، ثم أعد الضغط على «ترسية» أو «توزيع الكميات»."))
+            raise UserError(_("لم يُرفق محضر لجنة البت والمفاضلة الموقع.""\n\nالحل: اضغط «المحضر» واطبعه، ووقّعه من جميع الأعضاء، ثم اضغط «اللجنة والمحضر الموقع» وأرفق الصورة في خانة «المحضر الموقع»، ثم أعد الضغط على «ترسية» أو «ترسية بالبند»."))
         self.with_context(citadel_skip_invalidation=True).write({
             "decision_type": decision_type,
             "decision_vendor_id": vendor.id if vendor else False,
         })
+        self._citadel_committee_freeze(purpose=_("البت والمفاضلة بين العروض"))
 
     def _citadel_submit_decision(self, decision_type, vendor=None):
         self.ensure_one()
         if self._citadel_paper_mode():
-            raise UserError(_("الاعتماد الإلكتروني للجنة البت غير مفعل لهذه الجهة، فلا يُرسل القرار للاعتماد.""\n\nالحل: أرفق المحضر الموقع من «اللجنة والمحضر الموقع»، ثم اضغط «ترسية» أو «توزيع الكميات» ليُطبق القرار مباشرة."))
+            raise UserError(_("الاعتماد الإلكتروني للجنة البت غير مفعل لهذه الجهة، فلا يُرسل القرار للاعتماد.""\n\nالحل: أرفق المحضر الموقع من «اللجنة والمحضر الموقع»، ثم اضغط «ترسية» أو «ترسية بالبند» ليُطبق القرار مباشرة."))
         self._check_editable()
         self._citadel_check_committee()
-        self._citadel_check_decision(decision_type)
+        self._citadel_check_decision(decision_type, vendor)
         self.with_context(citadel_skip_invalidation=True).write({
             "decision_type": decision_type,
             "decision_vendor_id": vendor.id if vendor else False,
         })
+        if not (self.citadel_committee_decision_id and self.sudo().citadel_authority_request_id.state == "pending"):
+            # Freeze the members who decide: a later member change never alters this comparison.
+            self._citadel_committee_freeze(purpose=_("البت والمفاضلة بين العروض"))
         request = self._citadel_authority_start(require_policy=True)
         self.message_post(body=_(
             "أُرسل قرار اللجنة للاعتماد (%(request)s): %(decision)s",
@@ -269,9 +314,9 @@ class PurchaseAlternativeComparison(models.Model):
         self._citadel_submit_decision("main", vendor)
         return self.get_table_data()
 
-    def action_submit_split_decision(self):
+    def action_submit_item_decision(self):
         self.ensure_one()
-        self._citadel_submit_decision("split")
+        self._citadel_submit_decision("item")
         return self.get_table_data()
 
     def action_reset_committee_decision(self):
@@ -291,7 +336,7 @@ class PurchaseAlternativeComparison(models.Model):
         """Drop an unfinished comparison (the committee is optional until a decision is applied)."""
         orders = self.order_id
         for comparison in self:
-            if comparison.state != "draft" or comparison.split_order_ids:
+            if comparison.state != "draft" or comparison.award_order_ids:
                 raise UserError(_("لا يمكن حذف مقارنة تم تطبيق قرارها على طلب الشراء.""\n\nالحل: لا يلزم إجراء؛ المقارنة مكتملة وتبقى للمراجعة."))
             if comparison.sudo().citadel_authority_request_id.state in ("pending", "approved"):
                 raise UserError(_("لا يمكن حذف المقارنة وقرار اللجنة قيد الاعتماد أو معتمد.""\n\nالحل: اضغط «سحب القرار للتعديل» أولاً، ثم احذف المقارنة."))
@@ -313,20 +358,6 @@ class PurchaseAlternativeComparison(models.Model):
     def action_print_committee_minutes(self):
         self.ensure_one()
         return self.env.ref("Purchasing_alternatives.action_report_alternative_committee").report_action(self)
-
-    @api.constrains("citadel_chairman_employee_id", "citadel_committee_employee_ids")
-    def _check_chairman_is_member(self):
-        for comparison in self:
-            chairman = comparison.citadel_chairman_employee_id
-            if chairman and chairman not in comparison.citadel_committee_employee_ids:
-                raise ValidationError(_("رئيس اللجنة ليس من أعضائها.""\n\nالحل: اختر رئيس اللجنة من الأعضاء المحددين، أو أضفه أولاً إلى قائمة الأعضاء."))
-
-    def _citadel_ordered_members(self):
-        """Committee members, chairman first, then by name."""
-        self.ensure_one()
-        members = self.citadel_committee_employee_ids
-        chairman = self.citadel_chairman_employee_id & members or members.sorted("name")[:1]
-        return chairman | (members - chairman).sorted("name")
 
     def action_update_technical_opinion(self, value):
         self.ensure_one()
@@ -382,9 +413,11 @@ class PurchaseAlternativeComparison(models.Model):
                 self.decision_vendor_id.partner_id.name,
                 "{:,.2f}".format(self.decision_amount),
             )
-        if self.decision_type == "split":
+        if self.decision_type == "item":
             names = self._citadel_decision_lines().vendor_id.sorted("sequence").partner_id.mapped("name")
-            return "توزيع الكميات على الموردين %s" % " و ".join(names)
+            return "الترسية بالبند على الموردين %s بإجمالي %s" % (
+                " و ".join(names), "{:,.2f}".format(self.decision_amount),
+            )
         return ""
 
     def action_open_form(self):
@@ -401,7 +434,7 @@ class PurchaseAlternativeComparison(models.Model):
         return "ar_001" if self.env["res.lang"]._lang_get("ar_001") else self.env.lang
 
     def _citadel_report_day_and_date(self):
-        from odoo.addons.citadel_authority.models.purchase_committee import arabic_day_and_date
+        from odoo.addons.citadel_authority.models.committee import arabic_day_and_date
         self.ensure_one()
         request = self.sudo().citadel_authority_request_id
         value = fields.Date.context_today(self, request.decided_on) if request.decided_on else fields.Date.context_today(self)
@@ -445,31 +478,18 @@ class PurchaseAlternativeComparison(models.Model):
 
     def _ensure_lines_for_current_order(self):
         self.ensure_one()
-        vendors = self.vendor_ids
-        order_lines = self.order_id.order_line.filtered(
-            lambda line: not line.display_type
-            and line.product_id
-            and not getattr(line, "is_downpayment", False)
-        )
-        for vendor in vendors:
-            for order_line in order_lines:
-                line = self.line_ids.filtered(
-                    lambda item, vendor=vendor, order_line=order_line: item.vendor_id == vendor
-                    and item.purchase_order_line_id == order_line
-                )[:1]
-                if line:
-                    if vendor.is_reference and line.offered_qty != order_line.product_qty:
-                        line.offered_qty = order_line.product_qty
-                    continue
-                self.env["purchase.alternative.line"].create(
-                    {
-                        "comparison_id": self.id,
-                        "vendor_id": vendor.id,
-                        "purchase_order_line_id": order_line.id,
-                        "offered_qty": order_line.product_qty if (vendor.is_original or vendor.is_reference) else 0.0,
-                        "price_unit": order_line.price_unit if vendor.is_original else 0.0,
-                    }
-                )
+        existing = {(line.vendor_id, line.purchase_order_line_id) for line in self.line_ids}
+        self.env["purchase.alternative.line"].create([
+            {
+                "comparison_id": self.id,
+                "vendor_id": vendor.id,
+                "purchase_order_line_id": order_line.id,
+                "price_unit": order_line.price_unit if vendor.is_original else 0.0,
+            }
+            for vendor in self.vendor_ids
+            for order_line in self._citadel_order_lines()
+            if (vendor, order_line) not in existing
+        ])
 
     def action_add_vendor(self, partner_id=False):
         self.ensure_one()
@@ -507,47 +527,24 @@ class PurchaseAlternativeComparison(models.Model):
     def get_table_data(self):
         self.ensure_one()
         self.sync_from_order()
+        winners = self._citadel_item_winners()
         product_rows = []
-        order_lines = self.order_id.order_line.filtered(
-            lambda line: not line.display_type
-            and line.product_id
-            and not getattr(line, "is_downpayment", False)
-        )
-        for order_line in order_lines:
-            cells = []
-            allocated_qty = 0.0
-            for vendor in self.vendor_ids.sorted("sequence"):
-                line = self.line_ids.filtered(
-                    lambda item, vendor=vendor, order_line=order_line: item.vendor_id == vendor
-                    and item.purchase_order_line_id == order_line
-                )[:1]
-                if line:
-                    if not vendor.is_reference:
-                        allocated_qty += line.offered_qty
-                    cells.append(line._table_cell_values())
-            positive_prices = [
-                cell["price_unit"]
-                for cell in cells
-                if not cell["is_reference"] and cell["offered_qty"] > 0 and cell["price_unit"] > 0
-            ]
-            lowest_price = min(positive_prices) if positive_prices else 0.0
+        for order_line in self._citadel_order_lines():
+            offers = self.line_ids.filtered(lambda line, order_line=order_line: line.purchase_order_line_id == order_line)
+            cells = [line._table_cell_values() for line in offers.sorted(lambda line: (line.vendor_id.sequence, line.vendor_id.id))]
+            prices = [cell["price_unit"] for cell in cells if not cell["is_reference"] and cell["price_unit"] > 0]
+            lowest_price = min(prices) if prices else 0.0
+            winner = winners.get(order_line)
             for cell in cells:
-                cell["is_lowest_price"] = bool(
-                    lowest_price
-                    and not cell["is_reference"]
-                    and cell["offered_qty"] > 0
-                    and cell["price_unit"] == lowest_price
-                )
+                cell["is_lowest_price"] = bool(not cell["is_reference"] and lowest_price and cell["price_unit"] == lowest_price)
+                cell["is_winner"] = bool(winner) and cell["id"] == winner.id
             product_rows.append(
                 {
                     "purchase_order_line_id": order_line.id,
                     "product": order_line.product_id.display_name,
                     "requested_qty": order_line.product_qty,
                     "uom": order_line.uom_id.display_name,
-                    "allocated_qty": allocated_qty,
-                    "remaining_qty": order_line.product_qty - allocated_qty,
-                    "allocation_state": self._get_allocation_state(order_line, allocated_qty),
-                    "allocation_percent": self._get_allocation_percent(order_line, allocated_qty),
+                    "winner": winner.vendor_id.partner_id.display_name if winner else "",
                     "cells": cells,
                 }
             )
@@ -560,14 +557,20 @@ class PurchaseAlternativeComparison(models.Model):
             "can_approve": bool(request.can_approve) if request else False,
             "next": request.next_approval_display or "",
             "approved_by": request.approved_by_display or "",
-            "committee": ", ".join(self._citadel_ordered_members().mapped("name")),
-            "chairman": self._citadel_ordered_members()[:1].name or "",
+            "committee": ", ".join(self._citadel_committee_members().mapped("name")),
+            "chairman": self._citadel_committee_members()[:1].name or "",
             "decision": dict(self._fields["decision_type"].selection).get(self.decision_type, ""),
             "decision_vendor_id": self.decision_vendor_id.id,
             "decision_vendor": self.decision_vendor_id.partner_id.display_name or "",
             "paper": self._citadel_paper_mode(),
             "signed": bool(self.signed_attachment_ids),
         }
+        lowest_vendor = self._citadel_lowest_total_vendor()
+        vendors = []
+        for vendor in self.vendor_ids.sorted("sequence"):
+            values = vendor._table_values()
+            values["is_lowest_total"] = vendor == lowest_vendor
+            vendors.append(values)
         return {
             "id": self.id,
             "name": self.name,
@@ -575,6 +578,8 @@ class PurchaseAlternativeComparison(models.Model):
             "state": self.state if self.is_editable or self.state != "draft" else "review",
             "authority": authority,
             "technical_opinion": self.technical_opinion or "",
+            "item_award_total": sum(line.price_subtotal for line in winners.values()),
+            "item_award_vendor_count": len({line.vendor_id for line in winners.values()}),
             "order": {
                 "id": self.order_id.id,
                 "name": self.order_id.name,
@@ -582,7 +587,7 @@ class PurchaseAlternativeComparison(models.Model):
                 "partner": self.order_id.partner_id.display_name,
                 "currency": self.currency_id.symbol or self.currency_id.name,
             },
-            "vendors": [vendor._table_values() for vendor in self.vendor_ids.sorted("sequence")],
+            "vendors": vendors,
             "vendor_options": self._get_vendor_options(),
             "payment_term_options": [
                 {"id": term.id, "name": term.display_name}
@@ -592,24 +597,6 @@ class PurchaseAlternativeComparison(models.Model):
             ],
             "rows": product_rows,
         }
-
-    def _get_allocation_state(self, order_line, allocated_qty):
-        requested_qty = order_line.product_qty
-
-        difference = allocated_qty - requested_qty
-        if float_compare(allocated_qty, 0.0, precision_digits=self.env["decimal.precision"].precision_get("Product Unit")) <= 0:
-            return "empty"
-        if float_is_zero(difference, precision_digits=self.env["decimal.precision"].precision_get("Product Unit")):
-            return "complete"
-        if float_compare(difference, 0.0, precision_digits=self.env["decimal.precision"].precision_get("Product Unit")) > 0:
-            return "over"
-        return "partial"
-
-    def _get_allocation_percent(self, order_line, allocated_qty):
-        requested_qty = order_line.product_qty or 0.0
-        if float_is_zero(requested_qty, precision_digits=self.env["decimal.precision"].precision_get("Product Unit")):
-            return 0
-        return min(round((allocated_qty / requested_qty) * 100), 999)
 
     def _get_vendor_options(self):
         partners = self.env["res.partner"].search(
@@ -626,19 +613,34 @@ class PurchaseAlternativeComparison(models.Model):
             partners |= self.order_id.partner_id
         return [{"id": partner.id, "name": partner.display_name} for partner in partners.sorted("display_name")]
 
-    def action_update_cell(self, line_id, values):
-        self.ensure_one()
-        self._check_editable()
+    def _get_offer_line(self, line_id):
         line = self.env["purchase.alternative.line"].browse(line_id).exists()
         if not line or line.comparison_id != self:
             raise UserError(_("بند العرض غير موجود أو لا يتبع هذه المقارنة.""\n\nالحل: اضغط «تحديث» لإعادة تحميل المقارنة، ثم أعد الإدخال."))
-        allowed = {}
-        if "offered_qty" in values and not line.vendor_id.is_reference:
-            allowed["offered_qty"] = float(values["offered_qty"] or 0.0)
+        return line
+
+    def action_update_cell(self, line_id, values):
+        self.ensure_one()
+        self._check_editable()
+        line = self._get_offer_line(line_id)
         if "price_unit" in values:
-            allowed["price_unit"] = float(values["price_unit"] or 0.0)
-        if allowed:
-            line.write(allowed)
+            line.price_unit = float(values["price_unit"] or 0.0)
+        return self.get_table_data()
+
+    def action_award_item(self, line_id):
+        """Committee pick for one item: this vendor gets the whole requested quantity."""
+        self.ensure_one()
+        self._check_editable()
+        line = self._get_offer_line(line_id)
+        if line.vendor_id.is_reference:
+            raise UserError(_("عمود «لجنة تسعير (استرشادي)» للمقارنة فقط ولا يمكن الترسية عليه.""\n\nالحل: اختر صنف أحد الموردين الفعليين."))
+        if not line.vendor_id.partner_id or not line._is_priced():
+            raise UserError(_("لا يمكن ترسية الصنف على عمود بلا مورد أو بلا سعر.""\n\nالحل: اختر المورد أعلى العمود وأدخل سعر الصنف، ثم اضغط «اختيار» مرة أخرى."))
+        siblings = self.line_ids.filtered(lambda item: item.purchase_order_line_id == line.purchase_order_line_id)
+        previous = (siblings - line).filtered("is_awarded")
+        previous.is_awarded = False
+        previous.flush_recordset(["is_awarded"])  # the one-award-per-item index is checked row by row
+        line.is_awarded = True
         return self.get_table_data()
 
     def action_update_vendor(self, vendor_id, values):
@@ -652,6 +654,7 @@ class PurchaseAlternativeComparison(models.Model):
             if vendor.is_original:
                 raise UserError(_("لا يمكن تحويل مورد طلب الشراء الأصلي إلى عمود لجنة تسعير.""\n\nالحل: أضف عموداً جديداً من «إضافة مورد» واختر فيه «لجنة تسعير (استرشادي)»."))
             vendor.write({"is_reference": True, "partner_id": False, "payment_term_id": False})
+            vendor.line_ids.filtered("is_awarded").is_awarded = False
             values = {key: value for key, value in values.items() if key not in ("partner_id", "payment_term_id")}
         elif "partner_id" in values:
             partner_id = int(values["partner_id"] or 0)
@@ -680,97 +683,59 @@ class PurchaseAlternativeComparison(models.Model):
         if not self._citadel_committee_approved("main", vendor):
             raise UserError(_("لم تعتمد لجنة البت والمفاضلة الترسية على %s بعد.""\n\nالحل: اضغط «ترسية» تحت المورد ليُرسل القرار للأعضاء، وانتظر اعتماد جميع الأعضاء (خانة «بانتظار»)، ثم اضغط «تطبيق القرار».", vendor.partner_id.display_name))
         self._apply_vendor_to_order(vendor)
-        self.state = "applied"
-        self._citadel_authority_complete()
+        self._citadel_mark_applied()
         self.message_post(body=_("تم تطبيق المورد %(vendor)s على طلب الشراء %(rfq)s", vendor=vendor.partner_id.display_name, rfq=self.order_id.name))
         return self.get_table_data()
 
-    def action_create_po_for_vendor(self, vendor_id):
-        self.ensure_one()
-        self._check_can_apply()
-        vendor = self._get_vendor_for_action(vendor_id)
-        if not self._citadel_committee_approved():
-            raise UserError(_("لا يمكن إنشاء طلب شراء إضافي قبل اعتماد قرار اللجنة.""\n\nالحل: أرسل القرار للاعتماد وانتظر اعتماد جميع الأعضاء، ثم أعد المحاولة."))
-        if self.decision_type == "main" and vendor != self.decision_vendor_id:
-            raise UserError(_("قرار اللجنة المعتمد هو الترسية على المورد %s فقط.""\n\nالحل: أنشئ الطلب لهذا المورد، أو اسحب القرار وعدّله ثم اطلب الاعتماد من جديد.", self.decision_vendor_id.partner_id.display_name))
-        po = self._create_order_for_vendor(vendor)
-        self.message_post(body=_("تم إنشاء طلب الشراء %(rfq)s للمورد %(vendor)s", rfq=po.name, vendor=vendor.partner_id.display_name))
-        return {
-            "type": "ir.actions.act_window",
-            "res_model": "purchase.order",
-            "res_id": po.id,
-            "view_mode": "form",
-            "views": [(False, "form")],
-        }
+    def action_apply_item_award(self):
+        """Apply the per-item award: one purchase order per winning vendor, each line at its full quantity.
 
-    def action_create_split_pos(self):
+        One winner for all items updates the request in place (like a single-vendor award). Several
+        winners get a new order each, and the request is cancelled (it keeps the comparison history).
+        """
         self.ensure_one()
         self._check_can_apply()
         if self._citadel_paper_mode():
-            self._citadel_paper_record_decision("split")
-        if not self._citadel_committee_approved("split"):
-            raise UserError(_("لم تعتمد لجنة البت والمفاضلة قرار توزيع الكميات بعد.""\n\nالحل: اضغط «توزيع الكميات» ليُرسل القرار للأعضاء، وبعد اعتماد جميع الأعضاء اضغط «تطبيق: إنشاء طلبات التوزيع»."))
-        self._check_split_allocations()
-        original_vendor = self.vendor_ids.filtered("is_original")[:1]
-        has_positive_qty = bool(self._citadel_competing_lines().filtered(lambda line: line._is_positive_qty()))
-        created_orders = self.env["purchase.order"]
-        for vendor in self.vendor_ids.filtered(lambda item: not item.is_original and not item.is_reference).sorted("sequence"):
-            if not vendor.line_ids.filtered(lambda line: line._is_positive_qty()):
-                continue
-            if not vendor.partner_id:
-                raise UserError(_("يوجد عمود به كميات لكن لم يُحدد مورده.""\n\nالحل: اختر المورد أعلى كل عمود به كميات، أو امسح كميات العمود."))
-            created_orders |= self._create_order_for_vendor(vendor)
-        if not has_positive_qty:
-            raise UserError(_("لا توجد أي كمية موزعة على الموردين.""\n\nالحل: أدخل الكميات الموزعة في أعمدة الموردين، ثم اضغط «توزيع الكميات» مرة أخرى."))
-        if original_vendor:
-            self._apply_vendor_to_order(original_vendor)
-        self.state = "applied"
-        self._citadel_authority_complete()
-        self.message_post(
-            body=_(
-                "تم توزيع الكميات على الموردين. طلب الشراء الأصلي: %(updated)s. الطلبات الجديدة: %(created)s",
-                updated=original_vendor.partner_id.display_name if original_vendor else _("لا يوجد"),
-                created=", ".join(created_orders.mapped("name")) or _("لا يوجد"),
-            )
-        )
-        if len(created_orders) == 1:
+            self._citadel_paper_record_decision("item")
+        if not self._citadel_committee_approved("item"):
+            raise UserError(_("لم تعتمد لجنة البت والمفاضلة الترسية بالبند بعد.""\n\nالحل: اضغط «ترسية بالبند» ليُرسل القرار للأعضاء، وبعد اعتماد جميع الأعضاء اضغط «تطبيق الترسية بالبند»."))
+        self._citadel_check_decision("item")
+        awards = self._citadel_item_award_lines()
+        vendors = awards.vendor_id.sorted("sequence")
+        if len(vendors) == 1:
+            self._apply_vendor_to_order(vendors)
+            orders = self.order_id
+        else:
+            orders = self.env["purchase.order"]
+            for vendor in vendors:
+                orders |= self._create_order_for_vendor(vendor, awards.filtered(lambda line, vendor=vendor: line.vendor_id == vendor))
+            self.order_id.button_cancel()
+            self.order_id.message_post(body=_("أُلغي الطلب بعد الترسية بالبند، وحلّت محله: %s", ", ".join(orders.mapped("name"))))
+        self._citadel_mark_applied()
+        self.message_post(body=_(
+            "تم تطبيق الترسية بالبند. أوامر الشراء: %s",
+            ", ".join("%s (%s)" % (order.name, order.partner_id.display_name) for order in orders),
+        ))
+        if len(orders) == 1:
             return {
                 "type": "ir.actions.act_window",
                 "res_model": "purchase.order",
-                "res_id": created_orders.id,
+                "res_id": orders.id,
                 "view_mode": "form",
                 "views": [(False, "form")],
             }
-        domain_ids = (created_orders | self.order_id).ids
         return {
             "type": "ir.actions.act_window",
-            "name": _("طلبات شراء التوزيع"),
+            "name": _("أوامر شراء الترسية بالبند"),
             "res_model": "purchase.order",
             "view_mode": "list,form",
-            "domain": [("id", "in", domain_ids)],
+            "views": [(False, "list"), (False, "form")],
+            "domain": [("id", "in", orders.ids)],
         }
 
-    def _check_split_allocations(self):
-        for order_line in self.order_id.order_line.filtered(
-            lambda line: not line.display_type
-            and line.product_id
-            and not getattr(line, "is_downpayment", False)
-        ):
-            allocated_qty = sum(
-                self._citadel_competing_lines().filtered(lambda line, order_line=order_line: line.purchase_order_line_id == order_line).mapped(
-                    "offered_qty"
-                )
-            )
-
-            if float_compare(allocated_qty, order_line.product_qty, precision_digits=self.env["decimal.precision"].precision_get("Product Unit")) > 0:
-                raise UserError(
-                    _(
-                        "الكمية الموزعة للصنف %(product)s أكبر من المطلوبة: المطلوب %(requested)s والموزع %(allocated)s.""\n\nالحل: قلّل الكميات في أعمدة الموردين حتى لا يزيد مجموعها على الكمية المطلوبة.",
-                        product=order_line.product_id.display_name,
-                        requested=order_line.product_qty,
-                        allocated=allocated_qty,
-                    )
-                )
+    def _citadel_mark_applied(self):
+        self.state = "applied"
+        self._citadel_authority_complete()
 
     def _get_vendor_for_action(self, vendor_id):
         vendor = self.env["purchase.alternative.vendor"].browse(vendor_id).exists()
@@ -780,11 +745,10 @@ class PurchaseAlternativeComparison(models.Model):
             raise UserError(_("عمود «لجنة تسعير (استرشادي)» للمقارنة فقط ولا يمكن الترسية عليه.""\n\nالحل: اختر «ترسية» تحت أحد الموردين الفعليين."))
         if not vendor.partner_id:
             raise UserError(_("لم يُحدد المورد في هذا العمود.""\n\nالحل: اختر المورد من القائمة أعلى العمود، ثم أعد المحاولة."))
-        if not vendor.line_ids.filtered(lambda line: line._is_positive_qty()):
-            raise UserError(_("لا توجد كمية معروضة لدى هذا المورد.""\n\nالحل: أدخل الكمية والسعر لصنف واحد على الأقل في عمود المورد، أو اختر مورداً آخر للترسية."))
         return vendor
 
     def _apply_vendor_to_order(self, vendor):
+        """Award the whole request to ``vendor``: its prices on the requested quantities."""
         self.order_id.write(
             {
                 "partner_id": vendor.partner_id.id,
@@ -796,45 +760,36 @@ class PurchaseAlternativeComparison(models.Model):
             order_line = line.purchase_order_line_id
             order_line.write(
                 {
-                    "product_qty": line.offered_qty,
                     "price_unit": line.price_unit,
                     "date_planned": vendor.date_planned or order_line.date_planned,
                 }
             )
 
-    def _create_order_for_vendor(self, vendor):
-        source_order = self.order_id
-        vals = self._prepare_split_order_vals(vendor)
-        new_order = self.env["purchase.order"].with_context(default_requisition_id=False).create(vals)
-        for alt_line in vendor.line_ids.filtered(lambda line: line._is_positive_qty()):
-            old_line = alt_line.purchase_order_line_id
+    def _create_order_for_vendor(self, vendor, offer_lines):
+        """New purchase order for ``vendor`` with the request lines it won, at their full quantity."""
+        new_order = self.env["purchase.order"].with_context(default_requisition_id=False).create(
+            self._prepare_award_order_vals(vendor)
+        )
+        for offer in offer_lines:
+            old_line = offer.purchase_order_line_id
             new_line_vals = old_line.copy_data({"order_id": new_order.id})[0]
-            for copied_link_field in (
-                "invoice_lines",
-                "move_ids",
-                "move_dest_ids",
-                "fuel_delivery_line_ids",
-            ):
+            for copied_link_field in ("invoice_lines", "move_ids", "move_dest_ids", "fuel_delivery_line_ids"):
                 new_line_vals.pop(copied_link_field, None)
             if "requisition_agreement_line_id" in old_line._fields:
-                # Split lines keep the request source, so they keep its tracking ID.
+                # Awarded lines keep the request source, so they keep its tracking ID.
                 new_line_vals["requisition_agreement_line_id"] = old_line.requisition_agreement_line_id.id
             new_line_vals.update(
                 {
                     "order_id": new_order.id,
-                    "product_qty": alt_line.offered_qty,
-                    "price_unit": alt_line.price_unit,
+                    "product_qty": old_line.product_qty,
+                    "price_unit": offer.price_unit,
                     "date_planned": vendor.date_planned or old_line.date_planned,
                 }
             )
-            new_line = self.env["purchase.order.line"].create(new_line_vals)
-        if "purchase_group_id" in source_order._fields and source_order.purchase_group_id:
-            source_order.purchase_group_id.order_ids |= new_order
-        elif "purchase_group_id" in source_order._fields:
-            self.env["purchase.order.group"].create({"order_ids": [fields.Command.set((source_order | new_order).ids)]})
+            self.env["purchase.order.line"].create(new_line_vals)
         return new_order
 
-    def _prepare_split_order_vals(self, vendor):
+    def _prepare_award_order_vals(self, vendor):
         source_order = self.order_id
         vals = {
             "partner_id": vendor.partner_id.id,
@@ -864,7 +819,6 @@ class PurchaseAlternativeComparison(models.Model):
         if vendor.payment_term_id:
             vals["payment_term_id"] = vendor.payment_term_id.id
         return {key: value for key, value in vals.items() if value is not False}
-
 
 
 class PurchaseAlternativeVendor(models.Model):
@@ -897,7 +851,7 @@ class PurchaseAlternativeVendor(models.Model):
     is_original = fields.Boolean(string="المورد الأصلي", copy=False)
     is_reference = fields.Boolean(
         string="لجنة تسعير (استرشادي)", copy=False,
-        help="عمود أسعار لجنة التسعير الداخلية للاسترشاد فقط: لا يدخل في المفاضلة أو أفضل سعر أو التوزيع أو الترسية.",
+        help="عمود أسعار لجنة التسعير الداخلية للاسترشاد فقط: لا يدخل في المفاضلة أو أفضل سعر أو الترسية.",
     )
     sequence = fields.Integer(string="التسلسل", default=10)
     line_ids = fields.One2many(
@@ -907,6 +861,10 @@ class PurchaseAlternativeVendor(models.Model):
         copy=False,
     )
     amount_total = fields.Monetary(string="إجمالي العرض", compute="_compute_amount_total", currency_field="currency_id")
+    missing_item_count = fields.Integer(
+        string="أصناف بلا سعر", compute="_compute_amount_total",
+        help="عدد الأصناف التي لم يُدخل لها سعر في عرض هذا المورد (عرض ناقص).",
+    )
 
     @api.constrains("is_reference", "is_original", "comparison_id")
     def _check_reference(self):
@@ -916,23 +874,15 @@ class PurchaseAlternativeVendor(models.Model):
             if len(vendor.comparison_id.vendor_ids.filtered("is_reference")) > 1:
                 raise ValidationError(_("يوجد أكثر من عمود «لجنة تسعير (استرشادي)» في المقارنة.""\n\nالحل: اترك عموداً واحداً فقط للجنة التسعير، وغيّر الآخر إلى مورد."))
 
-    def write(self, vals):
-        changed = self.filtered(lambda vendor: "is_reference" in vals and vendor.is_reference != bool(vals["is_reference"]))
-        result = super().write(vals)
-        if changed:
-            for vendor in changed:
-                for line in vendor.line_ids:
-                    line.offered_qty = line.purchase_order_line_id.product_qty if vendor.is_reference else 0.0
-        return result
-
     def _citadel_label(self):
         self.ensure_one()
         return "لجنة تسعير" if self.is_reference else (self.partner_id.name or "")
 
-    @api.depends("line_ids.price_subtotal")
+    @api.depends("line_ids.price_subtotal", "line_ids.price_unit")
     def _compute_amount_total(self):
         for vendor in self:
             vendor.amount_total = sum(vendor.line_ids.mapped("price_subtotal"))
+            vendor.missing_item_count = len(vendor.line_ids.filtered(lambda line: not line._is_priced()))
 
     def _table_values(self):
         self.ensure_one()
@@ -946,6 +896,7 @@ class PurchaseAlternativeVendor(models.Model):
             "payment_term": self.payment_term_id.display_name or "",
             "is_original": self.is_original,
             "amount_total": self.amount_total,
+            "missing_item_count": self.missing_item_count,
         }
 
 
@@ -984,32 +935,42 @@ class PurchaseAlternativeLine(models.Model):
     product_id = fields.Many2one(string="الصنف", related="purchase_order_line_id.product_id", store=True, readonly=True)
     requested_qty = fields.Float(string="الكمية المطلوبة", related="purchase_order_line_id.product_qty", readonly=True)
     product_uom_id = fields.Many2one(string="الوحدة", related="purchase_order_line_id.uom_id", readonly=True)
-    offered_qty = fields.Float(string="الكمية المعروضة", digits="Product Unit", default=0.0)
     price_unit = fields.Float(string="سعر الوحدة", digits="Product Price", default=0.0)
-    price_subtotal = fields.Monetary(string="الإجمالي", compute="_compute_price_subtotal", currency_field="currency_id", store=True)
+    price_subtotal = fields.Monetary(
+        string="الإجمالي", compute="_compute_price_subtotal", currency_field="currency_id", store=True,
+        help="سعر الوحدة × الكمية المطلوبة (لا تُقسم الكمية بين الموردين).",
+    )
+    is_awarded = fields.Boolean(
+        string="مُرسى عليه", copy=False,
+        help="اختيار اللجنة لهذا المورد في الترسية بالبند. إن لم يُختر مورد للصنف يُرسى على أقل سعر.",
+    )
 
     _vendor_order_line_unique = models.Constraint(
         "unique(vendor_id, purchase_order_line_id)",
         "Each vendor can have only one offer cell per original RFQ line.",
     )
+    _one_award_per_item = models.UniqueIndex(
+        "(purchase_order_line_id) WHERE is_awarded",
+        "لا يُرسى الصنف إلا على مورد واحد بكامل الكمية.",
+    )
 
-    @api.constrains("offered_qty", "price_unit", "comparison_id", "vendor_id", "purchase_order_line_id")
+    @api.constrains("price_unit", "comparison_id", "vendor_id", "purchase_order_line_id")
     def _check_offer(self):
         for line in self:
-            if any(not math.isfinite(value) or value < 0 for value in (line.offered_qty, line.price_unit)):
-                raise ValidationError(_("الكمية أو السعر بالسالب.""\n\nالحل: أدخل صفراً أو رقماً موجباً."))
+            if not math.isfinite(line.price_unit) or line.price_unit < 0:
+                raise ValidationError(_("السعر بالسالب.""\n\nالحل: أدخل صفراً أو رقماً موجباً."))
             if line.vendor_id.comparison_id != line.comparison_id or line.purchase_order_line_id.order_id != line.comparison_id.order_id:
                 raise ValidationError(_("المورد أو بند الطلب لا يتبع هذه المقارنة.""\n\nالحل: اضغط «تحديث» لإعادة تحميل المقارنة، ثم أعد الإدخال."))
 
-    @api.depends("offered_qty", "price_unit")
+    @api.depends("purchase_order_line_id.product_qty", "price_unit")
     def _compute_price_subtotal(self):
         for line in self:
-            line.price_subtotal = line.offered_qty * line.price_unit
+            line.price_subtotal = line.purchase_order_line_id.product_qty * line.price_unit
 
-    def _is_positive_qty(self):
+    def _is_priced(self):
+        """A price of zero means the vendor did not quote this item."""
         self.ensure_one()
-
-        return float_compare(self.offered_qty, 0.0, precision_digits=self.env["decimal.precision"].precision_get("Product Unit")) > 0
+        return float_compare(self.price_unit, 0.0, precision_digits=self.env["decimal.precision"].precision_get("Product Price")) > 0
 
     def _table_cell_values(self):
         self.ensure_one()
@@ -1018,7 +979,7 @@ class PurchaseAlternativeLine(models.Model):
             "vendor_id": self.vendor_id.id,
             "is_reference": self.vendor_id.is_reference,
             "purchase_order_line_id": self.purchase_order_line_id.id,
-            "offered_qty": self.offered_qty,
+            "requested_qty": self.requested_qty,
             "price_unit": self.price_unit,
             "subtotal": self.price_subtotal,
         }

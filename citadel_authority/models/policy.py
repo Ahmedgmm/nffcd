@@ -14,6 +14,7 @@ DOCUMENT_TYPES = [
     ("payment", "دفعة"),
     ("stock_receipt", "استلام مخزني"),
     ("purchase_alternative", "مقارنة عروض بديلة"),
+    ("committee_change", "تغيير عضو لجنة"),
 ]
 
 DOCUMENT_MODELS = {
@@ -27,6 +28,7 @@ DOCUMENT_MODELS = {
     "payment": "account.payment",
     "stock_receipt": "stock.picking",
     "purchase_alternative": "purchase.alternative.comparison",
+    "committee_change": "citadel.committee.change",
 }
 
 COMMITTEE_DOCUMENT_TYPES = {"stock_receipt", "purchase_alternative"}
@@ -150,12 +152,39 @@ class CitadelAuthorityPolicy(models.Model):
                 "company_id": company.id,
                 "document_type": document_type,
                 "apply_to_child_companies": False,
-                "domain": "[('citadel_committee_employee_ids', '!=', False)]",
+                "domain": "[('citadel_committee_id', '!=', False)]",
                 "sequence": 1000,
                 "step_ids": [(0, 0, {"sequence": 10, "role_id": role.id, "approval_mode": "all"})],
             })
         elif not policy.active:
             policy.active = True
+        return policy
+
+    @api.model
+    def _citadel_committee_change_default(self, company):
+        """Default policy for committee member changes: one approval by an Authority Manager."""
+        company = company.sudo()
+        role_model = self.env["citadel.authority.role"].sudo().with_context(active_test=False)
+        role = role_model.search([("code", "=", "COMMITTEE_CHANGE"), ("company_id", "=", company.id)], limit=1)
+        if not role:
+            role = role_model.create({
+                "name": "اعتماد تغيير أعضاء اللجان", "code": "COMMITTEE_CHANGE", "company_id": company.id,
+                "resolver": "group", "group_id": self.env.ref("citadel_authority.group_citadel_authority_manager").id,
+                "description": "افتراضياً: مديرو الصلاحيات في الجهة. يمكن تغييره من «الصلاحيات ← الإعدادات ← الأدوار».",
+            })
+        role.active = True
+        policy = self.sudo().with_context(active_test=False).search([
+            ("reference", "=", "COMMITTEE_CHANGE"), ("company_id", "=", company.id),
+            ("document_type", "=", "committee_change"),
+        ], limit=1)
+        if not policy:
+            policy = self.sudo().create({
+                "name": "تغيير عضو لجنة - اعتماد", "reference": "COMMITTEE_CHANGE", "company_id": company.id,
+                "document_type": "committee_change", "apply_to_child_companies": False, "domain": "[]",
+                "sequence": 100,
+                "step_ids": [(0, 0, {"sequence": 10, "role_id": role.id, "approval_mode": "any"})],
+            })
+        policy.active = True
         return policy
 
     def _citadel_has_committee_step(self):

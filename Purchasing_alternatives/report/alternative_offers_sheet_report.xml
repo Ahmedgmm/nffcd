@@ -19,7 +19,7 @@
         <t t-call="web.basic_layout">
             <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
             <t t-set="pp" t-value="doc._citadel_pound_piaster"/>
-            <t t-set="members" t-value="doc._citadel_ordered_members()"/>
+            <t t-set="members" t-value="doc._citadel_committee_members()"/>
             <t t-set="votes" t-value="doc._citadel_report_votes()"/>
             <t t-set="order_lines" t-value="order.order_line.filtered(lambda line: not line.display_type and line.product_id)"/>
             <t t-set="opinion" t-value="doc._citadel_sheet_opinion()"/>
@@ -104,7 +104,7 @@
                                 <t t-foreach="range(5)" t-as="slot">
                                     <t t-set="vendor" t-value="vendors[slot] if slot &lt; len(vendors) else False"/>
                                     <t t-set="offer" t-value="vendor and vendor.line_ids.filtered(lambda line: line.purchase_order_line_id == order_line)[:1]"/>
-                                    <t t-set="price" t-value="pp(offer.price_unit) if offer and offer.offered_qty else ('', '')"/>
+                                    <t t-set="price" t-value="pp(offer.price_unit) if offer else ('', '')"/>
                                     <td class="n" t-out="price[1]"/>
                                     <td class="n" t-out="price[0]"/>
                                     <td/>

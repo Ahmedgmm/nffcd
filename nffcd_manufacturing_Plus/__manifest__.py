@@ -1,6 +1,6 @@
 {
     "name": "NFFCD Manufacturing Plus",
-    "version": "20.0.2.5.0",
+    "version": "20.0.2.6.0",
     "category": "Manufacturing/Manufacturing",
     "summary": "كل تخصيصات التصنيع في NFFCD: تفعيل التصنيع للجهة بزرار واحد (3 مخازن)، بنود تكلفة بنسبة مئوية في قائمة المواد، وسعر البيع من هامش الربح، والمقايسات من أمر البيع، والمشروعات الهندسية (حصر كميات، اعتماد فني، مقاول، استلام، أصل)",
     "description": "Merged 2026-11-29 from nffcd_mrp_percentage_cost (20.0.1.1.0) and nffcd_product_profit_margin (20.0.1.0.0).",

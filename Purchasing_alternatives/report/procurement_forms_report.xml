@@ -177,7 +177,7 @@
             <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
             <t t-set="lh" t-value="company._citadel_letterhead()"/>
             <t t-set="info" t-value="order._citadel_report_info()"/>
-            <t t-set="members" t-value="doc._citadel_ordered_members()"/>
+            <t t-set="members" t-value="doc._citadel_committee_members()"/>
             <t t-set="vendors" t-value="doc.vendor_ids.filtered(lambda v: not v.is_reference).sorted('sequence')"/>
             <t t-set="awards" t-value="doc._nffcd_award_rows()"/>
             <t t-set="approval" t-value="order.sudo().citadel_authority_request_id"/>

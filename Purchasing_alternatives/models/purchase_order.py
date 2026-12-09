@@ -28,17 +28,9 @@ class PurchaseOrder(models.Model):
         for order in self:
             order.alternative_comparison_count = len(order.alternative_comparison_ids)
 
-    def button_confirm(self):
-        """Split-decision orders complete each other: never show Odoo's
-        "What about the alternative RFQs?" pop-up (it could cancel a sibling)."""
-        split = self.filtered(lambda order: order._nffcd_comparison().decision_type == "split")
-        if split and split == self:
-            return super(PurchaseOrder, self.with_context(skip_alternative_check=True)).button_confirm()
-        return super().button_confirm()
-
     # ---- P2a-2 printouts: «عرض أسعار» / «أمر توريد» ----
     def _nffcd_comparison(self):
-        """Latest comparison this order belongs to (as the request or as an awarded split order)."""
+        """Latest comparison this order belongs to (as the request or as an order it awarded)."""
         self.ensure_one()
         return self.alternative_source_comparison_id or self.alternative_comparison_ids.sorted("id", reverse=True)[:1]
 
@@ -121,21 +113,21 @@ class PurchaseOrder(models.Model):
                     continue
                 if comparison._citadel_paper_mode() and not comparison._citadel_committee_approved():
                     raise UserError(_(
-                        "لا يمكن إرسال أو تأكيد %(order)s لأن مقارنة العروض %(comparison)s لم تكتمل.""\n\nالحل: افتح «مقارنة العروض»، وأرفق المحضر الموقع من «اللجنة والمحضر الموقع»، ثم اضغط «ترسية» أو «توزيع الكميات». إن لم تعد المقارنة مطلوبة فافتحها واضغط «حذف المقارنة».",
+                        "لا يمكن إرسال أو تأكيد %(order)s لأن مقارنة العروض %(comparison)s لم تكتمل.""\n\nالحل: افتح «مقارنة العروض»، وأرفق المحضر الموقع من «اللجنة والمحضر الموقع»، ثم اضغط «ترسية» أو «ترسية بالبند». إن لم تعد المقارنة مطلوبة فافتحها واضغط «حذف المقارنة».",
                         order=order.name, comparison=comparison.name,
                     ))
                 if not comparison._citadel_committee_approved():
                     raise UserError(_(
-                        "لا يمكن إرسال أو تأكيد %(order)s لأن لجنة البت والمفاضلة لم تعتمد قرار %(comparison)s.""\n\nالحل: افتح «مقارنة العروض» واختر القرار («ترسية» أو «توزيع الكميات») ليُرسل للأعضاء، وبعد اعتماد جميع الأعضاء طبّق القرار ثم أكّد الطلب.",
+                        "لا يمكن إرسال أو تأكيد %(order)s لأن لجنة البت والمفاضلة لم تعتمد قرار %(comparison)s.""\n\nالحل: افتح «مقارنة العروض» واختر القرار («ترسية» أو «ترسية بالبند») ليُرسل للأعضاء، وبعد اعتماد جميع الأعضاء طبّق القرار ثم أكّد الطلب.",
                         order=order.name, comparison=comparison.name,
                     ))
                 if comparison.order_id == order and comparison.state == "draft" and comparison.decision_type == "main":
                     raise UserError(_(
                         "اعتُمد قرار الترسية في %s لكن لم يُطبق على طلب الشراء بعد.""\n\nالحل: افتح مقارنة العروض واضغط «تطبيق القرار» تحت المورد المعتمد، ثم أكّد الطلب.", comparison.name,
                     ))
-                if comparison.order_id == order and comparison.state == "draft" and comparison.decision_type == "split":
+                if comparison.order_id == order and comparison.state == "draft" and comparison.decision_type == "item":
                     raise UserError(_(
-                        "اعتُمد قرار توزيع الكميات في %s لكن لم تُنشأ طلبات التوزيع بعد.""\n\nالحل: افتح مقارنة العروض واضغط «تطبيق: إنشاء طلبات التوزيع»، ثم أكّد الطلب.", comparison.name,
+                        "اعتُمد قرار الترسية بالبند في %s لكن لم يُطبق بعد.""\n\nالحل: افتح مقارنة العروض واضغط «تطبيق الترسية بالبند»، ثم أكّد أوامر الشراء الناتجة.", comparison.name,
                     ))
 
 
@@ -145,34 +137,26 @@ class PurchaseAlternativeCommitteeWizard(models.TransientModel):
 
     order_id = fields.Many2one("purchase.order", required=True, readonly=True)
     company_id = fields.Many2one(related="order_id.company_id")
-    employee_ids = fields.Many2many(
-        "hr.employee", string="أعضاء لجنة البت والمفاضلة",
-        domain="[('company_id', '=', company_id)]",
+    committee_id = fields.Many2one(
+        "citadel.committee", string="لجنة البت والمفاضلة", required=True,
+        default=lambda self: self.env["citadel.committee"]._citadel_standing("award", self.env.company),
+        domain="[('committee_type', '=', 'award'), ('company_id', '=', company_id)]",
     )
-    chairman_id = fields.Many2one(
-        "hr.employee", string="رئيس اللجنة",
-        domain="[('id', 'in', employee_ids)]",
-    )
+    committee_members = fields.Char(string="الأعضاء", compute="_compute_committee_members")
 
-    @api.onchange("employee_ids")
-    def _onchange_employee_ids_chairman(self):
-        if self.chairman_id and self.chairman_id not in self.employee_ids:
-            self.chairman_id = False
+    @api.depends("committee_id.member_ids", "committee_id.chairman_id")
+    def _compute_committee_members(self):
+        for wizard in self:
+            wizard.committee_members = ", ".join(wizard.committee_id._citadel_ordered_members().mapped("name")) if wizard.committee_id else ""
 
     def action_create(self):
         self.ensure_one()
         order = self.order_id
-        comparison_model = self.env["purchase.alternative.comparison"]
-        comparison_model._citadel_check_committee_employees(
-            self.employee_ids, order.company_id, excluded_users=order.user_id or order.create_uid,
-        )
         comparison = order.alternative_comparison_ids[:1]
         if comparison:
             comparison._check_editable()
-            comparison.write({
-                "citadel_committee_employee_ids": [fields.Command.set(self.employee_ids.ids)],
-                "citadel_chairman_employee_id": self.chairman_id.id,
-            })
+            comparison.citadel_committee_id = self.committee_id
         else:
-            comparison = comparison_model.create_from_order(order, employees=self.employee_ids, chairman=self.chairman_id)
+            comparison = self.env["purchase.alternative.comparison"].create_from_order(order, committee=self.committee_id)
+        comparison._citadel_committee_check(excluded_users=order.user_id or order.create_uid, need_users=True)
         return order._alternative_table_action(comparison)

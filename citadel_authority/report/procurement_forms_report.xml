@@ -3,12 +3,12 @@
     <!-- P2a-2 C1: «محضر شراء» (bought without official invoices; same committee as the pricing committee) -->
     <template id="report_purchase_record_document">
         <t t-set="company" t-value="doc.company_id"/>
-        <t t-set="order" t-value="doc.order_id"/>
+        <t t-set="order" t-value="doc._citadel_document()"/>
         <t t-call="web.basic_layout">
             <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
             <t t-set="day_date" t-value="doc._citadel_day_and_date()"/>
-            <t t-set="members" t-value="doc._citadel_ordered_members()"/>
-            <t t-set="lines" t-value="doc._citadel_report_lines()"/>
+            <t t-set="rows" t-value="doc._citadel_sign_rows()"/>
+            <t t-set="lines" t-value="order._citadel_committee_report_lines()"/>
             <t t-set="priced" t-value="all(line.price_unit &gt; 0 for line in lines)"/>
             <t t-set="total" t-value="sum(lines.mapped('price_subtotal'))"/>
             <div class="page o_citadel_minutes">
@@ -73,13 +73,11 @@
 
     <record id="action_report_purchase_record" model="ir.actions.report">
         <field name="name">محضر شراء (بدون فواتير رسمية)</field>
-        <field name="model">citadel.purchase.pricing.committee</field>
+        <field name="model">citadel.committee.decision</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">citadel_authority.report_purchase_record</field>
-        <field name="print_report_name">'محضر شراء - %s' % object.order_id.name</field>
+        <field name="print_report_name">'محضر شراء - %s' % object.document_name</field>
         <field name="paperformat_id" ref="paperformat_citadel_committee"/>
-        <field name="binding_model_id" ref="model_citadel_purchase_pricing_committee"/>
-        <field name="binding_type">report</field>
     </record>
 
     <!-- P2a-2 P4: «خطاب مستندات الشيك» to the accounts department (one letter for the selected bills) -->

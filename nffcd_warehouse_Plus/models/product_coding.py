@@ -3,8 +3,8 @@
 Each product category has a «بادئة الكود» (e.g. RM). A product created without an internal
 reference gets the next code of its category (RM-0001, RM-0002 …); sub-categories inherit the
 parent's prefix. Any employee asks for a missing item with «طلب صنف جديد» (name, category, unit);
-the coding committee approves it in Authority (document type ``product_coding``, default one step =
-Inventory Administrators, editable as «لجنة التكويد»), and the product is created automatically.
+the company's standing coding committee («الصلاحيات ← اللجان», type «لجنة التكويد») approves it in Authority
+(document type ``product_coding``, one step: any committee member), and the product is created automatically.
 """
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -115,8 +115,8 @@ class CitadelAuthorityPolicyCoding(models.Model):
         if not role:
             role = Role.create({
                 "name": "لجنة التكويد", "code": "CODING_COMMITTEE", "company_id": company.id,
-                "resolver": "group", "group_id": self.env.ref("stock.group_stock_manager").id,
-                "description": "افتراضياً: مستخدمو «المخزون / المسؤول» في الجهة. غيّرها لأعضاء اللجنة من الصلاحيات.",
+                "resolver": "document",
+                "description": "أعضاء لجنة التكويد الدائمة للجهة (الصلاحيات ← اللجان)؛ يكفي اعتماد عضو واحد.",
             })
         role.active = True
         return self.sudo().create({
@@ -142,11 +142,14 @@ class CitadelAuthorityDelegationCoding(models.Model):
 class NffcdProductRequest(models.Model):
     _name = "nffcd.product.request"
     _description = "طلب صنف جديد"
-    _inherit = ["mail.thread", "mail.activity.mixin", "citadel.authority.mixin"]
+    _inherit = ["mail.thread", "mail.activity.mixin", "citadel.authority.mixin", "citadel.committee.mixin"]
+    _citadel_committee_type = "coding"
     _order = "id desc"
     _check_company_auto = True
 
     _citadel_guard_fields = {"name", "categ_id", "uom_id"}
+
+    citadel_committee_id = fields.Many2one(string="لجنة التكويد", readonly=True)
     _citadel_auto_execute = True
 
     name = fields.Char(string="اسم الصنف", required=True, tracking=True)
@@ -188,6 +191,13 @@ class NffcdProductRequest(models.Model):
                     "المشكلة: الفئة «%s» ليس لها بادئة كود.\n"
                     "الحل: مسؤول المخازن يفتح المخزون ← الإعدادات ← الفئات ويكتب «بادئة الكود» (مثل RM).",
                     record.categ_id.display_name))
+            committee = record._citadel_committee_default(record.company_id)
+            if not committee:
+                raise UserError(_(
+                    "المشكلة: لا توجد «لجنة تكويد» دائمة معتمدة للجهة.\n"
+                    "الحل: مدير الصلاحيات ينشئها من الصلاحيات ← اللجان (النوع «لجنة التكويد»، المدة «لجنة دائمة») ويضغط «اعتماد التشكيل»."))
+            record.sudo().citadel_committee_id = committee
+            record._citadel_committee_freeze(purpose=_("تكويد صنف جديد: %s", record.name))
             if not record._citadel_authority_matching_policy(create=False)[0]:
                 self.env["citadel.authority.policy"]._nffcd_coding_default_policy(record.company_id)
             record.state = "pending"
@@ -214,6 +224,9 @@ class NffcdProductRequest(models.Model):
                 "view_mode": "form", "target": "current"}
 
     # ------------------------------------------------------------------ approval
+    def _citadel_authority_committee_users(self):
+        return self._citadel_committee_users()
+
     def _citadel_authority_document_type(self):
         return "product_coding"
 

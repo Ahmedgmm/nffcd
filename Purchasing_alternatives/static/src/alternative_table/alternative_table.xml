@@ -64,25 +64,29 @@
                         </span>
                     </div>
                     <div class="small mt-1" t-if="this.authority.paper and this.state.data.state === 'draft'">
-                        اطبع المحضر ووقّعه من الأعضاء، ثم أرفقه من زر «اللجنة والمحضر الموقع». بعدها اختر «ترسية» للترسية على مورد واحد، أو «توزيع الكميات»، ويُطبق القرار مباشرة.
+                        اطبع المحضر ووقّعه من الأعضاء، ثم أرفقه من زر «اللجنة والمحضر الموقع». بعدها اختر «ترسية» تحت المورد لترسية العرض كله عليه، أو «ترسية بالبند» ليأخذ كل صنف مورده المختار، ويُطبق القرار مباشرة.
                     </div>
                     <div class="small mt-1" t-if="!this.authority.paper and !this.authority.state">
-                        اختر قرار اللجنة: «ترسية» للترسية على مورد واحد، أو «توزيع الكميات» لتوزيع الكميات على عدة موردين. يُرسل القرار لاعتماد جميع الأعضاء بالتوازي، ثم يُطبق بعد اكتمال الاعتماد.
+                        اختر قرار اللجنة: «ترسية» تحت المورد لترسية العرض كله عليه، أو «ترسية بالبند» ليأخذ كل صنف مورده المختار بكامل الكمية. يُرسل القرار لاعتماد جميع الأعضاء بالتوازي، ثم يُطبق بعد اكتمال الاعتماد.
                     </div>
                 </div>
 
                 <div class="o_alt_toolbar">
                     <div class="o_alt_hint">
                         <i class="fa fa-info-circle"/>
-                        <span>أدخل الكميات والأسعار لكل مورد. اللون الأخضر يميز أفضل سعر، وشارة التوزيع توضح هل الكمية موزعة جزئياً أو بالكامل أو بالزيادة.</span>
+                        <span>أدخل سعر الوحدة لكل صنف عند كل مورد (الكمية هي المطلوبة ولا تُقسم). الأخضر = أفضل سعر، والإطار الأزرق = المورد المختار للصنف؛ غيّره بزر «اختيار».</span>
                     </div>
                     <div class="o_alt_toolbar_actions">
                         <button class="btn btn-outline-primary btn-sm" t-on-click="this.addVendor" t-att-disabled="this.state.data.state !== 'draft' ? true : undefined">
                             <i class="fa fa-plus me-1"/> إضافة مورد
                         </button>
-                        <button class="btn btn-primary btn-sm" t-on-click="this.createSplitPOs" t-att-disabled="this.state.data.state !== 'draft' and !this.isApprovedSplit()">
-                            <t t-if="this.isApprovedSplit()">تطبيق: إنشاء طلبات التوزيع</t>
-                            <t t-else="">توزيع الكميات</t>
+                        <span class="o_alt_hint" t-if="this.state.data.item_award_vendor_count">
+                            الترسية بالبند: <strong t-esc="this.formatMoney(this.state.data.item_award_total)"/>
+                            على <t t-esc="this.state.data.item_award_vendor_count"/> مورد
+                        </span>
+                        <button class="btn btn-primary btn-sm" t-on-click="this.applyItemAward" t-att-disabled="this.state.data.state !== 'draft' and !this.isApprovedItem()">
+                            <t t-if="this.isApprovedItem()">تطبيق الترسية بالبند</t>
+                            <t t-else="">ترسية بالبند</t>
                         </button>
                         <button class="btn btn-outline-secondary btn-sm" t-on-click="this.load" t-att-disabled="this.state.loading">
                             <i class="fa fa-refresh me-1"/> تحديث
@@ -96,8 +100,17 @@
                         <tr>
                             <th class="o_alt_product_col">الصنف</th>
                             <th class="text-end o_alt_qty_col">المطلوب</th>
-                            <th t-foreach="this.state.data.vendors" t-as="vendor" t-key="vendor.id" t-att-class="vendor.is_reference ? 'o_alt_vendor_col o_alt_reference_col' : 'o_alt_vendor_col'">
+                            <th t-foreach="this.state.data.vendors" t-as="vendor" t-key="vendor.id" t-att-class="this.vendorClass(vendor)">
                                 <div class="o_alt_vendor_card">
+                                    <div class="o_alt_offer_total">
+                                        <div class="o_alt_vendor_tag">إجمالي العرض</div>
+                                        <div class="o_alt_offer_amount" t-esc="this.formatMoney(vendor.amount_total)"/>
+                                        <div class="o_alt_offer_badges">
+                                            <span t-if="vendor.is_lowest_total" class="o_alt_badge o_alt_badge_best"><i class="fa fa-trophy me-1"/>أقل إجمالي</span>
+                                            <span t-if="vendor.missing_item_count" class="o_alt_badge o_alt_badge_missing">ناقص <t t-esc="vendor.missing_item_count"/> صنف</span>
+                                            <span t-else="" class="o_alt_badge o_alt_badge_complete">عرض كامل</span>
+                                        </div>
+                                    </div>
                                     <div class="o_alt_vendor_top">
                                         <span t-att-class="vendor.is_original ? 'o_alt_vendor_icon o_alt_vendor_original' : (vendor.is_reference ? 'o_alt_vendor_icon o_alt_vendor_reference' : 'o_alt_vendor_icon')">
                                             <i t-att-class="vendor.is_original ? 'fa fa-star' : (vendor.is_reference ? 'fa fa-balance-scale' : 'fa fa-truck')"/>
@@ -115,7 +128,7 @@
                                         t-on-change="(ev) => this.updateVendor(vendor, 'partner_id', ev)"
                                     >
                                         <option value="">— اختر المورد —</option>
-                                        <option t-if="!vendor.is_original" value="reference" t-att-selected="vendor.is_reference ? true : undefined">لجنة تسعير (استرشادي)</option>
+                                        <option t-if="!vendor.is_original and (vendor.is_reference or !this.hasReferenceColumn)" value="reference" t-att-selected="vendor.is_reference ? true : undefined">لجنة تسعير (استرشادي)</option>
                                         <option
                                             t-foreach="this.state.data.vendor_options"
                                             t-as="option"
@@ -154,18 +167,17 @@
                                     />
                                 </div>
                             </th>
-                            <th class="text-end o_alt_qty_col">الموزع</th>
-                            <th class="text-end o_alt_qty_col">المتبقي</th>
                         </tr>
                         </thead>
                         <tbody>
-                        <tr t-foreach="this.state.data.rows" t-as="row" t-key="row.purchase_order_line_id" t-att-class="this.rowClass(row)">
+                        <tr t-foreach="this.state.data.rows" t-as="row" t-key="row.purchase_order_line_id" class="o_alt_row">
                             <th class="o_alt_product_cell">
                                 <div class="o_alt_product_name" t-esc="row.product"/>
-                                <div class="o_alt_allocation_badge">
-                                    <i t-att-class="'fa ' + this.allocationIcon(row)"/>
-                                    <span t-esc="this.allocationLabel(row)"/>
-                                    <span t-if="row.allocation_percent"> · <t t-esc="row.allocation_percent"/>%</span>
+                                <div t-if="row.winner" class="o_alt_row_award o_alt_row_award_set">
+                                    <i class="fa fa-check-circle"/> الترسية: <t t-esc="row.winner"/>
+                                </div>
+                                <div t-else="" class="o_alt_row_award">
+                                    <i class="fa fa-circle-o"/> لا يوجد سعر بعد
                                 </div>
                             </th>
                             <td class="text-end">
@@ -174,16 +186,6 @@
                             </td>
                             <td t-foreach="row.cells" t-as="cell" t-key="cell.id" t-att-class="this.cellClass(cell)">
                                 <div class="o_alt_cell_inputs">
-                                    <div t-if="!cell.is_reference">
-                                        <label><i class="fa fa-cubes me-1"/> الكمية</label>
-                                        <input t-att-disabled="this.state.data.state !== 'draft' ? true : undefined" class="form-control form-control-sm text-end"
-                                           type="number"
-                                           step="0.01"
-                                           t-att-value="cell.offered_qty"
-                                           t-on-focus="this.selectInput"
-                                           t-on-click="this.selectInput"
-                                           t-on-change="(ev) => this.updateCell(cell, 'offered_qty', ev)"/>
-                                    </div>
                                     <div>
                                         <label><i class="fa fa-tag me-1"/> السعر</label>
                                         <input t-att-disabled="this.state.data.state !== 'draft' ? true : undefined" class="form-control form-control-sm text-end o_alt_price_input"
@@ -193,31 +195,28 @@
                                            t-on-focus="this.selectInput"
                                            t-on-click="this.selectInput"
                                            t-on-keydown="(ev) => this.onPriceKeydown(cell, ev)"
-                                           t-on-change="(ev) => this.updateCell(cell, 'price_unit', ev)"/>
+                                           t-on-change="(ev) => this.updatePrice(cell, ev)"/>
                                     </div>
                                 </div>
                                 <div class="o_alt_cell_total">
                                     <span t-if="cell.is_lowest_price" class="o_alt_best_badge">
                                         <i class="fa fa-check-circle me-1"/> أفضل سعر
                                     </span>
+                                    <span t-if="cell.is_winner" class="o_alt_winner_badge">
+                                        <i class="fa fa-thumb-tack me-1"/> المختار
+                                    </span>
+                                    <button t-elif="!cell.is_reference and cell.price_unit &gt; 0 and this.state.data.state === 'draft'"
+                                            class="btn btn-outline-primary btn-sm o_alt_pick_btn"
+                                            t-on-click="() => this.awardItem(cell)">اختيار</button>
                                     <span t-esc="this.formatMoney(cell.subtotal)"/>
                                 </div>
-                            </td>
-                            <td class="text-end">
-                                <div class="o_alt_qty_value" t-esc="this.formatNumber(row.allocated_qty)"/>
-                                <div class="o_alt_uom" t-esc="row.uom"/>
-                            </td>
-                            <td t-att-class="row.remaining_qty &lt; 0 ? 'text-end o_alt_remaining_over' : 'text-end'">
-                                <div class="o_alt_qty_value" t-esc="this.formatNumber(row.remaining_qty)"/>
-                                <div class="o_alt_uom" t-esc="row.uom"/>
                             </td>
                         </tr>
                         </tbody>
                         <tfoot>
                         <tr>
-                            <th colspan="2">إجمالي المورد / الإجراءات</th>
+                            <th colspan="2">ترسية العرض كله على مورد واحد</th>
                             <td t-foreach="this.state.data.vendors" t-as="vendor" t-key="vendor.id">
-                                <div class="o_alt_vendor_total" t-esc="this.formatMoney(vendor.amount_total)"/>
                                 <div class="o_alt_vendor_tag" t-if="vendor.is_reference">للاسترشاد فقط</div>
                                 <div class="o_alt_footer_actions" t-if="!vendor.is_reference">
                                     <button t-att-class="this.isApprovedMain(vendor) ? 'btn btn-sm btn-success' : 'btn btn-sm btn-outline-primary'"
@@ -227,12 +226,8 @@
                                         <t t-if="this.isApprovedMain(vendor)">تطبيق القرار</t>
                                         <t t-else="">ترسية</t>
                                     </button>
-                                    <button t-if="!this.authority.paper" class="btn btn-sm btn-outline-secondary" t-att-disabled="!this.authority.approved" t-on-click="() => this.createPO(vendor)">
-                                        <i class="fa fa-file-o me-1"/> أمر شراء إضافي
-                                    </button>
                                 </div>
                             </td>
-                            <td colspan="2"/>
                         </tr>
                         </tfoot>
                     </table>

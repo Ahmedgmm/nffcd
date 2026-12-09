@@ -52,34 +52,21 @@ export class PurchaseAlternativeTable extends Component {
         if (cell.is_lowest_price) {
             classes.push("o_alt_lowest_price");
         }
-        if (Number(cell.offered_qty || 0) > 0) {
-            classes.push("o_alt_has_qty");
+        if (cell.is_winner) {
+            classes.push("o_alt_winner");
         }
         return classes.join(" ");
     }
 
-    rowClass(row) {
-        return `o_alt_row o_alt_row_${row.allocation_state || "empty"}`;
-    }
-
-    allocationLabel(row) {
-        const labels = {
-            empty: _t("غير موزع"),
-            partial: _t("توزيع جزئي"),
-            complete: _t("مكتمل"),
-            over: _t("كمية زائدة"),
-        };
-        return labels[row.allocation_state] || labels.empty;
-    }
-
-    allocationIcon(row) {
-        const icons = {
-            empty: "fa-circle-o",
-            partial: "fa-adjust",
-            complete: "fa-check-circle",
-            over: "fa-exclamation-triangle",
-        };
-        return icons[row.allocation_state] || icons.empty;
+    vendorClass(vendor) {
+        const classes = ["o_alt_vendor_col"];
+        if (vendor.is_reference) {
+            classes.push("o_alt_reference_col");
+        }
+        if (vendor.is_lowest_total) {
+            classes.push("o_alt_lowest_total_col");
+        }
+        return classes.join(" ");
     }
 
     selectInput(ev) {
@@ -129,12 +116,19 @@ export class PurchaseAlternativeTable extends Component {
         await this.load();
     }
 
-    async updateCell(cell, field, ev) {
-        const value = ev.target.value;
+    async updatePrice(cell, ev) {
         this.state.data = await this.orm.call(
             "purchase.alternative.comparison",
             "action_update_cell",
-            [[this.comparisonId], cell.id, { [field]: value }]
+            [[this.comparisonId], cell.id, { price_unit: ev.target.value }]
+        );
+    }
+
+    async awardItem(cell) {
+        this.state.data = await this.orm.call(
+            "purchase.alternative.comparison",
+            "action_award_item",
+            [[this.comparisonId], cell.id]
         );
     }
 
@@ -159,14 +153,18 @@ export class PurchaseAlternativeTable extends Component {
         return this.state.data.authority || {};
     }
 
+    get hasReferenceColumn() {
+        return this.state.data.vendors.some((vendor) => vendor.is_reference);
+    }
+
     isApprovedMain(vendor) {
         const auth = this.authority;
         return this.state.data.state === 'review' && auth.approved && auth.decision_vendor_id === vendor.id;
     }
 
-    isApprovedSplit() {
+    isApprovedItem() {
         const auth = this.authority;
-        return this.state.data.state === 'review' && auth.approved && !auth.decision_vendor_id && Boolean(auth.decision);
+        return this.state.data.state === 'review' && auth.approved && this.state.data.decision_type === 'item';
     }
 
     async applyMain(vendor) {
@@ -206,31 +204,22 @@ export class PurchaseAlternativeTable extends Component {
         await this.action.doAction(action, { onClose: () => this.load() });
     }
 
-    async createPO(vendor) {
-        const action = await this.orm.call(
-            "purchase.alternative.comparison",
-            "action_create_po_for_vendor",
-            [[this.comparisonId], vendor.id]
-        );
-        await this.action.doAction(action);
-    }
-
-    async createSplitPOs() {
-        if (!this.authority.paper && !this.isApprovedSplit()) {
+    async applyItemAward() {
+        if (!this.authority.paper && !this.isApprovedItem()) {
             this.state.data = await this.orm.call(
                 "purchase.alternative.comparison",
-                "action_submit_split_decision",
+                "action_submit_item_decision",
                 [[this.comparisonId]]
             );
-            this.notification.add(_t("أُرسل قرار التوزيع إلى اللجنة للاعتماد"), { type: "info" });
+            this.notification.add(_t("أُرسل قرار الترسية بالبند إلى اللجنة للاعتماد"), { type: "info" });
             return;
         }
         const action = await this.orm.call(
             "purchase.alternative.comparison",
-            "action_create_split_pos",
+            "action_apply_item_award",
             [[this.comparisonId]]
         );
-        this.notification.add(_t("تم إنشاء طلبات الشراء لكل مورد"), { type: "success" });
+        this.notification.add(_t("تم إنشاء أوامر الشراء لكل مورد فائز"), { type: "success" });
         await this.action.doAction(action);
     }
 

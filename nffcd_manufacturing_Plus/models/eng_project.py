@@ -23,7 +23,8 @@ BOQ_EDITABLE = ("request", "study")
 
 class ProjectProject(models.Model):
     _name = "project.project"
-    _inherit = ["project.project", "citadel.authority.mixin"]
+    _inherit = ["project.project", "citadel.authority.mixin", "citadel.committee.mixin"]
+    _citadel_committee_type = "eng_receipt"
 
     _citadel_guard_fields = {"nffcd_boq_line_ids"}
     _citadel_auto_execute = True
@@ -48,7 +49,9 @@ class ProjectProject(models.Model):
     nffcd_eng_retention_percent = fields.Float("نسبة التأمين المحجوز %", default=5.0,
                                                help="تتحجز من مستحقات المقاول لحد الاستلام النهائي (لائحة المشتريات: التأمين النهائي 5%).")
     nffcd_eng_retention = fields.Monetary("التأمين المحجوز", compute="_compute_nffcd_eng_actual", currency_field="currency_id")
-    nffcd_eng_committee_ids = fields.Many2many("hr.employee", string="لجنة الاستلام")
+    citadel_committee_id = fields.Many2one(
+        string="لجنة الاستلام", copy=False,
+        domain="[('committee_type', '=', 'eng_receipt'), ('company_id', '=', company_id)]")
     nffcd_eng_initial_date = fields.Date("تاريخ الاستلام الابتدائي", copy=False)
     nffcd_eng_initial_notes = fields.Text("ملاحظات الاستلام الابتدائي", copy=False,
                                           help="اكتب كل ملاحظة في سطر. المقاول يعالجها قبل الاستلام النهائي.")
@@ -180,8 +183,10 @@ class ProjectProject(models.Model):
         for project in self:
             if project.nffcd_eng_stage != "execution":
                 project._nffcd_eng_problem("المشروع مش في مرحلة التنفيذ.", "كمّل الخطوات اللي قبلها بالترتيب.")
-            if not project.nffcd_eng_committee_ids:
-                project._nffcd_eng_problem("لجنة الاستلام فاضية.", "اختار أعضاء «لجنة الاستلام» وبعدين اضغط الزرار تاني.")
+            if not project.citadel_committee_id:
+                project._nffcd_eng_problem("لجنة الاستلام فاضية.", "اختار «لجنة الاستلام» (أو أنشئها) وبعدين اضغط الزرار تاني.")
+            # Members are frozen at the initial receipt: a later member change never alters this record.
+            project._citadel_committee_freeze(purpose="الاستلام الابتدائي للأعمال")
             project._nffcd_eng_set_stage("initial", nffcd_eng_initial_date=fields.Date.context_today(project))
         return True
 

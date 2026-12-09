@@ -14,8 +14,7 @@
                 </group>
                 <group invisible="kind != 'sitting'">
                     <field name="sittings"/>
-                    <field name="member_ids" widget="many2many_tags"/>
-                    <field name="secretary_ids" widget="many2many_tags"/>
+                    <field name="committee_id" required="kind == 'sitting'" options="{'no_create': True}"/>
                 </group>
                 <group invisible="kind == 'sitting'">
                     <field name="collection_rate"/>

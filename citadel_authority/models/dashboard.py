@@ -17,6 +17,9 @@ DASHBOARD_BLOCKS = {
 }
 
 
+EXTRA_COLORS = ("teal", "purple", "coral", "amber")
+
+
 def _initials(name):
     return "".join(part[0] for part in (name or "?").split()[:2]).upper()
 
@@ -24,6 +27,15 @@ def _initials(name):
 class CitadelAuthorityDashboard(models.AbstractModel):
     _name = "citadel.authority.dashboard"
     _description = "لوحة الصلاحيات"
+
+    @api.model
+    def _citadel_dashboard_types(self):
+        """Built-in types first, then every type other apps add to the policy (e.g. «مذكرة عرض»)."""
+        selection = self.env["citadel.authority.policy"]._fields["document_type"]._description_selection(self.env)
+        built_in = [key for key, _label in DOCUMENT_TYPES]
+        labels = dict(selection)
+        return [(key, labels.get(key, label)) for key, label in DOCUMENT_TYPES] + [
+            (key, label) for key, label in selection if key not in built_in]
 
     @api.model
     def get_dashboard_data(self):
@@ -37,12 +49,14 @@ class CitadelAuthorityDashboard(models.AbstractModel):
         requests = self.env["citadel.authority.request"].search([("company_id", "=", company.id)])
         waiting = requests.filtered(lambda request: request.state == "pending" and request.can_approve)
         blocks = []
-        for document_type, label in DOCUMENT_TYPES:
-            if DOCUMENT_MODELS[document_type] not in self.env:
+        for index, (document_type, label) in enumerate(self._citadel_dashboard_types()):
+            if DOCUMENT_MODELS.get(document_type) not in self.env:
                 continue
             scoped_policies = policies.filtered(lambda policy: policy.document_type == document_type)
             scoped_requests = requests.filtered(lambda request: request.document_type == document_type)
-            icon, color = DASHBOARD_BLOCKS[document_type]
+            if document_type not in DASHBOARD_BLOCKS and not (scoped_policies or scoped_requests):
+                continue  # types added by other apps show only once they are used
+            icon, color = DASHBOARD_BLOCKS.get(document_type) or ("fa-file-o", EXTRA_COLORS[index % len(EXTRA_COLORS)])
             blocks.append({
                 "key": document_type,
                 "label": label,

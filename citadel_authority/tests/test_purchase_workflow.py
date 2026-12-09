@@ -52,26 +52,33 @@ class TestCitadelPurchaseWorkflow(TransactionCase):
             })],
         })
 
-    def _set_committee(self, order, employees=None):
-        wizard = self.env["citadel.purchase.receipt.committee.wizard"].with_user(self.buyer).create({
-            "order_id": order.id, "employee_ids": [Command.set((employees or self.employees).ids)],
-            "next_step": "confirm",
+    def _committee(self, employees=None, committee_type="receipt", **values):
+        return self.env["citadel.committee"].create({
+            "name": "PW %s" % committee_type, "committee_type": committee_type, "company_id": self.company.id,
+            "member_ids": [Command.set((employees or self.employees).ids)], **values,
         })
-        return wizard.action_apply()
+
+    def _set_committee(self, order, employees=None):
+        order.with_user(self.buyer).citadel_committee_id = self._committee(employees)
+        return order.with_user(self.buyer).button_confirm()
+
+    def _pricing(self, order, employees=None, **values):
+        committee = self._committee(employees or self.plain_employees, "pricing", **values)
+        return self.env["citadel.committee.decision"].with_user(self.buyer).create({
+            "committee_id": committee.id, "res_model": order._name, "res_id": order.id,
+        })
 
     def test_pricing_committee_requires_signed_scan_and_prices(self):
         order = self._order(price=0.0)
         action = order.with_user(self.buyer).action_view_pricing_committees()
-        self.assertEqual((action["view_mode"], action["target"]), ("form", "new"))
+        self.assertEqual((action["res_model"], action["view_mode"], action["target"]),
+                         ("citadel.committee.decision", "form", "new"))
         with self.assertRaisesRegex(UserError, "الحد الأدنى"):
-            self.env["citadel.purchase.pricing.committee"].create({
-                "order_id": order.id, "employee_ids": [Command.set(self.plain_employees[:2].ids)],
-            })
-        committee = self.env["citadel.purchase.pricing.committee"].with_user(self.buyer).create({
-            "order_id": order.id, "employee_ids": [Command.set(self.plain_employees.ids)],
-            "chairman_id": self.plain_employees[1].id,
-        })
-        self.assertEqual(committee._citadel_ordered_members()[0], self.plain_employees[1])
+            self._pricing(order, self.plain_employees[:2])
+        committee = self._pricing(order, chairman_id=self.plain_employees[1].id)
+        self.assertEqual(committee.committee_id.state, "active")
+        self.assertEqual(committee._citadel_members()[0], self.plain_employees[1])
+        self.assertEqual(order.citadel_pricing_decision_ids, committee)
         self.assertEqual(order.with_user(self.buyer).action_view_pricing_committees()["view_mode"], "list,form")
         pdf, _type = self.env["ir.actions.report"]._render_qweb_html(
             "citadel_authority.action_report_pricing_committee", committee.ids,
@@ -87,19 +94,24 @@ class TestCitadelPurchaseWorkflow(TransactionCase):
         with self.assertRaisesRegex(UserError, "أسعار لجنة التسعير"):
             order.with_user(self.buyer).button_confirm()
         order.order_line.price_unit = 75.0
-        action = order.with_user(self.buyer).button_confirm()
-        self.assertEqual(action["res_model"], "citadel.purchase.receipt.committee.wizard")
+        with self.assertRaisesRegex(UserError, "لم تُحدد لجنة الفحص والاستلام"):
+            order.with_user(self.buyer).button_confirm()
+        self._set_committee(order)
+        self.assertEqual(order.state, "purchase")
+        with self.assertRaisesRegex(UserError, "لا يمكن تشكيل لجنة التسعير"):
+            committee.with_user(self.buyer).purpose = "late edit"
+        committee.with_user(self.buyer).signed_attachment_ids = [Command.set(attachment.ids)]
 
     def test_receipt_committee_parallel_approval_and_manager_validation(self):
         order = self._order()
-        action = order.with_user(self.buyer).button_confirm()
-        self.assertEqual(action["res_model"], "citadel.purchase.receipt.committee.wizard")
+        with self.assertRaisesRegex(UserError, "لم تُحدد لجنة الفحص والاستلام"):
+            order.with_user(self.buyer).button_confirm()
         with self.assertRaisesRegex(UserError, "الحد الأدنى"):
             self._set_committee(order, self.employees[:2])
         self._set_committee(order)
         self.assertEqual(order.state, "purchase")
         picking = order.picking_ids
-        self.assertEqual(picking.citadel_committee_employee_ids, self.employees)
+        self.assertEqual(picking.citadel_committee_id, order.citadel_committee_id)
         # The approval does not start at PO approval: the warehouse manager initiates it.
         self.assertFalse(picking.citadel_authority_request_id)
         self.assertTrue(picking.with_user(self.wh_admin).citadel_receipt_can_request)
@@ -118,6 +130,7 @@ class TestCitadelPurchaseWorkflow(TransactionCase):
         self.assertEqual(request.state, "pending")
         self.assertEqual(request.requested_by_id, self.wh_admin)
         self.assertEqual(request.current_step_ids.eligible_user_ids, self.members)
+        self.assertEqual(picking.citadel_committee_decision_id._citadel_members(), self.employees)
         with self.assertRaisesRegex(UserError, "يُرحّل الاستلام تلقائياً"):
             picking.with_user(self.wh_admin).button_validate()
         with self.assertRaisesRegex(UserError, "لمسؤول المخزن"):
@@ -167,7 +180,8 @@ class TestCitadelPurchaseWorkflow(TransactionCase):
         backorder = order.picking_ids - picking
         self.assertEqual(len(backorder), 1)
         self.assertEqual(backorder.move_ids.product_uom_qty, 1.0)
-        self.assertEqual(backorder.citadel_committee_employee_ids, self.employees)
+        self.assertEqual(backorder.citadel_committee_id, order.citadel_committee_id)
+        self.assertFalse(backorder.citadel_committee_decision_id)
         # The backorder waits for the manager to enter quantities and request approval.
         self.assertFalse(backorder.citadel_authority_request_id)
 
@@ -251,10 +265,7 @@ class TestCitadelPurchaseWorkflow(TransactionCase):
 
     def test_purchase_record_and_cheque_letter_render(self):
         order = self._order()
-        committee = self.env["citadel.purchase.pricing.committee"].create({
-            "order_id": order.id, "employee_ids": [Command.set(self.employees.ids)],
-            "chairman_id": self.employees[:1].id,
-        })
+        committee = self._pricing(order, self.employees, chairman_id=self.employees[:1].id)
         report = self.env["ir.actions.report"]
         html = report._render_qweb_html("citadel_authority.action_report_purchase_record", committee.ids)[0].decode()
         self.assertIn("لعدم وجود فواتير رسمية", html)

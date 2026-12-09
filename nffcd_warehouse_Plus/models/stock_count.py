@@ -73,7 +73,8 @@ class CitadelAuthorityDelegationCount(models.Model):
 class NffcdStockCount(models.Model):
     _name = "nffcd.stock.count"
     _description = "جرد مخزن"
-    _inherit = ["mail.thread", "mail.activity.mixin", "citadel.authority.mixin"]
+    _inherit = ["mail.thread", "mail.activity.mixin", "citadel.authority.mixin", "citadel.committee.mixin"]
+    _citadel_committee_type = "count"
     _order = "date desc, id desc"
     _check_company_auto = True
 
@@ -88,10 +89,11 @@ class NffcdStockCount(models.Model):
         domain="[('usage', '=', 'internal')]", default=lambda self: self._default_location())
     date = fields.Date(string="تاريخ الجرد", required=True, default=fields.Date.context_today)
     user_id = fields.Many2one("res.users", string="القائم بالجرد", default=lambda self: self.env.user)
-    nffcd_chair_id = fields.Many2one(
-        "res.users", string="رئيس لجنة الجرد", check_company=True,
-        domain="[('share', '=', False), ('company_ids', 'in', company_id)]",
-        help="أول من يعتمد الفروق، وبعده مدير المخازن. محضر اللجنة الموقّع يتحط مرفق قبل الإرسال.")
+    citadel_committee_id = fields.Many2one(
+        string="لجنة الجرد", default=lambda self: self._citadel_committee_default(),
+        domain="[('committee_type', '=', 'count'), ('company_id', '=', company_id)]",
+        help="تُختار لجنة الجرد الدائمة تلقائياً. رئيسها أول من يعتمد الفروق، وبعده مدير المخازن. "
+             "محضر اللجنة الموقّع يتحط مرفق قبل الإرسال.")
     line_ids = fields.One2many("nffcd.stock.count.line", "count_id", string="الأصناف", copy=False)
     state = fields.Selection([
         ("draft", "مسودة"), ("pending", "قيد الاعتماد"), ("done", "تم التطبيق"), ("cancel", "ملغي"),
@@ -187,13 +189,15 @@ class NffcdStockCount(models.Model):
                 raise UserError(_("المشكلة: الجرد ليس مسودة."))
             if not count.line_ids:
                 raise UserError(_("المشكلة: لا توجد أصناف.\nالحل: اضغط «تحميل رصيد المخزن» ثم اكتب الكميات الفعلية."))
-            if not count.nffcd_chair_id:
-                raise UserError(_("المشكلة: لم يتم اختيار «رئيس لجنة الجرد».\n"
-                                  "الحل: اختار رئيس اللجنة في الجرد ثم أرسل."))
+            count._citadel_committee_check()
+            if not count.citadel_committee_id._citadel_ordered_members()[:1].sudo().user_id:
+                raise UserError(_("المشكلة: رئيس لجنة الجرد ليس له مستخدم على النظام.\n"
+                                  "الحل: اربط رئيس اللجنة بمستخدم من ملف الموظف، أو اطلب «تغيير عضو» لتغيير الرئيس."))
             if not self.env["ir.attachment"].sudo().search_count(
                     [("res_model", "=", count._name), ("res_id", "=", count.id)]):
                 raise UserError(_("المشكلة: محضر لجنة الجرد الموقّع غير مرفق.\n"
                                   "الحل: صوّر المحضر الموقّع وأرفقه من زر المرفقات (📎) في الجرد ثم أرسل."))
+            count._citadel_committee_freeze(purpose=_("جرد %s", count.location_id.display_name))
             if not count.diff_count:
                 count._nffcd_apply()
                 continue
@@ -224,7 +228,9 @@ class NffcdStockCount(models.Model):
         return "stock_count"
 
     def _citadel_authority_committee_users(self):
-        return self.nffcd_chair_id
+        """The count committee's chairman (frozen at submit) approves first."""
+        decision = self.citadel_committee_decision_id.sudo()
+        return decision.line_ids.filtered(lambda line: line.role == "chairman").user_id.with_env(self.env)
 
     def _citadel_authority_amount(self):
         return sum(abs(v) for v in self.line_ids.mapped("diff_value"))

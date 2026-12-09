@@ -59,6 +59,18 @@ class TestGovernanceMemo(TransactionCase):
         return memo
 
     # ------------------------------------------------------------------ create / submit
+    def test_authority_matrix_shows_memo_policy(self):
+        """«مصفوفة الصلاحيات» draws «مذكرة عرض» once the company has its policy; unused addon types stay hidden."""
+        Dashboard = self.env["citadel.authority.dashboard"].with_company(self.company)
+        keys = [block["key"] for block in Dashboard.get_dashboard_data()["blocks"]]
+        self.assertNotIn("gov_policy", keys)
+        self.env["citadel.authority.policy"]._nffcd_gov_memo_default_policy(self.company)
+        blocks = {block["key"]: block for block in Dashboard.get_dashboard_data()["blocks"]}
+        self.assertIn("purchase_order", blocks)
+        self.assertEqual(blocks["gov_memo"]["label"], "مذكرة عرض")
+        self.assertEqual(blocks["gov_memo"]["policies"], 1)
+        self.assertEqual(len(blocks["gov_memo"]["flows"][0]["steps"]), 2)
+
     def test_defaults_and_numbering(self):
         memo = self._memo()
         self.assertEqual(memo.department_id, self.dept, "default = requester's department")

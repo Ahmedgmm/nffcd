@@ -25,7 +25,7 @@
                             </tr>
                             <tr>
                                 <td><strong>المخزن / المكان:</strong> <span t-field="o.location_id"/></td>
-                                <td><strong>رئيس اللجنة:</strong> <span t-field="o.nffcd_chair_id"/></td>
+                                <td><strong>اللجنة:</strong> <span t-field="o.citadel_committee_id"/></td>
                             </tr>
                         </table>
                         <p>إنه في التاريخ المذكور اجتمعت لجنة الجرد وقامت بجرد الأصناف الموجودة بالمخزن، وكانت النتيجة كالآتي:</p>
@@ -68,15 +68,14 @@
                             </tr>
                         </table>
                         <p t-if="o.note"><strong>ملاحظات اللجنة:</strong> <span t-field="o.note"/></p>
-                        <table class="table table-borderless mt-5 text-center">
-                            <tr><th>رئيس اللجنة</th><th>عضو مالي</th><th>عضو قانوني</th><th>أمين المخزن</th><th>كاتب الشطب</th></tr>
-                            <tr>
-                                <td><t t-out="o.nffcd_chair_id.name or ''"/><div>..................</div></td>
-                                <td><div>..................</div></td>
-                                <td><div>..................</div></td>
-                                <td><t t-out="o.user_id.name or ''"/><div>..................</div></td>
-                                <td><div>..................</div></td>
+                        <table class="table table-bordered mt-4 text-center">
+                            <tr><th>م</th><th>الاسم</th><th>الوظيفة</th><th>الصفة</th><th>التوقيع</th></tr>
+                            <tr t-foreach="o._citadel_committee_sign_rows()" t-as="row">
+                                <td t-out="row_index + 1"/><td t-out="row['name']"/><td t-out="row['job'] or ''"/>
+                                <td t-out="row['role']"/><td/>
                             </tr>
+                            <tr><td/><td t-out="o.user_id.name or ''"/><td/><td>أمين المخزن</td><td/></tr>
+                            <tr><td/><td/><td/><td>كاتب الشطب</td><td/></tr>
                         </table>
                     </div>
                 </t>

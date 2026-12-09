@@ -495,9 +495,10 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, str(office.body))
         memo = self.env.ref('nffcd_system_docs.doc_gov_memo')
         for text in ['مسار الاعتماد', 'طلب اعتماد', 'مكتب المدير التنفيذي', 'بانتظار اعتمادي',
-                     'الصلاحيات ← الإعدادات ← مصفوفة الصلاحيات', 'الإعدادات ← المستخدمون']:
+                     'الصلاحيات ← الإعدادات ← مصفوفة الصلاحيات', 'كارت <b>مذكرة عرض</b>', 'تعديل السياسة', 'الإعدادات ← المستخدمون']:
             self.assertIn(text, str(memo.body))
         self.assertIn('مسار الاعتماد', str(office.body))
+        self.assertIn('بيظهر كارتها أول ما الشركة', str(self.env.ref('nffcd_system_docs.doc_authority').body))
 
     def test_governance_tech_office_article(self):
         art = self.env.ref('nffcd_system_docs.doc_gov_tech_office')
@@ -745,7 +746,23 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(src, str(self.env.ref('nffcd_system_docs.' + xmlid).body), xmlid)
             self.assertTrue(file_path('nffcd_system_docs/static/img/diagrams/%s.png' % slug), slug)
 
+    def test_alternatives_item_award_article(self):
+        body = str(self.env.ref('nffcd_system_docs.doc_alternatives').body)
+        for text in ['ومش بتتقسم بين الموردين', 'إجمالي العرض', 'أقل إجمالي', 'ناقص N صنف',
+                     'ترسية بالبند', 'اختيار', 'أمر شراء لكل مورد فايز']:
+            self.assertIn(text, body)
+        self.assertNotIn('توزيع الكميات', body)
+
     def test_home_screen_article(self):
         body = str(self.env.ref('nffcd_system_docs.doc_home_screen').body)
         for text in ['خدماتي', 'الرعاية الاجتماعية ← الإعدادات ← نماذج التقييم', 'الصلاحيات', 'مدير النظام بس', 'الموظفون ← المتطوعين', 'التطبيقات الأساسية', 'مفيش سحب وإفلات', 'حتى مدير النظام', 'الاختبارات']:
             self.assertIn(text, body)
+
+    def test_committee_engine_article(self):
+        art = self.env.ref('nffcd_system_docs.doc_committees_engine')
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_purchase'))
+        for text in ['الصلاحيات ← اللجان ← اللجان', 'اعتماد التشكيل', 'تغيير عضو', 'سبب التغيير',
+                     'إرسال للاعتماد', 'أعضاء اللجنة وقت القرار', 'تغييرات الأعضاء', 'القرارات والمحاضر']:
+            self.assertIn(text, str(art.body))
+        self.assertIn('حفظ وطباعة المحضر', str(self.env.ref('nffcd_system_docs.doc_pricing_committee').body))
+        self.assertIn('لجنة الجرد', str(self.env.ref('nffcd_system_docs.doc_qw_stock_count').body))

@@ -90,7 +90,9 @@
                             <div class="text-muted">اختار لجنة الاستلام واضغط «استلام ابتدائي». اكتب الملاحظات، وبعد ما تتصلح علّم «تمت معالجة الملاحظات» واضغط «استلام نهائي».</div>
                             <group>
                                 <group string="الاستلام الابتدائي">
-                                    <field name="nffcd_eng_committee_ids" widget="many2many_tags" readonly="nffcd_eng_stage not in ('execution', 'initial')"/>
+                                    <field name="citadel_committee_id" readonly="nffcd_eng_stage != 'execution'"
+                                           context="{'default_committee_type': 'eng_receipt', 'default_scope': 'document', 'default_company_id': company_id}"/>
+                                    <field name="citadel_committee_members" invisible="not citadel_committee_id"/>
                                     <field name="nffcd_eng_initial_date" readonly="1"/>
                                     <field name="nffcd_eng_initial_notes" readonly="nffcd_eng_stage != 'initial'"/>
                                     <field name="nffcd_eng_notes_fixed" invisible="nffcd_eng_stage == 'execution'" readonly="nffcd_eng_stage != 'initial'"/>

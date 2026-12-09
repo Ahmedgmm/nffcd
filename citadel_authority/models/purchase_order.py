@@ -4,12 +4,13 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 class PurchaseOrder(models.Model):
     _name = "purchase.order"
-    _inherit = ["purchase.order", "citadel.authority.mixin"]
+    _inherit = ["purchase.order", "citadel.authority.mixin", "citadel.committee.mixin"]
+    _citadel_committee_type = "receipt"
 
     _citadel_guard_fields = {
         "company_id", "partner_id", "currency_id", "date_order", "order_line",
         "payment_term_id", "fiscal_position_id", "user_id",
-        "citadel_receipt_committee_employee_ids", "picking_type_id",
+        "citadel_committee_id", "picking_type_id",
     }
 
     citadel_request_department_id = fields.Many2one(
@@ -29,24 +30,26 @@ class PurchaseOrder(models.Model):
         ],
         string="طريقة الشراء", tracking=True,
     )
-    citadel_pricing_committee_ids = fields.One2many(
-        "citadel.purchase.pricing.committee", "order_id", string="لجان التسعير", copy=False,
-    )
-    citadel_pricing_committee_count = fields.Integer(compute="_compute_citadel_pricing_committee_count")
-    citadel_receipt_committee_employee_ids = fields.Many2many(
-        "hr.employee", "citadel_po_receipt_committee_employee_rel", "order_id", "employee_id",
+    citadel_committee_id = fields.Many2one(
         string="لجنة الفحص والاستلام", copy=False, tracking=True,
-        domain="[('company_id', '=', company_id)]",
+        default=lambda self: self._citadel_committee_default(),
+        domain="[('committee_type', '=', 'receipt'), ('company_id', '=', company_id)]",
+        help="تُختار تلقائياً لجنة الفحص والاستلام الدائمة للجهة؛ غيّرها إن لزم.",
     )
+    citadel_pricing_decision_ids = fields.One2many(
+        "citadel.committee.decision", "res_id", string="محاضر لجنة التسعير", copy=False,
+        domain=[("res_model", "=", "purchase.order"), ("committee_type", "=", "pricing")],
+    )
+    citadel_pricing_decision_count = fields.Integer(compute="_compute_citadel_pricing_decision_count")
     citadel_receipt_manager_id = fields.Many2one(
         "res.users", string="مسؤول المخزن", compute="_compute_citadel_receipt_manager",
     )
     citadel_needs_receipt_committee = fields.Boolean(compute="_compute_citadel_needs_receipt_committee")
 
-    @api.depends("citadel_pricing_committee_ids")
-    def _compute_citadel_pricing_committee_count(self):
+    @api.depends("citadel_pricing_decision_ids")
+    def _compute_citadel_pricing_decision_count(self):
         for order in self:
-            order.citadel_pricing_committee_count = len(order.citadel_pricing_committee_ids)
+            order.citadel_pricing_decision_count = len(order.citadel_pricing_decision_ids)
 
     @api.depends("picking_type_id.warehouse_id.citadel_receipt_manager_id")
     def _compute_citadel_receipt_manager(self):
@@ -103,7 +106,7 @@ class PurchaseOrder(models.Model):
         """Raise when the order is not ready to be submitted or confirmed."""
         self._citadel_check_method_ceiling()
         for order in self:
-            committee = order.citadel_pricing_committee_ids.sorted("id", reverse=True)[:1]
+            committee = order.citadel_pricing_decision_ids.sorted("id", reverse=True)[:1]
             if not committee:
                 continue
             if not committee.signed_attachment_ids:
@@ -122,109 +125,97 @@ class PurchaseOrder(models.Model):
                     order=order.name, products=", ".join(unpriced.product_id.mapped("display_name")),
                 ))
 
-    def _citadel_receipt_committee_missing(self):
-        return self.filtered(
-            lambda order: order.citadel_needs_receipt_committee and not order.citadel_receipt_committee_employee_ids
-        )
-
     def _citadel_receipt_excluded_users(self):
         self.ensure_one()
         return self._citadel_authority_requester() | self.citadel_receipt_manager_id
 
     def _citadel_check_receipt_committee(self):
-        for order in self.filtered("citadel_receipt_committee_employee_ids"):
+        for order in self.filtered("citadel_needs_receipt_committee"):
+            if not order.citadel_committee_id:
+                raise UserError(_(
+                    "لم تُحدد لجنة الفحص والاستلام لطلب الشراء %s."
+                    "\n\nالحل: اختر اللجنة في خانة «لجنة الفحص والاستلام» في الطلب. إن لم توجد لجنة دائمة فأنشئها من «الصلاحيات ← اللجان».",
+                    order.name,
+                ))
             if not order.citadel_receipt_manager_id:
                 raise UserError(_(
                     "لم يُحدد مسؤول المخزن (اعتماد الاستلام) للمخزن %s."
                     "\n\nالحل: المخزون ← الإعدادات ← المخازن: افتح المخزن وحدد «مسؤول المخزن (اعتماد الاستلام)»، ثم أعد المحاولة.",
                     order.picking_type_id.warehouse_id.display_name or "-",
                 ))
-            self._citadel_check_committee_employees(
-                order.citadel_receipt_committee_employee_ids, order.company_id,
-                excluded_users=order._citadel_receipt_excluded_users(),
-            )
+            order._citadel_committee_check(excluded_users=order._citadel_receipt_excluded_users(), need_users=True)
 
-    def _citadel_receipt_committee_action(self, next_step):
-        self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "name": _("لجنة الفحص والاستلام"),
-            "res_model": "citadel.purchase.receipt.committee.wizard",
-            "view_mode": "form",
-            "target": "new",
-            "context": {
-                "default_order_id": self.id,
-                "default_next_step": next_step,
-                "default_employee_ids": self.citadel_receipt_committee_employee_ids.ids,
-            },
-        }
-
-    def _citadel_prepare_submission(self, next_step):
-        """Run the checks; return a wizard action when the receipt committee is missing."""
+    def _citadel_prepare_submission(self):
+        """Raise when the order is not ready to be submitted or confirmed."""
         candidates = self.filtered(lambda order: order.state in ("draft", "sent"))
         candidates._citadel_purchase_prerequisites()
-        missing = candidates._citadel_receipt_committee_missing()
-        if missing:
-            if len(self) == 1:
-                return self._citadel_receipt_committee_action(next_step)
-            raise UserError(_(
-                "لم تُحدد لجنة الفحص والاستلام لطلبات الشراء: %s."
-                "\n\nالحل: افتح طلب الشراء واضغط «لجنة الفحص والاستلام»، واختر 3 أعضاء على الأقل، ثم أعد المحاولة.", ", ".join(missing.mapped("name")),
-            ))
         candidates._citadel_check_receipt_committee()
-        return False
 
     def action_open_pricing_committee(self):
         self.ensure_one()
-        if self.state not in ("draft", "sent"):
-            raise UserError(_("لا يمكن تشكيل لجنة التسعير إلا لطلب شراء في حالة «طلب عرض سعر» (مسودة) أو «تم الإرسال».\n\nالحل: شكّل اللجنة قبل تأكيد الطلب. إن كان الطلب مؤكداً فألغِه ثم أعده إلى مسودة وشكّل اللجنة."))
-        committee = self.citadel_pricing_committee_ids.sorted("id", reverse=True)[:1]
+        self._citadel_committee_check_new("pricing")
+        decision = self.citadel_pricing_decision_ids.sorted("id", reverse=True)[:1]
         return {
             "type": "ir.actions.act_window",
             "name": _("لجنة تسعير"),
-            "res_model": "citadel.purchase.pricing.committee",
+            "res_model": "citadel.committee.decision",
             "view_mode": "form",
-            "res_id": committee.id or False,
+            "views": [(self.env.ref("citadel_authority.view_citadel_committee_decision_pricing_form").id, "form")],
+            "res_id": decision.id or False,
             "target": "new",
-            "context": {"default_order_id": self.id},
+            "context": self._citadel_pricing_context(),
+        }
+
+    def _citadel_pricing_context(self):
+        return {
+            "default_res_model": self._name, "default_res_id": self.id, "default_committee_type": "pricing",
+            "default_company_id": self.company_id.id,
+            "default_committee_id": self.env["citadel.committee"]._citadel_standing("pricing", self.company_id).id,
+            "default_purpose": "تقدير القيمة السوقية العادلة للأصناف الواردة بطلب الشراء",
         }
 
     def action_view_pricing_committees(self):
         self.ensure_one()
-        if not self.citadel_pricing_committee_ids:
+        if not self.citadel_pricing_decision_ids:
             return self.action_open_pricing_committee()
         return {
             "type": "ir.actions.act_window",
             "name": _("لجان التسعير"),
-            "res_model": "citadel.purchase.pricing.committee",
+            "res_model": "citadel.committee.decision",
             "view_mode": "list,form",
-            "domain": [("order_id", "=", self.id)],
-            "context": {"default_order_id": self.id},
+            "views": [(False, "list"), (self.env.ref("citadel_authority.view_citadel_committee_decision_pricing_form").id, "form")],
+            "domain": [("res_model", "=", self._name), ("res_id", "=", self.id), ("committee_type", "=", "pricing")],
+            "context": self._citadel_pricing_context(),
         }
 
-    def action_open_receipt_committee(self):
+    # Committee engine hooks: pricing minutes only while the order is a draft.
+    def _citadel_committee_check_new(self, committee_type):
+        if committee_type == "pricing" and self.state not in ("draft", "sent"):
+            raise UserError(_("لا يمكن تشكيل لجنة التسعير أو تعديلها إلا لطلب شراء في حالة «طلب عرض سعر» (مسودة) أو «تم الإرسال».\n\nالحل: شكّل اللجنة قبل تأكيد الطلب. إن كان الطلب مؤكداً فألغِه ثم أعده إلى مسودة وشكّل اللجنة."))
+
+    def _citadel_committee_check_editable(self, decision):
+        self._citadel_committee_check_new(decision.committee_type)
+
+    def _citadel_committee_report_lines(self):
         self.ensure_one()
-        return self._citadel_receipt_committee_action("none")
+        return self.order_line.filtered(lambda line: not line.display_type and line.product_id)
+
+    def _citadel_committee_report(self, decision):
+        return "citadel_authority.action_report_pricing_committee" if decision.committee_type == "pricing" else False
 
     def action_citadel_request_approval(self):
-        action = self._citadel_prepare_submission("request")
-        if action:
-            return action
+        self._citadel_prepare_submission()
         return super().action_citadel_request_approval()
 
     def _citadel_assign_receipt_committee(self):
-        for order in self.filtered("citadel_receipt_committee_employee_ids"):
+        for order in self.filtered("citadel_committee_id"):
             pickings = order.sudo().picking_ids.filtered(
                 lambda picking: picking.picking_type_code == "incoming"
                 and picking.state not in ("done", "cancel")
-                and not picking.citadel_committee_employee_ids
+                and not picking.citadel_committee_id
             )
-            if not pickings:
-                continue
-            pickings.with_context(citadel_skip_invalidation=True).write({
-                "citadel_committee_employee_ids": [(6, 0, order.citadel_receipt_committee_employee_ids.ids)],
-            })
             # The warehouse manager starts the committee approval after entering the received quantities.
+            pickings.with_context(citadel_skip_invalidation=True).write({"citadel_committee_id": order.citadel_committee_id.id})
 
     def button_approve(self, force=False):
         result = super().button_approve(force=force)
@@ -293,17 +284,12 @@ class PurchaseOrder(models.Model):
     def _citadel_report_committees(self):
         """Members for the 'تشكيل اللجان' section: pricing committee and alternatives committee."""
         self.ensure_one()
-        pricing = self.citadel_pricing_committee_ids.sorted("id", reverse=True)[:1]
-        pricing_members = pricing._citadel_ordered_members() if pricing else self.env["hr.employee"]
+        pricing = self.citadel_pricing_decision_ids.sorted("id", reverse=True)[:1]
         evaluation_members = self.env["hr.employee"]
         if "alternative_comparison_ids" in self._fields:
-            comparison = (self.alternative_comparison_ids | self.alternative_source_comparison_id)[:1]
-            comparison = comparison.sudo()
-            evaluation_members = (
-                comparison._citadel_ordered_members() if comparison and hasattr(comparison, "_citadel_ordered_members")
-                else comparison.citadel_committee_employee_ids.sorted("name")
-            )
-        return pricing_members, evaluation_members
+            comparison = (self.alternative_comparison_ids | self.alternative_source_comparison_id)[:1].sudo()
+            evaluation_members = comparison._citadel_committee_members() if comparison else evaluation_members
+        return pricing._citadel_members(), evaluation_members
 
     def action_citadel_print_purchase_request(self):
         return self.env.ref("citadel_authority.action_report_purchase_request").report_action(self)
@@ -335,7 +321,7 @@ class PurchaseOrder(models.Model):
             "partner_id": self.partner_id.id,
             "currency_id": self.currency_id.id,
             "date_order": fields.Datetime.to_string(self.date_order) if self.date_order else False,
-            "receipt_committee": sorted(self.citadel_receipt_committee_employee_ids.ids),
+            "receipt_committee": sorted(self.citadel_committee_id.member_ids.ids),
             "picking_type_id": self.picking_type_id.id,
             "lines": [
                 [line.product_id.id, line.product_qty, line.uom_id.id, line.price_unit, sorted(line.tax_ids.ids)]
@@ -345,9 +331,7 @@ class PurchaseOrder(models.Model):
 
     def button_confirm(self):
         if not self.env.context.get("citadel_business_action"):
-            action = self._citadel_prepare_submission("confirm")
-            if action:
-                return action
+            self._citadel_prepare_submission()
         candidates = self.filtered(lambda order: order.state in ("draft", "sent"))
         allowed = candidates.filtered(lambda order: order._citadel_authority_gate())
         (candidates - allowed)._citadel_authority_notify_blocked()
@@ -369,10 +353,8 @@ class PurchaseOrder(models.Model):
             reason = False
             try:
                 with self.env.cr.savepoint():
-                    result = as_requester.button_confirm()
+                    as_requester.button_confirm()
                     if order.state not in ("purchase", "done", "to approve"):
-                        if isinstance(result, dict) and result.get("res_model") == "citadel.purchase.receipt.committee.wizard":
-                            raise UserError(_("لم تُحدد لجنة الفحص والاستلام."))
                         raise UserError(_("يحتاج الطلب إلى خطوة إضافية قبل التأكيد."))
             except (UserError, ValidationError, AccessError) as error:
                 reason = error.args[0] if error.args else str(error)

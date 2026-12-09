@@ -17,8 +17,9 @@ class NffcdHrPayInputWizard(models.TransientModel):
     currency_id = fields.Many2one(related="company_id.currency_id")
     date = fields.Date("شهر الصرف", required=True,
                        default=lambda self: fields.Date.context_today(self).replace(day=1))
-    member_ids = fields.Many2many("hr.employee", "nffcd_pay_wiz_member_rel", string="الأعضاء")
-    secretary_ids = fields.Many2many("hr.employee", "nffcd_pay_wiz_secretary_rel", string="أمانة اللجنة")
+    committee_id = fields.Many2one(
+        "citadel.committee", string="اللجنة", domain="[('company_id', '=', company_id), ('state', '=', 'active')]",
+        help="الأعضاء (ومعهم الرئيس) بياخدوا بدل العضو، وأمين اللجنة بياخد بدل الأمانة.")
     sittings = fields.Integer("عدد الجلسات", default=1)
     employee_ids = fields.Many2many("hr.employee", "nffcd_pay_wiz_employee_rel", string="العاملين")
     collection_rate = fields.Float("نسبة التحصيل %")
@@ -46,8 +47,10 @@ class NffcdHrPayInputWizard(models.TransientModel):
     def _lines(self):
         c = self.company_id
         if self.kind == "sitting":
-            return ([(e, c.nffcd_sitting_fee_member * self.sittings) for e in self.member_ids]
-                    + [(e, c.nffcd_sitting_fee_secretary * self.sittings) for e in self.secretary_ids])
+            committee = self.committee_id
+            secretary = committee.secretary_id - committee.member_ids
+            return ([(e, c.nffcd_sitting_fee_member * self.sittings) for e in committee.member_ids]
+                    + [(e, c.nffcd_sitting_fee_secretary * self.sittings) for e in secretary])
         return [(e, self.amount_each) for e in self.employee_ids]
 
     def action_create(self):
