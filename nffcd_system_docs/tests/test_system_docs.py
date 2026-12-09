@@ -402,7 +402,7 @@ class TestSystemDocs(TransactionCase):
         section = self.env.ref('nffcd_system_docs.doc_gov')
         self.assertIn('MEMO/2026/0001', str(section.body))
         memo = self.env.ref('nffcd_system_docs.doc_gov_memo')
-        self.assertEqual(memo.parent_id, section)
+        self.assertEqual(memo.parent_id, self.env.ref('nffcd_system_docs.doc_office'))
         for text in ['الحوكمة ← مذكرات العرض', 'نوع المذكرة', 'إرسال للمكتب الفني', 'رأي المكتب الفني',
                      'عرض على المدير', 'اعتماد', 'تحويل إلى إدارة', 'رفض', 'استيضاح', 'ملاحظة المدير',
                      'مسؤول المتابعة', 'موعد التنفيذ', 'متأخرة', 'نتيجة التنفيذ', 'إغلاق', 'تنتظر قراري',
@@ -450,7 +450,7 @@ class TestSystemDocs(TransactionCase):
 
     def test_governance_letter_article(self):
         art = self.env.ref('nffcd_system_docs.doc_gov_letter')
-        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_office'))
         for text in ['الحوكمة ← الوارد والصادر ← الوارد', 'تسجيل الوارد', 'تسجيل الصادر', 'IN/2026/0001',
                      'OUT/2026/0001', 'التأشيرة', 'الجهات المحول لها', 'تحويل للإدارات', 'استلام',
                      'عندي للاستلام', 'خطاب وارد محول لإدارتك', 'الإدارة المصدرة', 'مذكرة العرض']:
@@ -458,7 +458,7 @@ class TestSystemDocs(TransactionCase):
 
     def test_governance_archive_article(self):
         art = self.env.ref('nffcd_system_docs.doc_gov_archive')
-        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_office'))
         for text in ['الحوكمة ← الأرشيف الإلكتروني', 'ARC/2026/00001', 'رقم الصندوق / الملف', 'الصورة الممسوحة',
                      'كعوب الشيكات 5 سنين', 'حفظ دائم', 'احفظ لحد', 'أرشفة', 'فتح في الأرشيف',
                      'انتهت مدة الحفظ', 'طلب إتلاف', 'اعتماد الإتلاف', 'رفض الإتلاف', 'سبب / محضر الإتلاف']:
@@ -474,7 +474,7 @@ class TestSystemDocs(TransactionCase):
 
     def test_governance_memo_assignment_article(self):
         art = self.env.ref('nffcd_system_docs.doc_gov_memo_assignment')
-        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_office'))
         for text in ['توزيع التكليفات', 'إصدار التكليفات', 'تم التنفيذ', 'بانتظار مستندات', 'مرفقات الإثبات',
                      'اعتماد التكليفات وإغلاق الملف', 'الحوكمة ← متابعة التكليفات', 'المكتب الفني', 'لوحة العمل', 'ملفات العرض', 'الأرشيف',
                      'وارد جديد', 'تحت التجهيز', 'بانتظار القرار', 'تكليفات متأخرة', 'موضوعات تحتاج إجراء',
@@ -484,9 +484,24 @@ class TestSystemDocs(TransactionCase):
         for text in ['توزيع التكليفات', 'إصدار التكليفات', 'اعتماد التكليفات وإغلاق الملف', 'وارد', 'فحص']:
             self.assertIn(text, str(memo.body))
 
+    def test_office_section_workflow(self):
+        office = self.env.ref('nffcd_system_docs.doc_office')
+        self.assertEqual(office.parent_id, self.env.ref('nffcd_system_docs.doc_root'))
+        for xid in ['doc_gov_memo', 'doc_gov_memo_assignment', 'doc_gov_letter', 'doc_gov_archive', 'doc_gov_tech_office']:
+            self.assertEqual(self.env.ref('nffcd_system_docs.' + xid).parent_id, office, xid)
+        for text in ['office_flow.png', 'الدورة الكاملة خطوة بخطوة', 'تسجيل الوارد', 'إرسال للمكتب الفني',
+                     'رأي المكتب الفني', 'عرض على المدير', 'ملفات العرض', 'إصدار التكليفات', 'تم التنفيذ',
+                     'اعتماد التكليفات وإغلاق الملف', 'أرشفة', 'لوحة العمل', 'مين بيعمل إيه']:
+            self.assertIn(text, str(office.body))
+        memo = self.env.ref('nffcd_system_docs.doc_gov_memo')
+        for text in ['مسار الاعتماد', 'طلب اعتماد', 'مكتب المدير التنفيذي', 'بانتظار اعتمادي',
+                     'الصلاحيات ← الإعدادات ← مصفوفة الصلاحيات', 'الإعدادات ← المستخدمون']:
+            self.assertIn(text, str(memo.body))
+        self.assertIn('مسار الاعتماد', str(office.body))
+
     def test_governance_tech_office_article(self):
         art = self.env.ref('nffcd_system_docs.doc_gov_tech_office')
-        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_gov'))
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_office'))
         for text in ['المكتب الفني', 'المتابعة', 'نظم المعلومات', 'كاميرات المراقبة', 'الوصف الوظيفي',
                      'مؤقت - المكتب الفني', 'الموظفون ← الأقسام', 'الصيانة ← الصيانة ← طلبات الصيانة',
                      'أعضاء الفريق', 'مسئول تسجيل وتوزيع البوسطة']:
@@ -718,6 +733,7 @@ class TestSystemDocs(TransactionCase):
         ('doc_gov_meeting', 'gov_meeting'),
         ('doc_gov_resolution', 'gov_resolution'),
         ('doc_gov_memo', 'gov_memo'),
+        ('doc_office', 'office_flow'),
         ('doc_hr_recruitment', 'hr_recruitment'),
         ('doc_hr_payroll', 'hr_payroll'),
         ('doc_fleet_fuel_trip', 'hr_trip'),
