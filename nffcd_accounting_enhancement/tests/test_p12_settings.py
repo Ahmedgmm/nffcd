@@ -37,10 +37,47 @@ class TestP12Settings(TransactionCase):
         self.assertEqual(tax.type_tax_use, 'purchase')
         tax_line = tax.invoice_repartition_line_ids.filtered(lambda l: l.repartition_type == 'tax')
         self.assertEqual(tax_line.account_id, self.wht_account)
-        self.assertEqual(self.company.account_purchase_tax_id, tax)
         self.assertEqual(self.company._nffcd_setup_withholding(), tax)
         result = tax.compute_all(7917.30)
         self.assertAlmostEqual(result['total_included'], 7838.13, places=2)
+
+    def test_egypt_withholding_rates_and_table_tax(self):
+        """Tax review 2026-12-10: WHT 1/3/5% and table tax before VAT, created once."""
+        self.company._nffcd_setup_withholding()
+        Tax = self.env['account.tax']
+        rates = sorted(Tax.search([('company_id', '=', self.company.id),
+                                   ('nffcd_withholding', '=', True)]).mapped('amount'))
+        self.assertEqual(rates, [-5.0, -3.0, -1.0])
+        self.company._nffcd_setup_withholding()
+        self.assertEqual(Tax.search_count([('company_id', '=', self.company.id),
+                                           ('nffcd_withholding', '=', True)]), 3)
+        vat_account = self.env['account.account'].create({
+            'name': 'VAT', 'code': '2107', 'account_type': 'liability_current',
+            'company_ids': [Command.set(self.company.ids)]})
+        vat = Tax.create({'name': 'VAT 14%', 'amount': 14, 'type_tax_use': 'sale', 'sequence': 1,
+                          'company_id': self.company.id,
+                          'invoice_repartition_line_ids': [Command.create({'repartition_type': 'base'}),
+                              Command.create({'repartition_type': 'tax', 'account_id': vat_account.id})]})
+        self.company._nffcd_setup_extra_taxes()
+        table = Tax.search([('company_id', '=', self.company.id), ('nffcd_tax_key', '=', 'table_sale')])
+        self.assertTrue(table.include_base_amount)
+        # 1000 + table 5% = 1050, VAT 14% on 1050 = 147 → 1197
+        self.assertAlmostEqual((table | vat).compute_all(1000)['total_included'], 1197.0, places=2)
+        self.assertTrue(Tax.search_count([('company_id', '=', self.company.id),
+                                          ('nffcd_tax_key', '=', 'table_purchase')]))
+
+    def test_fiscal_year_july_june(self):
+        """Ahmed 2026-12-10: every company (and any new one) closes its year on 30/6."""
+        self.env['ir.config_parameter'].sudo().set_bool(
+            'nffcd_accounting_enhancement.fiscal_year_july_june', False)
+        self.env['res.company']._nffcd_setup_fiscal_year_july_june()
+        self.assertEqual((self.company.fiscalyear_last_day, self.company.fiscalyear_last_month), (30, '6'))
+        new = self.env['res.company'].create({'name': 'P12 New Activity'})
+        self.assertEqual((new.fiscalyear_last_day, new.fiscalyear_last_month), (30, '6'))
+        if 'account.fiscal.year' in self.env:
+            years = self.env['account.fiscal.year'].search([('company_id', '=', self.company.id)])
+            self.assertIn((fields.Date.to_date('2026-07-01'), fields.Date.to_date('2027-06-30')),
+                          [(y.date_from, y.date_to) for y in years])
 
     def test_advance_transfer_gets_settle_reminder(self):
         rule = self.env.ref('nffcd_accounting_enhancement.auto_advance_settle_30d')

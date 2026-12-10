@@ -569,7 +569,7 @@ class TestSystemDocs(TransactionCase):
                                                  'الإجازات ← الإدارة ← المخصصات', 'موافقة']),
             'doc_qw_attendance': ('doc_qw_admin_hr', ['الحضور ← حضوري', 'الحضور ← وضع الكشك']),
             'doc_qw_period_close': ('doc_accounting', ['المحاسبة ← المحاسبة ← جاري الإغلاق ← إقفال الفترة',
-                                                       'إقفال الفترة', 'إعادة فتح', 'السنة المالية 2025 و2026']),
+                                                       'إقفال الفترة', 'إعادة فتح', 'السنين 2024/2025 و2025/2026 و2026/2027']),
             'doc_qw_bank_import': ('doc_accounting', ['كشف بنك - القالب الموحد', 'استيراد كشف الحساب',
                                                       'المحاسبة ← المحاسبة ← التسوية ← التسوية البنكية']),
             'doc_qw_scrap_store': ('doc_warehouse', ['مخزن الكهنة', 'تحويل للكهنة', 'مخلفات التصنيع']),
@@ -873,3 +873,54 @@ class TestSystemDocs(TransactionCase):
         mine.with_user(self.editor).action_done()
         self.assertEqual(mine.state, 'done')
         self.assertIn('اتعدلت', ''.join(mine.message_ids.mapped('body')))
+
+    def test_egypt_taxes_fiscal_year_article(self):
+        """Tax review 2026-12-10: all Egyptian taxes, July–June year, «النشاط» wording."""
+        taxes = _plain(self.env.ref('nffcd_system_docs.doc_acc_taxes').body)
+        for text in ('14%', '1%', '3%', '5%', 'ضريبة الجدول', '1/7 لـ 30/6'):
+            self.assertIn(text, taxes)
+        glossary = _plain(self.env.ref('nffcd_system_docs.doc_acc_glossary').body)
+        self.assertIn('من 1/7 لـ 30/6', glossary)
+        self.assertNotIn('يناير لديسمبر', glossary)
+        self.assertIn('النشاط', glossary)
+        self.assertIn('اختيار النشاط', _plain(self.env.ref('nffcd_system_docs.doc_accounting').body))
+
+    def test_daily_accounting_section(self):
+        """Item 4: «المحاسبة اليومية» — 10 standard-accounting tasks, 5-part layout, real Arabic menu paths."""
+        import re
+        ref = lambda xid: self.env.ref('nffcd_system_docs.' + xid)
+        section = ref('doc_daily_acc')
+        self.assertEqual(section.parent_id, ref('doc_accounting'))
+        xids = ['doc_da_customer_invoice', 'doc_da_vendor_bill', 'doc_da_payments', 'doc_da_bank', 'doc_da_manual_entry',
+                'doc_da_assets', 'doc_da_taxes', 'doc_da_budget', 'doc_da_close', 'doc_da_reports']
+        tasks = self.env['nffcd.doc.article'].browse([ref(x).id for x in xids])
+        self.assertEqual(section.child_ids.sorted('sequence'), tasks)
+        role = str(ref('doc_role_accountant').body)
+        Menu = self.env['ir.ui.menu'].with_context(lang='ar_001')
+        for xid, t in zip(xids, tasks):
+            self.assertIn('action_' + xid, str(section.body), t.name)
+            self.assertIn('action_' + xid, role, t.name)
+            text = _plain(t.body)
+            pos = [text.find(h) for h in ('إمتى؟', 'الخطوات', 'افتح الشاشة', 'النتيجة', 'لو ظهرت مشكلة')]
+            self.assertTrue(all(p >= 0 for p in pos) and pos == sorted(pos), t.name)
+            self.assertIn('الحل:', text, t.name)
+            for xmlid in re.findall(r'/odoo/action-([\w.]+)', str(t.body)):
+                self.assertTrue(self.env.ref(xmlid, raise_if_not_found=False), (t.name, xmlid))
+            # the «افتح الشاشة» path is the real Arabic menu of that action
+            m = re.search(r'<h4>🔗 افتح الشاشة</h4><p><b>([^<(]+?)\s*(?:\(|</b>).*?/odoo/action-([\w.]+)', str(t.body))
+            path, act = m.group(1).strip(), self.env.ref(m.group(2))
+            menus = Menu.search([('action', '=', '%s,%s' % (act._name, act.id))])
+            full = set()
+            for mn in menus:
+                names, cur = [], mn
+                while cur:
+                    names.insert(0, cur.name.strip())
+                    cur = cur.parent_id
+                full.add(' ← '.join(names))
+            if 'ar_001' in dict(self.env['res.lang'].get_installed()):
+                self.assertIn(path, full, t.name)
+        self.assertIn('المتأخر المدين', _plain(ref('doc_da_reports').body))
+        self.assertIn('إشعار دائن', _plain(ref('doc_da_customer_invoice').body))
+        self.assertIn('عكس القيد', _plain(ref('doc_da_manual_entry').body))
+        self.assertIn('إقفال السنة المالية', _plain(ref('doc_da_close').body))
+        self.assertIn('action_doc_acc_taxes', str(ref('doc_da_taxes').body))

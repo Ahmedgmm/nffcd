@@ -2,6 +2,8 @@
 <odoo>
     <!-- P1-2 S1: 1% withholding tax in every company (idempotent, runs on each update) -->
     <function model="res.company" name="_nffcd_setup_withholding_all"/>
+    <!-- Tax review 2026-12-10: fiscal year 1/7 → 30/6 for every company (runs once) -->
+    <function model="res.company" name="_nffcd_setup_fiscal_year_july_june"/>
     <!-- P1-2 S3: outgoing-cheque reminders, only when gm_pdc is installed -->
     <function model="res.company" name="_nffcd_setup_pdc_reminders"/>
 

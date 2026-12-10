@@ -52,7 +52,7 @@
                         </group>
                         <group>
                             <field name="company_id" string="الشركة" options="{'no_create': True}"/>
-                            <field name="apply_to_child_companies" string="تطبيق على الشركات التابعة"/>
+                            <field name="apply_to_child_companies" string="تطبيق على الأنشطة التابعة"/>
                             <field name="currency_id" invisible="True"/>
                             <label for="min_amount" string="نطاق المبلغ"/>
                             <div class="o_row">

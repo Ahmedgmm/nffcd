@@ -881,7 +881,7 @@ msgstr ""
 #. module: citadel_authority
 #: model:ir.model.fields,help:citadel_authority.field_citadel_authority_policy__apply_to_child_companies
 msgid ""
-"استخدم هذه السياسة كخيار احتياطي للشركات التابعة التي ليس لها سياسة أكثر "
+"استخدم هذه السياسة كخيار احتياطي للأنشطة التابعة التي ليس لها سياسة أكثر "
 "تحديداً."
 msgstr ""
 
@@ -1680,7 +1680,7 @@ msgstr ""
 #. module: citadel_authority
 #: model:ir.model.fields,field_description:citadel_authority.field_citadel_authority_policy__apply_to_child_companies
 #: model_terms:ir.ui.view,arch_db:citadel_authority.view_citadel_authority_policy_form
-msgid "تطبيق على الشركات التابعة"
+msgid "تطبيق على الأنشطة التابعة"
 msgstr ""
 
 #. module: citadel_authority

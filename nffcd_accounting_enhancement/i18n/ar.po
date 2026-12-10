@@ -291,7 +291,7 @@ msgstr "الشركة"
 #. module: nffcd_accounting_enhancement
 #: model:ir.model.fields,help:nffcd_accounting_enhancement.field_account_cash_fund__company_id model:ir.model.fields,help:nffcd_accounting_enhancement.field_account_cash_statement__company_id
 msgid "Company related to this journal"
-msgstr "الشركة التابعة لها هذه اليومية"
+msgstr "النشاط التابع له هذه اليومية"
 
 #. module: nffcd_accounting_enhancement
 #. odoo-python

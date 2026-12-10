@@ -1,8 +1,20 @@
+from datetime import date
+
 from odoo import api, fields, models
 
 WHT_NAME = 'خصم تحت حساب الضريبة 1%'
 WHT_GROUP = 'خصم تحت حساب الضريبة'
 WHT_ACCOUNT_CODE = '2111'  # ضرائب خصم وتحصيل مستقطعه (shared clean chart)
+# Egyptian withholding rates (income tax law 91/2005, executive regulation art. 59).
+WHT_RATES = (
+    ('wht1', 1, 'توريدات ومقاولات'),
+    ('wht3', 3, 'خدمات'),
+    ('wht5', 5, 'عمولات وأتعاب مهنية'),
+)
+TABLE_GROUP = 'ضريبة الجدول'
+TABLE_RATE = 5
+FY_PARAM = 'nffcd_accounting_enhancement.fiscal_year_july_june'
+FY_YEARS = (2024, 2025, 2026)
 
 
 class ResCompany(models.Model):
@@ -10,50 +22,130 @@ class ResCompany(models.Model):
 
     @api.model
     def _nffcd_setup_withholding_all(self):
-        """P1-2 S1: one 1% withholding purchase tax per company (idempotent).
+        """P1-2 S1 + tax review 2026-12-10: Egyptian taxes per root company (idempotent).
 
-        Runs on every module update so new companies get it too. Branches
-        share the root company's taxes, so only root companies get one. It
+        Runs on every module update so new companies get them too. Branches
+        share the root company's taxes, so only root companies get them. It
         never changes a tax that already exists, so accountants can adjust it.
+        VAT 14% / 0% come from the standard Egyptian chart (l10n_eg).
         """
         for company in self.sudo().search([('chart_template', '!=', False), ('parent_id', '=', False)]):
             company._nffcd_setup_withholding()
+            company._nffcd_setup_extra_taxes()
+
+    def _nffcd_tax_group(self, name):
+        group = self.env['account.tax.group'].sudo().search([
+            ('company_id', '=', self.id), ('name', '=', name)], limit=1)
+        return group or group.create({'name': name, 'company_id': self.id})
+
+    def _nffcd_account(self, code):
+        return self.env['account.account'].sudo().with_company(self).search([
+            ('company_ids', 'in', self.id), ('code', '=', code)], limit=1)
+
+    def _nffcd_create_tax(self, key, vals, account=False):
+        """Create the tax `key` once; an existing tax with that key is never touched."""
+        Tax = self.env['account.tax'].sudo().with_context(active_test=False)
+        tax = Tax.search([('company_id', '=', self.id), ('nffcd_tax_key', '=', key)], limit=1)
+        if tax:
+            return tax
+        repartition = [
+            (0, 0, {'repartition_type': 'base'}),
+            (0, 0, {'repartition_type': 'tax', 'account_id': account and account.id}),
+        ]
+        return Tax.create(dict(vals, company_id=self.id, nffcd_tax_key=key, amount_type='percent',
+                               invoice_repartition_line_ids=repartition,
+                               refund_repartition_line_ids=repartition))
 
     def _nffcd_setup_withholding(self):
         self.ensure_one()
         Tax = self.env['account.tax'].sudo().with_context(active_test=False)
-        tax = Tax.search([('company_id', '=', self.id), ('nffcd_withholding', '=', True)], limit=1)
-        if tax:
-            return tax
-        account = self.env['account.account'].sudo().with_company(self).search([
-            ('company_ids', 'in', self.id), ('code', '=', WHT_ACCOUNT_CODE)], limit=1)
+        account = self._nffcd_account(WHT_ACCOUNT_CODE)
         if not account:
             return Tax
-        group = self.env['account.tax.group'].sudo().search([
-            ('company_id', '=', self.id), ('name', '=', WHT_GROUP)], limit=1)
-        if not group:
-            group = group.create({'name': WHT_GROUP, 'company_id': self.id})
-        repartition = [
-            (0, 0, {'repartition_type': 'base'}),
-            (0, 0, {'repartition_type': 'tax', 'account_id': account.id}),
-        ]
-        tax = Tax.create({
-            'name': WHT_NAME,
-            'description': 'خصم 1%',
-            'invoice_label': 'خصم تحت حساب الضريبة 1%',
-            'company_id': self.id,
-            'type_tax_use': 'purchase',
-            'amount_type': 'percent',
-            'amount': -1.0,
-            'tax_group_id': group.id,
-            'nffcd_withholding': True,
-            'invoice_repartition_line_ids': repartition,
-            'refund_repartition_line_ids': repartition,
-        })
-        if not self.account_purchase_tax_id:
-            self.sudo().account_purchase_tax_id = tax
-        return tax
+        # The 1% tax made before keys existed gets its key (kept as it is).
+        old = Tax.search([('company_id', '=', self.id), ('nffcd_withholding', '=', True),
+                          ('nffcd_tax_key', '=', False), ('amount', '=', -1.0)], limit=1)
+        if old and not Tax.search_count([('company_id', '=', self.id), ('nffcd_tax_key', '=', 'wht1')]):
+            old.nffcd_tax_key = 'wht1'
+        group = self._nffcd_tax_group(WHT_GROUP)
+        taxes = Tax
+        for key, rate, kind in WHT_RATES:
+            taxes |= self._nffcd_create_tax(key, {
+                'name': 'خصم تحت حساب الضريبة %s%% - %s' % (rate, kind),
+                'description': 'خصم %s%%' % rate,
+                'invoice_label': 'خصم تحت حساب الضريبة %s%%' % rate,
+                'type_tax_use': 'purchase',
+                'amount': -float(rate),
+                'sequence': 20,
+                'tax_group_id': group.id,
+                'nffcd_withholding': True,
+            }, account)
+        return taxes[:1]
 
+    def _nffcd_setup_extra_taxes(self):
+        """Table tax (ضريبة الجدول, law 67/2016): added before VAT so VAT is computed on it.
+
+        Purchase: no account, so it becomes part of the cost (not deductible).
+        Sale: same payable account as sale VAT. 5% is a starting rate; other
+        goods get a copy of the tax with their rate.
+        """
+        self.ensure_one()
+        group = self._nffcd_tax_group(TABLE_GROUP)
+        sale_vat = self.env['account.tax'].sudo().search([
+            ('company_id', '=', self.id), ('type_tax_use', '=', 'sale'), ('amount', '=', 14.0)], limit=1)
+        sale_account = sale_vat.invoice_repartition_line_ids.filtered(
+            lambda l: l.repartition_type == 'tax').account_id[:1]
+        for key, use, account in (('table_purchase', 'purchase', False), ('table_sale', 'sale', sale_account)):
+            if use == 'sale' and not account:
+                continue
+            self._nffcd_create_tax(key, {
+                'name': 'ضريبة الجدول %s%%' % TABLE_RATE + (' (مشتريات)' if use == 'purchase' else ' (مبيعات)'),
+                'description': 'جدول %s%%' % TABLE_RATE,
+                'invoice_label': 'ضريبة الجدول %s%%' % TABLE_RATE,
+                'type_tax_use': use,
+                'amount': float(TABLE_RATE),
+                'sequence': 0,
+                'include_base_amount': True,
+                'tax_group_id': group.id,
+            }, account)
+
+    @api.model
+    def _nffcd_setup_fiscal_year_july_june(self):
+        """Ahmed 2026-12-10: fiscal year = Egyptian government year 1/7 → 30/6. Runs once.
+
+        Sets the year end to 30/6 on every company, removes open calendar-year
+        fiscal years that have no closing entry, and adds July–June years.
+        Closed years are never touched.
+        """
+        params = self.env['ir.config_parameter'].sudo()
+        if params.get_bool(FY_PARAM):
+            return
+        companies = self.sudo().search([])
+        companies.write({'fiscalyear_last_day': 30, 'fiscalyear_last_month': '6'})
+        if 'account.fiscal.year' in self.env:
+            FY = self.env['account.fiscal.year'].sudo()
+            FY.search([('state', '!=', 'closed'), ('closing_move_id', '=', False)]).filtered(
+                lambda fy: (fy.date_from.month, fy.date_from.day, fy.date_to.month, fy.date_to.day) == (1, 1, 12, 31)
+            ).unlink()
+            for company in companies:
+                for year in FY_YEARS:
+                    start, end = date(year, 7, 1), date(year + 1, 6, 30)
+                    if not FY.search_count([('company_id', '=', company.id),
+                                            ('date_from', '<=', end), ('date_to', '>=', start)]):
+                        FY.create({'name': 'السنة المالية %s/%s' % (year, year + 1),
+                                   'date_from': start, 'date_to': end, 'company_id': company.id})
+        params.set_bool(FY_PARAM, True)
+
+    @api.model
+    def _nffcd_july_june_defaults(self):
+        return {'fiscalyear_last_day': 30, 'fiscalyear_last_month': '6'}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            for field, value in self._nffcd_july_june_defaults().items():
+                vals.setdefault(field, value)
+        return super().create(vals_list)
 
     @api.model
     def _nffcd_setup_pdc_reminders(self):
@@ -91,3 +183,4 @@ class AccountTax(models.Model):
     _inherit = 'account.tax'
 
     nffcd_withholding = fields.Boolean(copy=False, readonly=True)
+    nffcd_tax_key = fields.Char(copy=False, readonly=True, index=True)

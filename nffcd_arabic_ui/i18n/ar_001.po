@@ -1157,3 +1157,10 @@ msgstr "مطلوب اعتمادي"
 #: model:ir.ui.menu,name:om_hr_payroll_adjustment.menu_om_hr_payroll_adjustment_my
 msgid "My Adjustments"
 msgstr "تسوياتي"
+
+#. module: base
+#: code:addons/base/models/res_company.py:0
+#: model:ir.model.fields,field_description:base.field_res_company__child_ids
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
+msgid "Branches"
+msgstr "الأنشطة"

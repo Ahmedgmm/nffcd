@@ -47,8 +47,8 @@ class CitadelAuthorityPolicy(models.Model):
         "res.company", string="الشركة", required=True, default=lambda self: self.env.company, index=True,
     )
     apply_to_child_companies = fields.Boolean(
-        string="تطبيق على الشركات التابعة", default=True,
-        help="استخدم هذه السياسة كخيار احتياطي للشركات التابعة التي ليس لها سياسة أكثر تحديداً.",
+        string="تطبيق على الأنشطة التابعة", default=True,
+        help="استخدم هذه السياسة كخيار احتياطي للأنشطة التابعة التي ليس لها سياسة أكثر تحديداً.",
     )
     currency_id = fields.Many2one("res.currency", string="العملة", related="company_id.currency_id")
     document_type = fields.Selection(DOCUMENT_TYPES, string="نوع المستند", required=True, index=True)
