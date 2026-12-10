@@ -43,10 +43,8 @@ class TestTryTours(HttpCase):
                 throw new Error('timeout: ' + what);
             };
             await wait(() => document.querySelector("div[name='partner_id']"), 'invoice form');
-            const a = document.createElement('a');
-            a.href = '#try-nffcd_try_customer_invoice';
-            document.body.append(a);
-            a.click();
+            const player = odoo.loader.modules.get('@nffcd_system_docs/js/try_tour');
+            player.startTryTour('nffcd_try_customer_invoice', { here: true });
             const count = () => document.querySelector('.nffcd_try_count')?.textContent;
             await wait(() => count() === '1 / 8' && document.querySelector('.nffcd_try_hole').style.display === 'block', 'step 1');
             if (!document.querySelector('.nffcd_try_shield')) { throw new Error('screen not locked'); }
@@ -61,3 +59,30 @@ class TestTryTours(HttpCase):
         })().catch(e => console.error(e.message));"""
         self.browser_js('/odoo/action-account.action_move_out_invoice_type/new', code, login='admin', timeout=60)
         self.assertEqual(self.env['account.move'].search_count([]), moves)
+
+
+    def test_guide_link_opens_tour_screen(self):
+        """Clicking «▶ جرّبني» in the real guide article opens the tour's own screen (not the article)."""
+        code = """(async () => {
+            const wait = async (fn, what) => {
+                for (let i = 0; i < 100; i++) {
+                    const v = fn();
+                    if (v) { return v; }
+                    await new Promise(r => setTimeout(r, 100));
+                }
+                throw new Error('timeout: ' + what);
+            };
+            const player = odoo.loader.modules.get('@nffcd_system_docs/js/try_tour');
+            let went = null;
+            player.nav.go = (url) => { went = url; };
+            const link = await wait(() => document.querySelector('a.nffcd_try'), 'guide link');
+            link.click();
+            await wait(() => went, 'navigation');
+            if (went !== '/odoo/action-account.action_move_out_invoice_type/new') { throw new Error('went to ' + went); }
+            const st = JSON.parse(sessionStorage.getItem('nffcd_try_tour') || 'null');
+            if (!st || st.name !== 'nffcd_try_customer_invoice' || st.i !== 0) { throw new Error('no tour state'); }
+            if (document.querySelector('.nffcd_try_bubble')) { throw new Error('bubble opened on the article'); }
+            sessionStorage.removeItem('nffcd_try_tour');
+            console.log('test successful');
+        })().catch(e => console.error(e.message));"""
+        self.browser_js('/odoo/action-nffcd_system_docs.action_doc_da_customer_invoice', code, login='admin', timeout=60)

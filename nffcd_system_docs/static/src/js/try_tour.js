@@ -226,22 +226,24 @@ function finish(done) {
 function backToGuide() {
     removeUi();
     if (lastBack && lastBack !== window.location.pathname + window.location.search) {
-        window.location.assign(lastBack);
+        nav.go(lastBack);
     }
 }
 
-export function startTryTour(name) {
+// page navigation goes through here (tests replace `nav.go` to see where a click leads)
+export const nav = { go: (url) => window.location.assign(url) };
+
+// From a guide link the tour always opens its own screen (the guide article is a form too,
+// so "a form is on screen" can't mean "already there"). `here: true` starts on the current page.
+export function startTryTour(name, { here = false } = {}) {
     const tour = tours.get(name, null);
     if (!tour) {
         return false;
     }
     state = { name, i: 0, dir: 1, back: window.location.pathname + window.location.search, t: Date.now() };
     save();
-    // Odoo rewrites action URLs (…/action-account.action_move_out_invoice_type → …/customer-invoices),
-    // so "already there" = the first highlighted element is on screen
-    const first = steps()[0];
-    if (tour.url && !(first && find(first.trigger))) {
-        window.location.assign(tour.url);
+    if (tour.url && !here) {
+        nav.go(tour.url);
     } else {
         show();
     }
