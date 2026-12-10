@@ -33,7 +33,7 @@ class TestSystemDocs(TransactionCase):
     def test_seeded_tree_arabic(self):
         sections = self.root.child_ids.mapped('name')
         for name in ['المشتريات والاعتمادات', 'المخازن', 'التصنيع', 'المحاسبة',
-                     'الموازنة ومراكز التكلفة', 'هيكل الشركات', 'الإدارة والصلاحيات', 'ابدأ من هنا']:
+                     'الموازنة ومراكز التكلفة', 'هيكل الشركات', 'الإدارة والصلاحيات', 'ابدأ هنا']:
             self.assertIn(name, sections)
         self.assertEqual(self.root.name, 'دليل النظام')
         self.assertGreaterEqual(self.Article.search_count([]), 25)
@@ -551,7 +551,7 @@ class TestSystemDocs(TransactionCase):
 
     def test_demo_tour_and_whats_new(self):
         tour = self.env.ref('nffcd_system_docs.doc_demo_tour')
-        self.assertEqual(tour.parent_id, self.env.ref('nffcd_system_docs.doc_root'))
+        self.assertEqual(tour.parent_id, self.env.ref('nffcd_system_docs.doc_start'))  # under «ابدأ هنا» since item 2
         for text in ('بانتظار اعتمادي', 'طلبات فريقي', 'اعتماد تجاوز الموازنة', 'تفعيل التصنيع للجهة',
                      'احتساب الأقساط', 'طلب فسخ', 'اعتماد التقرير'):
             self.assertIn(text, str(tour.body))
@@ -780,7 +780,7 @@ class TestSystemDocs(TransactionCase):
         ref = lambda xid: self.env.ref('nffcd_system_docs.' + xid)
         acc = ref('doc_accounting')
         glossary, alerts = ref('doc_acc_glossary'), ref('doc_acc_alerts')
-        self.assertEqual(glossary.parent_id, acc)
+        self.assertEqual(glossary.parent_id, self.root)  # top-level since the role layout (item 2)
         self.assertEqual(alerts.parent_id, acc)
         self.assertEqual(ref('action_doc_acc_glossary').res_id, glossary.id)
         self.assertEqual(ref('action_doc_acc_alerts').res_id, alerts.id)
@@ -813,3 +813,63 @@ class TestSystemDocs(TransactionCase):
         self.assertNotIn('بعد تحويل سلفة', adv)
         self.assertIn('action_doc_acc_alerts', adv)
         self.assertIn('action_doc_acc_glossary', str(acc.body))
+
+    def test_start_roles_tasks_layout(self):
+        """Item 2: «ابدأ هنا», one page per role with checklist, every task in the 5-part layout."""
+        import re
+        ref = lambda xid: self.env.ref('nffcd_system_docs.' + xid)
+        start = ref('doc_start')
+        self.assertEqual(start.name, 'ابدأ هنا')
+        self.assertEqual(self.root.child_ids.sorted('sequence')[:1], start)
+        self.assertEqual(ref('doc_home_screen').parent_id, start)
+        self.assertEqual(ref('doc_start_basics').parent_id, start)
+        roles = ref('doc_role_accountant') | ref('doc_role_storekeeper') | ref('doc_role_purchasing') | ref('doc_role_manager')
+        self.assertEqual(roles.mapped('name'), ['المحاسب', 'أمين المخزن', 'المشتريات', 'المدير'])
+        self.assertEqual(roles.parent_id, self.root)
+        # roles come right after the start page, the module reference sections after them
+        self.assertTrue(all(r.sequence < ref('doc_purchase').sequence for r in roles))
+        self.assertLess(ref('doc_purchase').sequence, ref('doc_admin').sequence)
+        for xid in ('doc_role_accountant', 'doc_role_storekeeper', 'doc_role_purchasing', 'doc_role_manager'):
+            self.assertIn('action_' + xid, str(start.body))
+        tasks = roles.child_ids
+        self.assertGreaterEqual(len(tasks), 16)
+        for role in roles:
+            body = str(role.body)
+            self.assertIn('o_checklist', body, role.name)
+            self.assertIn('جاهز تبدأ', body, role.name)
+            self.assertGreaterEqual(len(role.child_ids), 4, role.name)
+            for t in role.child_ids:
+                self.assertIn('action_' + t.get_external_id()[t.id].split('.')[1], body, t.name)
+        for t in tasks:
+            text = _plain(t.body)
+            pos = [text.find(h) for h in ('إمتى؟', 'الخطوات', 'افتح الشاشة', 'النتيجة', 'لو ظهرت مشكلة')]
+            self.assertTrue(all(p >= 0 for p in pos) and pos == sorted(pos), t.name)
+            self.assertIn('الحل:', text, t.name)
+            for xmlid in re.findall(r'/odoo/action-([\w.]+)', str(t.body)):
+                self.assertTrue(self.env.ref(xmlid, raise_if_not_found=False), (t.name, xmlid))
+        for art in roles | start | ref('doc_problems') | ref('doc_start_basics'):
+            for xmlid in re.findall(r'/odoo/action-(nffcd_system_docs\.[\w]+)', str(art.body)):
+                self.assertTrue(self.env.ref(xmlid, raise_if_not_found=False), (art.name, xmlid))
+        self.assertIn('الحل', str(ref('doc_problems').body))
+
+    def test_article_feedback(self):
+        """Readers rate / ask under any article, see only their own rows; editors see all and answer."""
+        art = self.env.ref('nffcd_system_docs.doc_role_accountant')
+        action = art.with_user(self.reader).action_rate_article()
+        self.assertEqual(action['target'], 'new')
+        Fb = self.env['nffcd.doc.feedback']
+        mine = Fb.with_user(self.reader).with_context(**action['context']).create(
+            {'rating': '2', 'kind': 'question', 'comment': 'الخطوة 3 مش واضحة'})
+        self.assertEqual(mine.article_id, art)
+        Fb.with_user(self.editor).create({'article_id': art.id, 'rating': '4', 'comment': 'تمام'})
+        self.assertEqual(Fb.with_user(self.reader).search([('article_id', '=', art.id)]), mine)
+        self.assertEqual(Fb.with_user(self.editor).search_count([('article_id', '=', art.id)]), 2)
+        art.invalidate_recordset()
+        self.assertEqual(art.feedback_count, 2)
+        self.assertAlmostEqual(art.rating_avg, 3.0)
+        with self.assertRaises(AccessError):
+            mine.with_user(self.reader).write({'state': 'done'})
+        mine.with_user(self.editor).write({'answer': 'اتعدلت، شكراً'})
+        mine.with_user(self.editor).action_done()
+        self.assertEqual(mine.state, 'done')
+        self.assertIn('اتعدلت', ''.join(mine.message_ids.mapped('body')))

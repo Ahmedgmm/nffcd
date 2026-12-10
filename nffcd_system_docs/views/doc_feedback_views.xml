@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Reader dialog: stars + one box. -->
+    <record id="view_doc_feedback_quick_form" model="ir.ui.view">
+        <field name="name">nffcd.doc.feedback.quick.form</field>
+        <field name="model">nffcd.doc.feedback</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="قيّم المقالة أو اسأل">
+                <field name="article_id" invisible="1"/>
+                <div class="text-muted mb-2">رأيك بيخلّي الدليل أوضح لكل الناس. مسؤول الدليل هيشوفه ويرد عليك.</div>
+                <group>
+                    <field name="rating" widget="priority" string="المقالة كانت مفيدة؟"/>
+                    <field name="kind" widget="radio" options="{'horizontal': true}" string="عايز"/>
+                    <field name="comment" nolabel="1" colspan="2"
+                           placeholder="مثال: الخطوة 3 مش واضحة… أو: أعمل إيه لو الزرار مش ظاهر؟"/>
+                </group>
+                <footer>
+                    <button name="action_submit" type="object" string="إرسال" class="btn-primary"/>
+                    <button special="cancel" string="إلغاء"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_doc_feedback_form" model="ir.ui.view">
+        <field name="name">nffcd.doc.feedback.form</field>
+        <field name="model">nffcd.doc.feedback</field>
+        <field name="arch" type="xml">
+            <form string="ملاحظة على الدليل">
+                <header>
+                    <button name="action_done" type="object" string="إرسال الرد وإغلاق" class="btn-primary"
+                            invisible="state == 'done'" groups="nffcd_system_docs.group_docs_editor"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="article_id" readonly="id"/>
+                            <field name="kind"/>
+                            <field name="rating" widget="priority"/>
+                        </group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="create_date" string="التاريخ"/>
+                        </group>
+                    </group>
+                    <field name="comment" placeholder="الملاحظة أو السؤال"/>
+                    <group string="الرد">
+                        <field name="answer" nolabel="1" colspan="2"
+                               readonly="state == 'done'" placeholder="اكتب الرد، وبعدين «إرسال الرد وإغلاق»"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_doc_feedback_list" model="ir.ui.view">
+        <field name="name">nffcd.doc.feedback.list</field>
+        <field name="model">nffcd.doc.feedback</field>
+        <field name="arch" type="xml">
+            <list string="الملاحظات والأسئلة" create="0" decoration-muted="state == 'done'">
+                <field name="create_date" string="التاريخ" widget="date"/>
+                <field name="article_id"/>
+                <field name="rating" widget="priority" readonly="1"/>
+                <field name="kind"/>
+                <field name="comment"/>
+                <field name="user_id"/>
+                <field name="state" widget="badge" decoration-info="state == 'new'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_doc_feedback_search" model="ir.ui.view">
+        <field name="name">nffcd.doc.feedback.search</field>
+        <field name="model">nffcd.doc.feedback</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="article_id"/>
+                <field name="comment"/>
+                <filter name="new" string="مستني رد" domain="[('state', '=', 'new')]"/>
+                <filter name="questions" string="أسئلة" domain="[('kind', '=', 'question')]"/>
+                <filter name="low" string="تقييم ضعيف (1–2)" domain="[('rating', 'in', ['1', '2'])]"/>
+                <group>
+                    <filter name="by_article" string="المقالة" context="{'group_by': 'article_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_doc_feedback" model="ir.actions.act_window">
+        <field name="name">الملاحظات والأسئلة</field>
+        <field name="res_model">nffcd.doc.feedback</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_doc_feedback_search"/>
+        <field name="context">{'search_default_new': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش ملاحظات لسه</p>
+            <p>تحت كل مقالة في الدليل فيه زرار «⭐ قيّم المقالة أو اسأل». أي تقييم أو سؤال بيظهر هنا، ومسؤول الدليل بيرد عليه.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_doc_articles" name="المقالات" parent="menu_doc_root"
+              action="action_doc_article" sequence="10"/>
+    <menuitem id="menu_doc_feedback" name="الملاحظات والأسئلة" parent="menu_doc_root"
+              action="action_doc_feedback" sequence="20"/>
+</odoo>

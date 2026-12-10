@@ -13,27 +13,21 @@
 
 
     <record id="doc_start" model="nffcd.doc.article">
-        <field name="name">ابدأ من هنا</field>
+        <field name="name">ابدأ هنا</field>
         <field name="icon">👋</field>
         <field name="sequence">1</field>
         <field name="parent_id" ref="doc_root"/>
-        <field name="summary">إزاي تستخدم الدليل</field>
+        <field name="summary">أول مرة تفتح النظام؟ ابدأ من هنا</field>
         <field name="body" type="html">
-<p>الدليل ده بيشرح كل جزء في نظام المؤسسة بكلام بسيط.</p>
-<ul>
-<li>اختار القسم من القائمة على اليمين (المشتريات، المخازن، التصنيع، المحاسبة...).</li>
-<li>أو اكتب كلمة في خانة البحث فوق، والنظام هيدور في العناوين وفي المحتوى.</li>
-<li>دوس على أي مقالة عشان تفتحها، وفي آخرها هتلاقي «اقرأ أيضاً».</li>
-</ul>
-<p><b>قاعدة عامة:</b> لو ظهرت لك رسالة خطأ، اقرأ سطر «الحل» فيها؛ هو بيقولك تعمل إيه بالظبط.</p>
+<p>أهلاً بيك 👋 الدليل ده معمول لحد <b>عمره ما شاف النظام</b>. مش محتاج تدريب: امشي على الخطوات.</p><h4>1️⃣ أول 5 دقايق</h4><ol><li>ادخل باسم المستخدم وكلمة السر اللي إداك مدير النظام.</li><li>بص فوق على اليمين: ده <b>اسم الجهة</b> اللي بتشتغل فيها. لو غلط، دوس عليه واختار جهتك.</li><li>الشاشة الرئيسية فيها مربعات (تطبيقات). دوس على أي مربع يفتحه، ودوس اللوجو فوق يرجعك.</li><li>اقرأ <a href="/odoo/action-nffcd_system_docs.action_doc_start_basics">«أساسيات أي شاشة»</a> (3 دقايق).</li></ol><h4>2️⃣ اختار دورك</h4><p>كل دور ليه صفحة فيها شغلك خطوة بخطوة وقائمة تجهيز:</p><ul><li>🧮 <a href="/odoo/action-nffcd_system_docs.action_doc_role_accountant">«المحاسب»</a></li><li>📦 <a href="/odoo/action-nffcd_system_docs.action_doc_role_storekeeper">«أمين المخزن»</a></li><li>🛒 <a href="/odoo/action-nffcd_system_docs.action_doc_role_purchasing">«المشتريات»</a></li><li>👔 <a href="/odoo/action-nffcd_system_docs.action_doc_role_manager">«المدير»</a></li></ul><h4>3️⃣ لو وقفت</h4><ul><li>رسالة خطأ؟ اقرأ سطر <b>«الحل»</b> فيها، أو افتح <a href="/odoo/action-nffcd_system_docs.action_doc_problems">«لو ظهرت مشكلة»</a>.</li><li>كلمة مش فاهمها؟ <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary">«قاموس المصطلحات»</a>.</li><li>المقالة مش واضحة؟ دوس <b>«⭐ قيّم المقالة أو اسأل»</b> تحت أي مقالة، ومسؤول الدليل هيرد عليك.</li></ul><p class="text-muted">باقي الأقسام تحت (المشتريات، المخازن، المحاسبة…) هي <b>المرجع</b> بالتفصيل لكل جزء.</p>
         </field>
     </record>
 
     <record id="doc_home_screen" model="nffcd.doc.article">
         <field name="name">الشاشة الرئيسية والتطبيقات</field>
         <field name="icon">🏠</field>
-        <field name="sequence">2</field>
-        <field name="parent_id" ref="doc_root"/>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_start"/>
         <field name="summary">ترتيب أيقونات التطبيقات، وفين تلاقي كل حاجة</field>
         <field name="body" type="html">
 <p><b>معلومة عامة:</b> كل موظف بيشوف التطبيقات اللي تخص شغله بس. الأيقونات مترتبة في مجموعات ثابتة لكل الناس (مش أبجدي، ومفيش سحب وإفلات لتغيير الترتيب)، والنظام بيرجّع الترتيب ده تلقائياً بعد أي تحديث.</p>
@@ -60,8 +54,8 @@
     <record id="doc_demo_tour" model="nffcd.doc.article">
         <field name="name">عرض سريع للنظام</field>
         <field name="icon">🎬</field>
-        <field name="sequence">2</field>
-        <field name="parent_id" ref="doc_root"/>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_start"/>
         <field name="summary">7 خطوات تعرض أهم الجديد في 20 دقيقة</field>
         <field name="body" type="html">
 <p><b>قبل العرض:</b> افتح نافذتين: الأولى بمستخدم المدير (يعتمد أولاً)، والتانية بمستخدم المعتمد التاني. في الاتنين اختار الجهة من مبدّل الجهات فوق. اللي مستنيك تلاقيه في <b>الصلاحيات ← بانتظار اعتمادي</b>.</p>
@@ -81,7 +75,7 @@
     <record id="doc_whats_new_20261130" model="nffcd.doc.article">
         <field name="name">الجديد في النظام (26–30 نوفمبر 2026)</field>
         <field name="icon">🆕</field>
-        <field name="sequence">3</field>
+        <field name="sequence">85</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">ملخص الإضافات الأخيرة</field>
         <field name="body" type="html">
@@ -103,7 +97,7 @@
     <record id="doc_purchase" model="nffcd.doc.article">
         <field name="name">المشتريات والاعتمادات</field>
         <field name="icon">🛒</field>
-        <field name="sequence">10</field>
+        <field name="sequence">20</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">من طلب الشراء لحد سداد المورد</field>
         <field name="body" type="html">
@@ -274,7 +268,7 @@
     <record id="doc_warehouse" model="nffcd.doc.article">
         <field name="name">المخازن</field>
         <field name="icon">📦</field>
-        <field name="sequence">20</field>
+        <field name="sequence">21</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">المخازن ومين يشوف أنهي مخزن</field>
         <field name="body" type="html">
@@ -468,7 +462,7 @@
     <record id="doc_mrp" model="nffcd.doc.article">
         <field name="name">التصنيع</field>
         <field name="icon">🪚</field>
-        <field name="sequence">30</field>
+        <field name="sequence">23</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">أوامر التصنيع والتكلفة وسعر البيع</field>
         <field name="body" type="html">
@@ -668,7 +662,7 @@
     <record id="doc_accounting" model="nffcd.doc.article">
         <field name="name">المحاسبة</field>
         <field name="icon">📊</field>
-        <field name="sequence">40</field>
+        <field name="sequence">24</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">الخزائن، التسويات، الشيكات، التقارير</field>
         <field name="body" type="html">
@@ -967,8 +961,8 @@
     <record id="doc_acc_glossary" model="nffcd.doc.article">
         <field name="name">قاموس المصطلحات</field>
         <field name="icon">📖</field>
-        <field name="sequence">1</field>
-        <field name="parent_id" ref="doc_accounting"/>
+        <field name="sequence">7</field>
+        <field name="parent_id" ref="doc_root"/>
         <field name="summary">معنى كل كلمة محاسبية في الدليل في سطر واحد</field>
         <field name="body" type="html">
 <p>كل كلمة صعبة في شرح المحاسبة معناها هنا في سطر واحد. الكلمات اللي تحتها نُقط في المقالات بتوديك هنا على طول.</p>
@@ -1168,7 +1162,7 @@
     <record id="doc_budget" model="nffcd.doc.article">
         <field name="name">الموازنة ومراكز التكلفة</field>
         <field name="icon">🎯</field>
-        <field name="sequence">50</field>
+        <field name="sequence">25</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">منع الصرف فوق الموازنة وتوزيع التكاليف</field>
         <field name="body" type="html">
@@ -1352,7 +1346,7 @@
     <record id="doc_companies" model="nffcd.doc.article">
         <field name="name">هيكل الشركات</field>
         <field name="icon">🏢</field>
-        <field name="sequence">60</field>
+        <field name="sequence">32</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">المؤسسة، القطاعات، الوحدات التابعة</field>
         <field name="body" type="html">
@@ -1375,7 +1369,7 @@
     <record id="doc_admin" model="nffcd.doc.article">
         <field name="name">الإدارة والصلاحيات</field>
         <field name="icon">🛠️</field>
-        <field name="sequence">70</field>
+        <field name="sequence">90</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">للمدير: المجموعات المهمة وإدارة الدليل</field>
         <field name="body" type="html">
@@ -1440,7 +1434,7 @@
     <record id="doc_funding" model="nffcd.doc.article">
         <field name="name">تمويل الجمعيات</field>
         <field name="icon">🏦</field>
-        <field name="sequence">55</field>
+        <field name="sequence">26</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">قروض للجمعيات: عقد، أقساط، صرف، تحصيل، غرامة، إعادة جدولة</field>
         <field name="body" type="html">
@@ -2156,7 +2150,7 @@
     <record id="doc_care" model="nffcd.doc.article">
         <field name="name">الرعاية الاجتماعية</field>
         <field name="icon">🤝</field>
-        <field name="sequence">57</field>
+        <field name="sequence">28</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">الإشراف على مؤسسات الرعاية: ملف، تراخيص، اعتماد، زيارات وتقييم، توصيات، مستفيدين</field>
         <field name="body" type="html">
@@ -2319,7 +2313,7 @@
     <record id="doc_legal" model="nffcd.doc.article">
         <field name="name">الشئون القانونية</field>
         <field name="icon">⚖️</field>
-        <field name="sequence">56</field>
+        <field name="sequence">27</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">ملفات المخالفات: تعثر التمويل ومخالفات الموردين، الإنذار والمهلة، قرار الفسخ</field>
         <field name="body" type="html">
@@ -2499,7 +2493,7 @@
     <record id="doc_gov" model="nffcd.doc.article">
         <field name="name">الحوكمة: مجلس الأمناء واللجان</field>
         <field name="icon">🏛️</field>
-        <field name="sequence">58</field>
+        <field name="sequence">29</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">المجالس واللجان، الاجتماعات وجدول الأعمال، الحضور والنصاب، المحضر واعتماده</field>
         <field name="body" type="html">
@@ -3067,7 +3061,7 @@
     <record id="doc_office" model="nffcd.doc.article">
         <field name="name">المكتب الفني</field>
         <field name="icon">🗂️</field>
-        <field name="sequence">59</field>
+        <field name="sequence">30</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">الدورة الكاملة للمكتب الفني: الوارد، مذكرة العرض، قرار المدير التنفيذي، التكليفات، التنفيذ، الإغلاق والأرشيف</field>
         <field name="body" type="html">
@@ -3276,7 +3270,7 @@
     <record id="doc_qw_admin_hr" model="nffcd.doc.article">
         <field name="name">الشئون الإدارية والموارد البشرية</field>
         <field name="icon">🚗</field>
-        <field name="sequence">65</field>
+        <field name="sequence">31</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">الأسطول والصيانة والإجازات والحضور</field>
         <field name="body" type="html">
@@ -3758,7 +3752,7 @@
     <record id="doc_exhibitions" model="nffcd.doc.article">
         <field name="name">المعارض</field>
         <field name="icon">🛍️</field>
-        <field name="sequence">21</field>
+        <field name="sequence">22</field>
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">نقطة بيع لكل معرض، حسب لائحة التسويق والمعارض</field>
         <field name="body" type="html">
@@ -4351,5 +4345,466 @@
 </ul>
 <p><b>المشكلة / الحل:</b> «الكمية مش موجودة في المخزن» ← اتأكد من المكان «من» أو اعمل الجرد الأول. «القيمة صفر» ← تكلفة الصنف مش متسجلة؛ المحاسب يكمّلها.</p>
         </field>
+    </record>
+
+    <!-- ===================== الأدوار ومهام كل دور (خطة الدليل، البند 2) ===================== -->
+    <record id="doc_start_basics" model="nffcd.doc.article">
+        <field name="name">أساسيات أي شاشة</field>
+        <field name="icon">🧭</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_start"/>
+        <field name="summary">الأزرار اللي هتلاقيها في كل مكان</field>
+        <field name="body" type="html">
+<p>كل شاشات النظام شبه بعض. اتعلّم دول مرة واحدة:</p><ul><li><b>جديد</b>: زرار فوق على اليمين يفتح مستند فاضي.</li><li><b>الحفظ</b>: النظام بيحفظ لوحده لما تخرج. أيقونة السحابة ☁ فوق تحفظ دلوقتي، و✖ جنبها تلغي التعديل.</li><li><b>البحث</b>: اكتب في خانة البحث فوق واختار «ابحث في …». <b>الفلاتر</b> (السهم جنب البحث) بتعرض جزء بس، زي «مستني اعتمادي».</li><li><b>شريط الحالة</b>: فوق على الشمال (مسودة ← بانتظار الاعتماد ← مؤكد…). الملوّن هو مكان المستند دلوقتي.</li><li><b>الأزرار الملوّنة فوق المستند</b>: الخطوة الجاية. غالباً زرار واحد بس هو المهم.</li><li><b>المحادثة تحت المستند</b> (أو على الجنب): «إرسال رسالة» تكلّم الناس على المستند، وفيها سجل مين عمل إيه.</li><li><b>⚙ أو «إجراء»</b>: طباعة، تصدير، أرشفة. مش محتاجها كل يوم.</li><li><b>رسالة «المشكلة / الحل»</b>: النظام بيمنع الغلط وبيقولك تعمل إيه. اقرأ «الحل».</li></ul><p>📖 الشاشة الرئيسية بالتفصيل: <a href="/odoo/action-nffcd_system_docs.action_doc_home_screen">«الشاشة الرئيسية والتطبيقات»</a>.</p>
+        </field>
+    </record>
+    <record id="doc_problems" model="nffcd.doc.article">
+        <field name="name">لو ظهرت مشكلة</field>
+        <field name="icon">🆘</field>
+        <field name="sequence">6</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">أشهر الرسائل والمشاكل وحلها</field>
+        <field name="body" type="html">
+<p>أشهر المشاكل وحلها. كل رسالة في النظام فيها سطر «الحل»؛ اقرأه الأول.</p><table class="table table-bordered"><thead><tr><th>المشكلة</th><th>الحل</th></tr></thead><tbody><tr><td>مش شايف التطبيق أو الزرار.</td><td>صلاحيتك مش مفعّلة؛ ابعت لمدير النظام اسم الشاشة اللي محتاجها.</td></tr><tr><td>مش لاقي المستند.</td><td>بص على اسم الجهة فوق على اليمين؛ غالباً أنت في جهة تانية. وشيل الفلاتر من خانة البحث.</td></tr><tr><td>المستند واقف ومش بيتحرك.</td><td>بص على «بانتظار: …» فوقه؛ ده اللي عليه الدور. أو «الصلاحيات ← سجل الاعتمادات».</td></tr><tr><td>رسالة «يتجاوز الموازنة المتاحة».</td><td>صاحب الصلاحية يدوس «اعتماد تجاوز الموازنة»، أو قلل المبلغ.</td></tr><tr><td>رسالة «المورد غير معتمد».</td><td>مدير المشتريات يعتمد المورد من تبويب «اعتماد المورد».</td></tr><tr><td>رسالة «لا يوجد مدير مباشر».</td><td>الموارد البشرية تحدد «المدير» في ملف الموظف.</td></tr><tr><td>مش قادر أعدّل مستند.</td><td>المستند اترحّل أو الشهر اتقفل؛ اطلب من مدير الحسابات.</td></tr><tr><td>الأرقام في التقرير ناقصة.</td><td>المسودات مش بتدخل؛ اتأكد إن المستندات اترحّلت وإن الفترة والجهة صح.</td></tr></tbody></table><p>🔔 تنبيهات النظام لوحده (سلفة، شيكات، ترخيص…): <a href="/odoo/action-nffcd_system_docs.action_doc_acc_alerts">«التنبيهات التلقائية»</a>.</p><p>💬 لسه مش واضح؟ دوس «⭐ قيّم المقالة أو اسأل» تحت، واكتب سؤالك.</p>
+        </field>
+    </record>
+    <record id="doc_role_accountant" model="nffcd.doc.article">
+        <field name="name">المحاسب</field>
+        <field name="icon">🧮</field>
+        <field name="sequence">2</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">شغلك اليومي في الحسابات خطوة بخطوة</field>
+        <field name="body" type="html">
+<p>أنت بتسجل الفلوس اللي داخلة وطالعة، وبتراجع فواتير الموردين، وبتطابق البنك، وبتقفل الشهر. النظام بيعمل معظم <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-entry" class="nffcd_term" title="تسجيل أي حركة فلوس: حساب مدين وحساب دائن بنفس المبلغ. معظم القيود النظام بيعملها لوحده.">القيد</a> لوحده؛ أنت بتراجع وتأكد.</p><p><b>القاعدة الذهبية:</b> المستند يفضل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-draft" class="nffcd_term" title="مستند لسه ما اترحّلش؛ ممكن يتعدل أو يتلغي ومش بيدخل التقارير.">مسودة</a> لحد ما يتعتمد، وبعدين مدير الحسابات يعمل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-post" class="nffcd_term" title="تثبيت القيد في الحسابات؛ بعده بيدخل التقارير ومينفعش يتعدل.">الترحيل</a>.</p><h4>📋 شغلك خطوة بخطوة</h4><p>كل مهمة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><ol><li>💵 <a href="/odoo/action-nffcd_system_docs.action_doc_task_acc_cash">«قبض أو صرف من الخزينة»</a>: تسجيل فلوس داخلة أو خارجة من الخزينة</li><li>🧾 <a href="/odoo/action-nffcd_system_docs.action_doc_task_acc_bill">«فاتورة مورد ودفعها»</a>: تسجيل فاتورة المورد بعد الاستلام ثم السداد</li><li>🏦 <a href="/odoo/action-nffcd_system_docs.action_doc_task_acc_bank">«مطابقة كشف البنك»</a>: رفع كشف البنك ومطابقته مع القيود</li><li>🔒 <a href="/odoo/action-nffcd_system_docs.action_doc_task_acc_close">«إقفال الشهر»</a>: مراجعة الشهر ثم قفله</li><li>📊 <a href="/odoo/action-nffcd_system_docs.action_doc_task_acc_reports">«طباعة التقارير»</a>: ميزان المراجعة والأرقام المهمة</li></ol><h4>✅ جاهز تبدأ؟ (قائمة التجهيز)</h4><p>علّم على كل سطر قبل أول يوم شغل. لو سطر مش متحقق، كلّم مدير النظام.</p><ul class="o_checklist"><li>عندي مستخدم وكلمة سر ودخلت النظام مرة على الأقل.</li><li>اسم الجهة اللي فوق على اليمين هو جهتي (لو عندي أكتر من جهة، بعرف أبدّل بينهم).</li><li>شايف تطبيق «المحاسبة» في الشاشة الرئيسية.</li><li>شايف خزينتي في «المحاسبة ← إدارة الخزائن ← التصنيفات والأرصدة».</li><li>عارف مين «مدير الحسابات» اللي بيرحّل بعد الاعتماد.</li><li>قريت <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary">«قاموس المصطلحات»</a> (قيد، ترحيل، مسودة، تسوية).</li><li>فتحت «ميزان المراجعة» وشفت أرقام جهتي.</li></ul>
+        </field>
+    </record>
+    <record id="doc_task_acc_cash" model="nffcd.doc.article">
+        <field name="name">قبض أو صرف من الخزينة</field>
+        <field name="icon">💵</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_role_accountant"/>
+        <field name="summary">تسجيل فلوس داخلة أو خارجة من الخزينة</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>كل ما فلوس تدخل الخزينة أو تطلع منها، أو تنقل فلوس من خزينة لخزينة.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة ودوس <b>جديد</b>.</li><li>اختار <b>قبض</b> أو <b>صرف</b> أو <b>تحويل داخلي</b>.</li><li>اختار الخزينة واكتب المبلغ والبيان.</li><li>اختار <b>تصنيف المال</b> (لو مش متأكد سيبه «عام»). لو المبلغ على أكتر من تصنيف دوس <b>توزيع المبلغ</b>.</li><li>احفظ وابعته للاعتماد؛ بعد الاعتماد مدير الحسابات بيرحّله.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المحاسبة ← إدارة الخزائن ← الدفعات والتحويلات الداخلية</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_cash_payments" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الحركة بتظهر في رصيد الخزينة وفي «كشف حركة التصنيف» بعد الترحيل.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> رسالة إن رصيد التصنيف مش مكفّي. <b>الحل:</b> اختار تصنيف تاني فيه رصيد، أو اعمل «تحويل بين التصنيفات» الأول.</li><li><b>المشكلة:</b> التحويل الداخلي مرفوض. <b>الحل:</b> الخزينتين لازم يكونوا في نفس الجهة ونفس العملة.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_cash_funds">«الخزائن وتصنيف الأموال»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_acc_bill" model="nffcd.doc.article">
+        <field name="name">فاتورة مورد ودفعها</field>
+        <field name="icon">🧾</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_role_accountant"/>
+        <field name="summary">تسجيل فاتورة المورد بعد الاستلام ثم السداد</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما المورد يبعت فاتورته بعد ما البضاعة اتسلمت.</p><h4>👣 الخطوات</h4><ol><li>افتح <b>الشراء ← الطلبات ← أوامر الشراء</b> وافتح الأمر اللي اتسلم.</li><li>دوس <b>إنشاء فاتورة</b>، واكتب رقم فاتورة المورد وارفع صورتها.</li><li>دوس <b>تأكيد</b>: الفاتورة بتفضل مسودة وتروح للاعتماد.</li><li>بعد الاعتماد، مدير الحسابات يدوس <b>تأكيد</b> فتترحّل.</li><li>للسداد: دوس <b>تسجيل الدفع</b> واختار البنك أو الخزينة؛ الدفعة كمان بتتعتمد وتترحّل.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المحاسبة ← المصروفات ← الفواتير</b> <a href="/odoo/action-account.action_move_in_invoice" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الفاتورة «مدفوعة» ومربوطة بالدفعة، ورصيد المورد بيقل.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> زرار «إنشاء فاتورة» مش ظاهر. <b>الحل:</b> البضاعة لسه ما اتسلمتش؛ استنى أمين المخزن يخلص الاستلام.</li><li><b>المشكلة:</b> الفاتورة واقفة «بانتظار الاعتماد». <b>الحل:</b> تابع مين عليه الدور من «الصلاحيات ← سجل الاعتمادات».</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_bills_payments">«فاتورة المورد والدفع»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_acc_bank" model="nffcd.doc.article">
+        <field name="name">مطابقة كشف البنك</field>
+        <field name="icon">🏦</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_role_accountant"/>
+        <field name="summary">رفع كشف البنك ومطابقته مع القيود</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>مرة في الأسبوع أو آخر كل شهر، لما يوصلك كشف البنك.</p><h4>👣 الخطوات</h4><ol><li>افتح <b>كشوفات الحساب البنكية</b> ودوس <b>استيراد</b>، واختار البنك والملف (القالب الموحد إكسل).</li><li>افتح <b>المحاسبة ← المحاسبة ← التسوية ← التسوية البنكية</b>.</li><li>طابق كل حركة مع الدفعة أو الفاتورة بتاعتها.</li><li>الحركة اللي ملهاش مستند (زي مصاريف بنكية) اعملها قيد من نفس الشاشة.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المحاسبة ← المحاسبة ← البنك والنقد ← كشوفات الحساب البنكية</b> <a href="/odoo/action-account.action_bank_statement_tree" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>رصيد البنك في النظام = رصيد كشف البنك، ومفيش حركات مستنية.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> الملف مش بيترفع. <b>الحل:</b> استخدم «القالب الموحد»، أو اطلب من مدير النظام خريطة لشكل ملف البنك ده.</li><li><b>المشكلة:</b> حركة اتكررت؟ <b>الحل:</b> مش هتتكرر؛ النظام بيتجاهل أي حركة اتستوردت قبل كده.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_qw_bank_import">«استيراد كشف البنك والتسوية»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_acc_close" model="nffcd.doc.article">
+        <field name="name">إقفال الشهر</field>
+        <field name="icon">🔒</field>
+        <field name="sequence">40</field>
+        <field name="parent_id" ref="doc_role_accountant"/>
+        <field name="summary">مراجعة الشهر ثم قفله</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>أول أيام الشهر الجديد، بعد ما كل حركات الشهر اللي فات اتسجلت.</p><h4>👣 الخطوات</h4><ol><li>دوس <b>جديد</b> واختار الشهر.</li><li>راجع القائمة: <b>الأحمر</b> لازم يتحل، و<b>الأصفر</b> تنبيه بس.</li><li>علّم المهام اليدوية لما تخلّصها.</li><li>اقفل الفترة. لو حليت حاجة دوس <b>تحقق مجددًا</b>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المحاسبة ← المحاسبة ← جاري الإغلاق ← إقفال الفترة</b> <a href="/odoo/action-om_fiscal_year.action_account_period_closing" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الشهر مقفول؛ محدش يقدر يعدّل فيه، والتقارير ثابتة.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> سطر أحمر مش عارف أحله. <b>الحل:</b> دوس عليه يفتح المستندات اللي وراه، أو اسأل مدير الحسابات.</li><li><b>المشكلة:</b> لازم أعدّل في شهر مقفول. <b>الحل:</b> مدير الحسابات بس يدوس «إعادة فتح»، والنظام بيسجل مين فتح.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_qw_period_close">«إقفال الشهر والسنة المالية»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_acc_reports" model="nffcd.doc.article">
+        <field name="name">طباعة التقارير</field>
+        <field name="icon">📊</field>
+        <field name="sequence">50</field>
+        <field name="parent_id" ref="doc_role_accountant"/>
+        <field name="summary">ميزان المراجعة والأرقام المهمة</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>آخر الشهر، أو لما المدير يطلب أرقام.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة واختار <b>الفترة</b> و<b>الجهات</b>.</li><li>دوس على أي رقم عشان تشوف القيود اللي وراه.</li><li>صدّر <b>Excel</b> أو <b>PDF</b> من فوق.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المحاسبة ← إعداد التقارير ← الدفاتر والأرصدة ← ميزان المراجعة</b> <a href="/odoo/action-eh_account_dynamic_reports.action_open_trial_balance_viewer" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>ملف بالأرقام جاهز تبعته أو تطبعه.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> الأرقام ناقصة. <b>الحل:</b> اتأكد إن القيود مرحّلة (المسودة مش بتدخل) وإن الجهة صح.</li><li><b>المشكلة:</b> مش لاقي التقرير. <b>الحل:</b> كل التقارير تحت «المحاسبة ← إعداد التقارير».</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_reports">«لوحة المحاسبة والتقارير»</a></p>
+        </field>
+    </record>
+    <record id="doc_role_storekeeper" model="nffcd.doc.article">
+        <field name="name">أمين المخزن</field>
+        <field name="icon">📦</field>
+        <field name="sequence">3</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">استلام وصرف وتحويل وجرد</field>
+        <field name="body" type="html">
+<p>أنت مسؤول عن البضاعة: بتستلم من الموردين، وبتصرف للإدارات، وبتنقل بين المخازن، وبتجرد. كل حركة بتعملها في النظام بتغيّر الرصيد والحسابات لوحدها، فاكتب الكمية الصح بالظبط.</p><p><b>خد بالك:</b> أنت شايف مخازنك بس، ومش بتشوف التكلفة؛ ده مقصود.</p><h4>📋 شغلك خطوة بخطوة</h4><p>كل مهمة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><ol><li>📥 <a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_receipt">«استلام بضاعة من مورد»</a>: الاستلام بلجنة الفحص</li><li>📤 <a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_issue">«صرف طلب صرف لإدارة»</a>: تسليم المواد للإدارة بعد اعتماد مديرها</li><li>🔁 <a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_transfer">«تحويل بين المخازن»</a>: نقل بضاعة من مخزن لمخزن</li><li>📋 <a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_count">«الجرد»</a>: عدّ المخزن وتسجيل الفروق بالاعتماد</li></ol><h4>✅ جاهز تبدأ؟ (قائمة التجهيز)</h4><p>علّم على كل سطر قبل أول يوم شغل. لو سطر مش متحقق، كلّم مدير النظام.</p><ul class="o_checklist"><li>عندي مستخدم ودخلت النظام مرة على الأقل.</li><li>شايف تطبيق «المخزون» ومخازني بس في «المخزون ← نظرة عامة».</li><li>أنا «مسؤول المخزن» على مخزني (بيظهرلي زرار «طلب اعتماد الاستلام»).</li><li>عارف أعضاء لجنة الفحص والاستلام ولجنة الجرد.</li><li>عارف أطلب صنف جديد بدل ما أكتب اسم صنف من عندي.</li></ul>
+        </field>
+    </record>
+    <record id="doc_task_wh_receipt" model="nffcd.doc.article">
+        <field name="name">استلام بضاعة من مورد</field>
+        <field name="icon">📥</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_role_storekeeper"/>
+        <field name="summary">الاستلام بلجنة الفحص</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما المورد يوصل البضاعة على المخزن.</p><h4>👣 الخطوات</h4><ol><li>افتح إذن الاستلام بتاع أمر الشراء.</li><li>اكتب <b>الكمية المستلمة</b> فعلاً (ورقم اللوط/السيريال لو الصنف متتبع).</li><li>دوس <b>طلب اعتماد الاستلام</b>.</li><li>أعضاء اللجنة بيعتمدوا؛ بعد آخر واحد الاستلام بيترحّل لوحده. متدوسش «تصديق».</li><li>اطبع <b>محضر الفحص والاستلام</b>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← العمليات ← التحويلات ← الإيصالات</b> <a href="/odoo/action-stock.method_action_picking_tree_incoming" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الرصيد زاد، والمحاسب يقدر يسجل فاتورة المورد.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> الكمية أقل من المطلوب. <b>الحل:</b> اكتب اللي وصل بس؛ الباقي بيتعمل له إذن متأخر لوحده.</li><li><b>المشكلة:</b> زرار «طلب اعتماد الاستلام» مش ظاهر. <b>الحل:</b> أنت مش مسؤول المخزن ده؛ كلّم مدير المخازن.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_receipt_committee">«الاستلام بلجنة الفحص»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_wh_issue" model="nffcd.doc.article">
+        <field name="name">صرف طلب صرف لإدارة</field>
+        <field name="icon">📤</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_role_storekeeper"/>
+        <field name="summary">تسليم المواد للإدارة بعد اعتماد مديرها</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما يوصلك طلب صرف معتمد من مدير الإدارة.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة ودوس كارت <b>طلب صرف</b>.</li><li>افتح الطلب (فيه اسم الطالب والإدارة).</li><li>جهّز المواد ودوس <b>تصديق</b>.</li><li>لو جزء ناقص، اختار <b>عمل طلب للباقي</b>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← نظرة عامة</b> <a href="/odoo/action-stock.stock_picking_type_action" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الرصيد قل، والتكلفة اتحملت على الإدارة لوحدها.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> الصنف مش متوفر. <b>الحل:</b> النظام بيعمل طلب شراء لوحده؛ الباقي بيستنى لحد ما يوصل.</li><li><b>المشكلة:</b> الطلب مش ظاهر عندي. <b>الحل:</b> لسه ما اتعتمدش من مدير الإدارة.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_warehouse_issue">«طلبات الصرف للإدارات»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_wh_transfer" model="nffcd.doc.article">
+        <field name="name">تحويل بين المخازن</field>
+        <field name="icon">🔁</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_role_storekeeper"/>
+        <field name="summary">نقل بضاعة من مخزن لمخزن</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما تنقل أصناف من مخزنك لمخزن تاني.</p><h4>👣 الخطوات</h4><ol><li>دوس <b>جديد</b>.</li><li>اختار نوع العملية (التحويل الداخلي)؛ الأماكن بتتملى لوحدها.</li><li>ضيف الأصناف والكميات.</li><li>دوس <b>تأكيد</b> وبعدين <b>تصديق</b>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← العمليات ← التحويلات ← داخلي</b> <a href="/odoo/action-stock.method_action_picking_tree_internal" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الرصيد نقص من مخزن وزاد في التاني.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> مش قادر أغيّر مكان «من» أو «إلى». <b>الحل:</b> ده مقصود؛ الأماكن ثابتة حسب نوع العملية.</li><li><b>المشكلة:</b> الكمية مش متاحة. <b>الحل:</b> راجع الرصيد في «المخزون ← المنتجات ← المنتجات».</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_warehouse_transfer_lock">«أماكن التحويل ثابتة»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_wh_count" model="nffcd.doc.article">
+        <field name="name">الجرد</field>
+        <field name="icon">📋</field>
+        <field name="sequence">40</field>
+        <field name="parent_id" ref="doc_role_storekeeper"/>
+        <field name="summary">عدّ المخزن وتسجيل الفروق بالاعتماد</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>في الجرد الدوري أو لما المدير يطلب.</p><h4>👣 الخطوات</h4><ol><li>دوس <b>جديد</b> واختار المخزن، ودوس <b>تحميل رصيد المخزن</b>.</li><li>اكتب الكمية اللي عدّيتها فعلاً قدام كل صنف.</li><li>اتأكد إن <b>لجنة الجرد</b> مختارة وارفق المحضر الموقّع.</li><li>دوس <b>إرسال للاعتماد</b>، واطبع <b>محضر الجرد</b>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← العمليات ← التعديلات ← الجرد بالاعتماد</b> <a href="/odoo/action-nffcd_warehouse_Plus.action_nffcd_stock_count" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>بعد اعتماد رئيس اللجنة ومدير المخازن، الفروق بتتطبق على الرصيد لوحدها.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> الجرد اترفض. <b>الحل:</b> دوس <b>تعديل</b>، صحّح، وابعته تاني.</li><li><b>المشكلة:</b> مش قادر أبعته. <b>الحل:</b> لازم لجنة الجرد ومحضر موقّع مرفق.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_qw_stock_count">«الجرد بالاعتماد»</a></p>
+        </field>
+    </record>
+    <record id="doc_role_purchasing" model="nffcd.doc.article">
+        <field name="name">المشتريات</field>
+        <field name="icon">🛒</field>
+        <field name="sequence">4</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">طلب الشراء من أوله لآخره</field>
+        <field name="body" type="html">
+<p>أنت بتشتري اللي المؤسسة محتاجاه: بتعمل طلب عرض سعر، وبتقارن العروض، وبتبعت للاعتماد. بعد آخر اعتماد الطلب بيتأكد لوحده وإذن الاستلام بيروح للمخزن.</p><p><b>القاعدة:</b> مفيش شراء غير من <b>مورد معتمد</b>، ومحدش بيدوس «تأكيد الطلب» بإيده.</p><h4>📋 شغلك خطوة بخطوة</h4><p>كل مهمة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><ol><li>📝 <a href="/odoo/action-nffcd_system_docs.action_doc_task_po_rfq">«طلب شراء جديد»</a>: طلب عرض سعر وإرساله للاعتماد</li><li>⚖️ <a href="/odoo/action-nffcd_system_docs.action_doc_task_po_compare">«مقارنة العروض والترسية»</a>: اختيار أفضل مورد بلجنة البت</li><li>✅ <a href="/odoo/action-nffcd_system_docs.action_doc_task_po_vendor">«اعتماد مورد جديد»</a>: تسجيل المورد ومستنداته</li><li>🔎 <a href="/odoo/action-nffcd_system_docs.action_doc_task_po_follow">«متابعة طلب لحد الاستلام»</a>: الطلب واقف فين؟</li></ol><h4>✅ جاهز تبدأ؟ (قائمة التجهيز)</h4><p>علّم على كل سطر قبل أول يوم شغل. لو سطر مش متحقق، كلّم مدير النظام.</p><ul class="o_checklist"><li>عندي مستخدم ودخلت النظام مرة على الأقل.</li><li>شايف تطبيق «الشراء».</li><li>«القسم الطالب للشراء» بيتملى لوحده باسم إدارتي.</li><li>الموردين اللي بتعامل معاهم «معتمدون» ومستنداتهم سارية.</li><li>عارف لجنة البت (المقارنة) ولجنة الفحص والاستلام الدائمة.</li></ul>
+        </field>
+    </record>
+    <record id="doc_task_po_rfq" model="nffcd.doc.article">
+        <field name="name">طلب شراء جديد</field>
+        <field name="icon">📝</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_role_purchasing"/>
+        <field name="summary">طلب عرض سعر وإرساله للاعتماد</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما إدارة محتاجة حاجة مش موجودة في المخزن.</p><h4>👣 الخطوات</h4><ol><li>دوس <b>جديد</b> واختار المورد.</li><li>اكتب الغرض من الشراء واختار طريقة الشراء.</li><li>ضيف الأصناف والكميات.</li><li>دوس <b>طلب اعتماد</b>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الشراء ← الطلبات ← طلبات عروض الأسعار</b> <a href="/odoo/action-purchase.purchase_rfq" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الطلب عليه «بانتظار: …» باسم اللي عليه الدور، وبعد آخر اعتماد بيتأكد لوحده.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> رسالة «المورد غير معتمد». <b>الحل:</b> اعتمد المورد الأول (مدير المشتريات).</li><li><b>المشكلة:</b> رسالة «يتجاوز الموازنة المتاحة». <b>الحل:</b> صاحب الصلاحية يدوس «اعتماد تجاوز الموازنة».</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_purchase_cycle">«طلب الشراء خطوة بخطوة»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_po_compare" model="nffcd.doc.article">
+        <field name="name">مقارنة العروض والترسية</field>
+        <field name="icon">⚖️</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_role_purchasing"/>
+        <field name="summary">اختيار أفضل مورد بلجنة البت</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما يكون عندك أكتر من عرض سعر لنفس الطلب.</p><h4>👣 الخطوات</h4><ol><li>في الطلب دوس <b>مقارنة العروض</b>؛ لجنة البت الدائمة بتظهر لوحدها.</li><li>دوس <b>إنشاء المقارنة</b> وضيف الموردين.</li><li>اكتب سعر كل مورد وشروط الدفع.</li><li>ابعتها للجنة تعتمد الترسية.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الشراء ← الطلبات ← طلبات عروض الأسعار</b> <a href="/odoo/action-purchase.purchase_rfq" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>المورد الفايز بيتحدد والطلب بيكمل على اسمه.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> اللجنة مش ظاهرة. <b>الحل:</b> اعمل لجنة للطلب ده (3 أعضاء ورئيس).</li><li><b>المشكلة:</b> عايز أغيّر عضو في اللجنة. <b>الحل:</b> من «الصلاحيات ← اللجان ← تغييرات الأعضاء».</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_alternatives">«مقارنة العروض والترسية»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_po_vendor" model="nffcd.doc.article">
+        <field name="name">اعتماد مورد جديد</field>
+        <field name="icon">✅</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_role_purchasing"/>
+        <field name="summary">تسجيل المورد ومستنداته</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>قبل أول شراء من مورد جديد.</p><h4>👣 الخطوات</h4><ol><li>افتح المورد (أو <b>جديد</b>) وروح لتبويب <b>اعتماد المورد</b>.</li><li>دوس <b>إضافة بند</b>: المستند، الرقم، تاريخ الانتهاء، والملف (سجل تجاري وبطاقة ضريبية).</li><li>مدير المشتريات يدوس <b>اعتماد المورد</b>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الشراء ← الطلبات ← الموردون</b> <a href="/odoo/action-account.res_partner_action_supplier" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>المورد «معتمد» وتقدر تبعت له طلبات شراء.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> مستند منتهي بالأحمر. <b>الحل:</b> جدده وارفع الجديد، وبعدين اعتمد تاني.</li><li><b>المشكلة:</b> مورد عليه مشاكل. <b>الحل:</b> «إيقاف المورد» بيمنع أي طلب جديد له.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_qw_vendor_approval">«اعتماد الموردين»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_po_follow" model="nffcd.doc.article">
+        <field name="name">متابعة طلب لحد الاستلام</field>
+        <field name="icon">🔎</field>
+        <field name="sequence">40</field>
+        <field name="parent_id" ref="doc_role_purchasing"/>
+        <field name="summary">الطلب واقف فين؟</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما حد يسألك الطلب وصل لفين.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة وابحث برقم الطلب أو اسم المورد.</li><li>بص على الحالة واسم «بانتظار: …».</li><li>لو مأكد: افتح زرار <b>الاستلام</b> فوق تشوف وصل ولا لأ.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الشراء ← الطلبات ← أوامر الشراء</b> <a href="/odoo/action-purchase.purchase_form_action" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>عارف الطلب مستني مين أو وصل لحد فين.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> مستني اعتماد بقاله كتير. <b>الحل:</b> كلّم اللي اسمه ظاهر؛ لو في إجازة لازم يكون عامل تفويض.</li><li><b>المشكلة:</b> اتغيرت الكمية بعد الاعتماد. <b>الحل:</b> لازم اعتماد جديد.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_authority">«الاعتمادات (الصلاحيات)»</a></p>
+        </field>
+    </record>
+    <record id="doc_role_manager" model="nffcd.doc.article">
+        <field name="name">المدير</field>
+        <field name="icon">👔</field>
+        <field name="sequence">5</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">تعتمد، تفوّض، وتتابع الأرقام</field>
+        <field name="body" type="html">
+<p>شغلك في النظام قليل وواضح: تعتمد أو ترفض اللي مستنيك، تفوّض حد وأنت مش موجود، وتتابع الأرقام. النظام بيجيبلك كل حاجة في مكان واحد.</p><h4>📋 شغلك خطوة بخطوة</h4><p>كل مهمة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><ol><li>✔️ <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_approve">«اعتماد اللي مستنيك»</a>: طلبات شراء، فواتير، دفعات، استلام…</li><li>🧾 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_issue">«اعتماد طلبات صرف فريقك»</a>: موظفينك طالبين مواد من المخزن</li><li>🤝 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_delegate">«التفويض وقت الإجازة»</a>: حد يعتمد مكانك لفترة</li><li>📈 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_numbers">«متابعة الأرقام»</a>: الخزائن والبنوك والمسودات في شاشة واحدة</li></ol><h4>✅ جاهز تبدأ؟ (قائمة التجهيز)</h4><p>علّم على كل سطر قبل أول يوم شغل. لو سطر مش متحقق، كلّم مدير النظام.</p><ul class="o_checklist"><li>عندي مستخدم ودخلت النظام مرة على الأقل.</li><li>اسمي مكتوب «المدير» في ملفات موظفيني (عشان طلبات الصرف توصلني).</li><li>دوري (مثلاً «مدير المركز») متسجل في «الصلاحيات ← الإعدادات ← الأدوار».</li><li>فتحت «الصلاحيات ← بانتظار اعتمادي» وعارف أعتمد وأرفض.</li><li>عارف أفوّض حد قبل الإجازة.</li></ul>
+        </field>
+    </record>
+    <record id="doc_task_mg_approve" model="nffcd.doc.article">
+        <field name="name">اعتماد اللي مستنيك</field>
+        <field name="icon">✔️</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_role_manager"/>
+        <field name="summary">طلبات شراء، فواتير، دفعات، استلام…</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>كل يوم، أو لما يوصلك تنبيه.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة: كل المستندات اللي عليك الدور فيها في مكان واحد.</li><li>افتح المستند وراجعه.</li><li>دوس <b>اعتماد</b> أو <b>رفض</b> (واكتب السبب).</li><li>طلبات الموظفين (إجازة، سلفة…): <b>خدماتي ← مطلوب اعتمادي</b>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الصلاحيات ← بانتظار اعتمادي</b> <a href="/odoo/action-citadel_authority.action_citadel_authority_waiting" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>المستند بيروح للي بعدك، أو بيتنفذ لوحده لو أنت آخر واحد.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> مش قادر أعتمد الخطوتين. <b>الحل:</b> مينفعش نفس الشخص يعتمد مرتين إلا لو السياسة بتسمح.</li><li><b>المشكلة:</b> مستند مش ظاهر عندي. <b>الحل:</b> يمكن الجهة اللي فوق غلط؛ بدّلها.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_authority">«الاعتمادات (الصلاحيات)»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_mg_issue" model="nffcd.doc.article">
+        <field name="name">اعتماد طلبات صرف فريقك</field>
+        <field name="icon">🧾</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_role_manager"/>
+        <field name="summary">موظفينك طالبين مواد من المخزن</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما موظف من إدارتك يطلب مواد.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة (بتفتح على «تنتظر اعتمادي»).</li><li>افتح الطلب.</li><li>دوس <b>اعتماد</b> أو <b>رفض</b>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>طلبات الصرف ← طلبات فريقي</b> <a href="/odoo/action-nffcd_warehouse_Plus.action_nffcd_issue_team" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الطلب بيروح للمخزن يصرفه.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> مش شايف طلبات فريقي. <b>الحل:</b> لازم تكون «المدير» في ملف الموظف ويكون ليك مستخدم.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_warehouse_issue">«طلبات الصرف للإدارات»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_mg_delegate" model="nffcd.doc.article">
+        <field name="name">التفويض وقت الإجازة</field>
+        <field name="icon">🤝</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_role_manager"/>
+        <field name="summary">حد يعتمد مكانك لفترة</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>قبل أي إجازة أو سفر.</p><h4>👣 الخطوات</h4><ol><li>دوس <b>جديد</b>.</li><li>اختار <b>المفوَّض إليه</b> و<b>نطاق التفويض</b> (جميع المستندات أو نوع واحد).</li><li>اكتب <b>تاريخ البداية</b> و<b>تاريخ النهاية</b> واحفظ.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الصلاحيات ← تفويضاتي</b> <a href="/odoo/action-citadel_authority.action_citadel_authority_delegation" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>في الفترة دي، المستندات بتوصل للي فوضته، وبعدها بترجعلك لوحدها.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> التفويض مش شغال. <b>الحل:</b> اتأكد إن الجهة صح والتاريخ النهارده جوه الفترة.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_authority">«الاعتمادات (الصلاحيات)»</a></p>
+        </field>
+    </record>
+    <record id="doc_task_mg_numbers" model="nffcd.doc.article">
+        <field name="name">متابعة الأرقام</field>
+        <field name="icon">📈</field>
+        <field name="sequence">40</field>
+        <field name="parent_id" ref="doc_role_manager"/>
+        <field name="summary">الخزائن والبنوك والمسودات في شاشة واحدة</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>أول الأسبوع أو قبل أي اجتماع.</p><h4>👣 الخطوات</h4><ol><li>افتح لوحة المحاسبة: كارت لكل بنك وخزينة بالرصيد والمسودات.</li><li>دوس على أي رقم تشوف التفاصيل.</li><li>للتقارير الكاملة: <b>المحاسبة ← إعداد التقارير</b>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المحاسبة ← لوحة البيانات</b> <a href="/odoo/action-account.open_account_journal_dashboard_kanban" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>صورة سريعة عن فلوس الجهة.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> مش شايف تطبيق المحاسبة. <b>الحل:</b> اطلب من مدير النظام صلاحية قراءة.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_reports">«لوحة المحاسبة والتقارير»</a></p>
+        </field>
+    </record>
+
+    <record id="action_doc_start_basics" model="ir.actions.act_window">
+        <field name="name">أساسيات أي شاشة</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_start_basics"/>
+    </record>
+    <record id="action_doc_problems" model="ir.actions.act_window">
+        <field name="name">لو ظهرت مشكلة</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_problems"/>
+    </record>
+    <record id="action_doc_role_accountant" model="ir.actions.act_window">
+        <field name="name">المحاسب</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_role_accountant"/>
+    </record>
+    <record id="action_doc_task_acc_cash" model="ir.actions.act_window">
+        <field name="name">قبض أو صرف من الخزينة</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_acc_cash"/>
+    </record>
+    <record id="action_doc_task_acc_bill" model="ir.actions.act_window">
+        <field name="name">فاتورة مورد ودفعها</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_acc_bill"/>
+    </record>
+    <record id="action_doc_task_acc_bank" model="ir.actions.act_window">
+        <field name="name">مطابقة كشف البنك</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_acc_bank"/>
+    </record>
+    <record id="action_doc_task_acc_close" model="ir.actions.act_window">
+        <field name="name">إقفال الشهر</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_acc_close"/>
+    </record>
+    <record id="action_doc_task_acc_reports" model="ir.actions.act_window">
+        <field name="name">طباعة التقارير</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_acc_reports"/>
+    </record>
+    <record id="action_doc_role_storekeeper" model="ir.actions.act_window">
+        <field name="name">أمين المخزن</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_role_storekeeper"/>
+    </record>
+    <record id="action_doc_task_wh_receipt" model="ir.actions.act_window">
+        <field name="name">استلام بضاعة من مورد</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_wh_receipt"/>
+    </record>
+    <record id="action_doc_task_wh_issue" model="ir.actions.act_window">
+        <field name="name">صرف طلب صرف لإدارة</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_wh_issue"/>
+    </record>
+    <record id="action_doc_task_wh_transfer" model="ir.actions.act_window">
+        <field name="name">تحويل بين المخازن</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_wh_transfer"/>
+    </record>
+    <record id="action_doc_task_wh_count" model="ir.actions.act_window">
+        <field name="name">الجرد</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_wh_count"/>
+    </record>
+    <record id="action_doc_role_purchasing" model="ir.actions.act_window">
+        <field name="name">المشتريات</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_role_purchasing"/>
+    </record>
+    <record id="action_doc_task_po_rfq" model="ir.actions.act_window">
+        <field name="name">طلب شراء جديد</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_po_rfq"/>
+    </record>
+    <record id="action_doc_task_po_compare" model="ir.actions.act_window">
+        <field name="name">مقارنة العروض والترسية</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_po_compare"/>
+    </record>
+    <record id="action_doc_task_po_vendor" model="ir.actions.act_window">
+        <field name="name">اعتماد مورد جديد</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_po_vendor"/>
+    </record>
+    <record id="action_doc_task_po_follow" model="ir.actions.act_window">
+        <field name="name">متابعة طلب لحد الاستلام</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_po_follow"/>
+    </record>
+    <record id="action_doc_role_manager" model="ir.actions.act_window">
+        <field name="name">المدير</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_role_manager"/>
+    </record>
+    <record id="action_doc_task_mg_approve" model="ir.actions.act_window">
+        <field name="name">اعتماد اللي مستنيك</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_mg_approve"/>
+    </record>
+    <record id="action_doc_task_mg_issue" model="ir.actions.act_window">
+        <field name="name">اعتماد طلبات صرف فريقك</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_mg_issue"/>
+    </record>
+    <record id="action_doc_task_mg_delegate" model="ir.actions.act_window">
+        <field name="name">التفويض وقت الإجازة</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_mg_delegate"/>
+    </record>
+    <record id="action_doc_task_mg_numbers" model="ir.actions.act_window">
+        <field name="name">متابعة الأرقام</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_task_mg_numbers"/>
+    </record>
+    <record id="action_doc_start" model="ir.actions.act_window">
+        <field name="name">ابدأ هنا</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_start"/>
+    </record>
+    <record id="action_doc_home_screen" model="ir.actions.act_window">
+        <field name="name">الشاشة الرئيسية والتطبيقات</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_home_screen"/>
+    </record>
+    <record id="action_doc_cash_funds" model="ir.actions.act_window">
+        <field name="name">الخزائن وتصنيف الأموال</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_cash_funds"/>
+    </record>
+    <record id="action_doc_bills_payments" model="ir.actions.act_window">
+        <field name="name">فاتورة المورد والدفع</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_bills_payments"/>
+    </record>
+    <record id="action_doc_qw_bank_import" model="ir.actions.act_window">
+        <field name="name">استيراد كشف البنك والتسوية</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_qw_bank_import"/>
+    </record>
+    <record id="action_doc_qw_period_close" model="ir.actions.act_window">
+        <field name="name">إقفال الشهر والسنة المالية</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_qw_period_close"/>
+    </record>
+    <record id="action_doc_reports" model="ir.actions.act_window">
+        <field name="name">لوحة المحاسبة والتقارير</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_reports"/>
+    </record>
+    <record id="action_doc_receipt_committee" model="ir.actions.act_window">
+        <field name="name">الاستلام بلجنة الفحص</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_receipt_committee"/>
+    </record>
+    <record id="action_doc_warehouse_issue" model="ir.actions.act_window">
+        <field name="name">طلبات الصرف للإدارات</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_warehouse_issue"/>
+    </record>
+    <record id="action_doc_warehouse_transfer_lock" model="ir.actions.act_window">
+        <field name="name">أماكن التحويل ثابتة</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_warehouse_transfer_lock"/>
+    </record>
+    <record id="action_doc_qw_stock_count" model="ir.actions.act_window">
+        <field name="name">الجرد بالاعتماد</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_qw_stock_count"/>
+    </record>
+    <record id="action_doc_purchase_cycle" model="ir.actions.act_window">
+        <field name="name">طلب الشراء خطوة بخطوة</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_purchase_cycle"/>
+    </record>
+    <record id="action_doc_alternatives" model="ir.actions.act_window">
+        <field name="name">مقارنة العروض والترسية</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_alternatives"/>
+    </record>
+    <record id="action_doc_qw_vendor_approval" model="ir.actions.act_window">
+        <field name="name">اعتماد الموردين</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_qw_vendor_approval"/>
+    </record>
+    <record id="action_doc_authority" model="ir.actions.act_window">
+        <field name="name">الاعتمادات (الصلاحيات)</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_authority"/>
     </record>
 </odoo>

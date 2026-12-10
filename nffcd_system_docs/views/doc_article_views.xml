@@ -69,6 +69,16 @@
                     </h1>
                     <field name="summary" class="text-muted" readonly="not is_editor" placeholder="سطر واحد يشرح المقالة"/>
                     <field name="body" readonly="not is_editor" class="mt-3" options="{'collaborative': false}"/>
+                    <div class="mt-4 p-3 rounded border bg-light d-flex flex-wrap align-items-center gap-2">
+                        <span class="fw-bold">المقالة دي ساعدتك؟</span>
+                        <span class="text-muted">قيّمها، أو اكتب إزاي نحسّنها، أو اسأل سؤال.</span>
+                        <button name="action_rate_article" type="object" class="btn btn-primary ms-auto"
+                                string="⭐ قيّم المقالة أو اسأل"/>
+                        <button name="action_open_feedback" type="object" class="btn btn-link"
+                                invisible="not is_editor or not feedback_count">
+                            <field name="feedback_count" class="d-inline"/> ملاحظة · متوسط <field name="rating_avg" class="d-inline"/> ⭐
+                        </button>
+                    </div>
                     <div invisible="not child_ids" class="mt-4">
                         <h3>اقرأ أيضاً</h3>
                         <field name="child_ids" readonly="1" nolabel="1">
