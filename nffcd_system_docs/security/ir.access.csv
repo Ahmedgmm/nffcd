@@ -1,5 +1,5 @@
 id,name,model_id,group_id/id,operation,domain
-doc_article_reader,System guide: read,nffcd.doc.article,base.group_user,r,
+doc_article_reader,System guide: read,nffcd.doc.article,base.group_user,r,"['|', ('visible_group_ids', '=', False), ('visible_group_ids', 'in', user.all_group_ids.ids)]"
 doc_article_editor,System guide: edit,nffcd.doc.article,nffcd_system_docs.group_docs_editor,crud,
 doc_article_company_rule,System guide: companies,nffcd.doc.article,,crud,"['|', ('company_ids', '=', False), ('company_ids', 'in', company_ids)]"
 doc_feedback_reader,System guide feedback: own,nffcd.doc.feedback,base.group_user,cr,"[('create_uid', '=', user.id)]"

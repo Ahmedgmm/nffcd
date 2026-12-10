@@ -58,17 +58,24 @@
         <field name="arch" type="xml">
             <form string="مقالة">
                 <field name="is_editor" invisible="1"/>
+                <field name="is_editing" invisible="1"/>
+                <header>
+                    <button name="action_edit_article" type="object" string="تعديل المقالة" class="btn-secondary"
+                            invisible="not is_editor or is_editing or not id"/>
+                    <button name="action_done_editing" type="object" string="تم التعديل" class="btn-primary"
+                            invisible="not is_editing or not id"/>
+                </header>
                 <sheet>
                     <widget name="web_ribbon" title="مؤرشف" bg_color="text-bg-danger" invisible="active"/>
                     <div class="text-muted small" invisible="not parent_id">
-                        <field name="parent_id" readonly="not is_editor" options="{'no_create': True}"/>
+                        <field name="parent_id" readonly="not is_editing" options="{'no_create': True}"/>
                     </div>
                     <h1 class="d-flex gap-2">
-                        <field name="icon" class="o_text_overflow" style="max-width: 3em;" readonly="not is_editor" placeholder="📘"/>
-                        <field name="name" readonly="not is_editor" placeholder="عنوان المقالة"/>
+                        <field name="icon" class="o_text_overflow" style="max-width: 3em;" readonly="not is_editing" placeholder="📘"/>
+                        <field name="name" readonly="not is_editing" placeholder="عنوان المقالة"/>
                     </h1>
-                    <field name="summary" class="text-muted" readonly="not is_editor" placeholder="سطر واحد يشرح المقالة"/>
-                    <field name="body" readonly="not is_editor" class="mt-3" options="{'collaborative': false}"/>
+                    <field name="summary" class="text-muted" readonly="not is_editing" placeholder="سطر واحد يشرح المقالة"/>
+                    <field name="body" readonly="not is_editing" class="mt-3" options="{'collaborative': false}"/>
                     <div class="mt-4 p-3 rounded border bg-light d-flex flex-wrap align-items-center gap-2">
                         <span class="fw-bold">المقالة دي ساعدتك؟</span>
                         <span class="text-muted">قيّمها، أو اكتب إزاي نحسّنها، أو اسأل سؤال.</span>
@@ -89,13 +96,14 @@
                             </list>
                         </field>
                     </div>
-                    <group string="إعدادات المحرر" invisible="not is_editor">
+                    <group string="إعدادات المحرر" invisible="not is_editing">
                         <group>
                             <field name="sequence"/>
                             <field name="active"/>
                         </group>
                         <group>
                             <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"/>
+                            <field name="group_ids" widget="many2many_tags"/>
                         </group>
                     </group>
                 </sheet>

@@ -19,7 +19,7 @@
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">أول مرة تفتح النظام؟ ابدأ من هنا</field>
         <field name="body" type="html">
-<p>أهلاً بيك 👋 الدليل ده معمول لحد <b>عمره ما شاف النظام</b>. مش محتاج تدريب: امشي على الخطوات.</p><h4>1️⃣ أول 5 دقايق</h4><ol><li>ادخل باسم المستخدم وكلمة السر اللي إداك مدير النظام.</li><li>بص فوق على اليمين: ده <b>اسم الجهة</b> اللي بتشتغل فيها. لو غلط، دوس عليه واختار جهتك.</li><li>الشاشة الرئيسية فيها مربعات (تطبيقات). دوس على أي مربع يفتحه، ودوس اللوجو فوق يرجعك.</li><li>اقرأ <a href="/odoo/action-nffcd_system_docs.action_doc_start_basics">«أساسيات أي شاشة»</a> (3 دقايق).</li></ol><h4>2️⃣ اختار دورك</h4><p>كل دور ليه صفحة فيها شغلك خطوة بخطوة وقائمة تجهيز:</p><ul><li>🧮 <a href="/odoo/action-nffcd_system_docs.action_doc_role_accountant">«المحاسب»</a></li><li>📦 <a href="/odoo/action-nffcd_system_docs.action_doc_role_storekeeper">«أمين المخزن»</a></li><li>🛒 <a href="/odoo/action-nffcd_system_docs.action_doc_role_purchasing">«المشتريات»</a></li><li>👔 <a href="/odoo/action-nffcd_system_docs.action_doc_role_manager">«المدير»</a></li></ul><h4>3️⃣ لو وقفت</h4><ul><li>رسالة خطأ؟ اقرأ سطر <b>«الحل»</b> فيها، أو افتح <a href="/odoo/action-nffcd_system_docs.action_doc_problems">«لو ظهرت مشكلة»</a>.</li><li>كلمة مش فاهمها؟ <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary">«قاموس المصطلحات»</a>.</li><li>المقالة مش واضحة؟ دوس <b>«⭐ قيّم المقالة أو اسأل»</b> تحت أي مقالة، ومسؤول الدليل هيرد عليك.</li></ul><p class="text-muted">باقي الأقسام تحت (المشتريات، المخازن، المحاسبة…) هي <b>المرجع</b> بالتفصيل لكل جزء.</p>
+<p>أهلاً بيك 👋</p><h4>1️⃣ أول 5 دقايق</h4><ol><li>ادخل باسم المستخدم وكلمة السر اللي إداك مدير النظام.</li><li>بص فوق على اليمين: ده <b>اسم الجهة</b> اللي بتشتغل فيها. لو غلط، دوس عليه واختار جهتك.</li><li>الشاشة الرئيسية فيها مربعات (تطبيقات). دوس على أي مربع يفتحه، ودوس اللوجو فوق يرجعك.</li><li>اقرأ <a href="/odoo/action-nffcd_system_docs.action_doc_start_basics">«أساسيات أي شاشة»</a> (3 دقايق).</li></ol><h4>2️⃣ شغلك</h4><p>تحت هتلاقي قسم لكل تطبيق مسموح لك (المحاسبة، المخازن، المشتريات…). أول مقالة في كل قسم اسمها <b>«شغلك اليومي»</b>: شغلك خطوة بخطوة وقائمة تجهيز. لو انت مدير، اقرأ <a href="/odoo/action-nffcd_system_docs.action_doc_role_manager">«لو انت مدير»</a>.</p><h4>3️⃣ لو وقفت</h4><ul><li>رسالة خطأ؟ اقرأ سطر <b>«الحل»</b> فيها، أو افتح <a href="/odoo/action-nffcd_system_docs.action_doc_problems">«لو ظهرت مشكلة»</a>.</li><li>كلمة مش فاهمها؟ <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary">«قاموس المصطلحات»</a>.</li><li>المقالة مش واضحة؟ دوس <b>«⭐ قيّم المقالة أو اسأل»</b> تحت أي مقالة، ومسؤول الدليل هيرد عليك.</li></ul><p class="text-muted">باقي الأقسام تحت (المشتريات، المخازن، المحاسبة…) هي <b>المرجع</b> بالتفصيل لكل جزء.</p>
         </field>
     </record>
 
@@ -38,15 +38,8 @@
 <li><b>اليومي:</b> <b>خدماتي</b> (طلباتي، قسائم مرتبي، تأخيري، استقالتي، تسوياتي، ومطلوب اعتمادي)، المناقشة، المهام، جهات الاتصال، دليل النظام.</li>
 <li><b>الإدارة:</b> التطبيقات والإعدادات (لمدير النظام بس).</li>
 </ol>
-<p><b>تطبيقات اتشالت من الشاشة لكل الناس، حتى مدير النظام</b> (التطبيقات نفسها متسطبة، ومفيش بيانات اتمسحت):</p>
-<ul>
-<li><b>إدارة علاقات العملاء</b> و<b>Approvals</b>: مش مستخدمين. الاعتمادات كلها من تطبيق <b>الصلاحيات</b>.</li>
-<li><b>الاستطلاعات</b>: نماذج التقييم بقت في <b>الرعاية الاجتماعية ← الإعدادات ← نماذج التقييم</b>، واختبارات التوظيف بتتفتح من الوظيفة في <b>التوظيف</b>.</li>
-<li><b>الجداول الزمنية</b>: ساعات المتطوعين بتتسجل من <b>الموظفون ← المتطوعين</b>.</li>
-<li><b>التقويم</b>: الاجتماعات بتتعمل من <b>الحوكمة</b>، والدعوات بتوصل في المناقشة.</li>
-<li><b>لوحات البيانات</b> و<b>متتبع الرابط</b> و<b>الاختبارات</b>: أدوات فنية مش مستخدمة.</li>
-</ul>
 <p><b>تاخد بالك من:</b> لو محتاج تطبيق مش ظاهر لك، اطلب من مدير النظام يضيفك للمجموعة بتاعته؛ متطلبش «مدير نظام».</p>
+<p><b>الدليل كمان:</b> كل الناس بتشوف الأجزاء العامة (ابدأ هنا، الشاشة الرئيسية، لو ظهرت مشكلة)، وكل واحد بيشوف شرح التطبيقات المسموحة له بس. لما مدير النظام يضيفك لتطبيق، شرحه بيظهر لك لوحده.</p>
         </field>
     </record>
 
@@ -1189,7 +1182,7 @@
         <field name="parent_id" ref="doc_budget"/>
         <field name="summary">الموازنة وبنودها وتأكيدها</field>
         <field name="body" type="html">
-<p><b>مين يعملها:</b> مستخدم في مجموعة «مدير المحاسبة EH». اختار الشركة التابعة الصح من فوق الأول؛ الموازنة بتتعمل لكل شركة لوحدها.</p>
+<p><b>مين يعملها:</b> مستخدم في مجموعة «مدير المحاسبة EH». اختار النشاط الصح من فوق الأول؛ الموازنة بتتعمل لكل نشاط لوحده.</p>
 <ol>
 <li>افتح <b>المحاسبة ← المحاسبة ← التخطيط والتكاليف ← الميزانيات</b> ودوس <b>جديد</b>.</li>
 <li>اكتب <b>الاسم</b> (مثلاً: موازنة ٢٠٢٧) و<b>الرمز</b> (مثلاً: B2027).</li>
@@ -1355,7 +1348,7 @@
         <field name="summary">المؤسسة، القطاعات، الوحدات التابعة</field>
         <field name="body" type="html">
 <p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/companies_structure.png" alt="هيكل الشركات: 36 شركة" style="max-width:100%;height:auto;"/></p>
-<p>النظام فيه <b>٣٦ شركة</b>: المؤسسة ← ١١ قطاع ← ٢٤ وحدة تابعة.</p>
+<p>النظام فيه <b>٣٦ شركة</b>: المؤسسة ← ١١ قطاع ← ٢٤ نشاط.</p>
 <ul>
 <li>كل الحركات (شراء، بيع، قيود) بتتسجل في <b>الوحدة التابعة</b>.</li>
 <li>التقارير بتتجمع على مستوى القطاع ثم المؤسسة.</li>
@@ -1426,9 +1419,10 @@
         <field name="body" type="html">
 <ol>
 <li>لازم تكون في مجموعة <b>«محرر دليل النظام»</b> (مدير النظام عنده تلقائياً).</li>
-<li>افتح المقالة وعدّل العنوان أو المحتوى مباشرة، واحفظ.</li>
+<li>المقالة بتفتح للقراءة (اللينكات بتشتغل بضغطة). عشان تعدّل دوس <b>«تعديل المقالة»</b> فوق، عدّل العنوان أو المحتوى، وبعدين دوس <b>«تم التعديل»</b> (بيحفظ ويرجعها للقراءة).</li>
 <li>لمقالة جديدة: من عرض القائمة دوس <b>جديد</b> واختار «القسم الأعلى».</li>
 <li>لو المقالة لشركة معينة بس، اختار الشركة في «الشركات»؛ فاضية = لكل الشركات.</li>
+<li>لو القسم لتطبيق معين بس، اختار المجموعات في <b>«يظهر لـ»</b>؛ فاضية = يظهر للكل. المقالات الفرعية بتاخد نفس الإعداد.</li>
 </ol>
 <p>تعديلاتك بتفضل محفوظة حتى بعد تحديث النظام.</p>
         </field>
@@ -4399,10 +4393,10 @@
         </field>
     </record>
     <record id="doc_role_accountant" model="nffcd.doc.article">
-        <field name="name">المحاسب</field>
+        <field name="name">شغلك اليومي في المحاسبة</field>
         <field name="icon">🧮</field>
-        <field name="sequence">2</field>
-        <field name="parent_id" ref="doc_root"/>
+        <field name="sequence">0</field>
+        <field name="parent_id" ref="doc_accounting"/>
         <field name="summary">شغلك اليومي في الحسابات خطوة بخطوة</field>
         <field name="body" type="html">
 <p>أنت بتسجل الفلوس اللي داخلة وطالعة، وبتراجع فواتير الموردين، وبتطابق البنك، وبتقفل الشهر. النظام بيعمل معظم <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-entry" class="nffcd_term" title="تسجيل أي حركة فلوس: حساب مدين وحساب دائن بنفس المبلغ. معظم القيود النظام بيعملها لوحده.">القيد</a> لوحده؛ أنت بتراجع وتأكد.</p><p><b>القاعدة الذهبية:</b> المستند يفضل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-draft" class="nffcd_term" title="مستند لسه ما اترحّلش؛ ممكن يتعدل أو يتلغي ومش بيدخل التقارير.">مسودة</a> لحد ما يتعتمد، وبعدين مدير الحسابات يعمل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-post" class="nffcd_term" title="تثبيت القيد في الحسابات؛ بعده بيدخل التقارير ومينفعش يتعدل.">الترحيل</a>.</p><h4>📋 شغلك خطوة بخطوة</h4><p>كل مهمة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><ol><li>💵 <a href="/odoo/action-nffcd_system_docs.action_doc_task_acc_cash">«قبض أو صرف من الخزينة»</a>: تسجيل فلوس داخلة أو خارجة من الخزينة</li><li>🧾 <a href="/odoo/action-nffcd_system_docs.action_doc_task_acc_bill">«فاتورة مورد ودفعها»</a>: تسجيل فاتورة المورد بعد الاستلام ثم السداد</li><li>🏦 <a href="/odoo/action-nffcd_system_docs.action_doc_task_acc_bank">«مطابقة كشف البنك»</a>: رفع كشف البنك ومطابقته مع القيود</li><li>🔒 <a href="/odoo/action-nffcd_system_docs.action_doc_task_acc_close">«إقفال الشهر»</a>: مراجعة الشهر ثم قفله</li><li>📊 <a href="/odoo/action-nffcd_system_docs.action_doc_task_acc_reports">«طباعة التقارير»</a>: ميزان المراجعة والأرقام المهمة</li></ol><h4>📒 المحاسبة اليومية كاملة (مرجع)</h4><p>كل الشغل العادي خطوة بخطوة: <a href="/odoo/action-nffcd_system_docs.action_doc_daily_acc">«المحاسبة اليومية»</a></p><ul><li>📤 <a href="/odoo/action-nffcd_system_docs.action_doc_da_customer_invoice">«فواتير العملاء»</a></li><li>📥 <a href="/odoo/action-nffcd_system_docs.action_doc_da_vendor_bill">«فواتير الموردين»</a></li><li>💳 <a href="/odoo/action-nffcd_system_docs.action_doc_da_payments">«المدفوعات»</a></li><li>🏦 <a href="/odoo/action-nffcd_system_docs.action_doc_da_bank">«البنك والتسوية»</a></li><li>✍️ <a href="/odoo/action-nffcd_system_docs.action_doc_da_manual_entry">«القيود اليدوية»</a></li><li>🚗 <a href="/odoo/action-nffcd_system_docs.action_doc_da_assets">«الأصول والإهلاك»</a></li><li>🧾 <a href="/odoo/action-nffcd_system_docs.action_doc_da_taxes">«الضرائب»</a></li><li>🎯 <a href="/odoo/action-nffcd_system_docs.action_doc_da_budget">«الموازنة»</a></li><li>🔒 <a href="/odoo/action-nffcd_system_docs.action_doc_da_close">«إقفال الشهر والسنة»</a></li><li>📊 <a href="/odoo/action-nffcd_system_docs.action_doc_da_reports">«التقارير»</a></li></ul><h4>✅ جاهز تبدأ؟ (قائمة التجهيز)</h4><p>علّم على كل سطر قبل أول يوم شغل. لو سطر مش متحقق، كلّم مدير النظام.</p><ul class="o_checklist"><li>عندي مستخدم وكلمة سر ودخلت النظام مرة على الأقل.</li><li>اسم الجهة اللي فوق على اليمين هو جهتي (لو عندي أكتر من جهة، بعرف أبدّل بينهم).</li><li>شايف تطبيق «المحاسبة» في الشاشة الرئيسية.</li><li>شايف خزينتي في «المحاسبة ← إدارة الخزائن ← التصنيفات والأرصدة».</li><li>عارف مين «مدير الحسابات» اللي بيرحّل بعد الاعتماد.</li><li>قريت <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary">«قاموس المصطلحات»</a> (قيد، ترحيل، مسودة، تسوية).</li><li>فتحت «ميزان المراجعة» وشفت أرقام جهتي.</li></ul>
@@ -4459,10 +4453,10 @@
         </field>
     </record>
     <record id="doc_role_storekeeper" model="nffcd.doc.article">
-        <field name="name">أمين المخزن</field>
+        <field name="name">شغلك اليومي في المخازن</field>
         <field name="icon">📦</field>
-        <field name="sequence">3</field>
-        <field name="parent_id" ref="doc_root"/>
+        <field name="sequence">0</field>
+        <field name="parent_id" ref="doc_warehouse"/>
         <field name="summary">استلام وصرف وتحويل وجرد</field>
         <field name="body" type="html">
 <p>أنت مسؤول عن البضاعة: بتستلم من الموردين، وبتصرف للإدارات، وبتنقل بين المخازن، وبتجرد. كل حركة بتعملها في النظام بتغيّر الرصيد والحسابات لوحدها، فاكتب الكمية الصح بالظبط.</p><p><b>خد بالك:</b> أنت شايف مخازنك بس، ومش بتشوف التكلفة؛ ده مقصود.</p><h4>📋 شغلك خطوة بخطوة</h4><p>كل مهمة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><ol><li>📥 <a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_receipt">«استلام بضاعة من مورد»</a>: الاستلام بلجنة الفحص</li><li>📤 <a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_issue">«صرف طلب صرف لإدارة»</a>: تسليم المواد للإدارة بعد اعتماد مديرها</li><li>🔁 <a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_transfer">«تحويل بين المخازن»</a>: نقل بضاعة من مخزن لمخزن</li><li>📋 <a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_count">«الجرد»</a>: عدّ المخزن وتسجيل الفروق بالاعتماد</li></ol><h4>✅ جاهز تبدأ؟ (قائمة التجهيز)</h4><p>علّم على كل سطر قبل أول يوم شغل. لو سطر مش متحقق، كلّم مدير النظام.</p><ul class="o_checklist"><li>عندي مستخدم ودخلت النظام مرة على الأقل.</li><li>شايف تطبيق «المخزون» ومخازني بس في «المخزون ← نظرة عامة».</li><li>أنا «مسؤول المخزن» على مخزني (بيظهرلي زرار «طلب اعتماد الاستلام»).</li><li>عارف أعضاء لجنة الفحص والاستلام ولجنة الجرد.</li><li>عارف أطلب صنف جديد بدل ما أكتب اسم صنف من عندي.</li></ul>
@@ -4509,10 +4503,10 @@
         </field>
     </record>
     <record id="doc_role_purchasing" model="nffcd.doc.article">
-        <field name="name">المشتريات</field>
+        <field name="name">شغلك اليومي في المشتريات</field>
         <field name="icon">🛒</field>
-        <field name="sequence">4</field>
-        <field name="parent_id" ref="doc_root"/>
+        <field name="sequence">0</field>
+        <field name="parent_id" ref="doc_purchase"/>
         <field name="summary">طلب الشراء من أوله لآخره</field>
         <field name="body" type="html">
 <p>أنت بتشتري اللي المؤسسة محتاجاه: بتعمل طلب عرض سعر، وبتقارن العروض، وبتبعت للاعتماد. بعد آخر اعتماد الطلب بيتأكد لوحده وإذن الاستلام بيروح للمخزن.</p><p><b>القاعدة:</b> مفيش شراء غير من <b>مورد معتمد</b>، ومحدش بيدوس «تأكيد الطلب» بإيده.</p><h4>📋 شغلك خطوة بخطوة</h4><p>كل مهمة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><ol><li>📝 <a href="/odoo/action-nffcd_system_docs.action_doc_task_po_rfq">«طلب شراء جديد»</a>: طلب عرض سعر وإرساله للاعتماد</li><li>⚖️ <a href="/odoo/action-nffcd_system_docs.action_doc_task_po_compare">«مقارنة العروض والترسية»</a>: اختيار أفضل مورد بلجنة البت</li><li>✅ <a href="/odoo/action-nffcd_system_docs.action_doc_task_po_vendor">«اعتماد مورد جديد»</a>: تسجيل المورد ومستنداته</li><li>🔎 <a href="/odoo/action-nffcd_system_docs.action_doc_task_po_follow">«متابعة طلب لحد الاستلام»</a>: الطلب واقف فين؟</li></ol><h4>✅ جاهز تبدأ؟ (قائمة التجهيز)</h4><p>علّم على كل سطر قبل أول يوم شغل. لو سطر مش متحقق، كلّم مدير النظام.</p><ul class="o_checklist"><li>عندي مستخدم ودخلت النظام مرة على الأقل.</li><li>شايف تطبيق «الشراء».</li><li>«القسم الطالب للشراء» بيتملى لوحده باسم إدارتي.</li><li>الموردين اللي بتعامل معاهم «معتمدون» ومستنداتهم سارية.</li><li>عارف لجنة البت (المقارنة) ولجنة الفحص والاستلام الدائمة.</li></ul>
@@ -4559,10 +4553,10 @@
         </field>
     </record>
     <record id="doc_role_manager" model="nffcd.doc.article">
-        <field name="name">المدير</field>
+        <field name="name">لو انت مدير</field>
         <field name="icon">👔</field>
-        <field name="sequence">5</field>
-        <field name="parent_id" ref="doc_root"/>
+        <field name="sequence">40</field>
+        <field name="parent_id" ref="doc_start"/>
         <field name="summary">تعتمد، تفوّض، وتتابع الأرقام</field>
         <field name="body" type="html">
 <p>شغلك في النظام قليل وواضح: تعتمد أو ترفض اللي مستنيك، تفوّض حد وأنت مش موجود، وتتابع الأرقام. النظام بيجيبلك كل حاجة في مكان واحد.</p><h4>📋 شغلك خطوة بخطوة</h4><p>كل مهمة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><ol><li>✔️ <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_approve">«اعتماد اللي مستنيك»</a>: طلبات شراء، فواتير، دفعات، استلام…</li><li>🧾 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_issue">«اعتماد طلبات صرف فريقك»</a>: موظفينك طالبين مواد من المخزن</li><li>🤝 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_delegate">«التفويض وقت الإجازة»</a>: حد يعتمد مكانك لفترة</li><li>📈 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_numbers">«متابعة الأرقام»</a>: الخزائن والبنوك والمسودات في شاشة واحدة</li></ol><h4>✅ جاهز تبدأ؟ (قائمة التجهيز)</h4><p>علّم على كل سطر قبل أول يوم شغل. لو سطر مش متحقق، كلّم مدير النظام.</p><ul class="o_checklist"><li>عندي مستخدم ودخلت النظام مرة على الأقل.</li><li>اسمي مكتوب «المدير» في ملفات موظفيني (عشان طلبات الصرف توصلني).</li><li>دوري (مثلاً «مدير المركز») متسجل في «الصلاحيات ← الإعدادات ← الأدوار».</li><li>فتحت «الصلاحيات ← بانتظار اعتمادي» وعارف أعتمد وأرفض.</li><li>عارف أفوّض حد قبل الإجازة.</li></ul>

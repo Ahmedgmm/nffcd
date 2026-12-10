@@ -82,7 +82,7 @@ class TestSystemDocs(TransactionCase):
         self.assertIn(self.env.ref('nffcd_system_docs.doc_receipt_committee'), found)
 
     def test_reader_is_read_only(self):
-        art = self.env.ref('nffcd_system_docs.doc_pdc').with_user(self.reader)
+        art = self.env.ref('nffcd_system_docs.doc_start').with_user(self.reader)
         self.assertTrue(art.name)
         self.assertFalse(art.is_editor)
         with self.assertRaises(AccessError):
@@ -762,7 +762,7 @@ class TestSystemDocs(TransactionCase):
 
     def test_home_screen_article(self):
         body = str(self.env.ref('nffcd_system_docs.doc_home_screen').body)
-        for text in ['خدماتي', 'الرعاية الاجتماعية ← الإعدادات ← نماذج التقييم', 'الصلاحيات', 'مدير النظام بس', 'الموظفون ← المتطوعين', 'التطبيقات الأساسية', 'مفيش سحب وإفلات', 'حتى مدير النظام', 'الاختبارات']:
+        for text in ['خدماتي', 'مدير النظام بس', 'التطبيقات الأساسية', 'مفيش سحب وإفلات']:
             self.assertIn(text, body)
 
     def test_committee_engine_article(self):
@@ -824,13 +824,17 @@ class TestSystemDocs(TransactionCase):
         self.assertEqual(ref('doc_home_screen').parent_id, start)
         self.assertEqual(ref('doc_start_basics').parent_id, start)
         roles = ref('doc_role_accountant') | ref('doc_role_storekeeper') | ref('doc_role_purchasing') | ref('doc_role_manager')
-        self.assertEqual(roles.mapped('name'), ['المحاسب', 'أمين المخزن', 'المشتريات', 'المدير'])
-        self.assertEqual(roles.parent_id, self.root)
-        # roles come right after the start page, the module reference sections after them
-        self.assertTrue(all(r.sequence < ref('doc_purchase').sequence for r in roles))
+        # no role pages: each «شغلك اليومي» sits inside its app section, the manager page under «ابدأ هنا»
+        self.assertEqual(roles.mapped('name'), ['شغلك اليومي في المحاسبة', 'شغلك اليومي في المخازن',
+                                                'شغلك اليومي في المشتريات', 'لو انت مدير'])
+        self.assertEqual(roles.mapped('parent_id'), ref('doc_accounting') | ref('doc_warehouse') | ref('doc_purchase') | start)
+        self.assertFalse(self.root.child_ids.filtered(lambda a: a in roles))
+        for role in roles[:3]:
+            self.assertEqual(role.parent_id.child_ids.sorted('sort_key')[:1], role)
+        self.assertNotIn('اختار دورك', _plain(start.body))
+        self.assertIn('شغلك اليومي', _plain(start.body))
+        self.assertIn('action_doc_role_manager', str(start.body))
         self.assertLess(ref('doc_purchase').sequence, ref('doc_admin').sequence)
-        for xid in ('doc_role_accountant', 'doc_role_storekeeper', 'doc_role_purchasing', 'doc_role_manager'):
-            self.assertIn('action_' + xid, str(start.body))
         tasks = roles.child_ids
         self.assertGreaterEqual(len(tasks), 16)
         for role in roles:
@@ -854,7 +858,7 @@ class TestSystemDocs(TransactionCase):
 
     def test_article_feedback(self):
         """Readers rate / ask under any article, see only their own rows; editors see all and answer."""
-        art = self.env.ref('nffcd_system_docs.doc_role_accountant')
+        art = self.env.ref('nffcd_system_docs.doc_start_basics')
         action = art.with_user(self.reader).action_rate_article()
         self.assertEqual(action['target'], 'new')
         Fb = self.env['nffcd.doc.feedback']
@@ -924,3 +928,37 @@ class TestSystemDocs(TransactionCase):
         self.assertIn('عكس القيد', _plain(ref('doc_da_manual_entry').body))
         self.assertIn('إقفال السنة المالية', _plain(ref('doc_da_close').body))
         self.assertIn('action_doc_acc_taxes', str(ref('doc_da_taxes').body))
+
+    def test_sections_follow_app_access(self):
+        """General parts for everyone; app sections only for users of that app."""
+        self.Article._nffcd_apply_section_groups()
+        general = self.env.ref('nffcd_system_docs.doc_start')
+        acc = self.env.ref('nffcd_system_docs.doc_accounting')
+        acc_child = acc.child_ids[:1]
+        self.assertTrue(acc.visible_group_ids)
+        self.assertEqual(acc_child.visible_group_ids, acc.visible_group_ids)
+        ids = (general | acc | acc_child).ids
+        seen = self.Article.with_user(self.reader).search([('id', 'in', ids)])
+        self.assertEqual(seen, general)
+        self.reader.group_ids = [(4, self.env.ref('account.group_account_invoice').id)]
+        seen = self.Article.with_user(self.reader).search([('id', 'in', ids)])
+        self.assertEqual(seen, general | acc | acc_child)
+        self.assertEqual(self.Article.with_user(self.editor).search_count([('id', 'in', ids)]), 3)
+        home = self.env.ref('nffcd_system_docs.doc_home_screen')
+        self.assertIn('شرح التطبيقات المسموحة له بس', _plain(home.body))
+        self.assertNotIn('متتبع الرابط', _plain(home.body))
+        self.assertNotIn('عمره ما شاف النظام', _plain(general.body))
+
+    def test_article_opens_in_read_mode(self):
+        """Links must be clickable: editors see the article read-only until «تعديل المقالة»."""
+        art = self.env.ref('nffcd_system_docs.doc_start')
+        self.assertFalse(art.with_user(self.editor).is_editing)
+        self.assertFalse(art.with_user(self.reader).is_editing)
+        action = art.with_user(self.editor).action_edit_article()
+        self.assertTrue(action['context']['doc_edit'])
+        self.assertTrue(art.with_user(self.editor).with_context(doc_edit=True).is_editing)
+        self.assertFalse(art.with_user(self.reader).with_context(doc_edit=True).is_editing)
+        self.assertFalse(art.with_user(self.editor).action_done_editing()['context']['doc_edit'])
+        guide = _plain(self.env.ref('nffcd_system_docs.doc_admin_edit_guide').body)
+        self.assertIn('تعديل المقالة', guide)
+        self.assertIn('يظهر لـ', guide)

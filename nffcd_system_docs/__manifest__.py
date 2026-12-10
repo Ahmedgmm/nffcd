@@ -1,6 +1,6 @@
 {
     "name": "NFFCD System Guide",
-    "version": "20.0.1.92.0",
+    "version": "20.0.1.95.0",
     "category": "Productivity",
     "summary": "دليل النظام: مقالات بالعربي تشرح كل أجزاء نظام NFFCD للمستخدمين والإدارة",
     "author": "NFFCD",
@@ -13,6 +13,7 @@
         "views/doc_feedback_views.xml",
         "data/doc_articles.xml",
     ],
+    "post_init_hook": "post_init_hook",
     "assets": {
         "web.assets_backend": [
             "nffcd_system_docs/static/src/js/doc_anchor.js",
