@@ -61,7 +61,8 @@ class NffcdDocArticle(models.Model):
         "doc_qw_admin_hr": ["hr.menu_hr_root"],
         "doc_exhibitions": ["point_of_sale.menu_point_root"],
         # «شغلك اليومي» pages (ex role pages) now sit inside their app section
-        # and inherit its visibility; «لو انت مدير» is under «ابدأ هنا».
+        # and inherit its visibility; «الاعتمادات والتفويض» (ex manager page)
+        # is second inside «المشتريات والاعتمادات». No role pages anywhere.
         "doc_role_accountant": [],
         "doc_role_storekeeper": [],
         "doc_role_purchasing": [],

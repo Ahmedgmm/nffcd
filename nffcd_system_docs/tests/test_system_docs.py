@@ -824,13 +824,16 @@ class TestSystemDocs(TransactionCase):
         self.assertEqual(ref('doc_home_screen').parent_id, start)
         self.assertEqual(ref('doc_start_basics').parent_id, start)
         roles = ref('doc_role_accountant') | ref('doc_role_storekeeper') | ref('doc_role_purchasing') | ref('doc_role_manager')
-        # no role pages: each «شغلك اليومي» sits inside its app section, the manager page under «ابدأ هنا»
+        # no role pages: each «شغلك اليومي» sits inside its app section, approvals page 2nd in purchase
         self.assertEqual(roles.mapped('name'), ['شغلك اليومي في المحاسبة', 'شغلك اليومي في المخازن',
-                                                'شغلك اليومي في المشتريات', 'لو انت مدير'])
-        self.assertEqual(roles.mapped('parent_id'), ref('doc_accounting') | ref('doc_warehouse') | ref('doc_purchase') | start)
+                                                'شغلك اليومي في المشتريات', 'الاعتمادات والتفويض'])
+        self.assertEqual(roles.mapped('parent_id'), ref('doc_accounting') | ref('doc_warehouse') | ref('doc_purchase'))
         self.assertFalse(self.root.child_ids.filtered(lambda a: a in roles))
         for role in roles[:3]:
             self.assertEqual(role.parent_id.child_ids.sorted('sort_key')[:1], role)
+        self.assertEqual(ref('doc_purchase').child_ids.sorted('sort_key')[1:2], roles[3])
+        self.assertNotIn('لو انت مدير', _plain(start.body))
+        self.assertFalse(start.child_ids & roles)
         self.assertNotIn('اختار دورك', _plain(start.body))
         self.assertIn('شغلك اليومي', _plain(start.body))
         self.assertIn('action_doc_role_manager', str(start.body))

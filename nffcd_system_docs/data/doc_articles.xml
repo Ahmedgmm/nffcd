@@ -19,7 +19,7 @@
         <field name="parent_id" ref="doc_root"/>
         <field name="summary">أول مرة تفتح النظام؟ ابدأ من هنا</field>
         <field name="body" type="html">
-<p>أهلاً بيك 👋</p><h4>1️⃣ أول 5 دقايق</h4><ol><li>ادخل باسم المستخدم وكلمة السر اللي إداك مدير النظام.</li><li>بص فوق على اليمين: ده <b>اسم الجهة</b> اللي بتشتغل فيها. لو غلط، دوس عليه واختار جهتك.</li><li>الشاشة الرئيسية فيها مربعات (تطبيقات). دوس على أي مربع يفتحه، ودوس اللوجو فوق يرجعك.</li><li>اقرأ <a href="/odoo/action-nffcd_system_docs.action_doc_start_basics">«أساسيات أي شاشة»</a> (3 دقايق).</li></ol><h4>2️⃣ شغلك</h4><p>تحت هتلاقي قسم لكل تطبيق مسموح لك (المحاسبة، المخازن، المشتريات…). أول مقالة في كل قسم اسمها <b>«شغلك اليومي»</b>: شغلك خطوة بخطوة وقائمة تجهيز. لو انت مدير، اقرأ <a href="/odoo/action-nffcd_system_docs.action_doc_role_manager">«لو انت مدير»</a>.</p><h4>3️⃣ لو وقفت</h4><ul><li>رسالة خطأ؟ اقرأ سطر <b>«الحل»</b> فيها، أو افتح <a href="/odoo/action-nffcd_system_docs.action_doc_problems">«لو ظهرت مشكلة»</a>.</li><li>كلمة مش فاهمها؟ <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary">«قاموس المصطلحات»</a>.</li><li>المقالة مش واضحة؟ دوس <b>«⭐ قيّم المقالة أو اسأل»</b> تحت أي مقالة، ومسؤول الدليل هيرد عليك.</li></ul><p class="text-muted">باقي الأقسام تحت (المشتريات، المخازن، المحاسبة…) هي <b>المرجع</b> بالتفصيل لكل جزء.</p>
+<p>أهلاً بيك 👋</p><h4>1️⃣ أول 5 دقايق</h4><ol><li>ادخل باسم المستخدم وكلمة السر اللي إداك مدير النظام.</li><li>بص فوق على اليمين: ده <b>اسم الجهة</b> اللي بتشتغل فيها. لو غلط، دوس عليه واختار جهتك.</li><li>الشاشة الرئيسية فيها مربعات (تطبيقات). دوس على أي مربع يفتحه، ودوس اللوجو فوق يرجعك.</li><li>اقرأ <a href="/odoo/action-nffcd_system_docs.action_doc_start_basics">«أساسيات أي شاشة»</a> (3 دقايق).</li></ol><h4>2️⃣ شغلك</h4><p>تحت هتلاقي قسم لكل تطبيق مسموح لك (المحاسبة، المخازن، المشتريات…). أول مقالة في كل قسم اسمها <b>«شغلك اليومي»</b>: شغلك خطوة بخطوة وقائمة تجهيز. لو عليك اعتماد طلبات أو فواتير، اقرأ <a href="/odoo/action-nffcd_system_docs.action_doc_role_manager">«الاعتمادات والتفويض»</a>.</p><h4>3️⃣ لو وقفت</h4><ul><li>رسالة خطأ؟ اقرأ سطر <b>«الحل»</b> فيها، أو افتح <a href="/odoo/action-nffcd_system_docs.action_doc_problems">«لو ظهرت مشكلة»</a>.</li><li>كلمة مش فاهمها؟ <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary">«قاموس المصطلحات»</a>.</li><li>المقالة مش واضحة؟ دوس <b>«⭐ قيّم المقالة أو اسأل»</b> تحت أي مقالة، ومسؤول الدليل هيرد عليك.</li></ul><p class="text-muted">باقي الأقسام تحت (المشتريات، المخازن، المحاسبة…) هي <b>المرجع</b> بالتفصيل لكل جزء.</p>
         </field>
     </record>
 
@@ -4553,13 +4553,13 @@
         </field>
     </record>
     <record id="doc_role_manager" model="nffcd.doc.article">
-        <field name="name">لو انت مدير</field>
-        <field name="icon">👔</field>
-        <field name="sequence">40</field>
-        <field name="parent_id" ref="doc_start"/>
+        <field name="name">الاعتمادات والتفويض</field>
+        <field name="icon">✍️</field>
+        <field name="sequence">1</field>
+        <field name="parent_id" ref="doc_purchase"/>
         <field name="summary">تعتمد، تفوّض، وتتابع الأرقام</field>
         <field name="body" type="html">
-<p>شغلك في النظام قليل وواضح: تعتمد أو ترفض اللي مستنيك، تفوّض حد وأنت مش موجود، وتتابع الأرقام. النظام بيجيبلك كل حاجة في مكان واحد.</p><h4>📋 شغلك خطوة بخطوة</h4><p>كل مهمة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><ol><li>✔️ <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_approve">«اعتماد اللي مستنيك»</a>: طلبات شراء، فواتير، دفعات، استلام…</li><li>🧾 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_issue">«اعتماد طلبات صرف فريقك»</a>: موظفينك طالبين مواد من المخزن</li><li>🤝 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_delegate">«التفويض وقت الإجازة»</a>: حد يعتمد مكانك لفترة</li><li>📈 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_numbers">«متابعة الأرقام»</a>: الخزائن والبنوك والمسودات في شاشة واحدة</li></ol><h4>✅ جاهز تبدأ؟ (قائمة التجهيز)</h4><p>علّم على كل سطر قبل أول يوم شغل. لو سطر مش متحقق، كلّم مدير النظام.</p><ul class="o_checklist"><li>عندي مستخدم ودخلت النظام مرة على الأقل.</li><li>اسمي مكتوب «المدير» في ملفات موظفيني (عشان طلبات الصرف توصلني).</li><li>دوري (مثلاً «مدير المركز») متسجل في «الصلاحيات ← الإعدادات ← الأدوار».</li><li>فتحت «الصلاحيات ← بانتظار اعتمادي» وعارف أعتمد وأرفض.</li><li>عارف أفوّض حد قبل الإجازة.</li></ul>
+<p>لو عليك اعتماد مستندات: تعتمد أو ترفض اللي مستنيك، تفوّض حد وأنت مش موجود، وتتابع الأرقام. النظام بيجيبلك كل حاجة في مكان واحد.</p><h4>📋 شغلك خطوة بخطوة</h4><p>كل مهمة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><ol><li>✔️ <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_approve">«اعتماد اللي مستنيك»</a>: طلبات شراء، فواتير، دفعات، استلام…</li><li>🧾 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_issue">«اعتماد طلبات صرف فريقك»</a>: موظفينك طالبين مواد من المخزن</li><li>🤝 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_delegate">«التفويض وقت الإجازة»</a>: حد يعتمد مكانك لفترة</li><li>📈 <a href="/odoo/action-nffcd_system_docs.action_doc_task_mg_numbers">«متابعة الأرقام»</a>: الخزائن والبنوك والمسودات في شاشة واحدة</li></ol><h4>✅ جاهز تبدأ؟ (قائمة التجهيز)</h4><p>علّم على كل سطر قبل أول يوم شغل. لو سطر مش متحقق، كلّم مدير النظام.</p><ul class="o_checklist"><li>عندي مستخدم ودخلت النظام مرة على الأقل.</li><li>اسمي مكتوب «المدير» في ملفات موظفيني (عشان طلبات الصرف توصلني).</li><li>دوري (مثلاً «مدير المركز») متسجل في «الصلاحيات ← الإعدادات ← الأدوار».</li><li>فتحت «الصلاحيات ← بانتظار اعتمادي» وعارف أعتمد وأرفض.</li><li>عارف أفوّض حد قبل الإجازة.</li></ul>
         </field>
     </record>
     <record id="doc_task_mg_approve" model="nffcd.doc.article">
@@ -4712,7 +4712,7 @@
         <field name="res_id" ref="doc_task_po_follow"/>
     </record>
     <record id="action_doc_role_manager" model="ir.actions.act_window">
-        <field name="name">المدير</field>
+        <field name="name">الاعتمادات والتفويض</field>
         <field name="res_model">nffcd.doc.article</field>
         <field name="view_mode">form</field>
         <field name="res_id" ref="doc_role_manager"/>
