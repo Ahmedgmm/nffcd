@@ -1,0 +1,23 @@
+// Guide links: glossary terms (dotted, same colour) and «افتح الشاشة» pills.
+a.nffcd_term {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dotted #1f4e79;
+    cursor: help;
+}
+a.nffcd_doc_open {
+    display: inline-block;
+    padding: 0 8px;
+    margin-inline-start: 4px;
+    border-radius: 10px;
+    background: #eaf2fb;
+    color: #1f4e79;
+    font-size: 0.85em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.nffcd_doc_hit {
+    background: #fff4d6;
+    border-radius: 4px;
+    transition: background 2s;
+}

@@ -1,5 +1,12 @@
+import re
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
+
+
+def _plain(html):
+    """Article text without tags (glossary/«افتح الشاشة» links split phrases)."""
+    return re.sub(r'<[^>]+>', '', str(html or ''))
 
 
 @tagged('post_install', '-at_install')
@@ -118,7 +125,7 @@ class TestSystemDocs(TransactionCase):
         for text in ['112401', '533201', '456001', 'المحاسبة ← الدعم المؤسسي ← إرسال دعم نقدي',
                      'دعم نقدي وارد', 'دعم عيني وارد', 'تحويل لمؤسسة شقيقة', 'إلغاء الدعم غير المستلم',
                      'دائم (عند الفوترة)', 'تقرير الدعم المؤسسي', 'مش بتقدر تلغي']:
-            self.assertIn(text, str(art.body))
+            self.assertIn(text, _plain(art.body))
 
     def test_exhibitions_articles(self):
         section = self.env.ref('nffcd_system_docs.doc_exhibitions')
@@ -561,10 +568,10 @@ class TestSystemDocs(TransactionCase):
             'doc_qw_leave': ('doc_qw_admin_hr', ['الإجازات ← إجازاتي ← طلبات الإجازة', 'المدير المباشر',
                                                  'الإجازات ← الإدارة ← المخصصات', 'موافقة']),
             'doc_qw_attendance': ('doc_qw_admin_hr', ['الحضور ← حضوري', 'الحضور ← وضع الكشك']),
-            'doc_qw_period_close': ('doc_accounting', ['الفوترة ← المحاسبة ← جاري الإغلاق ← إقفال الفترة',
+            'doc_qw_period_close': ('doc_accounting', ['المحاسبة ← المحاسبة ← جاري الإغلاق ← إقفال الفترة',
                                                        'إقفال الفترة', 'إعادة فتح', 'السنة المالية 2025 و2026']),
             'doc_qw_bank_import': ('doc_accounting', ['كشف بنك - القالب الموحد', 'استيراد كشف الحساب',
-                                                      'الفوترة ← المحاسبة ← التسوية ← التسوية البنكية']),
+                                                      'المحاسبة ← المحاسبة ← التسوية ← التسوية البنكية']),
             'doc_qw_scrap_store': ('doc_warehouse', ['مخزن الكهنة', 'تحويل للكهنة', 'مخلفات التصنيع']),
             'doc_mrp_waste': ('doc_mrp', ['هالك المخزون', 'المخزون ← إعداد التقارير ← تقرير الهالك',
                                           'التصنيع ← العمليات ← أوامر التصنيع', 'سبب التحويل إلى مخلفات تصنيع',
@@ -604,7 +611,7 @@ class TestSystemDocs(TransactionCase):
             art = ref(xid)
             self.assertEqual(art.parent_id, ref(parent), xid)
             for text in texts:
-                self.assertIn(text, str(art.body), '%s: %s' % (xid, text))
+                self.assertIn(text, _plain(art.body), '%s: %s' % (xid, text))
 
     def test_mfg_estimate_articles(self):
         body = str(self.env.ref('nffcd_system_docs.doc_mrp_estimate').body)
@@ -619,15 +626,15 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, approve)
 
     def test_p12_advance_wht_article(self):
-        body = str(self.env.ref('nffcd_system_docs.doc_p12_advance_wht').body)
+        body = _plain(self.env.ref('nffcd_system_docs.doc_p12_advance_wht').body)
         for text in ['سلفة مؤقتة', 'خصم تحت حساب الضريبة 1%', 'كشف الحركة', 'التصنيف المستلم',
-                     'دفتر النقدية', 'فروق نقدية', 'جدده', 'ألغه']:
+                     'دفتر النقدية', 'فروق نقدية', 'التنبيهات التلقائية']:
             self.assertIn(text, body)
 
     def test_p12_vouchers_article(self):
         body = str(self.env.ref('nffcd_system_docs.doc_p12_vouchers').body)
         for text in ['إذن صرف بنك', 'بيان تسوية السلفة', 'توقيعات الشيكات', 'التوقيع الأول',
-                     'المحاسبة ← دفاتر اليومية', 'المتبقي على المندوب']:
+                     'المحاسبة ← التهيئة ← المحاسبة ← دفاتر اليومية', 'المتبقي على المندوب']:
             self.assertIn(text, body)
 
     def test_p2a2_purchase_forms_article(self):
@@ -766,3 +773,43 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, str(art.body))
         self.assertIn('حفظ وطباعة المحضر', str(self.env.ref('nffcd_system_docs.doc_pricing_committee').body))
         self.assertIn('لجنة الجرد', str(self.env.ref('nffcd_system_docs.doc_qw_stock_count').body))
+
+    def test_accounting_glossary_links_alerts(self):
+        """Accounting guide: glossary anchors, «افتح الشاشة» links resolve, alerts on their own page."""
+        import re
+        ref = lambda xid: self.env.ref('nffcd_system_docs.' + xid)
+        acc = ref('doc_accounting')
+        glossary, alerts = ref('doc_acc_glossary'), ref('doc_acc_alerts')
+        self.assertEqual(glossary.parent_id, acc)
+        self.assertEqual(alerts.parent_id, acc)
+        self.assertEqual(ref('action_doc_acc_glossary').res_id, glossary.id)
+        self.assertEqual(ref('action_doc_acc_alerts').res_id, alerts.id)
+        anchors = set(re.findall(r'id="(g-[a-z_]+)"', str(glossary.body)))
+        for key in ['g-entry', 'g-journal', 'g-account', 'g-analytic', 'g-settle', 'g-advance', 'g-pdc',
+                    'g-cashbox', 'g-post', 'g-draft', 'g-budget', 'g-sharia', 'g-bank_rec', 'g-balance']:
+            self.assertIn(key, anchors)
+        articles = acc.child_ids.filtered(lambda a: a != glossary) | acc
+        self.assertGreaterEqual(len(articles), 13)
+        open_links = 0
+        for art in articles:
+            body = str(art.body)
+            for key in re.findall(r'action_doc_acc_glossary#(g-[a-z_]+)', body):
+                self.assertIn(key, anchors, art.name)
+            for xmlid in re.findall(r'/odoo/action-([\w.]+)', body):
+                if xmlid.split('.')[0] in ('gm_pdc', 'nffcd_settlement', 'om_fiscal_year', 'om_account_reconcile',
+                                           'om_account_daily_reports', 'om_account_bank_statement_import',
+                                           'eh_account_dynamic_reports', 'nffcd_accounting_enhancement', 'sale', 'stock') \
+                        and not self.env['ir.module.module'].search_count(
+                            [('name', '=', xmlid.split('.')[0]), ('state', '=', 'installed')]):
+                    continue
+                self.assertTrue(self.env.ref(xmlid, raise_if_not_found=False), xmlid)
+            open_links += body.count('افتح الشاشة')
+        self.assertGreaterEqual(open_links, 40)
+        text = str(alerts.body)
+        for t in ['سوّ السلفة المؤقتة', '30 يوم', '3 شهور', '6 شهور', 'تنبيه أصفر', 'ترخيص', 'بالأحمر',
+                  'التعيين كمكتمل', 'مين بيوصله', 'تعمل إيه']:
+            self.assertIn(t, text)
+        adv = str(ref('doc_p12_advance_wht').body)
+        self.assertNotIn('بعد تحويل سلفة', adv)
+        self.assertIn('action_doc_acc_alerts', adv)
+        self.assertIn('action_doc_acc_glossary', str(acc.body))

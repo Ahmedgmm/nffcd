@@ -673,8 +673,11 @@
         <field name="summary">الخزائن، التسويات، الشيكات، التقارير</field>
         <field name="body" type="html">
 <p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/accounting_levels.png" alt="القيود فين والتجميع فين" style="max-width:100%;height:auto;"/></p>
-<p>القيود بتتسجل في كل شركة تابعة لوحدها، والتجميع بيتم على مستوى القطاع ثم المؤسسة.</p>
-<p>في القائمة: «العملاء» اسمها <b>الإيرادات</b> و«الموردين» اسمها <b>المصروفات</b>.</p>
+<p><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-entry" class="nffcd_term" title="تسجيل أي حركة فلوس: حساب مدين وحساب دائن بنفس المبلغ. معظم القيود النظام بيعملها لوحده.">القيود</a> بتتسجل في كل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-company" class="nffcd_term" title="كل جمعية أو مركز ليه حساباته لوحده في النظام؛ الشغل اليومي بيتسجل جواها. بتختارها من فوق على اليمين.">شركة تابعة</a> لوحدها، و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-consolidation" class="nffcd_term" title="ضم أرقام كذا شركة في تقرير واحد (للقطاع أو المؤسسة) من غير قيود جديدة.">التجميع</a> بيتم على مستوى <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-sector" class="nffcd_term" title="مجموعة شركات تابعة تحت إدارة واحدة؛ أرقامها بتتجمع مع بعض.">القطاع</a> ثم <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-foundation" class="nffcd_term" title="الجهة الأم اللي فوق كل القطاعات.">المؤسسة</a>.</p>
+<p>في القائمة: «<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-customer" class="nffcd_term" title="اللي بيدفع لنا. قائمة العملاء في النظام اسمها «الإيرادات».">العملاء</a>» اسمها <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-revenue" class="nffcd_term" title="فلوس داخلة للمؤسسة بتزوّد الفائض (تبرعات، مبيعات، منح).">الإيرادات</a></b> و«<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-vendor" class="nffcd_term" title="اللي بندفع له. قائمة الموردين في النظام اسمها «المصروفات».">الموردين</a>» اسمها <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-expense" class="nffcd_term" title="فلوس بتطلع على نشاط أو شراء وبتقلّل الفائض.">المصروفات</a></b>.</p>
+<p>📖 <b>كلمة مش فاهمها؟</b> الكلمات اللي تحتها نُقط دوس عليها تروح لمعناها، أو افتح <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary">«قاموس المصطلحات»</a>.</p>
+<p>🔔 <b>التنبيهات اللي النظام بيبعتها لوحده</b> (سلفة، شيكات، ترخيص…): <a href="/odoo/action-nffcd_system_docs.action_doc_acc_alerts">«التنبيهات التلقائية»</a>.</p>
+<p>🔗 جنب كل خطوة فيه زرار <b>«افتح الشاشة ↗»</b> بيفتح الشاشة نفسها في تبويب جديد.</p>
         </field>
     </record>
 
@@ -686,15 +689,16 @@
         <field name="summary">قبض وصرف وتحويل بين الخزائن</field>
         <field name="body" type="html">
 <ol>
-<li>افتح <b>المحاسبة ← إدارة الخزائن</b>.</li>
-<li>اختار <b>قبض</b> أو <b>صرف</b> أو <b>تحويل داخلي</b>.</li>
-<li>اختار تصنيف المال (كل خزينة فيها تصنيف «عام» تلقائي، وممكن تضيف غيره).</li>
+<li>افتح <b>المحاسبة ← إدارة الخزائن ← الدفعات والتحويلات الداخلية</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_cash_payments" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ودوس <b>جديد</b>.</li>
+<li>اختار <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-receipt" class="nffcd_term" title="فلوس داخلة للبنك أو الخزينة.">قبض</a></b> أو <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-disburse" class="nffcd_term" title="فلوس خارجة من البنك أو الخزينة. (صرف الشيك = البنك دفع قيمته فعلاً.)">صرف</a></b> أو <b>تحويل داخلي</b>.</li>
+<li>اختار <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-fund" class="nffcd_term" title="تقسيم رصيد الخزينة حسب مصدره أو غرضه (عام، سلفة، برنامج…). كل خزينة فيها تصنيف «عام» تلقائي.">تصنيف المال</a> (كل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-cashbox" class="nffcd_term" title="مكان الفلوس الكاش (النقدية) في المقر؛ ليها يومية ورصيد.">خزينة</a> فيها تصنيف «عام» تلقائي، وممكن تضيف غيره).</li>
 <li>لو المبلغ لأكتر من تصنيف، دوس <b>توزيع المبلغ</b>.</li>
 </ol>
 <ul>
-<li>التحويل الداخلي بيعمل دفعتين (صادرة وواردة) مترابطتين؛ إلغاء واحدة بيلغي الاتنين.</li>
-<li>التحويل لازم يكون في نفس الشركة ونفس العملة.</li>
-<li>الأرصدة والتقارير بتحسب القيود المرحّلة بس، مش المسودات.</li>
+<li><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-internal" class="nffcd_term" title="نقل فلوس بين بنك وخزينة أو بين خزينتين في نفس الشركة؛ مش مصروف ولا إيراد.">التحويل الداخلي</a> بيعمل دفعتين (صادرة وواردة) مترابطتين؛ إلغاء واحدة بيلغي الاتنين.</li>
+<li>التحويل لازم يكون في نفس <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-company" class="nffcd_term" title="كل جمعية أو مركز ليه حساباته لوحده في النظام؛ الشغل اليومي بيتسجل جواها. بتختارها من فوق على اليمين.">الشركة</a> ونفس <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-currency" class="nffcd_term" title="نوع الفلوس (جنيه، دولار…)؛ التحويل الداخلي لازم يكون بنفس العملة.">العملة</a>.</li>
+<li><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-balance" class="nffcd_term" title="المبلغ اللي فاضل في الحساب أو الخزينة بعد كل اللي دخل وطلع.">الأرصدة</a> والتقارير بتحسب <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-entry" class="nffcd_term" title="تسجيل أي حركة فلوس: حساب مدين وحساب دائن بنفس المبلغ. معظم القيود النظام بيعملها لوحده.">القيود</a> <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-post" class="nffcd_term" title="اعتماد القيد نهائي: بعده بيدخل الأرصدة والتقارير ومينفعش يتعدل؛ التصحيح بقيد عكسي أو إلغاء.">المرحّلة</a> بس، مش <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-draft" class="nffcd_term" title="مستند متسجل بس لسه ما اترحّلش: بيتعدل عادي ومش بيدخل الأرصدة.">المسودات</a>.</li>
+<li>رصيد كل تصنيف: <b>المحاسبة ← إدارة الخزائن ← التصنيفات والأرصدة</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_cash_funds" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
 </ul>
         </field>
     </record>
@@ -707,11 +711,11 @@
         <field name="summary">قيود التسوية وميزان المراجعة بالتسويات</field>
         <field name="body" type="html">
 <ol>
-<li>مدير المحاسبة ينشئ يومية نوعها <b>يوميات التسويات</b>.</li>
-<li>من <b>قيود التسويات</b> سجّل القيد واكتب مرجع يوضح السبب (٨ حروف على الأقل).</li>
-<li>افتح <b>ميزان المراجعة بالتسويات</b> واختار الشركات والفترة.</li>
+<li>مدير المحاسبة ينشئ يومية نوعها <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-settle_journal" class="nffcd_term" title="نوع يومية مخصوص لقيود التسوية؛ نوع اليومية هو اللي بيخلّي القيد يتحسب تسوية.">يوميات التسويات</a></b> من <b>المحاسبة ← التهيئة ← المحاسبة ← دفاتر اليومية</b> <a href="/odoo/action-account.action_account_journal_form" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
+<li>من <b>المحاسبة ← المحاسبة ← قيود التسويات</b> <a href="/odoo/action-nffcd_settlement.settlement_entries" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> سجّل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-entry" class="nffcd_term" title="تسجيل أي حركة فلوس: حساب مدين وحساب دائن بنفس المبلغ. معظم القيود النظام بيعملها لوحده.">القيد</a> واكتب <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-reference" class="nffcd_term" title="كلمة أو رقم بيوضح سبب المستند أو بيربطه بورقة (رقم شيك، رقم فاتورة…).">مرجع</a> يوضح السبب (٨ حروف على الأقل).</li>
+<li>افتح <b>المحاسبة ← إعداد التقارير ← الدفاتر والأرصدة ← ميزان المراجعة بالتسويات</b> <a href="/odoo/action-nffcd_settlement.report_action" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> واختار <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-company" class="nffcd_term" title="كل جمعية أو مركز ليه حساباته لوحده في النظام؛ الشغل اليومي بيتسجل جواها. بتختارها من فوق على اليمين.">الشركات</a> و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-period" class="nffcd_term" title="المدة اللي بتختارها للتقرير أو للإقفال: شهر، ربع سنة، أو سنة.">الفترة</a>.</li>
 </ol>
-<p>التقرير ٤ مجموعات (مدين/دائن): أول المدة، الحركة، التسويات، آخر المدة. <b>نوع اليومية وحده</b> اللي بيحدد إن القيد تسوية. التصدير Excel وPDF.</p>
+<p>التقرير ٤ مجموعات (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-debit_credit" class="nffcd_term" title="طرفين القيد: المدين = الحساب اللي بياخد، والدائن = الحساب اللي بيدّي. لازم يتساووا.">مدين</a>/دائن): أول المدة، الحركة، التسويات، <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-opening" class="nffcd_term" title="رصيد الحساب في أول يوم في الفترة، ورصيده في آخر يوم.">آخر المدة</a>. <b>نوع <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-journal" class="nffcd_term" title="دفتر بيتسجل فيه نوع واحد من القيود: بنك، خزينة، مبيعات، مشتريات، متفرقات. كل بنك وكل خزينة ليهم يومية.">اليومية</a> وحده</b> اللي بيحدد إن القيد <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-settle" class="nffcd_term" title="كلمة ليها 3 معاني: (1) قيد التسوية آخر الفترة لتصحيح أو إثبات مبلغ، (2) تسوية السلفة، (3) التسوية البنكية. المقال بيوضح أنهي واحدة.">تسوية</a>. التصدير Excel وPDF.</p>
         </field>
     </record>
 
@@ -724,12 +728,13 @@
         <field name="body" type="html">
 <p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/accounting_pdc.png" alt="مراحل الشيك الآجل" style="max-width:100%;height:auto;"/></p>
 <ol>
-<li>افتح <b>الشيكات الآجلة</b>، أو من فاتورة مرحّلة اختار <b>تسجيل شيك آجل</b>.</li>
-<li>اختار وارد أو صادر، واكتب الطرف ورقم الشيك والبنك والقيمة والتواريخ، ثم <b>تسجيل الشيك</b>.</li>
-<li>عند تقديمه للبنك: <b>إيداع للتحصيل</b>، وبعد الصرف: <b>تأكيد الصرف</b>.</li>
-<li>لو رجع: <b>ارتجاع دون صرف</b>. لإعادة فتح رصيد الفاتورة: ألغِ الشيك.</li>
+<li>افتح <b>المحاسبة ← المحاسبة ← الشيكات الآجلة</b> <a href="/odoo/action-gm_pdc.action_account_pdc" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>، أو من فاتورة <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-post" class="nffcd_term" title="اعتماد القيد نهائي: بعده بيدخل الأرصدة والتقارير ومينفعش يتعدل؛ التصحيح بقيد عكسي أو إلغاء.">مرحّلة</a> اختار <b>تسجيل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-pdc" class="nffcd_term" title="شيك تاريخ صرفه بعدين؛ بيتسجل دلوقتي ويتابع لحد ما يتصرف أو يرجع.">شيك آجل</a></b>.</li>
+<li>اختار <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-in_out" class="nffcd_term" title="وارد = شيك جالنا من حد، صادر = شيك إحنا كتبناه لحد.">وارد</a> أو صادر، واكتب <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-partner" class="nffcd_term" title="أي شخص أو جهة بنتعامل معاها: عميل، مورد، متبرع، أو شركة شقيقة.">الطرف</a> ورقم الشيك و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-bank" class="nffcd_term" title="حساب المؤسسة في البنك؛ ليه يومية خاصة بيه وكشف بنك.">البنك</a> والقيمة والتواريخ، ثم <b>تسجيل الشيك</b>.</li>
+<li>عند تقديمه للبنك: <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-deposit" class="nffcd_term" title="تسليم الشيك الوارد للبنك عشان يحصّل قيمته.">إيداع للتحصيل</a></b>، وبعد <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-disburse" class="nffcd_term" title="فلوس خارجة من البنك أو الخزينة. (صرف الشيك = البنك دفع قيمته فعلاً.)">الصرف</a>: <b>تأكيد الصرف</b>.</li>
+<li>لو رجع: <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-bounce" class="nffcd_term" title="الشيك رجع من البنك من غير ما يتصرف (مفيش رصيد مثلاً).">ارتجاع</a> دون صرف</b>. لإعادة فتح <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-balance" class="nffcd_term" title="المبلغ اللي فاضل في الحساب أو الخزينة بعد كل اللي دخل وطلع.">رصيد</a> <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-invoice" class="nffcd_term" title="مستند بمبلغ مستحق: فاتورة عميل (فلوس لينا) أو فاتورة مورد (فلوس علينا).">الفاتورة</a>: ألغِ الشيك.</li>
 </ol>
-<p>حسابات كل مرحلة بتتحدد من إعدادات دفتر اليومية ← «إعدادات الشيكات الآجلة».</p>
+<p><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-account" class="nffcd_term" title="خانة في شجرة الحسابات بيتجمع فيها نوع واحد من الفلوس، زي «تبرعات 435». الرقم هو كود الحساب، و«ح/» اختصار «حساب».">حسابات</a> كل خطوة بتتحدد من <b>المحاسبة ← التهيئة ← المحاسبة ← دفاتر اليومية</b> <a href="/odoo/action-account.action_account_journal_form" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← افتح البنك ← «إعدادات الشيكات الآجلة».</p>
+<p>🔔 الشيك الصادر اللي ما اتصرفش 3 أو 6 شهور بيعمل تنبيه: <a href="/odoo/action-nffcd_system_docs.action_doc_acc_alerts">«التنبيهات التلقائية»</a>.</p>
         </field>
     </record>
 
@@ -738,26 +743,26 @@
         <field name="icon">🧾</field>
         <field name="sequence">35</field>
         <field name="parent_id" ref="doc_accounting"/>
-        <field name="summary">سلفة تحت العجز والزيادة، خصم تحت حساب الضريبة، تنبيهات الشيكات، جرد الخزينة</field>
+        <field name="summary">سلفة تحت العجز والزيادة، خصم تحت حساب الضريبة، جرد الخزينة</field>
         <field name="body" type="html">
 <p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/accounting_advance.png" alt="دورة السلفة المؤقتة" style="max-width:100%;height:auto;"/></p>
 <h3>معلومات عامة</h3>
 <ul>
-<li><b>السلفة المؤقتة</b> = تصنيف في الخزينة باسم «سلفة مؤقتة - اسم مندوب الصرف». رصيده هو اللي لسه مع المندوب، ولما يبقى صفر تبقى السلفة اتسوّت.</li>
-<li><b>خصم تحت حساب الضريبة 1%</b> موجود جاهز في الضرائب، وبيتسجل على ح/ ضرائب خصم وتحصيل مستقطعه (2111).</li>
-<li><b>تنبيهات تلقائية</b>: بعد تحويل سلفة → نشاط «سوّ السلفة» بعد 30 يوم. شيك صادر ما اتصرفش 3 شهور → نشاط «جدده»، و6 شهور → نشاط «ألغه». النشاط بيظهر لمن سجّل المستند.</li>
-<li><b>فروق الجرد</b> بتروح لحساب «فروق نقدية» (عجز 5303 / زيادة 441) المضبوط على كل خزينة.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-advance" class="nffcd_term" title="مبلغ بياخده موظف (مندوب الصرف) يشتري بيه، وبعدين يسوّيه بالفواتير ويرجّع الباقي.">السلفة المؤقتة</a></b> = تصنيف في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-cashbox" class="nffcd_term" title="مكان الفلوس الكاش (النقدية) في المقر؛ ليها يومية ورصيد.">الخزينة</a> باسم «سلفة مؤقتة - اسم <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-agent" class="nffcd_term" title="الموظف اللي مستلم السلفة ومسؤول عنها لحد ما تتسوّى.">مندوب الصرف</a>». رصيده هو اللي لسه مع المندوب، ولما يبقى صفر تبقى السلفة اتسوّت.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wht" class="nffcd_term" title="1% بنخصمها من فلوس المورد وبنوردها للضرائب بداله.">خصم تحت حساب الضريبة</a> 1%</b> موجود جاهز في الضرائب، وبيتسجل على ح/ ضرائب خصم وتحصيل مستقطعه (2111).</li>
+<li>🔔 تنبيهات السلفة و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-pdc" class="nffcd_term" title="شيك تاريخ صرفه بعدين؛ بيتسجل دلوقتي ويتابع لحد ما يتصرف أو يرجع.">الشيكات</a> بقت في صفحة لوحدها: <a href="/odoo/action-nffcd_system_docs.action_doc_acc_alerts">«التنبيهات التلقائية»</a>.</li>
+<li><b>فروق الجرد</b> بتروح لحساب «<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-cash_diff" class="nffcd_term" title="الفرق بين الكاش المعدود ورصيد النظام: عجز لو ناقص، زيادة لو زايد.">فروق نقدية</a>» (عجز 5303 / زيادة 441) المضبوط على كل خزينة.</li>
 </ul>
 <h3>إزاي تستخدمها (المحاسب)</h3>
 <ol>
-<li><b>صرف السلفة:</b> <b>المحاسبة ← إدارة الخزائن</b> ← <b>تحويل داخلي</b> من البنك للخزينة، واختار في <b>التصنيف المستلم</b> «سلفة مؤقتة - اسم المندوب» (اكتب الاسم لو جديد).</li>
-<li><b>المشتريات:</b> سجّل فاتورة المورد من <b>المصروفات ← الفواتير</b> وأضف ضريبة «خصم تحت حساب الضريبة 1%» على السطور، وادفعها من نفس الخزينة بتصنيف السلفة.</li>
-<li><b>الباقي:</b> <b>تحويل داخلي</b> من الخزينة (تصنيف السلفة) للبنك بقيمة الباقي وارفق قسيمة الإيداع.</li>
-<li><b>بيان التسوية:</b> افتح التصنيف ودوس <b>كشف الحركة</b>: فيه الشيك والفواتير والباقي.</li>
-<li><b>الكشف اليومي للخزينة:</b> <b>التقارير اليومية ← دفتر النقدية</b>.</li>
-<li><b>جرد الخزينة:</b> عدّ النقدية وقارنها برصيد الخزينة؛ لو فيه فرق سجّل قيد بالفرق على «فروق نقدية» مع محضر الجرد.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-disburse" class="nffcd_term" title="فلوس خارجة من البنك أو الخزينة. (صرف الشيك = البنك دفع قيمته فعلاً.)">صرف</a> السلفة:</b> <b>المحاسبة ← إدارة الخزائن ← الدفعات والتحويلات الداخلية</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_cash_payments" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-internal" class="nffcd_term" title="نقل فلوس بين بنك وخزينة أو بين خزينتين في نفس الشركة؛ مش مصروف ولا إيراد.">تحويل داخلي</a></b> من <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-bank" class="nffcd_term" title="حساب المؤسسة في البنك؛ ليه يومية خاصة بيه وكشف بنك.">البنك</a> للخزينة، واختار في <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-fund" class="nffcd_term" title="تقسيم رصيد الخزينة حسب مصدره أو غرضه (عام، سلفة، برنامج…). كل خزينة فيها تصنيف «عام» تلقائي.">التصنيف المستلم</a></b> «سلفة مؤقتة - اسم المندوب» (اكتب الاسم لو جديد).</li>
+<li><b>المشتريات:</b> سجّل فاتورة <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-vendor" class="nffcd_term" title="اللي بندفع له. قائمة الموردين في النظام اسمها «المصروفات».">المورد</a> من <b>المحاسبة ← المصروفات ← الفواتير</b> <a href="/odoo/action-account.action_move_in_invoice" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> وأضف ضريبة «خصم تحت حساب <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-tax" class="nffcd_term" title="مبلغ للدولة بيتحسب على الفاتورة؛ النظام بيحسبه لوحده من الضريبة اللي على السطر.">الضريبة</a> 1%» على السطور، وادفعها من نفس الخزينة بتصنيف السلفة.</li>
+<li><b>الباقي:</b> <b>تحويل داخلي</b> من الخزينة (تصنيف السلفة) للبنك بقيمة الباقي وارفق <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-deposit_slip" class="nffcd_term" title="إيصال البنك اللي بيثبت إنك أودعت الكاش في الحساب.">قسيمة الإيداع</a>.</li>
+<li><b>بيان <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-settle" class="nffcd_term" title="كلمة ليها 3 معاني: (1) قيد التسوية آخر الفترة لتصحيح أو إثبات مبلغ، (2) تسوية السلفة، (3) التسوية البنكية. المقال بيوضح أنهي واحدة.">التسوية</a>:</b> افتح التصنيف من <b>المحاسبة ← إدارة الخزائن ← التصنيفات والأرصدة</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_cash_funds" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ودوس <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-fund_statement" class="nffcd_term" title="قائمة بكل اللي دخل وطلع من تصنيف أو حساب بالترتيب والرصيد بعد كل حركة.">كشف الحركة</a></b>: فيه الشيك و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-invoice" class="nffcd_term" title="مستند بمبلغ مستحق: فاتورة عميل (فلوس لينا) أو فاتورة مورد (فلوس علينا).">الفواتير</a> والباقي.</li>
+<li><b>الكشف اليومي للخزينة:</b> <b>المحاسبة ← إعداد التقارير ← التقارير اليومية ← دفتر النقدية</b> <a href="/odoo/action-om_account_daily_reports.action_account_cashbook_menu" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-count" class="nffcd_term" title="عدّ الكاش اللي في الخزينة ومقارنته برصيد النظام.">جرد الخزينة</a>:</b> عدّ النقدية وقارنها ب<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-balance" class="nffcd_term" title="المبلغ اللي فاضل في الحساب أو الخزينة بعد كل اللي دخل وطلع.">رصيد</a> الخزينة؛ لو فيه فرق سجّل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-entry" class="nffcd_term" title="تسجيل أي حركة فلوس: حساب مدين وحساب دائن بنفس المبلغ. معظم القيود النظام بيعملها لوحده.">قيد</a> من <b>المحاسبة ← المحاسبة ← المعاملات ← قيود اليومية</b> <a href="/odoo/action-account.action_move_journal_line" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> بالفرق على «فروق نقدية» مع محضر الجرد.</li>
 </ol>
-<p>انتبه: صرف الشيك واعتماده بيمشي على سياسة الاعتماد بتاعة الدفعات؛ والترحيل بيعمله مدير الحسابات.</p>
+<p>انتبه: صرف الشيك واعتماده بيمشي على <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-approval" class="nffcd_term" title="موافقة المسؤول قبل ما المستند يكمل. السياسة بتحدد مين يوافق وإمتى، وبتتظبط في تطبيق «الصلاحيات».">سياسة الاعتماد</a> بتاعة الدفعات؛ و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-post" class="nffcd_term" title="اعتماد القيد نهائي: بعده بيدخل الأرصدة والتقارير ومينفعش يتعدل؛ التصحيح بقيد عكسي أو إلغاء.">الترحيل</a> بيعمله مدير <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-account" class="nffcd_term" title="خانة في شجرة الحسابات بيتجمع فيها نوع واحد من الفلوس، زي «تبرعات 435». الرقم هو كود الحساب، و«ح/» اختصار «حساب».">الحسابات</a>.</p>
         </field>
     </record>
 
@@ -770,17 +775,17 @@
         <field name="body" type="html">
 <h3>معلومات عامة</h3>
 <ul>
-<li><b>إذن صرف بنك</b>: نفس الورقة المعتادة: المستلم، البيان، المبلغ بالأرقام والحروف، التوجيه المحاسبي (من ح/ إلى ح/)، خانات المحاسب والمراجع ومدير الشئون المالية والمستشار المالي والمدير التنفيذي، التوقيع الأول والثاني، ورقم الشيك والبنك وتوقيع المستلم.</li>
-<li><b>بيان تسوية السلفة</b>: كل فاتورة اتدفعت من السلفة: القيمة، الضريبة المخصومة 1%، الصافي، وبعدها قيمة السلفة والباقي المراد توريده واللي اتورّد فعلاً.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-voucher" class="nffcd_term" title="الورقة المطبوعة اللي بتتوقّع قبل صرف شيك أو تحويل من البنك.">إذن صرف بنك</a></b>: نفس الورقة المعتادة: المستلم، البيان، المبلغ بالأرقام والحروف، <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-direction" class="nffcd_term" title="سطر «من ح/ … إلى ح/ …» بيقول الفلوس هتتسجل على أنهي حسابات.">التوجيه المحاسبي</a> (من ح/ إلى ح/)، خانات المحاسب والمراجع ومدير الشئون المالية والمستشار المالي والمدير التنفيذي، التوقيع الأول والثاني، ورقم <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-pdc" class="nffcd_term" title="شيك تاريخ صرفه بعدين؛ بيتسجل دلوقتي ويتابع لحد ما يتصرف أو يرجع.">الشيك</a> و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-bank" class="nffcd_term" title="حساب المؤسسة في البنك؛ ليه يومية خاصة بيه وكشف بنك.">البنك</a> وتوقيع المستلم.</li>
+<li><b>بيان <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-advance_settle" class="nffcd_term" title="تقفيل السلفة: الفواتير المدفوعة + الباقي المرجّع = مبلغ السلفة، فالرصيد يبقى صفر.">تسوية السلفة</a></b>: كل فاتورة اتدفعت من السلفة: القيمة، <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-tax" class="nffcd_term" title="مبلغ للدولة بيتحسب على الفاتورة؛ النظام بيحسبه لوحده من الضريبة اللي على السطر.">الضريبة</a> المخصومة 1%، الصافي، وبعدها قيمة السلفة والباقي المراد توريده واللي اتورّد فعلاً.</li>
 <li>أسماء <b>التوقيع الأول والثاني</b> بتتكتب مرة واحدة على البنك أو الخزينة، وبتظهر لوحدها على كل إذن.</li>
 </ul>
 <h3>إزاي تستخدمها</h3>
 <ol>
-<li><b>مرة واحدة (مدير الحسابات):</b> <b>المحاسبة ← دفاتر اليومية</b> ← افتح البنك ← تبويب <b>توقيعات الشيكات</b> ← اكتب <b>التوقيع الأول</b> (مثال: رئيس مجلس الأمناء) و<b>التوقيع الثاني</b> (مثال: أمين الصندوق).</li>
-<li><b>إذن الصرف:</b> افتح الدفعة أو التحويل ← <b>طباعة</b> ← <b>إذن صرف بنك</b>. اطبعه وخلّي كل واحد يوقّع في خانته.</li>
-<li><b>بيان التسوية:</b> بعد دفع الفواتير ورجوع الباقي، افتح تصنيف «سلفة مؤقتة - اسم المندوب» ← <b>طباعة</b> ← <b>بيان تسوية السلفة</b>.</li>
+<li><b>مرة واحدة (مدير <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-account" class="nffcd_term" title="خانة في شجرة الحسابات بيتجمع فيها نوع واحد من الفلوس، زي «تبرعات 435». الرقم هو كود الحساب، و«ح/» اختصار «حساب».">الحسابات</a>):</b> <b>المحاسبة ← التهيئة ← المحاسبة ← دفاتر اليومية</b> <a href="/odoo/action-account.action_account_journal_form" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← افتح البنك ← تبويب <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-signatures" class="nffcd_term" title="أسماء أصحاب حق التوقيع على الشيكات؛ بتتكتب مرة واحدة على البنك.">توقيعات الشيكات</a></b> ← اكتب <b>التوقيع الأول</b> (مثال: رئيس مجلس الأمناء) و<b>التوقيع الثاني</b> (مثال: أمين الصندوق).</li>
+<li><b>إذن <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-disburse" class="nffcd_term" title="فلوس خارجة من البنك أو الخزينة. (صرف الشيك = البنك دفع قيمته فعلاً.)">الصرف</a>:</b> افتح الدفعة أو التحويل من <b>المحاسبة ← إدارة الخزائن ← الدفعات والتحويلات الداخلية</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_cash_payments" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← <b>طباعة</b> ← <b>إذن صرف بنك</b>. اطبعه وخلّي كل واحد يوقّع في خانته.</li>
+<li><b>بيان <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-settle" class="nffcd_term" title="كلمة ليها 3 معاني: (1) قيد التسوية آخر الفترة لتصحيح أو إثبات مبلغ، (2) تسوية السلفة، (3) التسوية البنكية. المقال بيوضح أنهي واحدة.">التسوية</a>:</b> بعد دفع <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-invoice" class="nffcd_term" title="مستند بمبلغ مستحق: فاتورة عميل (فلوس لينا) أو فاتورة مورد (فلوس علينا).">الفواتير</a> ورجوع الباقي، افتح <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-fund" class="nffcd_term" title="تقسيم رصيد الخزينة حسب مصدره أو غرضه (عام، سلفة، برنامج…). كل خزينة فيها تصنيف «عام» تلقائي.">تصنيف</a> «<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-advance" class="nffcd_term" title="مبلغ بياخده موظف (مندوب الصرف) يشتري بيه، وبعدين يسوّيه بالفواتير ويرجّع الباقي.">سلفة مؤقتة</a> - اسم <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-agent" class="nffcd_term" title="الموظف اللي مستلم السلفة ومسؤول عنها لحد ما تتسوّى.">المندوب</a>» من <b>المحاسبة ← إدارة الخزائن ← التصنيفات والأرصدة</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_cash_funds" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← <b>طباعة</b> ← <b>بيان تسوية السلفة</b>.</li>
 </ol>
-<p>انتبه: «المتبقي على المندوب» لازم يبقى صفر قبل قفل السلفة. البيان بيحسب الدفعات المرحّلة بس.</p>
+<p>انتبه: «المتبقي على المندوب» لازم يبقى صفر قبل قفل السلفة. البيان بيحسب <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-payment" class="nffcd_term" title="تسجيل فلوس دخلت أو طلعت فعلاً من بنك أو خزينة.">الدفعات</a> <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-post" class="nffcd_term" title="اعتماد القيد نهائي: بعده بيدخل الأرصدة والتقارير ومينفعش يتعدل؛ التصحيح بقيد عكسي أو إلغاء.">المرحّلة</a> بس.</p>
         </field>
     </record>
 
@@ -793,16 +798,16 @@
         <field name="body" type="html">
 <h3>معلومات عامة</h3>
 <ul>
-<li><b>التصنيف الشرعي</b> لكل تبرع: صدقات (الافتراضي)، زكاة، وقف، وصية، هبة، كفالة. كل تصنيف يُصرف في أوجه استحقاقه. الوقف والوصية والهبة والكفالة: ابعت المستندات للشئون القانونية.</li>
-<li><b>لا يرغب في ذكر اسمه</b>: المتبرع بيتسجل عادي في سجل المتبرعين، لكن الإيصال بيكتب «فاعل خير».</li>
-<li><b>حد التبرع النقدي</b>: لو اتحدد، أي تبرع نقدي في الخزينة أكبر منه بيتوقف برسالة «المشكلة / الحل»؛ يُستلم بشيك أو تحويل على البنك. صفر = بدون حد.</li>
-<li><b>سجل المتبرعين</b> = قائمة التبرعات بالفلاتر: المتبرع، البرنامج، التصنيف الشرعي، لا يرغب في ذكر اسمه.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-sharia" class="nffcd_term" title="نوع التبرع شرعاً (صدقات، زكاة، وقف، وصية، هبة، كفالة)؛ كل نوع بيتصرف في أوجهه بس.">التصنيف الشرعي</a></b> لكل تبرع: <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-sadaqa" class="nffcd_term" title="تبرع عام يتصرف في أي باب خير؛ ده الافتراضي.">صدقات</a> (الافتراضي)، زكاة، وقف، وصية، هبة، كفالة. كل تصنيف يُصرف في أوجه استحقاقه. <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-waqf" class="nffcd_term" title="أصل (فلوس أو عقار) بيفضل ثابت وريعه بيتصرف في الخير.">الوقف</a> و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wasiya" class="nffcd_term" title="مال من تركة متوفي أوصى بيه للمؤسسة.">الوصية</a> و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-hiba" class="nffcd_term" title="عطية لجهة معينة من غير مقابل.">الهبة</a> و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-kafala" class="nffcd_term" title="تبرع ثابت لكفالة شخص بعينه (يتيم مثلاً).">الكفالة</a>: ابعت المستندات للشئون القانونية.</li>
+<li><b>لا يرغب في ذكر اسمه</b>: المتبرع بيتسجل عادي في سجل المتبرعين، لكن الإيصال بيكتب «<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-anonymous" class="nffcd_term" title="الاسم اللي بيتكتب على الإيصال بدل اسم المتبرع لو مش عايز اسمه يظهر.">فاعل خير</a>».</li>
+<li><b>حد التبرع النقدي</b>: لو اتحدد، أي تبرع نقدي في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-cashbox" class="nffcd_term" title="مكان الفلوس الكاش (النقدية) في المقر؛ ليها يومية ورصيد.">الخزينة</a> أكبر منه بيتوقف برسالة «<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-problem" class="nffcd_term" title="رسالة النظام لما يوقفك: بتقولك الغلط فين وتعمل إيه.">المشكلة / الحل</a>»؛ يُستلم ب<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-pdc" class="nffcd_term" title="شيك تاريخ صرفه بعدين؛ بيتسجل دلوقتي ويتابع لحد ما يتصرف أو يرجع.">شيك</a> أو تحويل على <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-bank" class="nffcd_term" title="حساب المؤسسة في البنك؛ ليه يومية خاصة بيه وكشف بنك.">البنك</a>. صفر = بدون حد.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-donor_log" class="nffcd_term" title="قائمة التبرعات بفلاتر: المتبرع، البرنامج، التصنيف الشرعي.">سجل المتبرعين</a></b> = قائمة <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-donation" class="nffcd_term" title="فلوس أو أصناف جاية من متبرع من غير مقابل.">التبرعات</a> بالفلاتر: المتبرع، البرنامج، <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-fund" class="nffcd_term" title="تقسيم رصيد الخزينة حسب مصدره أو غرضه (عام، سلفة، برنامج…). كل خزينة فيها تصنيف «عام» تلقائي.">التصنيف</a> الشرعي، لا يرغب في ذكر اسمه.</li>
 </ul>
 <h3>إزاي تستخدمها</h3>
 <ol>
-<li><b>مرة واحدة (مدير الحسابات):</b> <b>الإعدادات ← الفوترة ← التبرعات</b> ← اكتب <b>الحد الأقصى للتبرع النقدي</b> واحفظ.</li>
-<li><b>المحاسب:</b> <b>المحاسبة ← التبرعات ← التبرعات</b> ← جديد ← اختار المتبرع والمبلغ والبنك أو الخزينة، واختار <b>التصنيف الشرعي</b>، وعلّم <b>لا يرغب في ذكر اسمه</b> لو طلب كده ← تأكيد.</li>
-<li><b>الإيصال:</b> من نفس التبرع ← <b>طباعة</b> ← <b>إيصال تبرع</b>، وسلّمه للمتبرع.</li>
+<li><b>مرة واحدة (مدير <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-account" class="nffcd_term" title="خانة في شجرة الحسابات بيتجمع فيها نوع واحد من الفلوس، زي «تبرعات 435». الرقم هو كود الحساب، و«ح/» اختصار «حساب».">الحسابات</a>):</b> <b>الإعدادات ← الفوترة ← التبرعات</b> <a href="/odoo/action-account.action_account_config" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← اكتب <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-cash_cap" class="nffcd_term" title="أكبر مبلغ ينفع يتستلم كاش في الخزينة؛ اللي أكبر منه يتستلم بشيك أو تحويل بنكي.">الحد الأقصى للتبرع النقدي</a></b> واحفظ.</li>
+<li><b>المحاسب:</b> <b>المحاسبة ← التبرعات ← التبرعات</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_nffcd_donations" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← جديد ← اختار المتبرع والمبلغ والبنك أو الخزينة، واختار <b>التصنيف الشرعي</b>، وعلّم <b>لا يرغب في ذكر اسمه</b> لو طلب كده ← تأكيد.</li>
+<li><b>الإيصال:</b> من نفس التبرع ← <b>طباعة</b> ← <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-donation_receipt" class="nffcd_term" title="الورقة اللي بتتسلّم للمتبرع إثباتاً لتبرعه.">إيصال تبرع</a></b>، وسلّمه للمتبرع.</li>
 <li><b>السجل:</b> من قائمة التبرعات استخدم <b>تجميع حسب ← التصنيف الشرعي</b> أو <b>المتبرع</b>.</li>
 </ol>
         </field>
@@ -817,17 +822,17 @@
         <field name="body" type="html">
 <h3>معلومات عامة</h3>
 <ul>
-<li><b>ترخيص جمع المال</b>: رقمه ومدته وسقفه في الإعدادات. لو التبرع تاريخه خارج المدة أو الإجمالي هيعدّي السقف يظهر <b>تنبيه أصفر</b> على التبرع ويتكتب في سجل الرسائل. التنبيه مش بيمنع التأكيد.</li>
-<li><b>التبرعات العينية</b>: كل صنف في استلام «تبرعات عينية» لازم له <b>حالة الصنف</b> (جديد / مستعمل صالح / مستعمل كهنة) و<b>قيمة الوحدة</b> (من مستند المتبرع، أو من لجنة التقييم لو مفيش مستند). الكهنة ممكن قيمتها صفر. من غيرهم «تصديق» بيتوقف برسالة «المشكلة / الحل». القيمة دي هي قيمة الصنف في المخزن.</li>
-<li><b>الدعاية والإعلان</b>: مصروفها مايزيدش عن <b>12%</b> من التبرعات (النسبة بتتغير من الإعدادات).</li>
-<li><b>حافز تنمية الموارد</b>: <b>5%</b> من التبرعات اللي جت <b>عن طريق فريق التنمية</b> بس، وتتوزع 45% الفريق، 15% المدير التنفيذي، 10% مستشار الرعاية، 18% مديرو مؤسسات الرعاية، 7% ماليات المؤسسة، 5% نثريات. التبرعات التلقائية مش بتدخل. ده تقرير بس، الصرف من المرتبات.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-licence" class="nffcd_term" title="تصريح رسمي بجمع التبرعات: ليه رقم ومدة وسقف مبلغ.">ترخيص جمع المال</a></b>: رقمه ومدته وسقفه في الإعدادات. لو التبرع تاريخه خارج المدة أو الإجمالي هيعدّي السقف يظهر <b>تنبيه أصفر</b> (مش بيمنع التأكيد)؛ التفاصيل في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_alerts">«التنبيهات التلقائية»</a>.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-in_kind" class="nffcd_term" title="تبرع بأصناف (أكل، أجهزة، هدوم…) بدل فلوس.">التبرعات العينية</a></b>: كل صنف في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-stock_receipt" class="nffcd_term" title="مستند دخول الأصناف للمخزن.">استلام</a> «تبرعات عينية» لازم له <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-condition" class="nffcd_term" title="جديد، مستعمل صالح، أو مستعمل كهنة = تالف أو قديم قيمته قليلة أو صفر.">حالة الصنف</a></b> (جديد / مستعمل صالح / مستعمل كهنة) و<b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-unit_value" class="nffcd_term" title="سعر القطعة الواحدة اللي الصنف بيدخل بيه المخزن.">قيمة الوحدة</a></b> (من مستند المتبرع، أو من <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-committee" class="nffcd_term" title="موظفين بيقدّروا قيمة الصنف المتبرع بيه لو مفيش مستند بسعره.">لجنة التقييم</a> لو مفيش مستند). الكهنة ممكن قيمتها صفر. من غيرهم «<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-validate" class="nffcd_term" title="الزرار اللي بيأكد دخول أو خروج الأصناف من المخزن.">تصديق</a>» بيتوقف برسالة «<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-problem" class="nffcd_term" title="رسالة النظام لما يوقفك: بتقولك الغلط فين وتعمل إيه.">المشكلة / الحل</a>». القيمة دي هي قيمة الصنف في المخزن.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-ads" class="nffcd_term" title="مصروف الإعلان عن المؤسسة؛ ليه حد أقصى كنسبة من التبرعات.">الدعاية والإعلان</a></b>: مصروفها مايزيدش عن <b>12%</b> من <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-donation" class="nffcd_term" title="فلوس أو أصناف جاية من متبرع من غير مقابل.">التبرعات</a> (النسبة بتتغير من الإعدادات).</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-incentive" class="nffcd_term" title="مكافأة لفريق جمع التبرعات من التبرعات اللي جابها.">حافز تنمية الموارد</a></b>: <b>5%</b> من التبرعات اللي جت <b>عن طريق <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-dev_team" class="nffcd_term" title="الفريق المسؤول عن التواصل مع المتبرعين وجلب التبرعات.">فريق التنمية</a></b> بس، وتتوزع 45% الفريق، 15% المدير التنفيذي، 10% مستشار الرعاية، 18% مديرو مؤسسات الرعاية، 7% ماليات المؤسسة، 5% <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-petty" class="nffcd_term" title="مصاريف صغيرة متنوعة بتتصرف من الخزينة.">نثريات</a>. التبرعات التلقائية مش بتدخل. ده تقرير بس، <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-disburse" class="nffcd_term" title="فلوس خارجة من البنك أو الخزينة. (صرف الشيك = البنك دفع قيمته فعلاً.)">الصرف</a> من المرتبات.</li>
 </ul>
 <h3>إزاي تستخدمها</h3>
 <ol>
-<li><b>مرة واحدة (مدير الحسابات):</b> <b>الإعدادات ← الفوترة ← التبرعات</b> ← في <b>ترخيص جمع المال</b> اكتب الرقم والتواريخ والسقف، واختار <b>حساب الدعاية والإعلان</b>، وراجع النسب ← حفظ. عند تجديد الترخيص حدّث التواريخ.</li>
-<li><b>المحاسب (تبرع نقدي):</b> <b>المحاسبة ← التبرعات ← التبرعات</b> ← جديد ← علّم <b>عن طريق فريق التنمية</b> لو التبرع جه من اتصالات الفريق ← تأكيد. لو ظهر تنبيه أصفر بلّغ المدير.</li>
-<li><b>أمين المخزن (تبرع عيني):</b> <b>المخزون ← نظرة عامة</b> ← كارت <b>«تبرعات عينية»</b> ← جديد ← المتبرع والأصناف ← لكل صنف اختار <b>حالة الصنف</b> واكتب <b>قيمة الوحدة</b> ← <b>طباعة ← محضر تقييم تبرعات عينية</b> ووقّعه من اللجنة واعتماد المدير التنفيذي ← <b>تصديق</b>.</li>
-<li><b>كل ربع سنة (مدير الحسابات):</b> <b>المحاسبة ← التبرعات ← تقرير تنمية الموارد</b> ← الفترة بتتملى لوحدها بالربع الحالي ← شوف الأرقام أو <b>طباعة</b>. لو الدعاية عدّت الحد بتظهر بالأحمر.</li>
+<li><b>مرة واحدة (مدير <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-account" class="nffcd_term" title="خانة في شجرة الحسابات بيتجمع فيها نوع واحد من الفلوس، زي «تبرعات 435». الرقم هو كود الحساب، و«ح/» اختصار «حساب».">الحسابات</a>):</b> <b>الإعدادات ← الفوترة ← التبرعات</b> <a href="/odoo/action-account.action_account_config" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← في <b>ترخيص جمع المال</b> اكتب الرقم والتواريخ والسقف، واختار <b>حساب الدعاية والإعلان</b>، وراجع النسب ← حفظ. عند تجديد الترخيص حدّث التواريخ.</li>
+<li><b>المحاسب (تبرع نقدي):</b> <b>المحاسبة ← التبرعات ← التبرعات</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_nffcd_donations" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← جديد ← علّم <b>عن طريق فريق التنمية</b> لو التبرع جه من اتصالات الفريق ← تأكيد. لو ظهر تنبيه أصفر شوف <a href="/odoo/action-nffcd_system_docs.action_doc_acc_alerts">«التنبيهات التلقائية»</a>.</li>
+<li><b>أمين المخزن (تبرع عيني):</b> <b>المخزون ← نظرة عامة</b> <a href="/odoo/action-stock.stock_picking_type_action" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← كارت <b>«تبرعات عينية»</b> ← جديد ← المتبرع والأصناف ← لكل صنف اختار <b>حالة الصنف</b> واكتب <b>قيمة الوحدة</b> ← <b>طباعة ← محضر تقييم تبرعات عينية</b> ووقّعه من اللجنة واعتماد المدير التنفيذي ← <b>تصديق</b>.</li>
+<li><b>كل ربع سنة (مدير الحسابات):</b> <b>المحاسبة ← التبرعات ← تقرير تنمية الموارد</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_nffcd_fundraising_report" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← الفترة بتتملى لوحدها بالربع الحالي ← شوف الأرقام أو <b>طباعة</b>. لو الدعاية عدّت الحد بتظهر بالأحمر (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_alerts">«التنبيهات التلقائية»</a>).</li>
 </ol>
         </field>
     </record>
@@ -841,52 +846,52 @@
         <field name="body" type="html">
 <p class="nffcd_doc_diagram"><img src="/nffcd_system_docs/static/img/diagrams/accounting_sister.png" alt="الدعم المؤسسي بين المؤسسات الشقيقة" style="max-width:100%;height:auto;"/></p>
 <h3>يعني إيه؟</h3>
-<p>أي مؤسسة تقدر تبعت دعم لمؤسسة شقيقة: <b>فلوس</b> أو <b>أصناف</b>. الدعم مش بيع: من غير أسعار ولا فواتير.
-المبلغ بيفضل في <b>حساب دعم مؤسسي تحت التسوية (112401)</b> لحد ما المؤسسة المستلمة تأكد الاستلام.</p>
+<p>أي مؤسسة تقدر تبعت دعم لمؤسسة شقيقة: <b>فلوس</b> أو <b>أصناف</b>. الدعم مش بيع: من غير أسعار ولا <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-invoice" class="nffcd_term" title="مستند بمبلغ مستحق: فاتورة عميل (فلوس لينا) أو فاتورة مورد (فلوس علينا).">فواتير</a>.
+المبلغ بيفضل في <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-account" class="nffcd_term" title="خانة في شجرة الحسابات بيتجمع فيها نوع واحد من الفلوس، زي «تبرعات 435». الرقم هو كود الحساب، و«ح/» اختصار «حساب».">حساب</a> <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-inst_support" class="nffcd_term" title="فلوس أو أصناف بتتبعت لمؤسسة شقيقة من غير بيع ولا فواتير.">دعم مؤسسي</a> <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-suspense" class="nffcd_term" title="حساب مؤقت المبلغ بيستنى فيه لحد ما العملية تكمل من الطرفين.">تحت التسوية</a> (112401)</b> لحد ما <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-foundation" class="nffcd_term" title="الجهة الأم اللي فوق كل القطاعات.">المؤسسة</a> المستلمة تأكد الاستلام.</p>
 <ul>
-<li>النظام بيعرف المؤسسة الشقيقة لوحده: هي بس جهة الاتصال اللي متسجلة كـ<b>شركة داخل النظام</b> (المؤسسة أو قطاع أو جهة تابعة). أي عميل أو مورد عادي <b>مش</b> مؤسسة شقيقة.</li>
-<li>القيود تلقائية: عند المرسل <b>دعم مؤسسي ممنوح (533201)</b>، وعند المستلم <b>إيراد دعم مؤسسي (456001)</b>.</li>
-<li>الاعتمادات من تطبيق الصلاحيات زي أي دفعة أو أمر بيع.</li>
+<li>النظام بيعرف <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-sister" class="nffcd_term" title="جهة تانية من جهات المؤسسة متسجلة كشركة جوه النظام (مش عميل أو مورد عادي).">المؤسسة الشقيقة</a> لوحده: هي بس <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-partner" class="nffcd_term" title="أي شخص أو جهة بنتعامل معاها: عميل، مورد، متبرع، أو شركة شقيقة.">جهة الاتصال</a> اللي متسجلة كـ<b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-company" class="nffcd_term" title="كل جمعية أو مركز ليه حساباته لوحده في النظام؛ الشغل اليومي بيتسجل جواها. بتختارها من فوق على اليمين.">شركة</a> داخل النظام</b> (المؤسسة أو <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-sector" class="nffcd_term" title="مجموعة شركات تابعة تحت إدارة واحدة؛ أرقامها بتتجمع مع بعض.">قطاع</a> أو جهة تابعة). أي عميل أو <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-vendor" class="nffcd_term" title="اللي بندفع له. قائمة الموردين في النظام اسمها «المصروفات».">مورد</a> عادي <b>مش</b> مؤسسة شقيقة.</li>
+<li><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-entry" class="nffcd_term" title="تسجيل أي حركة فلوس: حساب مدين وحساب دائن بنفس المبلغ. معظم القيود النظام بيعملها لوحده.">القيود</a> تلقائية: عند المرسل <b>دعم مؤسسي ممنوح (533201)</b>، وعند المستلم <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-revenue" class="nffcd_term" title="فلوس داخلة للمؤسسة بتزوّد الفائض (تبرعات، مبيعات، منح).">إيراد</a> دعم مؤسسي (456001)</b>.</li>
+<li><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-approval" class="nffcd_term" title="موافقة المسؤول قبل ما المستند يكمل. السياسة بتحدد مين يوافق وإمتى، وبتتظبط في تطبيق «الصلاحيات».">الاعتمادات</a> من <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-authority" class="nffcd_term" title="التطبيق اللي فيه طلبات الاعتماد اللي مستنياك («بانتظار اعتمادي») وإعداداتها.">تطبيق الصلاحيات</a> زي أي دفعة أو أمر بيع.</li>
 <li>المرسل يقدر يلغي الدعم طالما المستلم لسه ما أكدش. بعد التأكيد مفيش إلغاء.</li>
 </ul>
 <h3>إرسال دعم نقدي (المحاسب عند المرسل)</h3>
 <ol>
-<li>افتح <b>المحاسبة ← الدعم المؤسسي ← إرسال دعم نقدي</b> ودوس <b>جديد</b> (أو من أي شاشة دفعة اختار <b>تحويل لمؤسسة شقيقة</b>).</li>
-<li>اختار <b>المؤسسة الشقيقة المستلمة</b>، والمبلغ، والبنك أو الخزينة اللي هيطلع منها.</li>
+<li>افتح <b>المحاسبة ← الدعم المؤسسي ← إرسال دعم نقدي</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_sister_support_send_money" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ودوس <b>جديد</b> (أو من أي شاشة دفعة اختار <b>تحويل لمؤسسة شقيقة</b>).</li>
+<li>اختار <b>المؤسسة الشقيقة المستلمة</b>، والمبلغ، و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-bank" class="nffcd_term" title="حساب المؤسسة في البنك؛ ليه يومية خاصة بيه وكشف بنك.">البنك</a> أو <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-cashbox" class="nffcd_term" title="مكان الفلوس الكاش (النقدية) في المقر؛ ليها يومية ورصيد.">الخزينة</a> اللي هيطلع منها.</li>
 <li>دوس <b>تأكيد</b> (بعد الاعتماد لو فيه سياسة). هيظهر شريط «بانتظار تأكيد الاستلام».</li>
 </ol>
 <h3>استلام دعم نقدي (المحاسب عند المستلم)</h3>
 <ol>
-<li>افتح <b>المحاسبة ← الدعم المؤسسي ← دعم نقدي وارد</b>.</li>
+<li>افتح <b>المحاسبة ← الدعم المؤسسي ← دعم نقدي وارد</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_sister_support_money_in" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
 <li>افتح الدفعة، اختار البنك أو الخزينة اللي استلمت فيها الفلوس، ودوس <b>تأكيد</b>.</li>
-<li>المبلغ مقفول ومينفعش يتغير. بعد التأكيد حساب التسوية عند المرسل بيتقفل لوحده.</li>
+<li>المبلغ مقفول ومينفعش يتغير. بعد التأكيد حساب <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-settle" class="nffcd_term" title="كلمة ليها 3 معاني: (1) قيد التسوية آخر الفترة لتصحيح أو إثبات مبلغ، (2) تسوية السلفة، (3) التسوية البنكية. المقال بيوضح أنهي واحدة.">التسوية</a> عند المرسل بيتقفل لوحده.</li>
 </ol>
 <h3>إرسال دعم عيني (أصناف)</h3>
 <ol>
-<li>افتح <b>المبيعات ← الطلبات</b> ودوس <b>جديد</b>، واختار العميل = المؤسسة الشقيقة.</li>
-<li>هيظهر شريط «دعم عيني لمؤسسة شقيقة»: الأسعار صفر، والقيمة بالتكلفة.</li>
+<li>افتح <b>المبيعات ← الطلبات ← الطلبات</b> <a href="/odoo/action-sale.action_orders" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ودوس <b>جديد</b>، واختار <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-customer" class="nffcd_term" title="اللي بيدفع لنا. قائمة العملاء في النظام اسمها «الإيرادات».">العميل</a> = المؤسسة الشقيقة.</li>
+<li>هيظهر شريط «دعم عيني لمؤسسة شقيقة»: الأسعار صفر، والقيمة ب<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-cost" class="nffcd_term" title="اللي الصنف كلّفنا فعلاً؛ بيه بيتقيّم المخزون.">التكلفة</a>.</li>
 <li>ضيف الأصناف والكميات ودوس <b>تأكيد</b> (بعد الاعتماد).</li>
-<li>أمين المخزن يسلم أمر التسليم عادي. مع التسليم بيتعمل استلام تلقائي في مخزن المؤسسة المستلمة.</li>
+<li>أمين المخزن يسلم <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-delivery" class="nffcd_term" title="مستند خروج الأصناف من المخزن.">أمر التسليم</a> عادي. مع التسليم بيتعمل استلام تلقائي في مخزن المؤسسة المستلمة.</li>
 </ol>
 <h3>استلام دعم عيني (أمين مخزن المستلم)</h3>
 <ol>
-<li>افتح <b>المحاسبة ← الدعم المؤسسي ← دعم عيني وارد</b> (أو الاستلامات في المخزون).</li>
+<li>افتح <b>المحاسبة ← الدعم المؤسسي ← دعم عيني وارد</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_sister_support_goods_in" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> (أو <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-stock_receipt" class="nffcd_term" title="مستند دخول الأصناف للمخزن.">الاستلامات</a> في المخزون).</li>
 <li>افتح الاستلام وأدخل الكميات اللي وصلت فعلاً وأكّد الاستلام (أو اطلب اعتماد لجنة الاستلام لو المخزن عليه لجنة).</li>
 <li>الصنف بيدخل مخزنك بنفس تكلفة المرسل.</li>
 </ol>
 <h3>الإلغاء والفروق</h3>
 <ul>
-<li>دعم نقدي: المرسل يدوس <b>إلغاء</b> على الدفعة قبل تأكيد المستلم، والدفعة الواردة بتتلغي معاها.</li>
+<li>دعم نقدي: المرسل يدوس <b>إلغاء</b> على <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-payment" class="nffcd_term" title="تسجيل فلوس دخلت أو طلعت فعلاً من بنك أو خزينة.">الدفعة</a> قبل تأكيد المستلم، والدفعة الواردة بتتلغي معاها.</li>
 <li>المؤسسة المستلمة مش بتقدر تلغي أو ترفض الدعم الوارد؛ يا تأكد الاستلام، يا تطلب من المرسل يلغيه.</li>
-<li>دعم عيني: في أمر البيع دوس <b>إلغاء الدعم غير المستلم</b>؛ الاستلام بيتلغي والأصناف ترجع مخزنك.</li>
-<li>لو المستلم استلم كمية أقل، الفرق بيفضل في حساب التسوية ويظهر في <b>تقرير الدعم المؤسسي</b>.</li>
+<li>دعم عيني: في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-sale_order" class="nffcd_term" title="مستند الأصناف اللي خارجة لطرف؛ هنا بيتستخدم للدعم العيني بأسعار صفر.">أمر البيع</a> دوس <b>إلغاء الدعم غير المستلم</b>؛ الاستلام بيتلغي والأصناف ترجع مخزنك.</li>
+<li>لو المستلم استلم كمية أقل، الفرق بيفضل في حساب التسوية ويظهر في <b>المحاسبة ← الدعم المؤسسي ← تقرير الدعم المؤسسي</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_sister_support_report" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
 </ul>
 <h3>خلي بالك</h3>
 <ul>
-<li>الأصناف لازم تكون مشتركة (من غير شركة) ومخزنية.</li>
-<li>فئة الصنف لازم تقييمها <b>دائم (عند الفوترة)</b> في الشركتين، وإلا النظام هيوقفك ويقولك الحل.</li>
+<li>الأصناف لازم تكون مشتركة (من غير شركة) و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-storable" class="nffcd_term" title="صنف النظام بيعدّ كميته ورصيده في المخزن.">مخزنية</a>.</li>
+<li>فئة الصنف لازم تقييمها <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-perpetual" class="nffcd_term" title="طريقة بتسجل قيمة المخزون في الحسابات أول بأول مع كل حركة دخول أو خروج.">دائم</a> (عند الفوترة)</b> في الشركتين، وإلا النظام هيوقفك ويقولك الحل.</li>
 <li>المؤسسة المستلمة لازم يكون عندها مخزن (للعيني) وبنك أو خزينة (للنقدي).</li>
-<li>الشيكات المؤجلة مش مدعومة في الدعم النقدي حالياً.</li>
+<li><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-pdc" class="nffcd_term" title="شيك تاريخ صرفه بعدين؛ بيتسجل دلوقتي ويتابع لحد ما يتصرف أو يرجع.">الشيكات المؤجلة</a> مش مدعومة في الدعم النقدي حالياً.</li>
 </ul>
         </field>
     </record>
@@ -899,42 +904,42 @@
         <field name="summary">استلام تبرع نقدي، سداد فاتورة مورد من تبرع، وتحويل التبرع المقيد للإيراد</field>
         <field name="body" type="html">
 <h3>يعني إيه؟</h3>
-<p>التبرع بيتسجل من نفس شاشة الدفعات باختيار <b>استلام تبرع</b>. فيه 3 حالات:</p>
+<p>التبرع بيتسجل من نفس شاشة <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-payment" class="nffcd_term" title="تسجيل فلوس دخلت أو طلعت فعلاً من بنك أو خزينة.">الدفعات</a> باختيار <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-stock_receipt" class="nffcd_term" title="مستند دخول الأصناف للمخزن.">استلام</a> تبرع</b>. فيه 3 حالات:</p>
 <ul>
-<li><b>تبرع غير مقيد</b>: الفلوس تدخل البنك أو الخزينة وتتسجل إيراد على طول في <b>تبرعات (435)</b>.</li>
-<li><b>تبرع مقيد ببرنامج</b>: الفلوس تدخل البنك أو الخزينة وتتسجل في <b>إيرادات منح مؤجلة (2121)</b> لحد ما تتصرف على البرنامج.</li>
-<li><b>المتبرع يسدد فاتورة مورد</b> (تبرع عيني أو أمر شراء على حساب المتبرع): السداد من يومية <b>التبرعات العينية</b>؛ المورد يتقفل والمبلغ يروح <b>2121</b> باسم المتبرع.</li>
+<li><b>تبرع غير مقيد</b>: الفلوس تدخل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-bank" class="nffcd_term" title="حساب المؤسسة في البنك؛ ليه يومية خاصة بيه وكشف بنك.">البنك</a> أو <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-cashbox" class="nffcd_term" title="مكان الفلوس الكاش (النقدية) في المقر؛ ليها يومية ورصيد.">الخزينة</a> وتتسجل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-revenue" class="nffcd_term" title="فلوس داخلة للمؤسسة بتزوّد الفائض (تبرعات، مبيعات، منح).">إيراد</a> على طول في <b>تبرعات (435)</b>.</li>
+<li><b>تبرع مقيد ببرنامج</b>: الفلوس تدخل البنك أو الخزينة وتتسجل في <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-deferred" class="nffcd_term" title="حساب بيستنى فيه التبرع المقيد لحد ما يتصرف على برنامجه.">إيرادات منح مؤجلة</a> (2121)</b> لحد ما تتصرف على <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-program" class="nffcd_term" title="نشاط أو مشروع خيري محدد بنصرف عليه (مثلاً كفالة أيتام).">البرنامج</a>.</li>
+<li><b>المتبرع يسدد فاتورة مورد</b> (تبرع عيني أو <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-purchase_order" class="nffcd_term" title="طلب رسمي لمورد يورّد أصناف بسعر متفق عليه؛ بعده بتيجي فاتورة المورد.">أمر شراء</a> على <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-account" class="nffcd_term" title="خانة في شجرة الحسابات بيتجمع فيها نوع واحد من الفلوس، زي «تبرعات 435». الرقم هو كود الحساب، و«ح/» اختصار «حساب».">حساب</a> المتبرع): السداد من <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-journal" class="nffcd_term" title="دفتر بيتسجل فيه نوع واحد من القيود: بنك، خزينة، مبيعات، مشتريات، متفرقات. كل بنك وكل خزينة ليهم يومية.">يومية</a> <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-in_kind" class="nffcd_term" title="تبرع بأصناف (أكل، أجهزة، هدوم…) بدل فلوس.">التبرعات العينية</a></b>؛ <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-vendor" class="nffcd_term" title="اللي بندفع له. قائمة الموردين في النظام اسمها «المصروفات».">المورد</a> يتقفل والمبلغ يروح <b>2121</b> باسم المتبرع.</li>
 </ul>
-<p>لما التبرع المقيد أو العيني يتصرف، زر <b>تحويل للإيراد</b> بينقل المبلغ من 2121 إلى <b>تبرعات / منح (434)</b> (كله أو جزء منه).
-الاعتماد هو اعتماد الدفعات العادي من تطبيق الصلاحيات؛ مفيش اعتماد زيادة.</p>
+<p>لما التبرع المقيد أو العيني يتصرف، زر <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-to_revenue" class="nffcd_term" title="نقل التبرع المقيد من 2121 لحساب الإيراد بعد ما يتصرف فعلاً.">تحويل للإيراد</a></b> بينقل المبلغ من 2121 إلى <b>تبرعات / منح (434)</b> (كله أو جزء منه).
+<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-approval" class="nffcd_term" title="موافقة المسؤول قبل ما المستند يكمل. السياسة بتحدد مين يوافق وإمتى، وبتتظبط في تطبيق «الصلاحيات».">الاعتماد</a> هو اعتماد الدفعات العادي من تطبيق الصلاحيات؛ مفيش اعتماد زيادة.</p>
 <h3>استلام تبرع نقدي (المحاسب)</h3>
 <ol>
-<li>افتح <b>المحاسبة ← التبرعات ← التبرعات</b> ودوس <b>جديد</b> (أو من أي دفعة اختار <b>استلام تبرع</b>).</li>
+<li>افتح <b>المحاسبة ← التبرعات ← التبرعات</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_nffcd_donations" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ودوس <b>جديد</b> (أو من أي دفعة اختار <b>استلام تبرع</b>).</li>
 <li>اختار <b>المتبرع</b>، والبنك أو الخزينة اللي استلمت الفلوس، والمبلغ.</li>
 <li>لو التبرع لبرنامج معين علّم <b>مقيد ببرنامج</b> واختار <b>البرنامج</b> (إجباري للمقيد).</li>
 <li>دوس <b>تأكيد</b> (بعد الاعتماد لو فيه سياسة).</li>
 </ol>
 <h3>المتبرع يسدد فاتورة مورد (المحاسب)</h3>
 <ol>
-<li>افتح فاتورة المورد المرحلة من <b>المحاسبة ← المصروفات ← الفواتير</b> ودوس <b>سداد من تبرع</b>.</li>
-<li>اختار <b>المتبرع</b> و<b>البرنامج</b> (اختياري)، وراجع <b>المبلغ</b> (افتراضياً المتبقي على الفاتورة)، ودوس <b>إنشاء السداد</b>.</li>
-<li>هيفتح السداد على يومية <b>التبرعات العينية</b>؛ دوس <b>تأكيد</b>. الفاتورة بتتسدد لوحدها.</li>
+<li>افتح فاتورة المورد <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-post" class="nffcd_term" title="اعتماد القيد نهائي: بعده بيدخل الأرصدة والتقارير ومينفعش يتعدل؛ التصحيح بقيد عكسي أو إلغاء.">المرحلة</a> من <b>المحاسبة ← المصروفات ← الفواتير</b> <a href="/odoo/action-account.action_move_in_invoice" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ودوس <b>سداد من تبرع</b>.</li>
+<li>اختار <b>المتبرع</b> و<b>البرنامج</b> (اختياري)، وراجع <b>المبلغ</b> (افتراضياً المتبقي على <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-invoice" class="nffcd_term" title="مستند بمبلغ مستحق: فاتورة عميل (فلوس لينا) أو فاتورة مورد (فلوس علينا).">الفاتورة</a>)، ودوس <b>إنشاء السداد</b>.</li>
+<li>هيفتح السداد على يومية <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-donation" class="nffcd_term" title="فلوس أو أصناف جاية من متبرع من غير مقابل.">التبرعات</a> العينية</b>؛ دوس <b>تأكيد</b>. الفاتورة بتتسدد لوحدها.</li>
 </ol>
 <h3>تحويل التبرع للإيراد (عند الصرف)</h3>
 <ol>
 <li>افتح التبرع من <b>المحاسبة ← التبرعات ← التبرعات</b>.</li>
-<li>دوس <b>تحويل للإيراد</b>، اكتب <b>المبلغ المصروف</b> والتاريخ، ودوس <b>تحويل</b>.</li>
-<li>الشريط فوق بيوضح <b>المتبقي للتحويل</b>، وزر <b>حُوِّل للإيراد</b> بيفتح القيود. ممكن تحوّل على كذا مرة.</li>
+<li>دوس <b>تحويل للإيراد</b>، اكتب <b>المبلغ <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-expense" class="nffcd_term" title="فلوس بتطلع على نشاط أو شراء وبتقلّل الفائض.">المصروف</a></b> والتاريخ، ودوس <b>تحويل</b>.</li>
+<li>الشريط فوق بيوضح <b>المتبقي للتحويل</b>، وزر <b>حُوِّل للإيراد</b> بيفتح <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-entry" class="nffcd_term" title="تسجيل أي حركة فلوس: حساب مدين وحساب دائن بنفس المبلغ. معظم القيود النظام بيعملها لوحده.">القيود</a>. ممكن تحوّل على كذا مرة.</li>
 </ol>
 <h3>التقارير</h3>
 <ul>
 <li><b>المحاسبة ← التبرعات ← التبرعات</b>: فلترة وتجميع حسب <b>المتبرع</b> و<b>البرنامج</b>، وفلتر <b>مقيد ببرنامج</b>.</li>
-<li><b>المحاسبة ← التبرعات ← تقرير التبرعات</b>: أرصدة 2121 و434 و435 لكل متبرع.</li>
+<li><b>المحاسبة ← التبرعات ← تقرير التبرعات</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_nffcd_donation_report" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>: <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-balance" class="nffcd_term" title="المبلغ اللي فاضل في الحساب أو الخزينة بعد كل اللي دخل وطلع.">أرصدة</a> 2121 و434 و435 لكل متبرع.</li>
 </ul>
 <h3>خلي بالك</h3>
 <ul>
 <li>يومية <b>التبرعات العينية</b> بتتعمل لوحدها أول مرة؛ متستخدمهاش لدفعات عادية (النظام هيوقفك).</li>
-<li>التبرع غير المقيد مفيهوش تحويل للإيراد لأنه إيراد من الأول.</li>
+<li><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-restricted" class="nffcd_term" title="المقيد مخصص لبرنامج معين وميتصرفش غير عليه؛ غير المقيد ينفع لأي حاجة.">التبرع غير المقيد</a> مفيهوش تحويل للإيراد لأنه إيراد من الأول.</li>
 <li>مينفعش تحول للإيراد أكتر من المتبقي.</li>
 </ul>
         </field>
@@ -947,12 +952,216 @@
         <field name="parent_id" ref="doc_accounting"/>
         <field name="summary">الأرقام المهمة والتقارير المالية</field>
         <field name="body" type="html">
+<p>كل التقارير بتختار فيها <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-period" class="nffcd_term" title="المدة اللي بتختارها للتقرير أو للإقفال: شهر، ربع سنة، أو سنة.">الفترة</a></b> و<b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-company" class="nffcd_term" title="كل جمعية أو مركز ليه حساباته لوحده في النظام؛ الشغل اليومي بيتسجل جواها. بتختارها من فوق على اليمين.">الشركات</a></b>، وتقدر تصدّرها Excel أو PDF. دوس على أي رقم عشان تشوف <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-entry" class="nffcd_term" title="تسجيل أي حركة فلوس: حساب مدين وحساب دائن بنفس المبلغ. معظم القيود النظام بيعملها لوحده.">القيود</a> اللي وراه.</p>
 <ul>
-<li><b>لوحة المحاسبة</b>: كروت لكل يومية (بنك، خزينة، مبيعات، مشتريات) بالأرصدة والمسودات. كل شركة بتشوف يومياتها بس.</li>
-<li><b>التقارير</b>: ميزان المراجعة، الأرباح والخسائر، الميزانية العمومية، دفتر الأستاذ، أعمار الديون. افتح التقرير واختار الفترة والشركات، وممكن تصدّره Excel أو PDF.</li>
-<li>دوس على أي رقم في التقرير عشان تشوف القيود اللي وراه.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-dashboard" class="nffcd_term" title="الشاشة الأولى في المحاسبة: كارت لكل يومية برصيدها والمسودات اللي فيها.">لوحة المحاسبة</a></b>: كروت لكل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-journal" class="nffcd_term" title="دفتر بيتسجل فيه نوع واحد من القيود: بنك، خزينة، مبيعات، مشتريات، متفرقات. كل بنك وكل خزينة ليهم يومية.">يومية</a> (بنك، خزينة، مبيعات، مشتريات) ب<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-balance" class="nffcd_term" title="المبلغ اللي فاضل في الحساب أو الخزينة بعد كل اللي دخل وطلع.">الأرصدة</a> و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-draft" class="nffcd_term" title="مستند متسجل بس لسه ما اترحّلش: بيتعدل عادي ومش بيدخل الأرصدة.">المسودات</a>. كل شركة بتشوف يومياتها بس. <b>المحاسبة ← لوحة البيانات</b> <a href="/odoo/action-account.open_account_journal_dashboard_kanban" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-tb" class="nffcd_term" title="جدول بكل حساب ورصيده المدين والدائن؛ لو المجموعين متساويين يبقى القيود متوازنة.">ميزان المراجعة</a></b>: <b>المحاسبة ← إعداد التقارير ← الدفاتر والأرصدة ← ميزان المراجعة</b> <a href="/odoo/action-eh_account_dynamic_reports.action_open_trial_balance_viewer" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-pl" class="nffcd_term" title="تقرير الإيرادات ناقص المصروفات = الفائض أو العجز في فترة.">الأرباح والخسائر</a></b>: <b>المحاسبة ← إعداد التقارير ← تقارير كشف الحساب ← الربح والخسارة</b> <a href="/odoo/action-eh_account_dynamic_reports.action_open_profit_and_loss_viewer" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-bs" class="nffcd_term" title="صورة في يوم معين: اللي نملكه (أصول) واللي علينا (التزامات) وصافي الأموال.">الميزانية العمومية</a></b>: <b>المحاسبة ← إعداد التقارير ← تقارير كشف الحساب ← الميزانية العمومية</b> <a href="/odoo/action-eh_account_dynamic_reports.action_open_balance_sheet_viewer" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-gl" class="nffcd_term" title="كل حركات كل حساب بالتفصيل، قيد قيد.">دفتر الأستاذ</a></b>: <b>المحاسبة ← إعداد التقارير ← الدفاتر والأرصدة ← دفتر الأستاذ العام</b> <a href="/odoo/action-eh_account_dynamic_reports.action_open_general_ledger_viewer" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
+<li><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-aging" class="nffcd_term" title="المبالغ المستحقة لينا أو علينا مقسمة حسب قِدمها (30، 60، 90 يوم…).">أعمار الديون</a></b>: لينا <b>المحاسبة ← إعداد التقارير ← تقارير الشركاء ← المتأخر المدين</b> <a href="/odoo/action-eh_account_dynamic_reports.action_open_aged_receivable_viewer" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>، وعلينا <b>المحاسبة ← إعداد التقارير ← تقارير الشركاء ← حسابات دائنة مستحقة متأخرة</b> <a href="/odoo/action-eh_account_dynamic_reports.action_open_aged_payable_viewer" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
 </ul>
         </field>
+    </record>
+
+    <record id="doc_acc_glossary" model="nffcd.doc.article">
+        <field name="name">قاموس المصطلحات</field>
+        <field name="icon">📖</field>
+        <field name="sequence">1</field>
+        <field name="parent_id" ref="doc_accounting"/>
+        <field name="summary">معنى كل كلمة محاسبية في الدليل في سطر واحد</field>
+        <field name="body" type="html">
+<p>كل كلمة صعبة في شرح المحاسبة معناها هنا في سطر واحد. الكلمات اللي تحتها نُقط في المقالات بتوديك هنا على طول.</p>
+<h3>الأساسيات</h3>
+<ul>
+<li id="g-company"><b>الشركة التابعة</b>: كل جمعية أو مركز ليه حساباته لوحده في النظام؛ الشغل اليومي بيتسجل جواها. بتختارها من فوق على اليمين.</li>
+<li id="g-sector"><b>القطاع</b>: مجموعة شركات تابعة تحت إدارة واحدة؛ أرقامها بتتجمع مع بعض.</li>
+<li id="g-foundation"><b>المؤسسة</b>: الجهة الأم اللي فوق كل القطاعات.</li>
+<li id="g-consolidation"><b>التجميع</b>: ضم أرقام كذا شركة في تقرير واحد (للقطاع أو المؤسسة) من غير قيود جديدة.</li>
+<li id="g-account"><b>الحساب</b>: خانة في شجرة الحسابات بيتجمع فيها نوع واحد من الفلوس، زي «تبرعات 435». الرقم هو كود الحساب، و«ح/» اختصار «حساب».</li>
+<li id="g-coa"><b>شجرة الحسابات</b>: القائمة الكاملة لكل الحسابات مترتبة بأرقام (1 أصول، 2 التزامات، 3 صافي أموال، 4 إيرادات، 5 مصروفات).</li>
+<li id="g-entry"><b>القيد</b>: تسجيل أي حركة فلوس: حساب مدين وحساب دائن بنفس المبلغ. معظم القيود النظام بيعملها لوحده.</li>
+<li id="g-debit_credit"><b>مدين / دائن</b>: طرفين القيد: المدين = الحساب اللي بياخد، والدائن = الحساب اللي بيدّي. لازم يتساووا.</li>
+<li id="g-journal"><b>اليومية (دفتر اليومية)</b>: دفتر بيتسجل فيه نوع واحد من القيود: بنك، خزينة، مبيعات، مشتريات، متفرقات. كل بنك وكل خزينة ليهم يومية.</li>
+<li id="g-draft"><b>المسودة</b>: مستند متسجل بس لسه ما اترحّلش: بيتعدل عادي ومش بيدخل الأرصدة.</li>
+<li id="g-post"><b>الترحيل (مرحّل)</b>: اعتماد القيد نهائي: بعده بيدخل الأرصدة والتقارير ومينفعش يتعدل؛ التصحيح بقيد عكسي أو إلغاء.</li>
+<li id="g-period"><b>الفترة</b>: المدة اللي بتختارها للتقرير أو للإقفال: شهر، ربع سنة، أو سنة.</li>
+<li id="g-fiscal_year"><b>السنة المالية</b>: الـ 12 شهر اللي الحسابات بتتقفل في آخرهم (عندنا يناير لديسمبر).</li>
+<li id="g-reference"><b>المرجع</b>: كلمة أو رقم بيوضح سبب المستند أو بيربطه بورقة (رقم شيك، رقم فاتورة…).</li>
+<li id="g-partner"><b>الطرف (جهة الاتصال)</b>: أي شخص أو جهة بنتعامل معاها: عميل، مورد، متبرع، أو شركة شقيقة.</li>
+<li id="g-customer"><b>العميل (الإيرادات)</b>: اللي بيدفع لنا. قائمة العملاء في النظام اسمها «الإيرادات».</li>
+<li id="g-vendor"><b>المورد (المصروفات)</b>: اللي بندفع له. قائمة الموردين في النظام اسمها «المصروفات».</li>
+<li id="g-invoice"><b>الفاتورة</b>: مستند بمبلغ مستحق: فاتورة عميل (فلوس لينا) أو فاتورة مورد (فلوس علينا).</li>
+<li id="g-balance"><b>الرصيد</b>: المبلغ اللي فاضل في الحساب أو الخزينة بعد كل اللي دخل وطلع.</li>
+<li id="g-currency"><b>العملة</b>: نوع الفلوس (جنيه، دولار…)؛ التحويل الداخلي لازم يكون بنفس العملة.</li>
+<li id="g-payment"><b>الدفعة</b>: تسجيل فلوس دخلت أو طلعت فعلاً من بنك أو خزينة.</li>
+<li id="g-revenue"><b>الإيراد</b>: فلوس داخلة للمؤسسة بتزوّد الفائض (تبرعات، مبيعات، منح).</li>
+<li id="g-expense"><b>المصروف</b>: فلوس بتطلع على نشاط أو شراء وبتقلّل الفائض.</li>
+<li id="g-tax"><b>الضريبة</b>: مبلغ للدولة بيتحسب على الفاتورة؛ النظام بيحسبه لوحده من الضريبة اللي على السطر.</li>
+<li id="g-wht"><b>خصم تحت حساب الضريبة 1%</b>: 1% بنخصمها من فلوس المورد وبنوردها للضرائب بداله.</li>
+<li id="g-approval"><b>الاعتماد (سياسة الاعتماد)</b>: موافقة المسؤول قبل ما المستند يكمل. السياسة بتحدد مين يوافق وإمتى، وبتتظبط في تطبيق «الصلاحيات».</li>
+<li id="g-authority"><b>تطبيق الصلاحيات</b>: التطبيق اللي فيه طلبات الاعتماد اللي مستنياك («بانتظار اعتمادي») وإعداداتها.</li>
+<li id="g-activity"><b>النشاط</b>: مهمة النظام بيكلّف بيها موظف بتاريخ؛ بتظهر في أيقونة الساعة «الأنشطة» فوق، وتقفلها بـ «التعيين كمكتمل».</li>
+<li id="g-chatter"><b>سجل الرسائل</b>: الجزء اللي جنب (أو تحت) أي مستند وفيه كل اللي حصل عليه ومين عمله.</li>
+<li id="g-problem"><b>المشكلة / الحل</b>: رسالة النظام لما يوقفك: بتقولك الغلط فين وتعمل إيه.</li>
+<li id="g-analytic"><b>مركز التكلفة (الحساب التحليلي)</b>: إدارة أو برنامج أو مشروع بنوزّع عليه المصروف عشان نعرف كل واحد صرف كام.</li>
+<li id="g-budget"><b>الموازنة</b>: أقصى مبلغ مسموح نصرفه على كل حساب في فترة؛ النظام بيوقف اللي يعدّيه.</li>
+</ul>
+<h3>البنك والخزينة</h3>
+<ul>
+<li id="g-bank"><b>البنك</b>: حساب المؤسسة في البنك؛ ليه يومية خاصة بيه وكشف بنك.</li>
+<li id="g-cashbox"><b>الخزينة</b>: مكان الفلوس الكاش (النقدية) في المقر؛ ليها يومية ورصيد.</li>
+<li id="g-fund"><b>تصنيف المال</b>: تقسيم رصيد الخزينة حسب مصدره أو غرضه (عام، سلفة، برنامج…). كل خزينة فيها تصنيف «عام» تلقائي.</li>
+<li id="g-receipt"><b>قبض</b>: فلوس داخلة للبنك أو الخزينة.</li>
+<li id="g-disburse"><b>صرف</b>: فلوس خارجة من البنك أو الخزينة. (صرف الشيك = البنك دفع قيمته فعلاً.)</li>
+<li id="g-internal"><b>التحويل الداخلي</b>: نقل فلوس بين بنك وخزينة أو بين خزينتين في نفس الشركة؛ مش مصروف ولا إيراد.</li>
+<li id="g-advance"><b>السلفة المؤقتة</b>: مبلغ بياخده موظف (مندوب الصرف) يشتري بيه، وبعدين يسوّيه بالفواتير ويرجّع الباقي.</li>
+<li id="g-agent"><b>مندوب الصرف</b>: الموظف اللي مستلم السلفة ومسؤول عنها لحد ما تتسوّى.</li>
+<li id="g-advance_settle"><b>تسوية السلفة</b>: تقفيل السلفة: الفواتير المدفوعة + الباقي المرجّع = مبلغ السلفة، فالرصيد يبقى صفر.</li>
+<li id="g-count"><b>جرد الخزينة</b>: عدّ الكاش اللي في الخزينة ومقارنته برصيد النظام.</li>
+<li id="g-cash_diff"><b>فروق نقدية (عجز / زيادة)</b>: الفرق بين الكاش المعدود ورصيد النظام: عجز لو ناقص، زيادة لو زايد.</li>
+<li id="g-fund_statement"><b>كشف الحركة</b>: قائمة بكل اللي دخل وطلع من تصنيف أو حساب بالترتيب والرصيد بعد كل حركة.</li>
+<li id="g-cashbook"><b>دفتر النقدية</b>: تقرير يومي بحركة الخزينة ورصيدها أول وآخر اليوم.</li>
+<li id="g-deposit_slip"><b>قسيمة الإيداع</b>: إيصال البنك اللي بيثبت إنك أودعت الكاش في الحساب.</li>
+<li id="g-petty"><b>نثريات</b>: مصاريف صغيرة متنوعة بتتصرف من الخزينة.</li>
+<li id="g-voucher"><b>إذن صرف بنك</b>: الورقة المطبوعة اللي بتتوقّع قبل صرف شيك أو تحويل من البنك.</li>
+<li id="g-direction"><b>التوجيه المحاسبي</b>: سطر «من ح/ … إلى ح/ …» بيقول الفلوس هتتسجل على أنهي حسابات.</li>
+<li id="g-signatures"><b>التوقيع الأول والثاني</b>: أسماء أصحاب حق التوقيع على الشيكات؛ بتتكتب مرة واحدة على البنك.</li>
+<li id="g-bank_statement"><b>كشف البنك</b>: الورقة أو الملف اللي البنك بيبعته بكل حركات الحساب.</li>
+<li id="g-bank_rec"><b>التسوية البنكية</b>: مطابقة كل سطر في كشف البنك مع الدفعة أو الفاتورة اللي في النظام عشان الرصيدين يتطابقوا.</li>
+<li id="g-statement_map"><b>خريطة الملف</b>: إعداد بيقول للنظام كل عمود في ملف البنك معناه إيه (تاريخ، مبلغ…).</li>
+<li id="g-statement_formats"><b>CAMT / MT940 / OFX</b>: أشكال ملفات قياسية البنوك بتطلّع بيها كشف الحساب؛ النظام بيقراها لوحده.</li>
+</ul>
+<h3>التسويات والإقفال</h3>
+<ul>
+<li id="g-settle"><b>التسوية</b>: كلمة ليها 3 معاني: (1) قيد التسوية آخر الفترة لتصحيح أو إثبات مبلغ، (2) تسوية السلفة، (3) التسوية البنكية. المقال بيوضح أنهي واحدة.</li>
+<li id="g-settle_entry"><b>قيد التسوية</b>: قيد تصحيح أو إثبات بيتعمل آخر الفترة (زي مصروف مستحق)، وبيتسجل في يومية نوعها «يوميات التسويات».</li>
+<li id="g-settle_journal"><b>يوميات التسويات</b>: نوع يومية مخصوص لقيود التسوية؛ نوع اليومية هو اللي بيخلّي القيد يتحسب تسوية.</li>
+<li id="g-tb"><b>ميزان المراجعة</b>: جدول بكل حساب ورصيده المدين والدائن؛ لو المجموعين متساويين يبقى القيود متوازنة.</li>
+<li id="g-tb_adj"><b>ميزان المراجعة بالتسويات</b>: ميزان مراجعة بيطلّع قيود التسوية في عمود لوحدها عشان تشوف أثرها.</li>
+<li id="g-opening"><b>أول المدة / آخر المدة</b>: رصيد الحساب في أول يوم في الفترة، ورصيده في آخر يوم.</li>
+<li id="g-movement"><b>الحركة</b>: مجموع اللي اتسجل على الحساب خلال الفترة.</li>
+<li id="g-close"><b>إقفال الفترة</b>: قفل شهر خلص بعد مراجعته، عشان محدش يسجل أو يعدّل فيه.</li>
+<li id="g-lock"><b>تواريخ القفل</b>: التاريخ اللي قبله النظام مش بيقبل أي تعديل في القيود.</li>
+<li id="g-closing_entry"><b>قيد الإقفال (الأرباح المحتجزة)</b>: قيد آخر السنة بينقل فائض أو عجز السنة لحساب «الأرباح المحتجزة» (الفائض المتراكم).</li>
+<li id="g-suspense"><b>حساب تحت التسوية</b>: حساب مؤقت المبلغ بيستنى فيه لحد ما العملية تكمل من الطرفين.</li>
+</ul>
+<h3>الشيكات</h3>
+<ul>
+<li id="g-pdc"><b>الشيك الآجل</b>: شيك تاريخ صرفه بعدين؛ بيتسجل دلوقتي ويتابع لحد ما يتصرف أو يرجع.</li>
+<li id="g-in_out"><b>وارد / صادر</b>: وارد = شيك جالنا من حد، صادر = شيك إحنا كتبناه لحد.</li>
+<li id="g-deposit"><b>إيداع للتحصيل</b>: تسليم الشيك الوارد للبنك عشان يحصّل قيمته.</li>
+<li id="g-bounce"><b>ارتجاع الشيك</b>: الشيك رجع من البنك من غير ما يتصرف (مفيش رصيد مثلاً).</li>
+</ul>
+<h3>التبرعات</h3>
+<ul>
+<li id="g-donation"><b>التبرع</b>: فلوس أو أصناف جاية من متبرع من غير مقابل.</li>
+<li id="g-donor_log"><b>سجل المتبرعين</b>: قائمة التبرعات بفلاتر: المتبرع، البرنامج، التصنيف الشرعي.</li>
+<li id="g-sharia"><b>التصنيف الشرعي</b>: نوع التبرع شرعاً (صدقات، زكاة، وقف، وصية، هبة، كفالة)؛ كل نوع بيتصرف في أوجهه بس.</li>
+<li id="g-sadaqa"><b>صدقات</b>: تبرع عام يتصرف في أي باب خير؛ ده الافتراضي.</li>
+<li id="g-zakat"><b>زكاة</b>: فريضة بتتصرف لمستحقيها المحددين شرعاً بس.</li>
+<li id="g-waqf"><b>وقف</b>: أصل (فلوس أو عقار) بيفضل ثابت وريعه بيتصرف في الخير.</li>
+<li id="g-wasiya"><b>وصية</b>: مال من تركة متوفي أوصى بيه للمؤسسة.</li>
+<li id="g-hiba"><b>هبة</b>: عطية لجهة معينة من غير مقابل.</li>
+<li id="g-kafala"><b>كفالة</b>: تبرع ثابت لكفالة شخص بعينه (يتيم مثلاً).</li>
+<li id="g-anonymous"><b>فاعل خير</b>: الاسم اللي بيتكتب على الإيصال بدل اسم المتبرع لو مش عايز اسمه يظهر.</li>
+<li id="g-cash_cap"><b>حد التبرع النقدي</b>: أكبر مبلغ ينفع يتستلم كاش في الخزينة؛ اللي أكبر منه يتستلم بشيك أو تحويل بنكي.</li>
+<li id="g-donation_receipt"><b>إيصال التبرع</b>: الورقة اللي بتتسلّم للمتبرع إثباتاً لتبرعه.</li>
+<li id="g-licence"><b>ترخيص جمع المال</b>: تصريح رسمي بجمع التبرعات: ليه رقم ومدة وسقف مبلغ.</li>
+<li id="g-in_kind"><b>التبرع العيني</b>: تبرع بأصناف (أكل، أجهزة، هدوم…) بدل فلوس.</li>
+<li id="g-condition"><b>حالة الصنف (كهنة)</b>: جديد، مستعمل صالح، أو مستعمل كهنة = تالف أو قديم قيمته قليلة أو صفر.</li>
+<li id="g-committee"><b>لجنة التقييم</b>: موظفين بيقدّروا قيمة الصنف المتبرع بيه لو مفيش مستند بسعره.</li>
+<li id="g-unit_value"><b>قيمة الوحدة</b>: سعر القطعة الواحدة اللي الصنف بيدخل بيه المخزن.</li>
+<li id="g-validate"><b>تصديق</b>: الزرار اللي بيأكد دخول أو خروج الأصناف من المخزن.</li>
+<li id="g-ads"><b>الدعاية والإعلان</b>: مصروف الإعلان عن المؤسسة؛ ليه حد أقصى كنسبة من التبرعات.</li>
+<li id="g-incentive"><b>حافز تنمية الموارد</b>: مكافأة لفريق جمع التبرعات من التبرعات اللي جابها.</li>
+<li id="g-dev_team"><b>فريق التنمية</b>: الفريق المسؤول عن التواصل مع المتبرعين وجلب التبرعات.</li>
+<li id="g-restricted"><b>تبرع مقيد / غير مقيد</b>: المقيد مخصص لبرنامج معين وميتصرفش غير عليه؛ غير المقيد ينفع لأي حاجة.</li>
+<li id="g-program"><b>البرنامج</b>: نشاط أو مشروع خيري محدد بنصرف عليه (مثلاً كفالة أيتام).</li>
+<li id="g-deferred"><b>إيرادات منح مؤجلة (2121)</b>: حساب بيستنى فيه التبرع المقيد لحد ما يتصرف على برنامجه.</li>
+<li id="g-to_revenue"><b>تحويل للإيراد</b>: نقل التبرع المقيد من 2121 لحساب الإيراد بعد ما يتصرف فعلاً.</li>
+</ul>
+<h3>الدعم المؤسسي والمخزون</h3>
+<ul>
+<li id="g-sister"><b>المؤسسة الشقيقة</b>: جهة تانية من جهات المؤسسة متسجلة كشركة جوه النظام (مش عميل أو مورد عادي).</li>
+<li id="g-inst_support"><b>الدعم المؤسسي</b>: فلوس أو أصناف بتتبعت لمؤسسة شقيقة من غير بيع ولا فواتير.</li>
+<li id="g-purchase_order"><b>أمر الشراء</b>: طلب رسمي لمورد يورّد أصناف بسعر متفق عليه؛ بعده بتيجي فاتورة المورد.</li>
+<li id="g-sale_order"><b>أمر البيع</b>: مستند الأصناف اللي خارجة لطرف؛ هنا بيتستخدم للدعم العيني بأسعار صفر.</li>
+<li id="g-delivery"><b>أمر التسليم</b>: مستند خروج الأصناف من المخزن.</li>
+<li id="g-stock_receipt"><b>الاستلام</b>: مستند دخول الأصناف للمخزن.</li>
+<li id="g-cost"><b>التكلفة</b>: اللي الصنف كلّفنا فعلاً؛ بيه بيتقيّم المخزون.</li>
+<li id="g-perpetual"><b>التقييم الدائم</b>: طريقة بتسجل قيمة المخزون في الحسابات أول بأول مع كل حركة دخول أو خروج.</li>
+<li id="g-storable"><b>الصنف المخزني</b>: صنف النظام بيعدّ كميته ورصيده في المخزن.</li>
+</ul>
+<h3>التقارير</h3>
+<ul>
+<li id="g-dashboard"><b>لوحة المحاسبة</b>: الشاشة الأولى في المحاسبة: كارت لكل يومية برصيدها والمسودات اللي فيها.</li>
+<li id="g-pl"><b>الأرباح والخسائر</b>: تقرير الإيرادات ناقص المصروفات = الفائض أو العجز في فترة.</li>
+<li id="g-bs"><b>الميزانية العمومية</b>: صورة في يوم معين: اللي نملكه (أصول) واللي علينا (التزامات) وصافي الأموال.</li>
+<li id="g-gl"><b>دفتر الأستاذ</b>: كل حركات كل حساب بالتفصيل، قيد قيد.</li>
+<li id="g-aging"><b>أعمار الديون</b>: المبالغ المستحقة لينا أو علينا مقسمة حسب قِدمها (30، 60، 90 يوم…).</li>
+</ul>
+        </field>
+    </record>
+
+    <record id="doc_acc_alerts" model="nffcd.doc.article">
+        <field name="name">التنبيهات التلقائية</field>
+        <field name="icon">🔔</field>
+        <field name="sequence">2</field>
+        <field name="parent_id" ref="doc_accounting"/>
+        <field name="summary">كل تنبيه: بيظهر إمتى، لمين، فين، وتعمل إيه</field>
+        <field name="body" type="html">
+<p>دي التنبيهات اللي النظام بيعملها <b>لوحده</b> في المحاسبة. أغلبها بيوصل كـ<b>نشاط</b> في أيقونة الساعة <b>«<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-activity" class="nffcd_term" title="مهمة النظام بيكلّف بيها موظف بتاريخ؛ بتظهر في أيقونة الساعة «الأنشطة» فوق، وتقفلها بـ «التعيين كمكتمل».">الأنشطة</a>»</b> فوق على الشاشة، وكمان بيظهر في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-chatter" class="nffcd_term" title="الجزء اللي جنب (أو تحت) أي مستند وفيه كل اللي حصل عليه ومين عمله.">سجل الرسائل</a> بتاع المستند. بعد ما تخلص المطلوب افتح النشاط ودوس <b>«التعيين كمكتمل»</b>.</p>
+<h3>1) سوّ السلفة المؤقتة (بعد 30 يوم)</h3>
+<ul>
+<li><b>إمتى بيظهر:</b> أول ما يتسجل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-internal" class="nffcd_term" title="نقل فلوس بين بنك وخزينة أو بين خزينتين في نفس الشركة؛ مش مصروف ولا إيراد.">تحويل داخلي</a> لتصنيف اسمه فيه «سلفة»، بيتعمل نشاط ميعاده بعد 30 يوم.</li>
+<li><b>مين بيوصله:</b> الموظف اللي سجّل التحويل.</li>
+<li><b>تشوفه فين:</b> «الأنشطة» فوق، أو في التحويل نفسه من <b>المحاسبة ← إدارة الخزائن ← الدفعات والتحويلات الداخلية</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_cash_payments" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
+<li><b>تعمل إيه:</b> سجّل فواتير اللي اتشترى ورجّع الباقي للبنك (الخطوات في «<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-advance" class="nffcd_term" title="مبلغ بياخده موظف (مندوب الصرف) يشتري بيه، وبعدين يسوّيه بالفواتير ويرجّع الباقي.">السلفة المؤقتة</a> وخصم 1% و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-count" class="nffcd_term" title="عدّ الكاش اللي في الخزينة ومقارنته برصيد النظام.">جرد الخزينة</a>»)، لحد ما <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-balance" class="nffcd_term" title="المبلغ اللي فاضل في الحساب أو الخزينة بعد كل اللي دخل وطلع.">رصيد</a> <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-fund" class="nffcd_term" title="تقسيم رصيد الخزينة حسب مصدره أو غرضه (عام، سلفة، برنامج…). كل خزينة فيها تصنيف «عام» تلقائي.">التصنيف</a> يبقى صفر، وبعدين «التعيين كمكتمل».</li>
+</ul>
+<h3>2) شيك صادر ما اتصرفش من 3 شهور: جدده</h3>
+<ul>
+<li><b>إمتى بيظهر:</b> شيك <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-in_out" class="nffcd_term" title="وارد = شيك جالنا من حد، صادر = شيك إحنا كتبناه لحد.">صادر</a> (إحنا كاتبينه) لسه حالته مسجل أو مودع أو تحت التحصيل، وعدّى 3 شهور على تاريخه.</li>
+<li><b>مين بيوصله:</b> الموظف اللي سجّل الشيك.</li>
+<li><b>تشوفه فين:</b> «الأنشطة» فوق، أو في الشيك من <b>المحاسبة ← المحاسبة ← الشيكات الآجلة</b> <a href="/odoo/action-gm_pdc.action_account_pdc" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
+<li><b>تعمل إيه:</b> كلّم المستفيد؛ لو لسه محتاجه اكتب له شيك جديد وألغِ القديم.</li>
+</ul>
+<h3>3) شيك صادر ما اتصرفش من 6 شهور: ألغه</h3>
+<ul>
+<li><b>إمتى بيظهر:</b> نفس الشيك عدّى عليه 6 شهور ولسه ما اتصرفش.</li>
+<li><b>مين بيوصله:</b> الموظف اللي سجّل الشيك.</li>
+<li><b>تعمل إيه:</b> الشيك ده خلاص مينفعش يتصرف؛ افتحه من «<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-pdc" class="nffcd_term" title="شيك تاريخ صرفه بعدين؛ بيتسجل دلوقتي ويتابع لحد ما يتصرف أو يرجع.">الشيكات الآجلة</a>» وألغيه عشان المبلغ يرجع لرصيد <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-bank" class="nffcd_term" title="حساب المؤسسة في البنك؛ ليه يومية خاصة بيه وكشف بنك.">البنك</a> وتتفتح <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-invoice" class="nffcd_term" title="مستند بمبلغ مستحق: فاتورة عميل (فلوس لينا) أو فاتورة مورد (فلوس علينا).">الفاتورة</a> تاني.</li>
+</ul>
+<h3>4) تنبيه أصفر: التبرع بره ترخيص جمع المال</h3>
+<ul>
+<li><b>إمتى بيظهر:</b> تبرع مستلم تاريخه بره مدة الترخيص، أو مجموع <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-donation" class="nffcd_term" title="فلوس أو أصناف جاية من متبرع من غير مقابل.">التبرعات</a> هيعدّي سقف <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-licence" class="nffcd_term" title="تصريح رسمي بجمع التبرعات: ليه رقم ومدة وسقف مبلغ.">الترخيص</a>. لو الترخيص مش متسجل مفيش تنبيه.</li>
+<li><b>مين بيوصله:</b> أي حد بيفتح التبرع (شريط أصفر فوق)، وبيتكتب في سجل الرسائل عند التأكيد.</li>
+<li><b>تشوفه فين:</b> في التبرع من <b>المحاسبة ← التبرعات ← التبرعات</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_nffcd_donations" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
+<li><b>تعمل إيه:</b> التنبيه <b>مش بيمنع</b> التأكيد. بلّغ مدير <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-account" class="nffcd_term" title="خانة في شجرة الحسابات بيتجمع فيها نوع واحد من الفلوس، زي «تبرعات 435». الرقم هو كود الحساب، و«ح/» اختصار «حساب».">الحسابات</a> يجدد الترخيص أو يحدّث تواريخه وسقفه من <b>الإعدادات ← الفوترة ← التبرعات</b> <a href="/odoo/action-account.action_account_config" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li>
+</ul>
+<h3>5) الدعاية عدّت الحد (بالأحمر)</h3>
+<ul>
+<li><b>إمتى بيظهر:</b> <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-expense" class="nffcd_term" title="فلوس بتطلع على نشاط أو شراء وبتقلّل الفائض.">مصروف</a> <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-ads" class="nffcd_term" title="مصروف الإعلان عن المؤسسة؛ ليه حد أقصى كنسبة من التبرعات.">الدعاية والإعلان</a> في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-period" class="nffcd_term" title="المدة اللي بتختارها للتقرير أو للإقفال: شهر، ربع سنة، أو سنة.">الفترة</a> أكبر من النسبة المسموحة من التبرعات (12% افتراضياً).</li>
+<li><b>مين بيشوفه:</b> مدير الحسابات وهو بيراجع التقرير كل ربع سنة.</li>
+<li><b>تشوفه فين:</b> <b>المحاسبة ← التبرعات ← تقرير تنمية الموارد</b> <a href="/odoo/action-nffcd_accounting_enhancement.action_nffcd_fundraising_report" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> (الرقم بيظهر بالأحمر).</li>
+<li><b>تعمل إيه:</b> وقّف أي <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-disburse" class="nffcd_term" title="فلوس خارجة من البنك أو الخزينة. (صرف الشيك = البنك دفع قيمته فعلاً.)">صرف</a> دعاية جديد وبلّغ الإدارة؛ النسبة نفسها بتتغير من الإعدادات بقرار.</li>
+</ul>
+<p><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-problem" class="nffcd_term" title="رسالة النظام لما يوقفك: بتقولك الغلط فين وتعمل إيه.">المشكلة / الحل</a>:</b> مش شايف التنبيه؟ اتأكد إنك أنت اللي سجّلت المستند (التنبيه بيروح له هو)، وإن <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-company" class="nffcd_term" title="كل جمعية أو مركز ليه حساباته لوحده في النظام؛ الشغل اليومي بيتسجل جواها. بتختارها من فوق على اليمين.">الشركة</a> الصح متختارة فوق.</p>
+        </field>
+    </record>
+
+    <record id="action_doc_acc_glossary" model="ir.actions.act_window">
+        <field name="name">قاموس المصطلحات</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_acc_glossary"/>
+    </record>
+
+    <record id="action_doc_acc_alerts" model="ir.actions.act_window">
+        <field name="name">التنبيهات التلقائية</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_acc_alerts"/>
     </record>
 
     <!-- ===================== الموازنة ===================== -->
@@ -3163,18 +3372,18 @@
         <field name="body" type="html">
 <p><b>القواعد:</b></p>
 <ul>
-<li>كل جهة لها <b>السنة المالية 2025 و2026</b> جاهزين.</li>
-<li>إقفال الشهر = النظام يراجع (مسودات، تسويات بنك، فواتير...) + مهام يدوية، وبعدها يقفل الفترة فمحدش يعدّل فيها.</li>
+<li>كل جهة لها <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-fiscal_year" class="nffcd_term" title="الـ 12 شهر اللي الحسابات بتتقفل في آخرهم (عندنا يناير لديسمبر).">السنة المالية</a> 2025 و2026</b> جاهزين.</li>
+<li>إقفال الشهر = النظام يراجع (مسودات، <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-settle" class="nffcd_term" title="كلمة ليها 3 معاني: (1) قيد التسوية آخر الفترة لتصحيح أو إثبات مبلغ، (2) تسوية السلفة، (3) التسوية البنكية. المقال بيوضح أنهي واحدة.">تسويات</a> بنك، <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-invoice" class="nffcd_term" title="مستند بمبلغ مستحق: فاتورة عميل (فلوس لينا) أو فاتورة مورد (فلوس علينا).">فواتير</a>...) + مهام يدوية، وبعدها يقفل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-period" class="nffcd_term" title="المدة اللي بتختارها للتقرير أو للإقفال: شهر، ربع سنة، أو سنة.">الفترة</a> فمحدش يعدّل فيها.</li>
 <li>القفل بيتعمل لكل جهة لوحدها، والمحاسب يقدر يفتحها تاني لو لزم (بيتسجل مين فتح).</li>
 </ul>
 <p><b>إقفال شهر (المحاسب):</b></p>
 <ol>
-<li><b>الفوترة ← المحاسبة ← جاري الإغلاق ← إقفال الفترة</b> ← <b>جديد</b> ← اختار الشهر.</li>
+<li><b>المحاسبة ← المحاسبة ← جاري الإغلاق ← إقفال الفترة</b> <a href="/odoo/action-om_fiscal_year.action_account_period_closing" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← <b>جديد</b> ← اختار الشهر.</li>
 <li>راجع القائمة: الأحمر لازم يتحل، والأصفر تنبيه. علّم المهام اليدوية لما تخلص.</li>
-<li>اضغط <b>«إقفال الفترة»</b>؛ الفترة تتقفل. (لو اتحل حاجة: <b>«تحقق مجددًا»</b>؛ ولفتحها: <b>«إعادة فتح»</b>).</li>
+<li>اضغط <b>«<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-close" class="nffcd_term" title="قفل شهر خلص بعد مراجعته، عشان محدش يسجل أو يعدّل فيه.">إقفال الفترة</a>»</b>؛ الفترة تتقفل. (لو اتحل حاجة: <b>«تحقق مجددًا»</b>؛ ولفتحها: <b>«إعادة فتح»</b>).</li>
 </ol>
-<p><b>تواريخ القفل مباشرة:</b> <b>الفوترة ← المحاسبة ← جاري الإغلاق ← تواريخ القفل</b>.</p>
-<p><b>نهاية السنة:</b> <b>الفوترة ← المحاسبة ← جاري الإغلاق ← إقفال نهاية السنة</b> (قيد الإقفال للأرباح المحتجزة). السنين: <b>الفوترة ← التهيئة ← المحاسبة ← السنوات المالية</b>.</p>
+<p><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-lock" class="nffcd_term" title="التاريخ اللي قبله النظام مش بيقبل أي تعديل في القيود.">تواريخ القفل</a> مباشرة:</b> <b>المحاسبة ← المحاسبة ← جاري الإغلاق ← تواريخ القفل</b> <a href="/odoo/action-om_fiscal_year.action_view_change_lock_date" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</p>
+<p><b>نهاية السنة:</b> <b>المحاسبة ← المحاسبة ← جاري الإغلاق ← إقفال نهاية السنة</b> <a href="/odoo/action-om_fiscal_year.actions_account_fiscal_year" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-closing_entry" class="nffcd_term" title="قيد آخر السنة بينقل فائض أو عجز السنة لحساب «الأرباح المحتجزة» (الفائض المتراكم).">قيد الإقفال</a> للأرباح المحتجزة). السنين: <b>المحاسبة ← التهيئة ← المحاسبة ← السنوات المالية</b> <a href="/odoo/action-om_fiscal_year.actions_account_fiscal_year" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</p>
         </field>
     </record>
 
@@ -3187,18 +3396,18 @@
         <field name="body" type="html">
 <p><b>القواعد:</b></p>
 <ul>
-<li>كل بنك عليه قالب جاهز <b>«كشف بنك - القالب الموحد»</b>: ملف إكسل فيه أعمدة <b>التاريخ</b> (يوم/شهر/سنة)، <b>البيان</b>، <b>مدين</b> (خارج من الحساب)، <b>دائن</b> (داخل للحساب)، <b>المرجع</b>.</li>
-<li>كمان بيقرأ ملفات البنوك القياسية (CAMT, MT940, OFX).</li>
-<li>الحركة اللي اتستوردت قبل كده مش بتتكرر.</li>
+<li>كل بنك عليه قالب جاهز <b>«كشف بنك - القالب الموحد»</b>: ملف إكسل فيه أعمدة <b>التاريخ</b> (يوم/شهر/سنة)، <b>البيان</b>، <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-debit_credit" class="nffcd_term" title="طرفين القيد: المدين = الحساب اللي بياخد، والدائن = الحساب اللي بيدّي. لازم يتساووا.">مدين</a></b> (خارج من <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-account" class="nffcd_term" title="خانة في شجرة الحسابات بيتجمع فيها نوع واحد من الفلوس، زي «تبرعات 435». الرقم هو كود الحساب، و«ح/» اختصار «حساب».">الحساب</a>)، <b>دائن</b> (داخل للحساب)، <b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-reference" class="nffcd_term" title="كلمة أو رقم بيوضح سبب المستند أو بيربطه بورقة (رقم شيك، رقم فاتورة…).">المرجع</a></b>.</li>
+<li>كمان بيقرأ ملفات البنوك القياسية (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-statement_formats" class="nffcd_term" title="أشكال ملفات قياسية البنوك بتطلّع بيها كشف الحساب؛ النظام بيقراها لوحده.">CAMT</a>, MT940, OFX).</li>
+<li><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-movement" class="nffcd_term" title="مجموع اللي اتسجل على الحساب خلال الفترة.">الحركة</a> اللي اتستوردت قبل كده مش بتتكرر.</li>
 </ul>
 <p><b>الاستيراد (المحاسب):</b></p>
 <ol>
-<li>انقل كشف البنك في ملف الإكسل بنفس عناوين الأعمدة.</li>
-<li><b>الفوترة ← المحاسبة ← البنك والنقد ← كشوفات الحساب البنكية</b> ← <b>«استيراد كشف الحساب»</b> (أو من كارت البنك في لوحة البيانات) ← اختار البنك والملف ← استيراد.</li>
+<li>انقل كشف <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-bank" class="nffcd_term" title="حساب المؤسسة في البنك؛ ليه يومية خاصة بيه وكشف بنك.">البنك</a> في ملف الإكسل بنفس عناوين الأعمدة.</li>
+<li><b>المحاسبة ← المحاسبة ← البنك والنقد ← كشوفات الحساب البنكية</b> <a href="/odoo/action-account.action_bank_statement_tree" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← <b>«استيراد <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-bank_statement" class="nffcd_term" title="الورقة أو الملف اللي البنك بيبعته بكل حركات الحساب.">كشف الحساب</a>»</b> (أو من كارت البنك في لوحة البيانات) ← اختار البنك والملف ← استيراد.</li>
 </ol>
-<p><b>التسوية:</b> <b>الفوترة ← المحاسبة ← التسوية ← التسوية البنكية</b> ← طابق كل حركة مع الدفعة أو الفاتورة، أو اعمل لها قيد (مصاريف بنكية مثلا).</p>
-<p><b>تقرير:</b> <b>الفوترة ← مراجعة ← التسوية ← كشف التسوية البنكية</b>.</p>
-<p><b>لو البنك بيبعت شكل تاني:</b> <b>الفوترة ← التهيئة ← خرائط ملفات كشوفات الحساب البنكية</b> ← اعمل خريطة بأسماء أعمدته.</p>
+<p><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-settle" class="nffcd_term" title="كلمة ليها 3 معاني: (1) قيد التسوية آخر الفترة لتصحيح أو إثبات مبلغ، (2) تسوية السلفة، (3) التسوية البنكية. المقال بيوضح أنهي واحدة.">التسوية</a>:</b> <b>المحاسبة ← المحاسبة ← التسوية ← التسوية البنكية</b> <a href="/odoo/action-om_account_reconcile.action_bank_reconciliation" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← طابق كل حركة مع الدفعة أو الفاتورة، أو اعمل لها قيد (مصاريف بنكية مثلا).</p>
+<p><b>تقرير:</b> <b>المحاسبة ← المحاسبة ← التسوية ← كشف التسوية البنكية</b> <a href="/odoo/action-om_account_reconcile.action_bank_reconciliation_report" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</p>
+<p><b>لو البنك بيبعت شكل تاني:</b> <b>المحاسبة ← التهيئة ← خرائط ملفات كشوفات الحساب البنكية</b> <a href="/odoo/action-om_account_bank_statement_import.action_account_statement_import_map" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a> ← اعمل خريطة بأسماء أعمدته.</p>
         </field>
     </record>
 
