@@ -1,6 +1,6 @@
 {
     "name": "NFFCD System Guide",
-    "version": "20.0.1.96.0",
+    "version": "20.0.1.97.0",
     "category": "Productivity",
     "summary": "دليل النظام: مقالات بالعربي تشرح كل أجزاء نظام NFFCD للمستخدمين والإدارة",
     "author": "NFFCD",
@@ -18,6 +18,9 @@
         "web.assets_backend": [
             "nffcd_system_docs/static/src/js/doc_anchor.js",
             "nffcd_system_docs/static/src/scss/doc_links.scss",
+            "nffcd_system_docs/static/src/js/tours/accounting_tours.js",
+            "nffcd_system_docs/static/src/js/try_tour.js",
+            "nffcd_system_docs/static/src/scss/try_tour.scss",
         ],
     },
     "application": True,

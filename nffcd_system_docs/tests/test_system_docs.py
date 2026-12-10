@@ -965,3 +965,18 @@ class TestSystemDocs(TransactionCase):
         guide = _plain(self.env.ref('nffcd_system_docs.doc_admin_edit_guide').body)
         self.assertIn('تعديل المقالة', guide)
         self.assertIn('يظهر لـ', guide)
+
+    def test_try_tour_buttons(self):
+        """Item 6: «جرّبني» look-only tours start from five daily-accounting articles."""
+        ref = lambda xid: self.env.ref('nffcd_system_docs.' + xid)
+        tours = {'doc_da_customer_invoice': 'nffcd_try_customer_invoice', 'doc_da_vendor_bill': 'nffcd_try_vendor_bill',
+                 'doc_da_payments': 'nffcd_try_payment', 'doc_da_bank': 'nffcd_try_bank',
+                 'doc_da_reports': 'nffcd_try_reports'}
+        for xid, tour in tours.items():
+            body = str(ref(xid).body)
+            self.assertIn('#try-%s' % tour, body, xid)
+            self.assertIn('class="nffcd_try"', body, xid)
+            self.assertIn('▶ جرّبني', _plain(body), xid)
+        section = _plain(ref('doc_daily_acc').body)
+        for key in ('▶ جرّبني: جولة على الشاشة', 'التالي', 'السابق', 'خلصت ✔', 'ارجع للدليل', 'مش هتكتب ولا هتحفظ'):
+            self.assertIn(key, section)

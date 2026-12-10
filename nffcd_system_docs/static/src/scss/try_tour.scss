@@ -1,0 +1,65 @@
+// «جرّبني» look-only tour: soft navy/gold bubble, screen locked behind a transparent shield.
+.nffcd_try_shield {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    background: transparent;
+    cursor: default;
+}
+.nffcd_try_hole {
+    position: fixed;
+    z-index: 2101;
+    pointer-events: none;
+    border: 3px solid #d4a72c;
+    border-radius: 8px;
+    box-shadow: 0 0 0 9999px rgba(24, 38, 66, 0.35);
+    transition: all 0.2s ease;
+}
+.nffcd_try_bubble {
+    position: fixed;
+    z-index: 2102;
+    width: 340px;
+    max-width: calc(100vw - 16px);
+    padding: 14px 16px 12px;
+    background: #fffdf6;
+    color: #1f2d4a;
+    border: 2px solid #d4a72c;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(24, 38, 66, 0.25);
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: right;
+    .nffcd_try_text {
+        margin-inline-end: 18px;
+    }
+    .nffcd_try_close {
+        position: absolute;
+        top: 6px;
+        left: 8px;
+        border: 0;
+        background: none;
+        color: #6b7487;
+        font-size: 16px;
+    }
+    .nffcd_try_foot {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    .nffcd_try_count {
+        margin-inline-end: auto;
+        color: #6b7487;
+        font-size: 13px;
+    }
+}
+// the «جرّبني» link inside guide articles
+a.nffcd_try {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 16px;
+    background: #f3dd9b;
+    color: #1f2d4a !important;
+    font-weight: bold;
+    text-decoration: none;
+}
