@@ -111,8 +111,16 @@ class TestGovernanceOfficeCycle(TransactionCase):
         self.assertTrue(line.activity_ids.filtered(lambda a: a.user_id == self.target))
         self.assertTrue(self._as(line, self.target).can_act)
         self._as(line, self.target).write({"result": "موافقين بشرط الضمان"})
+        self.assertTrue(line.ref_name.startswith("REF/"), "a sent referral gets a REF number")
+        self.assertFalse(line.reply_name)
         self._as(line, self.target).action_done()
+        self.assertTrue(line.reply_name.startswith("REP/"), "a reply gets a REP number")
         self.assertEqual(memo.state, "decision", "last opinion reply → back to «بانتظار العرض»")
+        self.assertIn(line.reply_name, "".join(str(b) for b in memo.message_ids.mapped("body")))
+        html = self.env["ir.actions.report"]._render_qweb_html(
+            "nffcd_governance.action_report_gov_memo_folder", memo.ids)[0].decode()
+        for text in (line.ref_name, line.reply_name, "موافقين بشرط الضمان", "ردود الإدارات"):
+            self.assertIn(text, html, "round-2 folder prints the department replies")
         self._as(memo, self.office).action_print_folder()
         self._record(memo, "approve")
         self.assertEqual(memo.decision_round, 2)
@@ -201,6 +209,14 @@ class TestGovernanceOfficeCycle(TransactionCase):
         self.assertEqual(board.paper, 1)
         action = self.other.action_gov_open_lines()
         self.assertEqual(self.env[action["res_model"]].search_count(action["domain"]), 1)
+
+    def test_office_menus_match_design(self):
+        names = [self.env.ref("nffcd_governance.%s" % x).name for x in (
+            "menu_gov_office_dashboard", "menu_gov_office_inbox", "menu_gov_office_files",
+            "menu_gov_office_assignments", "menu_gov_office_waiting_docs", "menu_gov_office_replies",
+            "menu_gov_office_decisions", "menu_gov_office_closed")]
+        self.assertEqual(names, ["لوحة العمل", "الوارد", "حافظات العرض", "الإحالات", "طلبات الاستكمال",
+                                 "ردود الإحالات", "البت", "الأرشيف"])
 
     def test_views_load(self):
         for model in ("nffcd.gov.memo.decision.wizard", "nffcd.gov.memo", "nffcd.gov.memo.assignment",

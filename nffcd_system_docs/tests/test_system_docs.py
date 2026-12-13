@@ -488,7 +488,7 @@ class TestSystemDocs(TransactionCase):
         art = self.env.ref('nffcd_system_docs.doc_gov_memo_assignment')
         self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_office'))
         for text in ['توزيع التكليفات', 'إصدار التكليفات', 'تم التنفيذ', 'بانتظار مستندات', 'مرفقات الإثبات',
-                     'اعتماد التكليفات وإغلاق الملف', 'الحوكمة ← متابعة التكليفات', 'المكتب الفني', 'لوحة العمل', 'ملفات العرض', 'الأرشيف',
+                     'اعتماد التكليفات وإغلاق الملف', 'الحوكمة ← متابعة التكليفات', 'المكتب الفني', 'لوحة العمل', 'حافظات العرض', 'الأرشيف',
                      'وارد جديد', 'تحت التجهيز', 'بانتظار القرار', 'تكليفات متأخرة', 'موضوعات تحتاج إجراء',
                      'آخر القرارات', 'المشكلة', 'الحل']:
             self.assertIn(text, str(art.body))
@@ -503,7 +503,9 @@ class TestSystemDocs(TransactionCase):
         for text in ['طباعة حافظة العرض', 'تسجيل قرار المدير', 'صورة القرار الموقّع', 'قبول مع إرسال نسخ',
                      'إبداء رأي', 'إرسال الرد', 'إرسال المستندات', 'موافقة مدير الإدارة', 'عند المدير ورقيًا',
                      'متابعة الإدارات', 'الملف الكبير', 'إمتى تعملها', 'لو ظهرت مشكلة',
-                     'action-nffcd_governance.action_gov_office_files']:
+                     'action-nffcd_governance.action_gov_office_files', 'رقم الإحالة', 'رقم الرد', 'REF/', 'REP/',
+                     'طلبات الاستكمال', 'ردود الإحالات', 'البت', 'ردود الإدارات',
+                     'action-nffcd_governance.action_gov_office_replies']:
             self.assertIn(text, str(art.body))
         self.assertIn('تسجيل قرار المدير', str(self.env.ref('nffcd_system_docs.doc_office').body))
 
@@ -513,7 +515,7 @@ class TestSystemDocs(TransactionCase):
         for xid in ['doc_gov_memo', 'doc_gov_memo_assignment', 'doc_gov_letter', 'doc_gov_archive', 'doc_gov_tech_office']:
             self.assertEqual(self.env.ref('nffcd_system_docs.' + xid).parent_id, office, xid)
         for text in ['office_flow.png', 'الدورة الكاملة خطوة بخطوة', 'تسجيل الوارد', 'إرسال للمكتب الفني',
-                     'رأي المكتب الفني', 'عرض على المدير', 'ملفات العرض', 'إصدار التكليفات', 'تم التنفيذ',
+                     'رأي المكتب الفني', 'عرض على المدير', 'حافظات العرض', 'إصدار التكليفات', 'تم التنفيذ',
                      'اعتماد التكليفات وإغلاق الملف', 'أرشفة', 'لوحة العمل', 'مين بيعمل إيه']:
             self.assertIn(text, str(office.body))
         memo = self.env.ref('nffcd_system_docs.doc_gov_memo')

@@ -68,6 +68,9 @@ class NffcdGovMemoAssignment(models.Model):
     attachment_ids = fields.Many2many("ir.attachment", "nffcd_gov_memo_assignment_attachment_rel", "line_id",
                                       "attachment_id", string="مرفقات الإثبات", copy=False)
     done_date = fields.Date(string="تاريخ التنفيذ", readonly=True, copy=False)
+    # G6: own numbers like the customer's design (REF = referral sent, REP = department reply)
+    ref_name = fields.Char(string="رقم الإحالة", readonly=True, copy=False, index=True)
+    reply_name = fields.Char(string="رقم الرد", readonly=True, copy=False, index=True)
     depends_on_id = fields.Many2one("nffcd.gov.memo.assignment", string="يعتمد على", ondelete="set null",
                                     domain="[('memo_id', '=', memo_id), ('id', '!=', id)]",
                                     help="التكليف ده ميتقفلش قبل ما التكليف التاني يخلص.")
@@ -144,8 +147,13 @@ class NffcdGovMemoAssignment(models.Model):
             line.display_name = "%s - %s" % (line.memo_id.name, line.name) if line.memo_id.name else line.name
 
     # ------------------------------------------------------------------ notifications
+    def _nffcd_gov_number(self, code):
+        return self.env["ir.sequence"].sudo().with_company(self.company_id).next_by_code(code)
+
     def _nffcd_gov_notify_owner(self):
         for line in self.sudo():
+            if not line.ref_name:
+                line.ref_name = line._nffcd_gov_number("nffcd.gov.memo.ref")
             line.activity_unlink(["mail.mail_activity_data_todo"])
             opinion = line.line_type == "opinion"
             line.activity_schedule(
@@ -183,10 +191,12 @@ class NffcdGovMemoAssignment(models.Model):
             if line.depends_on_id and line.depends_on_id.state not in ("done", "cancel"):
                 raise UserError(_("المشكلة: التكليف ده مستني «%s» يخلص الأول.\n"
                                   "الحل: استنى لما مسؤوله يضغط «تم التنفيذ».", line.depends_on_id.name))
-            line.sudo().write({"state": "done", "done_date": today})
+            line.sudo().write({"state": "done", "done_date": today,
+                               "reply_name": line.reply_name or line._nffcd_gov_number("nffcd.gov.memo.reply")})
             line.sudo().activity_unlink(["mail.mail_activity_data_todo"])
             line.memo_id.sudo().message_post(
-                body=_("تم تنفيذ التكليف «%(a)s» (%(u)s). النتيجة: %(r)s", a=line.name, u=self.env.user.name,
+                body=_("رد %(n)s على الإحالة %(ref)s «%(a)s» (%(u)s): %(r)s", n=line.reply_name,
+                       ref=line.ref_name or "-", a=line.name, u=self.env.user.name,
                        r=line.result or _("مرفق إثبات")),
                 message_type="comment", subtype_xmlid="mail.mt_comment")
         self.memo_id._nffcd_gov_assignments_finished()

@@ -223,7 +223,7 @@ class NffcdGovMemo(models.Model):
             elif memo.state == "in_progress" and lines and memo.can_close:
                 step = _("كل التكليفات خلصت. راجع النتائج ثم اضغط «اعتماد التكليفات وإغلاق الملف».")
             elif memo.state == "in_progress" and my_lines:
-                step = _("عليك تكليف: في «التكليفات» اضغط «تم التنفيذ» واكتب النتيجة أو ارفق الإثبات.")
+                step = _("عليك تكليف: في «الإحالات والتكليفات» اضغط «تم التنفيذ» واكتب النتيجة أو ارفق الإثبات.")
             elif memo.state == "in_progress" and lines:
                 step = _("التكليفات قيد التنفيذ (%s).", memo.assignment_progress)
             elif memo.state == "in_progress" and user == memo.owner_id:
@@ -352,13 +352,13 @@ class NffcdGovMemo(models.Model):
                                   "الحل: اطلب من المكتب الفني يضغط «إصدار التكليفات»."))
             lines = memo.assignment_ids.filtered(lambda l: l.state in ("open", "waiting"))
             if not lines:
-                raise UserError(_("المشكلة: مفيش تكليفات.\nالحل: ضيف سطر في «التكليفات» (الإجراء والجهة والمسؤول)."))
+                raise UserError(_("المشكلة: مفيش تكليفات.\nالحل: ضيف سطر في «الإحالات والتكليفات» (الإجراء والجهة والمسؤول)."))
             for line in lines:
                 missing = [label for field, label in (("name", _("الإجراء")), ("department_id", _("الجهة")),
                                                       ("user_id", _("المسؤول")), ("date_due", _("الموعد")))
                            if not line[field]]
                 if missing:
-                    raise UserError(_("المشكلة: تكليف «%(l)s» ناقصه: %(m)s.\nالحل: كمّل البيانات في جدول «التكليفات».",
+                    raise UserError(_("المشكلة: تكليف «%(l)s» ناقصه: %(m)s.\nالحل: كمّل البيانات في جدول «الإحالات والتكليفات».",
                                       l=line.name or "-", m="، ".join(missing)))
             memo.sudo().with_context(nffcd_gov_unlock=True).write({
                 "state": "in_progress", "issued_by_id": self.env.user.id,
@@ -466,7 +466,7 @@ class NffcdGovMemo(models.Model):
         self.ensure_one()
         if not self.can_record:
             raise UserError(_("المشكلة: تسجيل القرار للمكتب الفني والمذكرة «بانتظار العرض» أو «عند المدير ورقيًا».\n"
-                              "الحل: افتح «ملفات العرض» واختار المذكرة اللي رجعت موقّعة."))
+                              "الحل: افتح «حافظات العرض» واختار المذكرة اللي رجعت موقّعة."))
         return {"type": "ir.actions.act_window", "name": _("تسجيل قرار المدير"),
                 "res_model": "nffcd.gov.memo.decision.wizard", "view_mode": "form", "target": "new",
                 "context": {"default_memo_id": self.id}}
@@ -479,7 +479,7 @@ class NffcdGovMemo(models.Model):
                 memo.with_context(nffcd_gov_unlock=True).write({"state": "decision"})
                 memo.message_post(
                     body=_("وصلت كل الآراء: %s. المذكرة رجعت «بانتظار العرض» للجولة الجاية.",
-                           "، ".join("%s: %s" % (l.department_id.name or l.user_id.name, l.result or _("مرفق"))
+                           "، ".join("%s %s: %s" % (l.reply_name or "", l.department_id.name or l.user_id.name, l.result or _("مرفق"))
                                      for l in lines if l.state == "done")),
                     message_type="comment", subtype_xmlid="mail.mt_comment")
                 memo._nffcd_gov_todo_office(_("اعرض مذكرة %s تاني (الآراء وصلت)", memo.name),

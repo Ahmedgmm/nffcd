@@ -43,14 +43,17 @@
                     <div class="o_sub" t-out="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/>
                     <table class="o_grid">
                         <thead><tr><th style="width: 5%;">م</th><th style="width: 17%;">رقم القيد</th>
-                            <th style="width: 38%;">الموضوع</th><th style="width: 18%;">الإدارة</th>
-                            <th style="width: 8%;">الجولة</th><th style="width: 14%;">القرار</th></tr></thead>
+                            <th style="width: 28%;">الموضوع</th><th style="width: 15%;">الإدارة</th>
+                            <th style="width: 18%;">ردود الإدارات</th>
+                            <th style="width: 6%;">الجولة</th><th style="width: 11%;">القرار</th></tr></thead>
                         <tbody>
                             <tr t-foreach="docs" t-as="m">
                                 <td class="c" t-out="m_index + 1"/>
                                 <td class="c" t-out="m.name"/>
                                 <td><t t-foreach="m._nffcd_gov_pdf_lines(m.subject, 40)" t-as="sl"><div t-out="rtl(sl)"/></t></td>
                                 <td t-out="rtl(m.department_id.name or '')"/>
+                                <td><t t-foreach="m.sudo().assignment_ids.filtered(lambda l: l.line_type == 'opinion' and l.reply_name)" t-as="rp">
+                                    <div t-out="rtl((rp.department_id.name or rp.user_id.name or '') + ' ' + rp.reply_name)"/></t></td>
                                 <td class="c" t-out="m.decision_round + 1"/>
                                 <td/>
                             </tr>
@@ -116,19 +119,31 @@
                         <t t-set="assignments" t-value="o.sudo().assignment_ids"/>
                         <table class="o_grid" t-if="assignments">
                             <thead>
-                                <tr><th colspan="6">التكليفات</th></tr>
-                                <tr><th style="width: 26%;">الإجراء</th><th style="width: 15%;">الجهة</th>
-                                    <th style="width: 15%;">المسؤول</th><th style="width: 11%;">الموعد</th>
-                                    <th style="width: 11%;">الحالة</th><th style="width: 22%;">النتيجة</th></tr>
+                                <tr><th colspan="6">الإحالات والتكليفات والردود</th></tr>
+                                <tr><th style="width: 14%;">رقم الإحالة</th><th style="width: 24%;">الإجراء</th>
+                                    <th style="width: 15%;">الجهة</th><th style="width: 11%;">الحالة</th>
+                                    <th style="width: 14%;">رقم الرد</th><th style="width: 22%;">الرد / النتيجة</th></tr>
                             </thead>
                             <tbody>
                                 <tr t-foreach="assignments" t-as="line">
-                                    <td><t t-foreach="o._nffcd_gov_pdf_lines(line.name, 30)" t-as="al"><div t-out="rtl(al)"/></t></td>
-                                    <td t-out="rtl(line.department_id.name or '')"/>
-                                    <td t-out="rtl(line.user_id.name or '')"/>
-                                    <td class="c" t-out="line.date_due and line.date_due.strftime('%d/%m/%Y') or ''"/>
-                                    <td class="c" t-out="line.follow_status and dict(line._fields['follow_status']._description_selection(line.env))[line.follow_status] or ''"/>
-                                    <td><t t-foreach="o._nffcd_gov_pdf_lines(line.result, 25)" t-as="rl"><div t-out="rtl(rl)"/></t></td>
+                                    <td class="c" t-out="line.ref_name or ''"/>
+                                    <td>
+                                        <div t-out="rtl(dict(line._fields['line_type']._description_selection(line.env)).get(line.line_type, ''))"/>
+                                        <t t-foreach="o._nffcd_gov_pdf_lines(line.name, 30)" t-as="al"><div t-out="rtl(al)"/></t>
+                                    </td>
+                                    <td>
+                                        <div t-out="rtl(line.department_id.name or '')"/>
+                                        <div t-if="line.user_id" t-out="rtl(line.user_id.name)"/>
+                                    </td>
+                                    <td class="c">
+                                        <div t-out="line.follow_status and dict(line._fields['follow_status']._description_selection(line.env))[line.follow_status] or ''"/>
+                                        <div t-if="line.date_due" t-out="line.date_due.strftime('%d/%m/%Y')"/>
+                                    </td>
+                                    <td class="c" t-out="line.reply_name or ''"/>
+                                    <td>
+                                        <t t-foreach="o._nffcd_gov_pdf_lines(line.result, 25)" t-as="rl"><div t-out="rtl(rl)"/></t>
+                                        <t t-foreach="line.attachment_ids" t-as="att"><div t-out="rtl('مرفق ' + (att.name or ''))"/></t>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>

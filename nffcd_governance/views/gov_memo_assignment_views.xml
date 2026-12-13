@@ -41,12 +41,14 @@
                     <group>
                         <group>
                             <field name="line_type" readonly="1" widget="badge"/>
+                            <field name="ref_name" invisible="not ref_name"/>
                             <field name="department_id" readonly="1"/>
                             <field name="user_id" widget="many2one_avatar_user" readonly="1"/>
                         </group>
                         <group>
                             <field name="date_due" readonly="1"/>
                             <field name="done_date" invisible="not done_date"/>
+                            <field name="reply_name" invisible="not reply_name"/>
                             <field name="depends_on_id" readonly="1" invisible="not depends_on_id"/>
                         </group>
                     </group>
@@ -76,6 +78,7 @@
         <field name="model">nffcd.gov.memo.assignment</field>
         <field name="arch" type="xml">
             <list create="false" decoration-danger="follow_status == 'late'" decoration-muted="state == 'cancel'">
+                <field name="ref_name"/>
                 <field name="memo_id"/>
                 <field name="line_type" widget="badge" decoration-info="line_type == 'opinion'"/>
                 <field name="name"/>
@@ -87,6 +90,7 @@
                 <field name="follow_status" widget="badge"
                        decoration-info="follow_status == 'open'" decoration-warning="follow_status == 'waiting'"
                        decoration-danger="follow_status == 'late'" decoration-success="follow_status == 'done'"/>
+                <field name="reply_name" optional="show"/>
                 <field name="result" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <button name="action_open_line" type="object" string="تم التنفيذ" icon="fa-check"
@@ -101,6 +105,8 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
+                <field name="ref_name"/>
+                <field name="reply_name"/>
                 <field name="memo_id"/>
                 <field name="department_id"/>
                 <field name="user_id"/>
@@ -110,6 +116,9 @@
                 <filter name="waiting" string="بانتظار مستندات" domain="[('state', '=', 'waiting')]"/>
                 <filter name="late" string="متأخر" domain="[('follow_status', '=', 'late')]"/>
                 <filter name="done" string="تم" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="opinion" string="إبداء رأي" domain="[('line_type', '=', 'opinion')]"/>
+                <filter name="execute" string="تنفيذ" domain="[('line_type', '=', 'execute')]"/>
                 <group>
                     <filter name="group_department" string="الجهة" context="{'group_by': 'department_id'}"/>
                     <filter name="group_user" string="المسؤول" context="{'group_by': 'user_id'}"/>
@@ -254,7 +263,7 @@
         </field>
     </record>
     <record id="action_gov_office_files" model="ir.actions.act_window">
-        <field name="name">ملفات العرض</field>
+        <field name="name">حافظات العرض</field>
         <field name="res_model">nffcd.gov.memo</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('state', 'in', ('decision', 'paper', 'opinion'))]</field>
@@ -265,25 +274,47 @@
         </field>
     </record>
     <record id="action_gov_office_decisions" model="ir.actions.act_window">
-        <field name="name">القرارات</field>
+        <field name="name">البت</field>
         <field name="res_model">nffcd.gov.memo</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('decision_date', '!=', False)]</field>
         <field name="context">{'create': False}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">لسه مفيش قرارات</p>
-            <p>كل الملفات اللي المدير التنفيذي أخد فيها قرار. افتح القرار عشان توزع تكليفاته.</p>
+            <p>كل المذكرات اللي المدير التنفيذي بتّ فيها (قبول / قبول مع نسخ / إبداء رأي / رفض)، مع صورة القرار الموقّع.</p>
         </field>
     </record>
     <record id="action_gov_office_assignments" model="ir.actions.act_window">
-        <field name="name">التكليفات</field>
+        <field name="name">الإحالات</field>
         <field name="res_model">nffcd.gov.memo.assignment</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('memo_id.state', 'in', ('in_progress', 'closed'))]</field>
+        <field name="domain">[('memo_id.state', 'in', ('in_progress', 'opinion', 'closed'))]</field>
         <field name="context">{'create': False}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">مفيش تكليفات صادرة</p>
-            <p>كل التكليفات اللي المكتب أصدرها، مع حالتها. استخدم القائمة الجانبية عشان تشوف المتأخر.</p>
+            <p class="o_view_nocontent_smiling_face">مفيش إحالات صادرة</p>
+            <p>كل الإحالات اللي المكتب بعتها للإدارات (تنفيذ أو إبداء رأي) برقم إحالة REF، مع حالتها. استخدم القائمة الجانبية عشان تشوف المتأخر.</p>
+        </field>
+    </record>
+    <record id="action_gov_office_waiting_docs" model="ir.actions.act_window">
+        <field name="name">طلبات الاستكمال</field>
+        <field name="res_model">nffcd.gov.memo.assignment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'waiting'), ('memo_id.state', 'in', ('in_progress', 'opinion'))]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش طلبات استكمال</p>
+            <p>الإحالات اللي الإدارة طلبت فيها مستندات أو إيضاح من مقدم المذكرة. مقدم المذكرة بيرد من النشاط اللي وصله بـ «إرسال المستندات».</p>
+        </field>
+    </record>
+    <record id="action_gov_office_replies" model="ir.actions.act_window">
+        <field name="name">ردود الإحالات</field>
+        <field name="res_model">nffcd.gov.memo.assignment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'done'), ('reply_name', '!=', False)]</field>
+        <field name="context">{'create': False, 'search_default_group_memo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لسه مفيش ردود</p>
+            <p>ردود الإدارات برقم رد REP. لما كل ردود «إبداء رأي» توصل، المذكرة بترجع «بانتظار العرض» لوحدها، واطبعها مع الردود من «حافظات العرض».</p>
         </field>
     </record>
     <record id="action_gov_office_closed" model="ir.actions.act_window">

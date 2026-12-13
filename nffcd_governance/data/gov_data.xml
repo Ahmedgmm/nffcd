@@ -41,6 +41,20 @@
         <field name="padding">4</field>
         <field name="company_id" eval="False"/>
     </record>
+    <record id="seq_gov_memo_ref" model="ir.sequence">
+        <field name="name">إحالات المكتب الفني</field>
+        <field name="code">nffcd.gov.memo.ref</field>
+        <field name="prefix">REF/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_gov_memo_reply" model="ir.sequence">
+        <field name="name">ردود الإحالات</field>
+        <field name="code">nffcd.gov.memo.reply</field>
+        <field name="prefix">REP/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
     <record id="cron_gov_memo_late" model="ir.cron">
         <field name="name">الحوكمة: مذكرات العرض المتأخرة</field>
         <field name="model_id" ref="model_nffcd_gov_memo"/>

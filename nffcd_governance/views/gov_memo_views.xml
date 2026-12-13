@@ -120,6 +120,7 @@
                             <list editable="bottom" decoration-danger="follow_status == 'late'"
                                   decoration-muted="state == 'cancel'" decoration-success="state == 'done'">
                                 <field name="sequence" widget="handle"/>
+                                <field name="ref_name" optional="show" readonly="1"/>
                                 <field name="line_type" widget="badge" decoration-info="line_type == 'opinion'"/>
                                 <field name="name" placeholder="المطلوب عمله..."/>
                                 <field name="department_id" options="{'no_create': true}"/>
@@ -131,6 +132,7 @@
                                 <field name="follow_status" widget="badge" readonly="1"
                                        decoration-info="follow_status == 'open'" decoration-warning="follow_status == 'waiting'"
                                        decoration-danger="follow_status == 'late'" decoration-success="follow_status == 'done'"/>
+                                <field name="reply_name" optional="show" readonly="1"/>
                                 <field name="result" string="الرد / النتيجة" optional="show" readonly="1"/>
                                 <field name="file_ids" widget="many2many_tags" optional="hide"/>
                                 <button name="action_open_line" type="object" string="تم التنفيذ" icon="fa-check"
