@@ -6,6 +6,10 @@ Flow: مسودة ─«إرسال للمكتب الفني»─▶ مسجل (MEMO/
 ─ office «إصدار التكليفات» ─▶ قيد التنفيذ (activity per line owner; each owner «تم التنفيذ»)
 ─ office «اعتماد التكليفات وإغلاق الملف» (all lines تم / ملغي) ─▶ مغلق.
 Memos without lines (board report, strategic proposal, older memos) keep the single owner and «إغلاق».
+G6 (2026-12-13, ED signs on paper only): optional Authority step «مدير الإدارة» first (state «عند مدير الإدارة»);
+after screening the office «طباعة حافظة العرض» (state «عند المدير ورقيًا») and records the paper decision with
+«تسجيل قرار المدير» (wizard, signed scan required; decided_by = ED, recorded_by = office): قبول / قبول مع إرسال نسخ /
+إبداء رأي (opinion lines → last reply → back to «بانتظار العرض», round 2) / رفض. Close / reject → archive bundle.
                 «رفض» (Authority reject) ─▶ مغلق · «استيضاح» (request cancelled) ─▶ مسودة with the question.
 The Authority policy (default «المكتب الفني» → «المدير التنفيذي») stays changeable in Authority:
 whoever approves the last step sees the decision buttons, earlier steps see «عرض على المدير».
@@ -18,8 +22,11 @@ from odoo.exceptions import UserError
 
 STATES = [
     ("draft", "مسودة"),
+    ("manager", "عند مدير الإدارة"),
     ("registered", "مسجل"),
-    ("decision", "قيد القرار"),
+    ("decision", "بانتظار العرض"),
+    ("paper", "عند المدير ورقيًا"),
+    ("opinion", "إبداء رأي"),
     ("assign", "توزيع التكليفات"),
     ("in_progress", "قيد التنفيذ"),
     ("closed", "مغلق"),
@@ -31,10 +38,15 @@ MEMO_TYPES = [
     ("legal", "قانونية"),
     ("purchase", "مشتريات"),
     ("programs", "برامج"),
+    ("leave", "إجازات"),
+    ("contract", "عقود"),
+    ("project", "مشروعات"),
     ("board_report", "تقرير أداء للمجلس"),
 ]
 DECISIONS = [
-    ("approve", "اعتماد"),
+    ("approve", "قبول"),
+    ("approve_copies", "قبول مع إرسال نسخ"),
+    ("opinion", "إبداء رأي"),
     ("reject", "رفض"),
     ("route", "تحويل"),
     ("clarify", "استيضاح"),
@@ -42,16 +54,23 @@ DECISIONS = [
 # Status bar on the memo (G5): the technical office's words for the same states.
 STAGES = [
     ("draft", "مسودة"),
+    ("dept", "مدير الإدارة"),
     ("incoming", "وارد"),
     ("screening", "فحص"),
     ("presented", "عرض"),
+    ("opinion", "إبداء رأي"),
     ("decided", "قرار"),
     ("executing", "تنفيذ"),
     ("closed", "مغلق"),
 ]
 # Memo types that go to the board after the ED instead of being split into assignments.
 NO_ASSIGNMENT_TYPES = ("board_report", "strategic")
+# G6: archive «الملف الكبير» per memo type
+BIG_FILES = {"purchase": "purchase", "leave": "leave", "contract": "contract", "project": "project",
+             "programs": "project", "finance": "finance", "cases": "cases", "admin": "admin", "legal": "legal",
+             "board_report": "board", "strategic": "board"}
 FOLLOW_UP_DAYS = 14
+OPINION_DAYS = 7
 DRAFT_FIELDS = {"memo_type", "subject", "body", "department_id", "attachment_ids"}
 
 
@@ -101,6 +120,16 @@ class NffcdGovMemo(models.Model):
     assignment_progress = fields.Char(string="التنفيذ", compute="_compute_assignment_info")
     assignments_done = fields.Boolean(compute="_compute_assignment_info")
     issued_by_id = fields.Many2one("res.users", string="أصدر التكليفات", readonly=True, copy=False)
+    # G6: paper decisions recorded by the technical office
+    decision_round = fields.Integer(string="جولة العرض", readonly=True, copy=False, default=0)
+    recorded_by_id = fields.Many2one("res.users", string="سجّل القرار", readonly=True, copy=False)
+    decision_attachment_ids = fields.Many2many("ir.attachment", "nffcd_gov_memo_decision_attachment_rel", "memo_id",
+                                               "attachment_id", string="القرار الموقّع (صورة)", readonly=True,
+                                               copy=False)
+    copy_department_ids = fields.Many2many("hr.department", "nffcd_gov_memo_copy_department_rel", "memo_id",
+                                           "department_id", string="نسخ إلى", readonly=True, copy=False)
+    presented_date = fields.Date(string="تاريخ العرض الورقي", readonly=True, copy=False)
+    can_record = fields.Boolean(compute="_compute_permissions")
 
     can_submit = fields.Boolean(compute="_compute_permissions")
     can_screen = fields.Boolean(compute="_compute_permissions")
@@ -119,8 +148,8 @@ class NffcdGovMemo(models.Model):
 
     @api.depends("state", "screening_note")
     def _compute_stage(self):
-        stages = {"draft": "draft", "decision": "presented", "assign": "decided", "in_progress": "executing",
-                  "closed": "closed"}
+        stages = {"draft": "draft", "manager": "dept", "decision": "presented", "paper": "presented",
+                  "opinion": "opinion", "assign": "decided", "in_progress": "executing", "closed": "closed"}
         for memo in self:
             if memo.state == "registered":
                 memo.stage = "screening" if memo.screening_note else "incoming"
@@ -150,8 +179,11 @@ class NffcdGovMemo(models.Model):
             last_step = not request.step_ids.filtered(lambda s: s.state == "waiting")
             memo.is_office = office or executive
             memo.can_submit = memo.state == "draft" and (memo.user_id == user or office)
-            memo.can_screen = memo.state in ("registered", "decision") and my_turn and not last_step
-            memo.can_decide = memo.state in ("registered", "decision") and my_turn and last_step
+            memo.can_screen = memo.state in ("manager", "registered", "decision") and my_turn and not last_step
+            memo.can_decide = memo.state in ("registered", "decision", "paper") and my_turn and last_step
+            # G6: the ED decides on paper; the office records it (round 1 and the final round)
+            memo.can_record = office and memo.state in ("decision", "paper") and request.state == "pending" \
+                and last_step
             lines = memo.sudo().assignment_ids
             memo.can_issue = memo.state == "assign" and office
             if lines:  # G5: only the technical office closes the file, after every line is تم / ملغي
@@ -163,10 +195,23 @@ class NffcdGovMemo(models.Model):
                 step = (_("ردّ على الاستيضاح وعدّل المذكرة ثم اضغط «إرسال للمكتب الفني».")
                         if memo.decision == "clarify" else
                         _("اكتب الموضوع والنص وارفق الملفات ثم اضغط «إرسال للمكتب الفني»."))
+            elif memo.can_screen and memo.state == "manager":
+                step = _("راجع مذكرة إدارتك واضغط «موافقة مدير الإدارة» عشان تروح للمكتب الفني.")
+            elif memo.state == "manager":
+                step = _("المذكرة عند مدير الإدارة للموافقة.")
             elif memo.can_screen:
                 step = _("راجع المذكرة واكتب «رأي المكتب الفني» ثم اضغط «عرض على المدير».")
+            elif memo.can_record and memo.state == "decision":
+                step = _("اطبع «حافظة العرض» وقدّمها للمدير ورقيًا، وبعد التوقيع اضغط «تسجيل قرار المدير».")
+            elif memo.can_record:
+                step = _("المذكرة عند المدير ورقيًا. لما ترجع موقّعة اضغط «تسجيل قرار المدير» وارفق صورة القرار.")
+            elif memo.state == "opinion":
+                step = _("المدير طلب رأي الإدارات (%s). لما آخر رد يوصل المذكرة ترجع للعرض تلقائيًا.",
+                         memo.assignment_progress or "")
+            elif memo.state == "paper":
+                step = _("المذكرة عند المدير التنفيذي ورقيًا.")
             elif memo.can_decide:
-                step = _("اختار القرار: «اعتماد» أو «تحويل» لإدارة أو «رفض» أو «استيضاح».")
+                step = _("المدير بيقرر على الورق؛ المكتب الفني بيسجل القرار.")
             elif memo.state == "registered":
                 step = _("المذكرة عند المكتب الفني للمراجعة.")
             elif memo.state == "decision":
@@ -247,7 +292,7 @@ class NffcdGovMemo(models.Model):
     def _citadel_authority_on_final_approval(self):
         """Last approval = the ED decided «اعتماد» or «تحويل» (or approved from the Authority app)."""
         today = fields.Date.context_today(self)
-        for memo in self.filtered(lambda m: m.state in ("registered", "decision")):
+        for memo in self.filtered(lambda m: m.state in ("registered", "decision", "paper")):
             approver = memo.decided_by_id or self.env.user
             vals = {"state": "in_progress", "decision": memo.decision or "approve",
                     "decision_date": today, "decided_by_id": approver.id}
@@ -305,7 +350,7 @@ class NffcdGovMemo(models.Model):
             if not memo.can_issue:
                 raise UserError(_("المشكلة: إصدار التكليفات للمكتب الفني والمذكرة في «توزيع التكليفات».\n"
                                   "الحل: اطلب من المكتب الفني يضغط «إصدار التكليفات»."))
-            lines = memo.assignment_ids.filtered(lambda l: l.state != "cancel")
+            lines = memo.assignment_ids.filtered(lambda l: l.state in ("open", "waiting"))
             if not lines:
                 raise UserError(_("المشكلة: مفيش تكليفات.\nالحل: ضيف سطر في «التكليفات» (الإجراء والجهة والمسؤول)."))
             for line in lines:
@@ -331,12 +376,17 @@ class NffcdGovMemo(models.Model):
 
     def _nffcd_gov_memo_advanced(self):
         """An intermediate Authority step was approved (the technical office screened it)."""
-        self.filtered(lambda m: m.state == "registered").with_context(nffcd_gov_unlock=True).write(
-            {"state": "decision"})
+        for memo in self.filtered(lambda m: m.state in ("manager", "registered")):
+            request = memo.sudo().citadel_authority_request_id
+            waiting = request.step_ids.filtered(lambda s: s.state == "waiting")
+            memo.with_context(nffcd_gov_unlock=True).write({"state": "registered" if waiting else "decision"})
+            if not waiting:
+                memo._nffcd_gov_todo_office(_("اطبع حافظة العرض لمذكرة %s", memo.name),
+                                            _("اضغط «طباعة حافظة العرض» وقدّمها للمدير التنفيذي ورقيًا."))
 
     def _nffcd_gov_memo_rejected(self, reason):
         today = fields.Date.context_today(self)
-        for memo in self.filtered(lambda m: m.state in ("registered", "decision")):
+        for memo in self.filtered(lambda m: m.state in ("manager", "registered", "decision", "paper", "opinion")):
             memo.with_context(nffcd_gov_unlock=True).write({
                 "state": "closed", "decision": "reject", "decision_date": today, "closed_date": today,
                 "decided_by_id": self.env.user.id,
@@ -345,6 +395,8 @@ class NffcdGovMemo(models.Model):
             memo.message_post(body=_("المذكرة اترفضت. السبب: %s", reason or ""),
                               partner_ids=memo.user_id.partner_id.ids,
                               message_type="comment", subtype_xmlid="mail.mt_comment")
+            memo.sudo().activity_unlink(["mail.mail_activity_data_todo"])
+            memo._nffcd_gov_auto_archive()
 
     # ------------------------------------------------------------------ steps
     def action_submit(self):
@@ -363,7 +415,14 @@ class NffcdGovMemo(models.Model):
             if not memo._citadel_authority_matching_policy(create=False)[0]:
                 Policy._nffcd_gov_memo_default_policy(memo.company_id)
             memo.sudo()._citadel_authority_start(require_policy=True)
-            memo.activity_unlink(["mail.mail_activity_data_todo"])
+            memo.sudo().activity_unlink(["mail.mail_activity_data_todo"])
+            request = memo.sudo().citadel_authority_request_id
+            if len(request.step_ids.filtered(lambda s: s.state == "waiting")) >= 2:
+                # G6: a step «مدير الإدارة» comes before the office (Authority policy has 3+ steps)
+                memo.sudo().with_context(nffcd_gov_unlock=True).write({"state": "manager"})
+                memo.message_post(body=_("اتسجلت المذكرة برقم %s ومستنية موافقة مدير الإدارة.", memo.name),
+                                  message_type="comment", subtype_xmlid="mail.mt_note")
+                continue
             memo.message_post(body=_("اتسجلت المذكرة برقم %s واتبعتت للمكتب الفني.", memo.name),
                               message_type="comment", subtype_xmlid="mail.mt_note")
         return True
@@ -376,6 +435,60 @@ class NffcdGovMemo(models.Model):
             memo.sudo().citadel_authority_request_id.action_approve()
             memo.sudo()._nffcd_gov_memo_advanced()
         return True
+
+    # ------------------------------------------------------------------ G6 paper cycle
+    def _nffcd_gov_todo_office(self, summary, note):
+        for memo in self.sudo():
+            for user in memo._nffcd_gov_office_users():
+                memo.activity_schedule("mail.mail_activity_data_todo", user_id=user.id, summary=summary, note=note)
+
+    def _nffcd_gov_check_office(self):
+        if not self.env.user.has_group("nffcd_governance.group_gov_office"):
+            raise UserError(_("المشكلة: الخطوة دي للمكتب الفني بس.\nالحل: ابعت المذكرة للمكتب الفني."))
+
+    def action_print_folder(self):
+        """«طباعة حافظة العرض»: one PDF (cover list + memos) for the ED's paper round; memos → «عند المدير ورقيًا»."""
+        self._nffcd_gov_check_office()
+        bad = self.filtered(lambda m: m.state not in ("decision", "paper"))
+        if bad:
+            raise UserError(_("المشكلة: «%s» مش جاهزة للعرض.\n"
+                              "الحل: اختار المذكرات اللي حالتها «بانتظار العرض» بس.", bad[0].display_name))
+        today = fields.Date.context_today(self)
+        for memo in self.filtered(lambda m: m.state == "decision"):
+            memo.sudo().with_context(nffcd_gov_unlock=True).write({"state": "paper", "presented_date": today})
+            memo.sudo().activity_unlink(["mail.mail_activity_data_todo"])
+            memo.message_post(body=_("اتطبعت في حافظة العرض واتقدمت للمدير التنفيذي ورقيًا."),
+                              message_type="comment", subtype_xmlid="mail.mt_note")
+        return self.env.ref("nffcd_governance.action_report_gov_memo_folder").report_action(self)
+
+    def action_record_decision(self):
+        """«تسجيل قرار المدير»: the office's one screen for every paper decision."""
+        self.ensure_one()
+        if not self.can_record:
+            raise UserError(_("المشكلة: تسجيل القرار للمكتب الفني والمذكرة «بانتظار العرض» أو «عند المدير ورقيًا».\n"
+                              "الحل: افتح «ملفات العرض» واختار المذكرة اللي رجعت موقّعة."))
+        return {"type": "ir.actions.act_window", "name": _("تسجيل قرار المدير"),
+                "res_model": "nffcd.gov.memo.decision.wizard", "view_mode": "form", "target": "new",
+                "context": {"default_memo_id": self.id}}
+
+    def _nffcd_gov_opinion_finished(self):
+        """G6 step 5: the last opinion reply → memo back to «بانتظار العرض» (next round) with the replies."""
+        for memo in self.sudo().filtered(lambda m: m.state == "opinion"):
+            lines = memo.assignment_ids.filtered(lambda l: l.line_type == "opinion")
+            if lines and all(l.state in ("done", "cancel") for l in lines):
+                memo.with_context(nffcd_gov_unlock=True).write({"state": "decision"})
+                memo.message_post(
+                    body=_("وصلت كل الآراء: %s. المذكرة رجعت «بانتظار العرض» للجولة الجاية.",
+                           "، ".join("%s: %s" % (l.department_id.name or l.user_id.name, l.result or _("مرفق"))
+                                     for l in lines if l.state == "done")),
+                    message_type="comment", subtype_xmlid="mail.mt_comment")
+                memo._nffcd_gov_todo_office(_("اعرض مذكرة %s تاني (الآراء وصلت)", memo.name),
+                                            _("اضغط «طباعة حافظة العرض» وقدّم المذكرة مع الردود للمدير."))
+
+    def _nffcd_gov_auto_archive(self):
+        """G6 step 8: a closed / rejected memo goes to the archive by itself, all files in one record."""
+        for memo in self.sudo():
+            memo._nffcd_gov_archive_create()
 
     def _nffcd_gov_check_decide(self):
         for memo in self:
@@ -423,6 +536,7 @@ class NffcdGovMemo(models.Model):
                 raise UserError(_("المشكلة: ناقص السؤال.\nالحل: اكتب المطلوب توضيحه في «%s» ثم اضغط «استيضاح».",
                                   field))
             memo.sudo().citadel_authority_request_id._citadel_cancel(note=_("استيضاح: %s", question))
+            memo.sudo().activity_unlink(["mail.mail_activity_data_todo"])
             memo.sudo().with_context(nffcd_gov_unlock=True).write(
                 {"state": "draft", "decision": "clarify", "decided_by_id": self.env.user.id})
             memo.sudo().activity_schedule(
@@ -457,6 +571,7 @@ class NffcdGovMemo(models.Model):
             memo.message_post(body=_("اتقفلت المذكرة (%s).", self.env.user.name),
                               partner_ids=memo.user_id.partner_id.ids,
                               message_type="comment", subtype_xmlid="mail.mt_comment")
+            memo._nffcd_gov_auto_archive()
         return True
 
     @api.model

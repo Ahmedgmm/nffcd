@@ -240,8 +240,8 @@ class NffcdGovMemoStrategy(models.Model):
             memo.can_send_board = strategic and memo.can_decide
             if not strategic:
                 continue
-            if memo.can_decide:
-                memo.next_step = _("مقترح استراتيجي: «رفع للمجلس» أو «رفض» أو «استيضاح».")
+            if memo.can_record:
+                memo.next_step = _("مقترح استراتيجي: اطبع حافظة العرض، وبعد توقيع المدير سجّل القرار («قبول» = رفع لمجلس الأمناء).")
             elif memo.board_state == "board":
                 memo.can_close = False
                 memo.next_step = _("المقترح على جدول أعمال مجلس الأمناء. لما المجلس يقرر المذكرة بتتقفل لوحدها.")
@@ -284,7 +284,7 @@ class NffcdGovMemoStrategy(models.Model):
         return self.with_context(nffcd_gov_to_board=True).action_decide_approve()
 
     def _citadel_authority_on_final_approval(self):
-        strategic = self.filtered(lambda m: m.memo_type == "strategic" and m.state in ("registered", "decision"))
+        strategic = self.filtered(lambda m: m.memo_type == "strategic" and m.state in ("registered", "decision", "paper"))
         res = super()._citadel_authority_on_final_approval()
         strategic.filtered(lambda m: m.state == "in_progress")._nffcd_gov_strategy_to_board()
         return res

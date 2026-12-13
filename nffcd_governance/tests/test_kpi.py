@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
+from ..models.gov_dashboard import fiscal_year_of
 
 
 @tagged("post_install", "-at_install", "nffcd_governance")
@@ -120,7 +121,8 @@ class TestGovernanceKpi(TransactionCase):
             {"subject": "انحراف", "description": "x", "department_id": self.dept.id, "severity": "high"})
         dev.with_user(self.manager).with_company(self.company).action_report()
         board = self.env["nffcd.gov.dashboard"].with_user(self.executive).with_company(self.company).create({})
-        self.assertEqual(board.year, self.year)
+        self.assertEqual(board.year, fiscal_year_of(self.company, date.today()))  # default = current fiscal year
+        board.year = self.year  # KPIs are set on the calendar year in this test
         self.assertEqual((board.kpi_green, board.memo_waiting, board.dev_open, board.dev_high), (1, 1, 1, 1))
         action = board.with_context(card="dev_high").action_open_card()
         self.assertEqual(self.env[action["res_model"]].with_user(self.executive).search(action["domain"]), dev)

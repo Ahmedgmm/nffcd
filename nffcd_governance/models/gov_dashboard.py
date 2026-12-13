@@ -18,7 +18,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-OPEN_MEMO = ("registered", "decision")
+OPEN_MEMO = ("registered", "decision", "paper", "opinion")
 PERIODS = [("month", "شهري"), ("quarter", "ربع سنوي"), ("year", "سنوي")]
 QUARTERS = [("1", "الربع الأول"), ("2", "الربع الثاني"), ("3", "الربع الثالث"), ("4", "الربع الرابع")]
 MONTHS = [("1", "يناير"), ("2", "فبراير"), ("3", "مارس"), ("4", "أبريل"), ("5", "مايو"), ("6", "يونيو"),

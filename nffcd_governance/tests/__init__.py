@@ -11,3 +11,4 @@ from . import test_statute
 from . import test_archive
 from . import test_reports
 from . import test_strategy
+from . import test_office_cycle

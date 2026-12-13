@@ -31,6 +31,7 @@
                         <div class="text-muted o_row" colspan="2">اختار نوع المستند ومدة الحفظ بتتحسب لوحدها؛ اكتب مكان الورق وارفق الصورة الممسوحة.</div>
                         <group>
                             <field name="doc_type"/>
+                            <field name="big_file"/>
                             <field name="department_id" options="{'no_create': true}"/>
                             <field name="box_no" placeholder="مثال: صندوق 12 / ملف 3"/>
                             <field name="source_ref" invisible="not source_ref"/>
@@ -71,6 +72,7 @@
                 <field name="name"/>
                 <field name="archive_date"/>
                 <field name="doc_type"/>
+                <field name="big_file" optional="show"/>
                 <field name="title"/>
                 <field name="department_id" optional="show"/>
                 <field name="box_no" optional="show"/>
@@ -98,6 +100,7 @@
                 <separator/>
                 <filter name="archive_date" string="تاريخ الأرشفة" date="archive_date"/>
                 <group>
+                    <filter name="group_big_file" string="الملف الكبير" context="{'group_by': 'big_file'}"/>
                     <filter name="group_type" string="نوع المستند" context="{'group_by': 'doc_type'}"/>
                     <filter name="group_department" string="الإدارة" context="{'group_by': 'department_id'}"/>
                     <filter name="group_box" string="الصندوق / الملف" context="{'group_by': 'box_no'}"/>

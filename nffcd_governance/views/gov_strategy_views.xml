@@ -89,17 +89,7 @@
         <field name="model">nffcd.gov.memo</field>
         <field name="inherit_id" ref="nffcd_governance.view_gov_memo_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//header/button[@name='action_decide_approve']" position="before">
-                <field name="can_send_board" invisible="1"/>
-                <button name="action_send_board" type="object" string="رفع للمجلس" class="btn-success"
-                        invisible="not can_send_board" confirm="الموافقة على المقترح وإضافته لجدول أعمال مجلس الأمناء؟"/>
-            </xpath>
-            <xpath expr="//header/button[@name='action_decide_approve']" position="attributes">
-                <attribute name="invisible">not can_decide or memo_type == 'strategic'</attribute>
-            </xpath>
-            <xpath expr="//header/button[@name='action_decide_route']" position="attributes">
-                <attribute name="invisible">not can_decide or memo_type == 'strategic'</attribute>
-            </xpath>
+            <!-- G6: the ED decides on paper; the office records «قبول» = «رفع للمجلس» (no ED button) -->
             <xpath expr="//field[@name='memo_type']" position="after">
                 <field name="proposal_kind" widget="radio" options="{'horizontal': true}"
                        invisible="memo_type != 'strategic'" required="memo_type == 'strategic'"

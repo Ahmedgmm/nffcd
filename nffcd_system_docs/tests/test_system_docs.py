@@ -496,6 +496,17 @@ class TestSystemDocs(TransactionCase):
         for text in ['توزيع التكليفات', 'إصدار التكليفات', 'اعتماد التكليفات وإغلاق الملف', 'وارد', 'فحص']:
             self.assertIn(text, str(memo.body))
 
+    def test_governance_office_cycle_article(self):
+        """G6: paper decision recorded by the technical office."""
+        art = self.env.ref('nffcd_system_docs.doc_gov_office_cycle')
+        self.assertEqual(art.parent_id, self.env.ref('nffcd_system_docs.doc_office'))
+        for text in ['طباعة حافظة العرض', 'تسجيل قرار المدير', 'صورة القرار الموقّع', 'قبول مع إرسال نسخ',
+                     'إبداء رأي', 'إرسال الرد', 'إرسال المستندات', 'موافقة مدير الإدارة', 'عند المدير ورقيًا',
+                     'متابعة الإدارات', 'الملف الكبير', 'إمتى تعملها', 'لو ظهرت مشكلة',
+                     'action-nffcd_governance.action_gov_office_files']:
+            self.assertIn(text, str(art.body))
+        self.assertIn('تسجيل قرار المدير', str(self.env.ref('nffcd_system_docs.doc_office').body))
+
     def test_office_section_workflow(self):
         office = self.env.ref('nffcd_system_docs.doc_office')
         self.assertEqual(office.parent_id, self.env.ref('nffcd_system_docs.doc_root'))

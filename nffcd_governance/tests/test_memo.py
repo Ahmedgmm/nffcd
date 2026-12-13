@@ -360,6 +360,9 @@ class TestGovernanceMemo(TransactionCase):
             self._as(other, self.target_manager).action_done()
         with self.assertRaises(AccessError):
             self._as(mine, self.stranger).read(["name"])
+        with self.assertRaises(UserError):
+            self._as(mine, self.target_manager).action_wait()  # G6: what is missing must be written
+        self._as(mine, self.target_manager).write({"missing_note": "صورة العقد"})
         self._as(mine, self.target_manager).action_wait()
         self.assertEqual(mine.follow_status, "waiting")
         self._as(mine, self.target_manager).action_resume()

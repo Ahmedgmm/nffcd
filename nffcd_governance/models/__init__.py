@@ -13,3 +13,4 @@ from . import gov_letter
 from . import gov_statute
 from . import gov_archive
 from . import gov_strategy
+from . import gov_memo_decision

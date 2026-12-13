@@ -11,6 +11,8 @@ from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .gov_memo import BIG_FILES as MEMO_BIG_FILES
+
 DOC_TYPES = [
     ("letter", "خطابات وارد وصادر"),
     ("memo", "مذكرات عرض"),
@@ -24,6 +26,19 @@ DOC_TYPES = [
 # Default keep years per type (statute: 7 years; cheque stubs 5; board minutes kept for ever = 0).
 KEEP_YEARS = {"cheque": 5, "board": 0}
 DEFAULT_KEEP = 7
+# G6 «الملف الكبير»: the subject file a closed memo bundle is filed under.
+BIG_FILES = [
+    ("purchase", "مشتريات"),
+    ("leave", "إجازات"),
+    ("contract", "عقود"),
+    ("project", "مشروعات"),
+    ("finance", "مالية"),
+    ("cases", "حالات"),
+    ("admin", "إدارية"),
+    ("legal", "قانونية"),
+    ("board", "مجلس الأمناء"),
+    ("other", "أخرى"),
+]
 STATES = [("archived", "محفوظ"), ("to_destroy", "مطلوب إتلافه"), ("destroyed", "اتعدم")]
 SOURCE_MODELS = [
     ("nffcd.gov.letter", "خطاب وارد / صادر"),
@@ -45,6 +60,8 @@ class NffcdGovArchive(models.Model):
     company_id = fields.Many2one("res.company", string="الجهة", required=True, readonly=True,
                                  default=lambda self: self.env.company)
     department_id = fields.Many2one("hr.department", string="الإدارة", check_company=True, tracking=True)
+    big_file = fields.Selection(BIG_FILES, string="الملف الكبير", tracking=True, index=True,
+                                help="الملف الموضوعي اللي الملف ده بيتحفظ تحته (مشتريات، إجازات، عقود، مشروعات...).")
     box_no = fields.Char(string="رقم الصندوق / الملف", tracking=True,
                          help="مكان الورق الأصلي في غرفة الأرشيف.")
     doc_date = fields.Date(string="تاريخ المستند")
@@ -199,7 +216,14 @@ class NffcdGovArchivable(models.AbstractModel):
         self.ensure_one()
         if not self.env.user.has_group("nffcd_governance.group_gov_office"):
             raise UserError(_("المشكلة: الأرشفة للمكتب الفني (قسم الأرشيف).\nالحل: ابعت المستند للمكتب الفني."))
-        Archive = self.env["nffcd.gov.archive"]
+        archive = self._nffcd_gov_archive_create()
+        return {"type": "ir.actions.act_window", "res_model": archive._name, "res_id": archive.id,
+                "view_mode": "form", "target": "current"}
+
+    def _nffcd_gov_archive_create(self):
+        """Create the archive record once (copies the files); returns it. Used by «أرشفة» and G6 auto-archive."""
+        self.ensure_one()
+        Archive = self.env["nffcd.gov.archive"].sudo()
         ref = "%s,%s" % (self._name, self.id)
         archive = Archive.search([("source_ref", "=", ref)], limit=1)
         if not archive:
@@ -214,8 +238,7 @@ class NffcdGovArchivable(models.AbstractModel):
                 archive.attachment_ids = [fields.Command.link(a.id) for a in copies]
             self.message_post(body=_("اتأرشف برقم %s.", archive.name), message_type="comment",
                               subtype_xmlid="mail.mt_note")
-        return {"type": "ir.actions.act_window", "res_model": Archive._name, "res_id": archive.id,
-                "view_mode": "form", "target": "current"}
+        return archive
 
 
 class NffcdGovLetter(models.Model):
@@ -235,8 +258,16 @@ class NffcdGovMemo(models.Model):
 
     def _nffcd_gov_archive_vals(self):
         self.ensure_one()
-        return {"doc_type": "memo", "title": self.display_name, "doc_date": self.date,
-                "department_id": self.department_id.id, "attachments": self.attachment_ids}
+        # G6: named after the decision, filed under the big file of the memo type, with every file of the cycle
+        decision = self._nffcd_gov_label("decision")
+        lines = self.sudo().assignment_ids
+        title = _("قرار %(d)s: %(s)s (%(n)s)", d=decision, s=self.subject, n=self.name) if decision \
+            else self.display_name
+        return {"doc_type": "memo", "title": title, "doc_date": self.date,
+                "big_file": MEMO_BIG_FILES.get(self.memo_type, "other"),
+                "department_id": self.department_id.id,
+                "attachments": self.sudo().attachment_ids | self.sudo().decision_attachment_ids
+                | lines.attachment_ids | lines.sender_attachment_ids | lines.file_ids}
 
 
 class NffcdGovResolution(models.Model):

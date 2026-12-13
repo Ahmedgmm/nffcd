@@ -29,6 +29,24 @@ class CitadelAuthorityPolicy(models.Model):
                                               "مذكرة عرض - المكتب الفني ثم المدير التنفيذي")
 
     @api.model
+    def _nffcd_gov_memo_add_manager_step(self, company):
+        """G6 step 1 (config): «مدير الإدارة» (the requester's direct manager) approves before the office.
+        Idempotent; changeable / removable later in Authority like any step."""
+        policy = self._nffcd_gov_memo_default_policy(company)
+        Role = self.env["citadel.authority.role"].sudo().with_context(active_test=False)
+        role = Role.search([("code", "=", "GOV_DEPT_MANAGER"), ("company_id", "=", company.id)], limit=1)
+        if not role:
+            role = Role.create({"name": "مدير الإدارة", "code": "GOV_DEPT_MANAGER", "company_id": company.id,
+                                "resolver": "manager",
+                                "description": "المدير المباشر لمقدم المذكرة: يوافق قبل ما تروح للمكتب الفني."})
+        role.active = True
+        if role not in policy.step_ids.role_id:
+            first = min(policy.step_ids.mapped("sequence") or [10])
+            policy.sudo().write({"step_ids": [(0, 0, {"sequence": first - 5, "role_id": role.id,
+                                                      "approval_mode": "any"})]})
+        return policy
+
+    @api.model
     def _nffcd_gov_policy_default_policy(self, company):
         """Create once per company: المدير التنفيذي (then the board vote, outside Authority)."""
         return self._nffcd_gov_default_policy(company, "gov_policy", "GOV_POLICY_%s", POLICY_STEPS,

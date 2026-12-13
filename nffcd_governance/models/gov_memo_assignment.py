@@ -26,7 +26,10 @@ FOLLOW_STATES = [
     ("done", "تم"),
     ("cancel", "ملغي"),
 ]
-OWNER_FIELDS = {"result", "attachment_ids"}
+LINE_TYPES = [("execute", "تنفيذ"), ("opinion", "إبداء رأي")]
+OWNER_FIELDS = {"result", "attachment_ids", "missing_note"}
+SENDER_FIELDS = {"sender_reply", "sender_attachment_ids"}
+ACTIVE_MEMO_STATES = ("in_progress", "opinion")
 ASSIGN_DAYS = 14
 
 
@@ -44,6 +47,15 @@ class NffcdGovMemoAssignment(models.Model):
     memo_state = fields.Selection(related="memo_id.state", string="حالة المذكرة")
     sequence = fields.Integer(default=10)
     name = fields.Char(string="الإجراء", required=True, tracking=True)
+    line_type = fields.Selection(LINE_TYPES, string="النوع", required=True, default="execute", tracking=True)
+    file_ids = fields.Many2many("ir.attachment", "nffcd_gov_memo_assignment_file_rel", "line_id", "attachment_id",
+                                string="ملفات الموضوع",
+                                help="ملفات المذكرة اللي بتروح للجهة دي (بتتملى لوحدها، والمكتب الفني يشيل اللي مش محتاجينه).")
+    missing_note = fields.Text(string="المستندات المطلوبة", copy=False)
+    sender_reply = fields.Text(string="رد مقدم المذكرة", copy=False)
+    sender_attachment_ids = fields.Many2many("ir.attachment", "nffcd_gov_memo_assignment_sender_rel", "line_id",
+                                             "attachment_id", string="مستندات مقدم المذكرة", copy=False)
+    can_send_docs = fields.Boolean(compute="_compute_can_act")
     department_id = fields.Many2one("hr.department", string="الجهة", tracking=True, index=True, check_company=True)
     user_id = fields.Many2one("res.users", string="المسؤول", tracking=True, index=True,
                               domain=[("share", "=", False)])
@@ -71,8 +83,10 @@ class NffcdGovMemoAssignment(models.Model):
     def _compute_can_act(self):
         office = self.env.user.has_group("nffcd_governance.group_gov_office")
         for line in self:
-            line.can_act = line.memo_id.state == "in_progress" and line.state in ("open", "waiting") \
+            line.can_act = line.memo_id.state in ACTIVE_MEMO_STATES and line.state in ("open", "waiting") \
                 and (line.user_id == self.env.user or office)
+            line.can_send_docs = line.memo_id.state in ACTIVE_MEMO_STATES and line.state == "waiting" \
+                and (line.memo_id.user_id == self.env.user or office)
 
     @api.onchange("department_id")
     def _onchange_department_id(self):
@@ -83,30 +97,34 @@ class NffcdGovMemoAssignment(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         Dept = self.env["hr.department"].sudo()
+        Memo = self.env["nffcd.gov.memo"].sudo()
         for vals in vals_list:
             if vals.get("department_id") and not vals.get("user_id"):
                 vals["user_id"] = Dept.browse(vals["department_id"]).manager_id.user_id.id or False
+            if "file_ids" not in vals and vals.get("memo_id"):  # G6: memo files go with every referral
+                vals["file_ids"] = [fields.Command.set(Memo.browse(vals["memo_id"]).attachment_ids.ids)]
         lines = super().create(vals_list)
         lines._nffcd_gov_own_attachments()
-        # a line added after «إصدار التكليفات» goes straight to its owner
-        lines.filtered(lambda l: l.memo_id.state == "in_progress" and l.user_id)._nffcd_gov_notify_owner()
+        # a line added after «إصدار التكليفات» (or during an opinion round) goes straight to its owner
+        lines.filtered(lambda l: l.memo_id.state in ACTIVE_MEMO_STATES and l.user_id)._nffcd_gov_notify_owner()
         return lines
 
     def write(self, vals):
-        if not self.env.su and set(vals) - OWNER_FIELDS \
+        sender_only = set(vals) <= SENDER_FIELDS and all(l.memo_id.user_id == self.env.user for l in self)
+        if not self.env.su and set(vals) - OWNER_FIELDS and not sender_only \
                 and not self.env.user.has_group("nffcd_governance.group_gov_office") \
                 and not self.env.user.has_group("base.group_system"):
             raise UserError(_("المشكلة: بيانات التكليف بيحددها المكتب الفني.\n"
                               "الحل: اكتب «نتيجة التنفيذ» أو ارفق الإثبات واضغط «تم التنفيذ»."))
-        if set(vals) - OWNER_FIELDS - {"sequence"} and not self.env.context.get("nffcd_gov_unlock") \
-                and self.filtered(lambda l: l.memo_id.state not in ("assign", "in_progress")):
+        if set(vals) - OWNER_FIELDS - SENDER_FIELDS - {"sequence"} and not self.env.context.get("nffcd_gov_unlock") \
+                and self.filtered(lambda l: l.memo_id.state not in ("assign",) + ACTIVE_MEMO_STATES):
             raise UserError(_("المشكلة: الملف مقفول ومينفعش تعديل التكليفات.\n"
                               "الحل: التكليفات بتتعدل في «توزيع التكليفات» أو «قيد التنفيذ» بس."))
         res = super().write(vals)
         if "attachment_ids" in vals:
             self._nffcd_gov_own_attachments()
         if "user_id" in vals:
-            self.filtered(lambda l: l.memo_id.state == "in_progress" and l.state in ("open", "waiting")
+            self.filtered(lambda l: l.memo_id.state in ACTIVE_MEMO_STATES and l.state in ("open", "waiting")
                           and l.user_id)._nffcd_gov_notify_owner()
         return res
 
@@ -129,10 +147,13 @@ class NffcdGovMemoAssignment(models.Model):
     def _nffcd_gov_notify_owner(self):
         for line in self.sudo():
             line.activity_unlink(["mail.mail_activity_data_todo"])
+            opinion = line.line_type == "opinion"
             line.activity_schedule(
                 "mail.mail_activity_data_todo", date_deadline=line.date_due, user_id=line.user_id.id,
-                summary=_("تكليف من مذكرة %s", line.memo_id.name),
-                note=_("%(a)s. لما تخلص اضغط «تم التنفيذ» واكتب النتيجة أو ارفق الإثبات.", a=line.name))
+                summary=_("إبداء رأي في مذكرة %s", line.memo_id.name) if opinion
+                else _("تكليف من مذكرة %s", line.memo_id.name),
+                note=_("%(a)s. اكتب رأيك في «نتيجة التنفيذ» واضغط «إرسال الرد».", a=line.name) if opinion
+                else _("%(a)s. لما تخلص اضغط «تم التنفيذ» واكتب النتيجة أو ارفق الإثبات.", a=line.name))
             line.message_subscribe(partner_ids=line.user_id.partner_id.ids)
             line.message_post(body=_("تكليف جديد عليك: %(a)s. الموعد %(d)s.", a=line.name, d=line.date_due),
                               partner_ids=line.user_id.partner_id.ids,
@@ -169,19 +190,53 @@ class NffcdGovMemoAssignment(models.Model):
                        r=line.result or _("مرفق إثبات")),
                 message_type="comment", subtype_xmlid="mail.mt_comment")
         self.memo_id._nffcd_gov_assignments_finished()
+        self.memo_id._nffcd_gov_opinion_finished()
         if self.env.context.get("nffcd_gov_dialog"):
             return {"type": "ir.actions.act_window_close"}
         return True
 
     def action_wait(self):
-        """«بانتظار مستندات»: the owner is blocked by missing papers; the office is told."""
+        """«بانتظار مستندات»: the owner writes what is missing; the memo sender gets a to-do (G6 step 6)."""
         self._nffcd_gov_check_act()
         for line in self.filtered(lambda l: l.state == "open"):
-            line.sudo().write({"state": "waiting"})
+            missing = (line.missing_note or line.result or "").strip()
+            if not missing:
+                raise UserError(_("المشكلة: مش مكتوب إيه المستندات الناقصة.\n"
+                                  "الحل: اكتبها في «المستندات المطلوبة» ثم اضغط «بانتظار مستندات»."))
+            line.sudo().write({"state": "waiting", "missing_note": missing})
+            sender = line.memo_id.user_id
+            if sender:
+                line.sudo().activity_schedule(
+                    "mail.mail_activity_data_todo", user_id=sender.id,
+                    summary=_("مطلوب مستندات لمذكرة %s", line.memo_id.name),
+                    note=_("%(d)s محتاجة: %(m)s. افتح الطلب، ارفق المستندات واضغط «إرسال المستندات».",
+                           d=line.department_id.name or line.user_id.name, m=missing))
             line.memo_id.sudo().message_post(
-                body=_("التكليف «%(a)s» بانتظار مستندات (%(u)s). %(r)s", a=line.name, u=self.env.user.name,
-                       r=line.result or ""),
+                body=_("التكليف «%(a)s» بانتظار مستندات (%(u)s): %(m)s", a=line.name, u=self.env.user.name,
+                       m=missing),
+                partner_ids=sender.partner_id.ids, message_type="comment", subtype_xmlid="mail.mt_comment")
+        return True
+
+    def action_send_docs(self):
+        """«إرسال المستندات» (memo sender or office): the reply goes back to the department, line → جار التنفيذ."""
+        for line in self:
+            if not line.can_send_docs:
+                raise UserError(_("المشكلة: إرسال المستندات لمقدم المذكرة والطلب «بانتظار مستندات».\n"
+                                  "الحل: افتح النشاط اللي وصلك على الطلب."))
+            if not (line.sender_reply or "").strip() and not line.sender_attachment_ids:
+                raise UserError(_("المشكلة: مفيش مستندات ولا رد.\n"
+                                  "الحل: ارفق المستندات في «مستندات مقدم المذكرة» أو اكتب الرد، ثم اضغط «إرسال المستندات»."))
+            line.sender_attachment_ids.filtered(lambda a: not a.res_id).sudo().write(
+                {"res_model": self._name, "res_id": line.id})
+            line.sudo().write({"state": "open"})
+            line.sudo().activity_unlink(["mail.mail_activity_data_todo"])
+            line._nffcd_gov_notify_owner()
+            line.memo_id.sudo().message_post(
+                body=_("مقدم المذكرة بعت المستندات لـ «%(a)s»: %(r)s", a=line.name,
+                       r=line.sender_reply or _("مرفقات")),
                 message_type="comment", subtype_xmlid="mail.mt_comment")
+        if self.env.context.get("nffcd_gov_dialog"):
+            return {"type": "ir.actions.act_window_close"}
         return True
 
     def action_resume(self):
@@ -198,6 +253,7 @@ class NffcdGovMemoAssignment(models.Model):
             line.memo_id.sudo().message_post(body=_("اتلغى التكليف «%s».", line.name),
                                              message_type="comment", subtype_xmlid="mail.mt_note")
         self.memo_id._nffcd_gov_assignments_finished()
+        self.memo_id._nffcd_gov_opinion_finished()
         return True
 
     def action_open_memo(self):
@@ -209,7 +265,7 @@ class NffcdGovMemoAssignment(models.Model):
     def _nffcd_gov_flag_late(self, today):
         """Open / waiting lines of memos «قيد التنفيذ» past their date → «متأخر» once; owner + office told."""
         late = self.sudo().search([("state", "in", ("open", "waiting")), ("is_late", "=", False),
-                                   ("date_due", "<", today), ("memo_id.state", "=", "in_progress")])
+                                   ("date_due", "<", today), ("memo_id.state", "in", ACTIVE_MEMO_STATES)])
         for line in late:
             line.write({"is_late": True})
             line.message_post(
@@ -243,6 +299,8 @@ class NffcdGovOfficeDashboard(models.TransientModel):
     late_lines = fields.Integer(string="تكليفات متأخرة", compute="_compute_numbers")
     action_memo_ids = fields.Many2many("nffcd.gov.memo", string="موضوعات تحتاج إجراء", compute="_compute_numbers")
     decided_memo_ids = fields.Many2many("nffcd.gov.memo", string="آخر القرارات", compute="_compute_numbers")
+    paper = fields.Integer(string="عند المدير ورقيًا", compute="_compute_numbers")
+    department_ids = fields.Many2many("hr.department", string="متابعة الإدارات", compute="_compute_numbers")
 
     def _compute_display_name(self):
         for board in self:
@@ -255,8 +313,9 @@ class NffcdGovOfficeDashboard(models.TransientModel):
             "preparing": ("nffcd.gov.memo", company + ["|", "&", ("state", "=", "registered"),
                                                        ("screening_note", "!=", False), ("state", "=", "assign")]),
             "waiting": ("nffcd.gov.memo", company + [("state", "=", "decision")]),
+            "paper": ("nffcd.gov.memo", company + [("state", "in", ("paper", "opinion"))]),
             "late_lines": ("nffcd.gov.memo.assignment", company + [("follow_status", "=", "late"),
-                                                                  ("memo_id.state", "=", "in_progress")]),
+                                                                  ("memo_id.state", "in", ACTIVE_MEMO_STATES)]),
         }
 
     @api.depends("company_id")
@@ -269,8 +328,12 @@ class NffcdGovOfficeDashboard(models.TransientModel):
             todo = Memo.search(company + [("state", "in", ("registered", "assign", "in_progress"))], order="id")
             board.action_memo_ids = todo.filtered(lambda m: m.state != "in_progress" or m.assignments_done)
             board.decided_memo_ids = Memo.search(company + [("decision_date", "!=", False),
-                                                            ("decision", "in", ("approve", "route", "reject"))],
+                                                            ("decision", "in", ("approve", "approve_copies", "route",
+                                                                                "reject"))],
                                                  order="decision_date desc, id desc", limit=10)
+            open_lines = self.env["nffcd.gov.memo.assignment"].sudo().search(
+                company + [("state", "in", ("open", "waiting")), ("memo_id.state", "in", ACTIVE_MEMO_STATES)])
+            board.department_ids = open_lines.department_id
 
     def action_open_card(self):
         self.ensure_one()
@@ -288,3 +351,33 @@ class NffcdGovOfficeDashboard(models.TransientModel):
         board = self.create({})
         return {"type": "ir.actions.act_window", "name": _("لوحة المكتب الفني"), "res_model": self._name,
                 "view_mode": "form", "res_id": board.id, "target": "current"}
+
+
+class HrDepartment(models.Model):
+    """G6 step 7: one card per department on «لوحة المكتب الفني» (open referrals, oldest days open, late)."""
+    _inherit = "hr.department"
+
+    gov_open_lines = fields.Integer(string="إحالات مفتوحة", compute="_compute_gov_follow")
+    gov_open_days = fields.Integer(string="أقدم إحالة (يوم)", compute="_compute_gov_follow")
+    gov_late_lines = fields.Integer(string="متأخر", compute="_compute_gov_follow")
+
+    def _nffcd_gov_open_lines_domain(self):
+        return [("department_id", "in", self.ids), ("state", "in", ("open", "waiting")),
+                ("memo_id.state", "in", ACTIVE_MEMO_STATES)]
+
+    def _compute_gov_follow(self):
+        Line = self.env["nffcd.gov.memo.assignment"].sudo()
+        today = fields.Date.context_today(self)
+        lines = Line.search(self._nffcd_gov_open_lines_domain()) if self.ids else Line
+        for dept in self:
+            mine = lines.filtered(lambda l: l.department_id == dept)
+            dept.gov_open_lines = len(mine)
+            dept.gov_late_lines = len(mine.filtered("is_late"))
+            dept.gov_open_days = max([(today - l.create_date.date()).days for l in mine], default=0)
+
+    def action_gov_open_lines(self):
+        self.ensure_one()
+        return {"type": "ir.actions.act_window", "name": _("إحالات %s", self.name),
+                "res_model": "nffcd.gov.memo.assignment", "view_mode": "list,form",
+                "views": [(False, "list"), (False, "form")], "domain": self._nffcd_gov_open_lines_domain(),
+                "context": {"create": False}}

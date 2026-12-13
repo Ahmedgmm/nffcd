@@ -15,16 +15,22 @@
                     <field name="is_office" invisible="1"/>
                     <button name="action_submit" type="object" string="إرسال للمكتب الفني" class="oe_highlight"
                             invisible="not can_submit"/>
+                    <field name="can_record" invisible="1"/>
+                    <button name="action_screen" type="object" string="موافقة مدير الإدارة" class="oe_highlight"
+                            invisible="not can_screen or state != 'manager'"/>
                     <button name="action_screen" type="object" string="عرض على المدير" class="oe_highlight"
-                            invisible="not can_screen"/>
-                    <button name="action_decide_approve" type="object" string="اعتماد" class="btn-success"
-                            invisible="not can_decide" confirm="اعتماد المذكرة؟ المكتب الفني هيوزع التكليفات بعدها."/>
-                    <button name="action_decide_route" type="object" string="تحويل" class="btn-primary"
-                            invisible="not can_decide"/>
-                    <button name="action_decide_reject" type="object" string="رفض" class="btn-danger"
-                            invisible="not can_decide" confirm="رفض المذكرة وقفلها؟"/>
+                            invisible="not can_screen or state == 'manager'"/>
+                    <button name="action_print_folder" type="object" string="طباعة حافظة العرض" class="oe_highlight"
+                            invisible="not can_record or state != 'decision'"/>
+                    <button name="action_record_decision" type="object" string="تسجيل قرار المدير"
+                            class="oe_highlight" invisible="not can_record or state != 'paper'"/>
+                    <button name="action_record_decision" type="object" string="تسجيل قرار المدير"
+                            class="btn-secondary" invisible="not can_record or state != 'decision'"/>
                     <button name="action_clarify" type="object" string="استيضاح" class="btn-secondary"
-                            invisible="not can_screen and not can_decide"/>
+                            invisible="not can_screen"/>
+                    <!-- G6: the ED decides on paper only; kept hidden for older inherited views -->
+                    <button name="action_decide_approve" type="object" string="قبول" invisible="1"/>
+                    <button name="action_decide_route" type="object" string="تحويل" invisible="1"/>
                     <button name="action_issue_assignments" type="object" string="إصدار التكليفات" class="oe_highlight"
                             invisible="not can_issue" confirm="إرسال كل تكليف لمسؤوله؟"/>
                     <button name="action_close" type="object" string="إغلاق" class="btn-success"
@@ -48,6 +54,8 @@
                     <widget name="web_ribbon" title="متأخرة" bg_color="text-bg-danger"
                             invisible="not is_late or state != 'in_progress'"/>
                     <widget name="web_ribbon" title="توزيع التكليفات" bg_color="text-bg-warning" invisible="state != 'assign'"/>
+                    <widget name="web_ribbon" title="عند المدير ورقيًا" bg_color="text-bg-info" invisible="state != 'paper'"/>
+                    <widget name="web_ribbon" title="إبداء رأي" bg_color="text-bg-warning" invisible="state != 'opinion'"/>
                     <widget name="web_ribbon" title="مرفوضة" bg_color="text-bg-danger" invisible="decision != 'reject'"/>
                     <widget name="web_ribbon" title="مغلقة" bg_color="text-bg-success"
                             invisible="state != 'closed' or decision == 'reject'"/>
@@ -74,37 +82,45 @@
                         <field name="screening_note" readonly="not can_screen" nolabel="1" colspan="2"
                                placeholder="رأي المكتب الفني ومراجعته للمذكرة..."/>
                     </group>
-                    <group string="قرار المدير التنفيذي" invisible="not decision and not can_decide">
+                    <div class="text-muted small" invisible="not decision">
+                        المدير التنفيذي بيقرر على الورق، والمكتب الفني بيسجل القرار ويرفق صورته الموقّعة.
+                    </div>
+                    <group string="قرار المدير التنفيذي" invisible="not decision">
                         <group>
                             <field name="decision" invisible="not decision" widget="badge"
-                                   decoration-success="decision in ('approve', 'route')"
-                                   decoration-danger="decision == 'reject'" decoration-warning="decision == 'clarify'"/>
-                            <field name="routed_department_id" readonly="not can_decide" options="{'no_create': true}"
-                                   invisible="not can_decide and not routed_department_id"/>
+                                   decoration-success="decision in ('approve', 'approve_copies', 'route')"
+                                   decoration-danger="decision == 'reject'" decoration-warning="decision in ('clarify', 'opinion')"/>
+                            <field name="routed_department_id" readonly="1" options="{'no_create': true}"
+                                   invisible="not routed_department_id"/>
                             <field name="owner_id" widget="many2one_avatar_user" options="{'no_create': true}"
-                                   readonly="not can_decide and not (is_office and state == 'in_progress')"
-                                   invisible="not can_decide and not owner_id"
+                                   readonly="not (is_office and state == 'in_progress')"
+                                   invisible="not owner_id"
                                    placeholder="فاضي = مدير الإدارة المحوّل لها أو مقدم المذكرة"/>
-                            <field name="date_due" readonly="not can_decide and not (is_office and state == 'in_progress')"
-                                   invisible="not can_decide and not date_due" placeholder="فاضي = بعد 14 يوم"/>
+                            <field name="date_due" readonly="not (is_office and state == 'in_progress')"
+                                   invisible="not date_due" placeholder="فاضي = بعد 14 يوم"/>
                         </group>
                         <group>
                             <field name="decided_by_id" invisible="not decided_by_id"/>
+                            <field name="recorded_by_id" invisible="not recorded_by_id"/>
+                            <field name="decision_round" invisible="not decision_round"/>
+                            <field name="copy_department_ids" widget="many2many_tags" invisible="not copy_department_ids"/>
+                            <field name="decision_attachment_ids" widget="many2many_binary" invisible="not decision_attachment_ids"/>
                             <field name="decision_date" invisible="not decision_date"/>
                             <field name="is_late" invisible="not is_late"/>
                         </group>
-                        <field name="decision_note" readonly="not can_decide" nolabel="1" colspan="2"
+                        <field name="decision_note" readonly="1" nolabel="1" colspan="2"
                                placeholder="ملاحظة المدير (مطلوبة في الرفض والاستيضاح)..."/>
                     </group>
-                    <group string="التكليفات" invisible="state not in ('assign', 'in_progress', 'closed') or not assignment_count" col="1">
-                        <div class="text-muted small">كل سطر = إجراء على جهة ومسؤول بموعد. المكتب الفني يضيف السطور ثم «إصدار التكليفات»؛ كل مسؤول يضغط «تم التنفيذ» على سطره.</div>
+                    <group string="الإحالات والتكليفات" invisible="not assignment_count" col="1">
+                        <div class="text-muted small">كل سطر = إحالة لإدارة («إبداء رأي» أو «تنفيذ») بمسؤول وموعد، ومعاها ملفات المذكرة. المكتب الفني يضيف السطور ثم «إصدار التكليفات»؛ كل مسؤول يرد على سطره.</div>
                         <field name="assignment_progress" invisible="not assignment_progress" readonly="1"/>
                         <field name="assignment_ids" nolabel="1"
-                               readonly="not is_office or state not in ('assign', 'in_progress')"
+                               readonly="not is_office or state not in ('assign', 'in_progress', 'opinion')"
                                context="{'default_memo_id': id}">
                             <list editable="bottom" decoration-danger="follow_status == 'late'"
                                   decoration-muted="state == 'cancel'" decoration-success="state == 'done'">
                                 <field name="sequence" widget="handle"/>
+                                <field name="line_type" widget="badge" decoration-info="line_type == 'opinion'"/>
                                 <field name="name" placeholder="المطلوب عمله..."/>
                                 <field name="department_id" options="{'no_create': true}"/>
                                 <field name="user_id" widget="many2one_avatar_user" options="{'no_create': true}"/>
@@ -115,11 +131,12 @@
                                 <field name="follow_status" widget="badge" readonly="1"
                                        decoration-info="follow_status == 'open'" decoration-warning="follow_status == 'waiting'"
                                        decoration-danger="follow_status == 'late'" decoration-success="follow_status == 'done'"/>
-                                <field name="result" optional="show" readonly="1"/>
+                                <field name="result" string="الرد / النتيجة" optional="show" readonly="1"/>
+                                <field name="file_ids" widget="many2many_tags" optional="hide"/>
                                 <button name="action_open_line" type="object" string="تم التنفيذ" icon="fa-check"
                                         class="btn-link text-success" invisible="not can_act"/>
                                 <button name="action_cancel" type="object" string="إلغاء" icon="fa-ban"
-                                        class="btn-link text-danger" invisible="not can_act or parent.state != 'in_progress'"
+                                        class="btn-link text-danger" invisible="not can_act or parent.state not in ('in_progress', 'opinion')"
                                         groups="nffcd_governance.group_gov_office" confirm="إلغاء التكليف ده؟"/>
                             </list>
                         </field>
@@ -139,6 +156,59 @@
         </field>
     </record>
 
+    <record id="view_gov_memo_decision_wizard_form" model="ir.ui.view">
+        <field name="name">nffcd.gov.memo.decision.wizard.form</field>
+        <field name="model">nffcd.gov.memo.decision.wizard</field>
+        <field name="arch" type="xml">
+            <form string="تسجيل قرار المدير">
+                <div class="alert alert-info mb-2" role="status">
+                    اختار اللي المدير التنفيذي كتبه على الورق، وارفق صورة الورقة الموقّعة، ثم اضغط «تسجيل القرار».
+                </div>
+                <group>
+                    <group>
+                        <field name="memo_id"/>
+                        <field name="company_id" invisible="1"/>
+                        <field name="decision_round"/>
+                        <field name="ed_user_id"/>
+                    </group>
+                    <group>
+                        <field name="scan" filename="scan_name" required="1"/>
+                        <field name="scan_name" invisible="1"/>
+                    </group>
+                </group>
+                <field name="decision" widget="radio" options="{'horizontal': true}"/>
+                <group>
+                    <group invisible="decision not in ('approve', 'approve_copies')">
+                        <field name="department_id" options="{'no_create': true}" placeholder="فاضي = إدارة مقدم المذكرة"/>
+                        <field name="owner_id" options="{'no_create': true}" widget="many2one_avatar_user"
+                               placeholder="فاضي = مدير الإدارة"/>
+                        <field name="date_due" placeholder="فاضي = بعد 14 يوم"/>
+                    </group>
+                    <group invisible="decision not in ('approve_copies', 'opinion')">
+                        <field name="department_ids" widget="many2many_tags" options="{'no_create': true}"
+                               required="decision in ('approve_copies', 'opinion')"/>
+                    </group>
+                </group>
+                <field name="note" placeholder="تأشيرة المدير كما هي على الورق (مطلوبة في الرفض)..."
+                       required="decision == 'reject'"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="تسجيل القرار" class="oe_highlight"/>
+                    <button special="cancel" string="إلغاء" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gov_memo_print_folder" model="ir.actions.server">
+        <field name="name">طباعة حافظة العرض</field>
+        <field name="model_id" ref="model_nffcd_gov_memo"/>
+        <field name="binding_model_id" ref="model_nffcd_gov_memo"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('nffcd_governance.group_gov_office'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_print_folder()</field>
+    </record>
+
     <record id="view_gov_memo_list" model="ir.ui.view">
         <field name="name">nffcd.gov.memo.list</field>
         <field name="model">nffcd.gov.memo</field>
@@ -150,13 +220,13 @@
                 <field name="department_id" optional="show"/>
                 <field name="user_id" widget="many2one_avatar_user" optional="hide"/>
                 <field name="date" optional="show"/>
-                <field name="decision" widget="badge" optional="show" decoration-success="decision in ('approve', 'route')"
+                <field name="decision" widget="badge" optional="show" decoration-success="decision in ('approve', 'approve_copies', 'route')"
                        decoration-danger="decision == 'reject'" decoration-warning="decision == 'clarify'"/>
                 <field name="owner_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="date_due" optional="show"/>
                 <field name="is_late" optional="hide"/>
                 <field name="assignment_progress" optional="show"/>
-                <field name="state" widget="badge" decoration-info="state in ('registered', 'decision', 'assign')"
+                <field name="state" widget="badge" decoration-info="state in ('manager', 'registered', 'decision', 'paper', 'opinion', 'assign')"
                        decoration-warning="state == 'in_progress'" decoration-success="state == 'closed'"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
@@ -178,7 +248,10 @@
                 <filter name="follow_up" string="متابعتي" domain="[('state', '=', 'in_progress'), '|', ('owner_id', '=', uid), ('assignment_ids.user_id', '=', uid)]"/>
                 <separator/>
                 <filter name="draft" string="مسودة" domain="[('state', '=', 'draft')]"/>
-                <filter name="open" string="عند المكتب أو المدير" domain="[('state', 'in', ('registered', 'decision'))]"/>
+                <filter name="open" string="عند المكتب أو المدير" domain="[('state', 'in', ('manager', 'registered', 'decision', 'paper'))]"/>
+                <filter name="to_present" string="بانتظار العرض" domain="[('state', '=', 'decision')]"/>
+                <filter name="paper" string="عند المدير ورقيًا" domain="[('state', '=', 'paper')]"/>
+                <filter name="opinion" string="إبداء رأي" domain="[('state', '=', 'opinion')]"/>
                 <filter name="assign" string="توزيع التكليفات" domain="[('state', '=', 'assign')]"/>
                 <filter name="in_progress" string="قيد التنفيذ" domain="[('state', '=', 'in_progress')]"/>
                 <filter name="late" string="متأخرة" domain="[('state', '=', 'in_progress'), ('is_late', '=', True)]"/>

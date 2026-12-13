@@ -8,8 +8,14 @@
             <form string="تكليف" create="false">
                 <header>
                     <field name="can_act" invisible="1"/>
+                    <field name="can_send_docs" invisible="1"/>
+                    <field name="line_type" invisible="1"/>
                     <button name="action_done" type="object" string="تم التنفيذ" class="btn-success"
-                            invisible="not can_act"/>
+                            invisible="not can_act or line_type == 'opinion'"/>
+                    <button name="action_done" type="object" string="إرسال الرد" class="btn-success"
+                            invisible="not can_act or line_type != 'opinion'"/>
+                    <button name="action_send_docs" type="object" string="إرسال المستندات" class="oe_highlight"
+                            invisible="not can_send_docs"/>
                     <button name="action_wait" type="object" string="بانتظار مستندات" class="btn-warning"
                             invisible="not can_act or state != 'open'"/>
                     <button name="action_resume" type="object" string="المستندات وصلت" class="btn-secondary"
@@ -18,8 +24,12 @@
                     <field name="state" widget="statusbar" statusbar_visible="open,waiting,done"/>
                 </header>
                 <div class="alert alert-info mb-0 text-center" role="status" invisible="not can_act">
-                    <strong>الخطوة الجاية: </strong>اكتب «نتيجة التنفيذ» أو ارفق الإثبات، ثم اضغط «تم التنفيذ».
-                    لو مستني ورق من حد اضغط «بانتظار مستندات».
+                    <strong>الخطوة الجاية: </strong>اكتب «نتيجة التنفيذ» (أو رأيك) أو ارفق الإثبات، ثم اضغط «تم التنفيذ» / «إرسال الرد».
+                    لو ناقص ورق اكتبه في «المستندات المطلوبة» واضغط «بانتظار مستندات»: هيروح لمقدم المذكرة.
+                </div>
+                <div class="alert alert-warning mb-0 text-center" role="status" invisible="not can_send_docs">
+                    <strong>مطلوب منك مستندات: </strong><field name="missing_note" class="d-inline" readonly="1"/>
+                    — ارفقها تحت واضغط «إرسال المستندات».
                 </div>
                 <sheet>
                     <widget name="web_ribbon" title="متأخر" bg_color="text-bg-danger" invisible="follow_status != 'late'"/>
@@ -30,6 +40,7 @@
                     </div>
                     <group>
                         <group>
+                            <field name="line_type" readonly="1" widget="badge"/>
                             <field name="department_id" readonly="1"/>
                             <field name="user_id" widget="many2one_avatar_user" readonly="1"/>
                         </group>
@@ -39,10 +50,20 @@
                             <field name="depends_on_id" readonly="1" invisible="not depends_on_id"/>
                         </group>
                     </group>
+                    <group string="ملفات الموضوع" col="1" invisible="not file_ids">
+                        <field name="file_ids" widget="many2many_binary" nolabel="1" readonly="1"/>
+                    </group>
                     <group string="نتيجة التنفيذ" col="1">
                         <div class="text-muted small">اكتب اللي اتعمل، أو ارفق صورة / ملف يثبت التنفيذ.</div>
                         <field name="result" nolabel="1" readonly="not can_act" placeholder="اللي اتعمل في التكليف..."/>
                         <field name="attachment_ids" widget="many2many_binary" readonly="not can_act"/>
+                        <field name="missing_note" readonly="not can_act or state != 'open'"
+                               invisible="not can_act and not missing_note"
+                               placeholder="لو ناقص ورق: اكتب المستندات المطلوبة من مقدم المذكرة..."/>
+                    </group>
+                    <group string="رد مقدم المذكرة" col="1" invisible="not can_send_docs and not sender_reply and not sender_attachment_ids">
+                        <field name="sender_reply" readonly="not can_send_docs" placeholder="ردك على المطلوب..."/>
+                        <field name="sender_attachment_ids" widget="many2many_binary" readonly="not can_send_docs"/>
                     </group>
                 </sheet>
                 <chatter/>
@@ -56,6 +77,7 @@
         <field name="arch" type="xml">
             <list create="false" decoration-danger="follow_status == 'late'" decoration-muted="state == 'cancel'">
                 <field name="memo_id"/>
+                <field name="line_type" widget="badge" decoration-info="line_type == 'opinion'"/>
                 <field name="name"/>
                 <field name="department_id" optional="show"/>
                 <field name="user_id" widget="many2one_avatar_user" optional="show"/>
@@ -130,7 +152,7 @@
                     </div>
                     <div class="o_nffcd_office_journey">
                         <span>وارد</span><i class="oi" data-icon="chevron_left"/><span>فحص</span><i class="oi" data-icon="chevron_left"/>
-                        <span>عرض</span><i class="oi" data-icon="chevron_left"/><span>قرار</span><i class="oi" data-icon="chevron_left"/>
+                        <span>حافظة العرض</span><i class="oi" data-icon="chevron_left"/><span>قرار ورقي</span><i class="oi" data-icon="chevron_left"/>
                         <span>تكليفات</span><i class="oi" data-icon="chevron_left"/><span>تنفيذ</span><i class="oi" data-icon="chevron_left"/>
                         <span>إغلاق</span>
                     </div>
@@ -146,6 +168,10 @@
                         <button name="action_open_card" type="object" context="{'card': 'waiting'}" class="o_nffcd_tile o_nffcd_tile_wait">
                             <i class="oi" data-icon="hourglass_top"/><span class="o_nffcd_tile_label">بانتظار القرار</span>
                             <span class="o_nffcd_tile_num"><field name="waiting"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'paper'}" class="o_nffcd_tile o_nffcd_tile_prep">
+                            <i class="oi" data-icon="print"/><span class="o_nffcd_tile_label">عند المدير ورقيًا / رأي</span>
+                            <span class="o_nffcd_tile_num"><field name="paper"/></span>
                         </button>
                         <button name="action_open_card" type="object" context="{'card': 'late_lines'}" class="o_nffcd_tile o_nffcd_tile_late">
                             <i class="oi" data-icon="warning"/><span class="o_nffcd_tile_label">تكليفات متأخرة</span>
@@ -167,13 +193,37 @@
                         </field>
                     </div>
                     <div class="o_nffcd_office_card">
+                        <div class="o_nffcd_office_card_title"><i class="oi me-2" data-icon="apartment"/>متابعة الإدارات</div>
+                        <div class="o_nffcd_office_hint">كارت لكل إدارة عليها إحالات مفتوحة: العدد، أقدم إحالة بالأيام، والمتأخر. اضغط الكارت يفتح الإحالات.</div>
+                        <field name="department_ids" nolabel="1" readonly="1" mode="kanban">
+                            <kanban create="false">
+                                <field name="name"/>
+                                <field name="gov_open_lines"/>
+                                <field name="gov_open_days"/>
+                                <field name="gov_late_lines"/>
+                                <templates>
+                                    <t t-name="card">
+                                        <a name="action_gov_open_lines" type="object" class="d-block">
+                                            <strong><field name="name"/></strong>
+                                            <div class="d-flex justify-content-between mt-1">
+                                                <span>مفتوح: <b><field name="gov_open_lines"/></b></span>
+                                                <span>أقدم: <b><field name="gov_open_days"/></b> يوم</span>
+                                                <span t-attf-class="{{ record.gov_late_lines.raw_value ? 'text-danger' : 'text-muted' }}">متأخر: <b><field name="gov_late_lines"/></b></span>
+                                            </div>
+                                        </a>
+                                    </t>
+                                </templates>
+                            </kanban>
+                        </field>
+                    </div>
+                    <div class="o_nffcd_office_card">
                         <div class="o_nffcd_office_card_title"><i class="oi me-2" data-icon="gavel"/>آخر القرارات</div>
                         <field name="decided_memo_ids" nolabel="1" readonly="1">
                             <list>
                                 <field name="name" string="رقم الملف"/>
                                 <field name="subject"/>
                                 <field name="decision_date" string="تاريخ القرار"/>
-                                <field name="decision" string="القرار" widget="badge" decoration-success="decision in ('approve', 'route')"
+                                <field name="decision" string="القرار" widget="badge" decoration-success="decision in ('approve', 'approve_copies', 'route')"
                                        decoration-danger="decision == 'reject'"/>
                                 <field name="assignment_progress"/>
                             </list>
@@ -207,11 +257,11 @@
         <field name="name">ملفات العرض</field>
         <field name="res_model">nffcd.gov.memo</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('state', '=', 'decision')]</field>
-        <field name="context">{'create': False}</field>
+        <field name="domain">[('state', 'in', ('decision', 'paper', 'opinion'))]</field>
+        <field name="context">{'create': False, 'search_default_group_state': 1}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">مفيش ملفات عند المدير دلوقتي</p>
-            <p>الملفات اللي اتعرضت على المدير التنفيذي ومستنية قراره.</p>
+            <p class="o_view_nocontent_smiling_face">مفيش ملفات للعرض دلوقتي</p>
+            <p>«بانتظار العرض»: اختارهم واضغط «إجراء ← طباعة حافظة العرض». «عند المدير ورقيًا»: لما ترجع موقّعة افتح المذكرة واضغط «تسجيل قرار المدير».</p>
         </field>
     </record>
     <record id="action_gov_office_decisions" model="ir.actions.act_window">

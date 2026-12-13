@@ -16,6 +16,58 @@
     <template id="report_gov_memo">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
+                <t t-call="nffcd_governance.report_gov_memo_page"/>
+            </t>
+        </t>
+    </template>
+
+    <!-- G6 «حافظة العرض»: cover list + every memo, one PDF for the ED's paper round -->
+    <record id="action_report_gov_memo_folder" model="ir.actions.report">
+        <field name="name">حافظة العرض</field>
+        <field name="model">nffcd.gov.memo</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_governance.report_gov_memo_folder</field>
+        <field name="print_report_name">'حافظة العرض'</field>
+        <field name="paperformat_id" ref="citadel_authority.paperformat_citadel_committee"/>
+    </record>
+
+    <template id="report_gov_memo_folder">
+        <t t-call="web.html_container">
+            <t t-set="company" t-value="docs[:1].company_id"/>
+            <t t-call="web.basic_layout">
+                <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
+                <div class="page o_citadel_minutes">
+                    <t t-call="citadel_authority.committee_report_style"/>
+                    <t t-call="citadel_authority.committee_letterhead"/>
+                    <h2>حافظة العرض على المدير التنفيذي</h2>
+                    <div class="o_sub" t-out="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/>
+                    <table class="o_grid">
+                        <thead><tr><th style="width: 5%;">م</th><th style="width: 17%;">رقم القيد</th>
+                            <th style="width: 38%;">الموضوع</th><th style="width: 18%;">الإدارة</th>
+                            <th style="width: 8%;">الجولة</th><th style="width: 14%;">القرار</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="m">
+                                <td class="c" t-out="m_index + 1"/>
+                                <td class="c" t-out="m.name"/>
+                                <td><t t-foreach="m._nffcd_gov_pdf_lines(m.subject, 40)" t-as="sl"><div t-out="rtl(sl)"/></t></td>
+                                <td t-out="rtl(m.department_id.name or '')"/>
+                                <td class="c" t-out="m.decision_round + 1"/>
+                                <td/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="o_text">
+                        <tr><td t-out="rtl('القرار يتكتب بخط المدير أمام كل مذكرة: قبول، قبول مع نسخ، إبداء رأي، رفض')"/></tr>
+                    </table>
+                </div>
+            </t>
+            <t t-foreach="docs" t-as="o">
+                <t t-call="nffcd_governance.report_gov_memo_page"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_gov_memo_page">
                 <t t-set="company" t-value="o.company_id"/>
                 <t t-call="web.basic_layout">
                     <t t-set="rtl" t-value="env['citadel.authority.mixin']._citadel_rtl"/>
@@ -95,7 +147,5 @@
                         </table>
                     </div>
                 </t>
-            </t>
-        </t>
     </template>
 </odoo>
