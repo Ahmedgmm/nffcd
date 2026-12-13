@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_legal_complaint_form" model="ir.ui.view">
+        <field name="name">nffcd.legal.complaint.form</field>
+        <field name="model">nffcd.legal.complaint</field>
+        <field name="arch" type="xml">
+            <form string="شكوى">
+                <header>
+                    <button name="action_start" type="object" string="بدء التحقيق" class="oe_highlight"
+                            invisible="state != 'new'"/>
+                    <button name="action_finish" type="object" string="إنهاء التحقيق" class="oe_highlight"
+                            invisible="state != 'investigating'"/>
+                    <button name="action_close" type="object" string="إغلاق الشكوى" class="oe_highlight"
+                            invisible="state != 'done'"/>
+                    <button name="action_refer_violation" type="object" string="إحالة إلى مخالفة"
+                            invisible="state != 'done'"/>
+                    <button name="action_refer_case" type="object" string="إحالة إلى قضية"
+                            invisible="state != 'done'"/>
+                    <button name="action_close" type="object" string="حفظ الشكوى (بدون تحقيق)"
+                            invisible="state != 'new'" confirm="هتتقفل الشكوى من غير تحقيق. متأكد؟"/>
+                    <button name="action_reopen" type="object" string="إعادة فتح التحقيق"
+                            invisible="state not in ('done', 'closed')" groups="nffcd_legal.group_legal_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,investigating,done,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_violations" type="object" class="oe_stat_button" icon="fa-balance-scale"
+                                invisible="not violation_count">
+                            <field name="violation_count" widget="statinfo" string="مخالفات"/>
+                        </button>
+                        <button name="action_view_cases" type="object" class="oe_stat_button" icon="fa-gavel"
+                                invisible="not case_count">
+                            <field name="case_count" widget="statinfo" string="قضايا"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h3><field name="subject" placeholder="موضوع الشكوى" readonly="state == 'closed'"/></h3>
+                    </div>
+                    <group string="بيانات الشكوى">
+                        <div class="text-muted small" colspan="2">اكتب مين اشتكى ومن مين، والإدارة المعنية، ثم اضغط «بدء التحقيق».</div>
+                        <group>
+                            <field name="complainant" placeholder="اسم مقدم الشكوى" readonly="state == 'closed'"/>
+                            <field name="date" readonly="state == 'closed'"/>
+                            <field name="department_id" options="{'no_create': True}" readonly="state == 'closed'"/>
+                            <field name="investigator_id" options="{'no_create': True}" readonly="state == 'closed'"/>
+                        </group>
+                        <group>
+                            <field name="against_type" widget="radio" readonly="state != 'new'"/>
+                            <field name="employee_id" options="{'no_create': True}"
+                                   invisible="against_type != 'employee'" required="against_type == 'employee'"
+                                   readonly="state != 'new'"/>
+                            <field name="partner_id" placeholder="مورد / جمعية / مواطن…"
+                                   invisible="against_type != 'external'" required="against_type == 'external'"
+                                   readonly="state != 'new'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'new'"/>
+                        </group>
+                        <field name="description" colspan="2" nolabel="1" placeholder="تفاصيل الشكوى…"
+                               readonly="state == 'closed'"/>
+                    </group>
+                    <notebook>
+                        <page string="محاضر التحقيق" name="sessions" invisible="state == 'new'">
+                            <div class="text-muted small">كل جلسة تحقيق = محضر: التاريخ، الحضور وصفاتهم، الأسئلة والإجابات، والمستندات.</div>
+                            <field name="session_ids" readonly="state != 'investigating'">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="attendees"/>
+                                    <field name="question"/>
+                                    <field name="answer"/>
+                                </list>
+                                <form string="محضر التحقيق">
+                                    <group>
+                                        <field name="date"/>
+                                        <field name="attendees" placeholder="مثال: أ. خالد (رئيس التحقيق)، أحمد (مقدم الشكوى)، محمد (المشكو في حقه)"/>
+                                        <field name="question"/>
+                                        <field name="answer"/>
+                                        <field name="statements"/>
+                                        <field name="attachment_ids" widget="many2many_binary"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="نتيجة التحقيق" name="result" invisible="state == 'new'">
+                            <div class="text-muted small">اكتب النتيجة والتوصية ثم «إنهاء التحقيق». بعدها: أغلق الشكوى أو أحِلها لمخالفة أو قضية.</div>
+                            <group>
+                                <field name="result" readonly="state not in ('investigating', 'done')"/>
+                                <field name="recommendation" readonly="state not in ('investigating', 'done')"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_legal_complaint_list" model="ir.ui.view">
+        <field name="name">nffcd.legal.complaint.list</field>
+        <field name="model">nffcd.legal.complaint</field>
+        <field name="arch" type="xml">
+            <list string="الشكاوى">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="subject"/>
+                <field name="against_type"/>
+                <field name="against_name"/>
+                <field name="department_id"/>
+                <field name="investigator_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge" decoration-info="state == 'new'"
+                       decoration-warning="state == 'investigating'" decoration-success="state == 'done'"
+                       decoration-muted="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_legal_complaint_search" model="ir.ui.view">
+        <field name="name">nffcd.legal.complaint.search</field>
+        <field name="model">nffcd.legal.complaint</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="subject"/>
+                <field name="against_name"/>
+                <field name="complainant"/>
+                <filter name="open" string="المفتوحة" domain="[('state', '!=', 'closed')]"/>
+                <filter name="mine" string="تحقيقاتي" domain="[('investigator_id', '=', uid)]"/>
+                <separator/>
+                <filter name="employees" string="ضد موظفين" domain="[('against_type', '=', 'employee')]"/>
+                <filter name="external" string="ضد جهات خارجية" domain="[('against_type', '=', 'external')]"/>
+                <group>
+                    <filter name="group_state" string="الحالة" context="{'group_by': 'state'}"/>
+                    <filter name="group_department" string="الإدارة" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_legal_complaint" model="ir.actions.act_window">
+        <field name="name">الشكاوى والتحقيق</field>
+        <field name="res_model">nffcd.legal.complaint</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">سجّل أول شكوى</p>
+            <p>اضغط «جديد»: الموضوع، مقدم الشكوى، المشكو في حقه (موظف أو جهة خارجية)، ثم «بدء التحقيق».</p>
+        </field>
+    </record>
+</odoo>

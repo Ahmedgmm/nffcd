@@ -6,3 +6,5 @@ from . import legal_contract
 from . import legal_opinion
 from . import legal_case
 from . import res_partner
+from . import legal_complaint
+from . import legal_case_department

@@ -29,3 +29,17 @@ legal_funding_document_read,Funding document: legal read,nffcd.funding.document,
 legal_funding_request_read,Funding request: legal read,nffcd.funding.request,nffcd_legal.group_legal_user,r,
 legal_funding_document_exec,Funding document: executive read,nffcd.funding.document,nffcd_legal.group_legal_executive,r,
 legal_funding_request_exec,Funding request: executive read,nffcd.funding.request,nffcd_legal.group_legal_executive,r,
+legal_complaint_user,Legal complaint: user,nffcd.legal.complaint,nffcd_legal.group_legal_user,crud,
+legal_complaint_exec,Legal complaint: executive,nffcd.legal.complaint,nffcd_legal.group_legal_executive,r,
+legal_complaint_company,Legal complaint: allowed companies,nffcd.legal.complaint,,crud,"[('company_id', 'in', company_ids)]"
+legal_complaint_session_user,Complaint session: user,nffcd.legal.complaint.session,nffcd_legal.group_legal_user,crud,
+legal_complaint_session_exec,Complaint session: executive,nffcd.legal.complaint.session,nffcd_legal.group_legal_executive,r,
+legal_complaint_session_company,Complaint session: allowed companies,nffcd.legal.complaint.session,,crud,"[('company_id', 'in', company_ids)]"
+legal_case_request_user,Case request: legal user,nffcd.legal.case.request,nffcd_legal.group_legal_user,crud,
+legal_case_request_exec,Case request: executive,nffcd.legal.case.request,nffcd_legal.group_legal_executive,r,
+legal_case_request_dept,Case request: my department,nffcd.legal.case.request,base.group_user,ru,"['|', ('user_id', '=', user.id), ('department_id.manager_id.user_id', '=', user.id)]"
+legal_case_request_company,Case request: allowed companies,nffcd.legal.case.request,,crud,"[('company_id', 'in', company_ids)]"
+legal_case_finance,Legal case: finance read,nffcd.legal.case,account.group_account_invoice,r,
+legal_hearing_finance,Legal hearing: finance read,nffcd.legal.hearing,account.group_account_invoice,r,
+legal_case_money_finance,Legal case money: finance read,nffcd.legal.case.money,account.group_account_invoice,r,
+legal_case_request_finance,Case request: finance read,nffcd.legal.case.request,account.group_account_invoice,r,

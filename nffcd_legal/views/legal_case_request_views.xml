@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Case: departments + requests tab -->
+    <record id="view_legal_case_form_departments" model="ir.ui.view">
+        <field name="name">nffcd.legal.case.form.departments</field>
+        <field name="model">nffcd.legal.case</field>
+        <field name="inherit_id" ref="view_legal_case_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='violation_id']" position="before">
+                <field name="complaint_id" invisible="not complaint_id"/>
+            </xpath>
+            <xpath expr="//page[@name='hearings']" position="before">
+                <page string="الإدارات المعنية" name="departments">
+                    <div class="text-muted small">حدد الإدارة صاحبة الموضوع والإدارات المشاركة. المالية بتشوف القضية تلقائياً من أول تسجيلها.
+                        لو محتاج حاجة من إدارة: أضف سطر في «طلبات الإدارات»، يوصل للمدير ويرد من «قضايا إدارتي».</div>
+                    <group>
+                        <field name="owner_department_id" options="{'no_create': True}"/>
+                        <field name="department_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                    <field name="request_ids">
+                        <list editable="bottom" decoration-danger="is_late" decoration-muted="state == 'answered'">
+                            <field name="department_id" options="{'no_create': True}"/>
+                            <field name="name"/>
+                            <field name="user_id" options="{'no_create': True}"/>
+                            <field name="deadline"/>
+                            <field name="state" widget="badge" readonly="1"
+                                   decoration-warning="state == 'open'" decoration-success="state == 'answered'"/>
+                            <field name="answer" readonly="1"/>
+                            <field name="is_late" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_legal_violation_form_complaint" model="ir.ui.view">
+        <field name="name">nffcd.legal.violation.form.complaint</field>
+        <field name="model">nffcd.legal.violation</field>
+        <field name="inherit_id" ref="view_legal_violation_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="complaint_id" invisible="not complaint_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_legal_case_search_departments" model="ir.ui.view">
+        <field name="name">nffcd.legal.case.search.departments</field>
+        <field name="model">nffcd.legal.case</field>
+        <field name="inherit_id" ref="view_legal_case_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="owner_department_id"/>
+                <filter name="waiting_dept" string="منتظرة رد إدارة" domain="[('request_ids.state', '=', 'open')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Department screen «قضايا إدارتي» -->
+    <record id="view_legal_case_request_form" model="ir.ui.view">
+        <field name="name">nffcd.legal.case.request.form</field>
+        <field name="model">nffcd.legal.case.request</field>
+        <field name="arch" type="xml">
+            <form string="طلب على قضية" create="0">
+                <header>
+                    <button name="action_send_answer" type="object" string="إرسال الإفادة" class="oe_highlight"
+                            invisible="state != 'open'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h3>المطلوب: <field name="name" readonly="1"/></h3>
+                    </div>
+                    <group string="القضية">
+                        <group>
+                            <field name="case_name"/>
+                            <field name="case_number"/>
+                            <field name="case_subject"/>
+                        </group>
+                        <group>
+                            <field name="case_court"/>
+                            <field name="case_state"/>
+                            <field name="case_next_hearing"/>
+                            <field name="lawyer_id"/>
+                        </group>
+                    </group>
+                    <group string="ردّ الإدارة">
+                        <div class="text-muted small" colspan="2">اكتب الرد وأرفق المستندات ثم اضغط «إرسال الإفادة»؛ الرد يوصل للمحامي على ملف القضية.</div>
+                        <field name="department_id" readonly="1"/>
+                        <field name="deadline" readonly="1"/>
+                        <field name="answer" readonly="state != 'open'"/>
+                        <field name="attachment_ids" widget="many2many_binary" readonly="state != 'open'"/>
+                        <field name="answer_date" invisible="not answer_date"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_legal_case_request_list" model="ir.ui.view">
+        <field name="name">nffcd.legal.case.request.list</field>
+        <field name="model">nffcd.legal.case.request</field>
+        <field name="arch" type="xml">
+            <list string="قضايا إدارتي" create="0" decoration-danger="is_late">
+                <field name="case_name"/>
+                <field name="case_subject"/>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="deadline"/>
+                <field name="state" widget="badge" decoration-warning="state == 'open'"
+                       decoration-success="state == 'answered'"/>
+                <field name="is_late" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_legal_case_request_search" model="ir.ui.view">
+        <field name="name">nffcd.legal.case.request.search</field>
+        <field name="model">nffcd.legal.case.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="case_name"/>
+                <field name="name"/>
+                <filter name="open" string="طلبات مفتوحة" domain="[('state', '=', 'open')]"/>
+                <filter name="answered" string="إفادات مرسلة" domain="[('state', '=', 'answered')]"/>
+                <group>
+                    <filter name="group_case" string="القضية" context="{'group_by': 'case_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_legal_case_request_mine" model="ir.actions.act_window">
+        <field name="name">قضايا إدارتي</field>
+        <field name="res_model">nffcd.legal.case.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش طلبات على إدارتك دلوقتي</p>
+            <p>لما الشئون القانونية تطلب حاجة من إدارتك على قضية، هتلاقيها هنا. افتح الطلب، اكتب الرد، واضغط «إرسال الإفادة».</p>
+        </field>
+    </record>
+</odoo>

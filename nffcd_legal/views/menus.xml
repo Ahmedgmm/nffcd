@@ -6,12 +6,17 @@
               groups="base.group_user"/>
     <menuitem id="menu_legal_opinions" name="طلبات الرأي القانوني" parent="menu_legal_root"
               action="action_legal_opinion" sequence="5"/>
+    <menuitem id="menu_legal_my_department_cases" name="قضايا إدارتي" parent="menu_legal_root"
+              action="action_legal_case_request_mine" sequence="7"/>
+    <menuitem id="menu_legal_complaints" name="الشكاوى والتحقيق" parent="menu_legal_root"
+              action="action_legal_complaint" sequence="9"
+              groups="nffcd_legal.group_legal_user,nffcd_legal.group_legal_executive"/>
     <menuitem id="menu_legal_violations" name="المخالفات" parent="menu_legal_root"
               action="action_legal_violation" sequence="10"
               groups="nffcd_legal.group_legal_user,nffcd_legal.group_legal_executive"/>
     <menuitem id="menu_legal_cases" name="القضايا" parent="menu_legal_root"
               action="action_legal_case" sequence="12"
-              groups="nffcd_legal.group_legal_user,nffcd_legal.group_legal_executive"/>
+              groups="nffcd_legal.group_legal_user,nffcd_legal.group_legal_executive,account.group_account_invoice"/>
     <menuitem id="menu_legal_hearings" name="أجندة الجلسات" parent="menu_legal_root"
               action="action_legal_hearing" sequence="14"
               groups="nffcd_legal.group_legal_user,nffcd_legal.group_legal_executive"/>
