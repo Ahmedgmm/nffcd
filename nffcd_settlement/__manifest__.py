@@ -1,6 +1,6 @@
 {
     'name': 'NFFCD Settlement Journals and Trial Balance',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.0.1',
     'license': 'LGPL-3',
     'author': 'NFFCD',
     'depends': ['eh_account_dynamic_reports'],

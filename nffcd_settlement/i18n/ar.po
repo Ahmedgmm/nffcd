@@ -141,7 +141,7 @@ msgstr "يجب إدخال شرح واضح للتسوية في المرجع."
 #: code:addons/nffcd_settlement/models/classification.py:0
 #: code:addons/nffcd_settlement/models/trial_balance.py:0
 msgid "Opening entries require a miscellaneous journal."
-msgstr "تتطلب القيود الافتتاحية يومية متنوعة."
+msgstr "المشكلة: القيد ده متعلّم «قيد افتتاحي محدد» واليومية مش «قيود متنوعة». الحل: غيّر اليومية لـ «قيود متنوعة»، أو شيل علامة «قيد افتتاحي محدد» لو ده قيد عادي."
 
 #. module: nffcd_settlement
 #. odoo-python
@@ -155,7 +155,7 @@ msgstr "استخدم تصنيفاً تاريخياً معتمداً للقيود
 #: code:addons/nffcd_settlement/models/classification.py:0
 #: code:addons/nffcd_settlement/models/trial_balance.py:0
 msgid "Only accounting managers can designate opening entries."
-msgstr "تحديد القيود الافتتاحية متاح لمديري المحاسبة فقط."
+msgstr "المشكلة: علامة «قيد افتتاحي محدد» بيحطها مدير الحسابات بس. الحل: شيل العلامة وسجّل القيد عادي، أو اطلب من مدير الحسابات يعلّمه."
 
 #. module: nffcd_settlement
 #. odoo-python

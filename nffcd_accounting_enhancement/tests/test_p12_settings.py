@@ -41,6 +41,32 @@ class TestP12Settings(TransactionCase):
         result = tax.compute_all(7917.30)
         self.assertAlmostEqual(result['total_included'], 7838.13, places=2)
 
+    def test_vat14_exempt_defaults_and_wht_sign(self):
+        """Testers 2026-12-13: generic 15% → VAT 14%, 0% exempt, default taxes, WHT negative."""
+        Tax = self.env['account.tax'].with_context(active_test=False)
+        Tax.search([('company_id', '=', self.company.id)]).write({'active': False})
+        self.company.write({'account_sale_tax_id': False, 'account_purchase_tax_id': False})
+        sale_acc = self.env['account.account'].create({
+            'name': 'ضرائب محصلة', 'code': '2107', 'account_type': 'liability_current',
+            'company_ids': [Command.set(self.company.ids)]})
+        generic = Tax.create({'name': '15%', 'amount': 15, 'type_tax_use': 'sale',
+                              'company_id': self.company.id, 'active': False,
+                              'tax_group_id': self.company._nffcd_tax_group('Tax 15%').id})
+        wht = self.company._nffcd_setup_withholding()
+        wht.amount = 1.0  # the mistake found on remote
+        self.company._nffcd_setup_vat()
+        self.assertEqual(wht.amount, -1.0)
+        self.assertEqual((generic.nffcd_tax_key, generic.amount, generic.active), ('vat14_sale', 14.0, True))
+        self.assertEqual(generic.invoice_repartition_line_ids.filtered(
+            lambda l: l.repartition_type == 'tax').account_id, sale_acc)
+        self.assertEqual(self.company.account_sale_tax_id, generic)
+        self.assertEqual(self.company.account_purchase_tax_id.amount, 14.0)
+        keys = set(Tax.search([('company_id', '=', self.company.id)]).mapped('nffcd_tax_key'))
+        self.assertTrue({'vat0_sale', 'vat0_purchase', 'vat14_purchase'} <= keys)
+        self.company._nffcd_setup_vat()
+        self.assertEqual(Tax.search_count([('company_id', '=', self.company.id),
+                                           ('nffcd_tax_key', '=like', 'vat%')]), 4)
+
     def test_egypt_withholding_rates_and_table_tax(self):
         """Tax review 2026-12-10: WHT 1/3/5% and table tax before VAT, created once."""
         self.company._nffcd_setup_withholding()

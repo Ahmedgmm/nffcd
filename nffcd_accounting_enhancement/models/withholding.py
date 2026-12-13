@@ -11,6 +11,14 @@ WHT_RATES = (
     ('wht3', 3, 'خدمات'),
     ('wht5', 5, 'عمولات وأتعاب مهنية'),
 )
+VAT_SALE_ACCOUNT = '2107'  # ضرائب محصلة
+VAT_PURCHASE_ACCOUNT = '11206'  # ضرائب مسددة
+VAT_TAXES = (
+    ('vat14_sale', 'sale', 14, 'ضريبة القيمة المضافة 14%'),
+    ('vat14_purchase', 'purchase', 14, 'ضريبة القيمة المضافة 14%'),
+    ('vat0_sale', 'sale', 0, 'معفى / غير خاضع 0%'),
+    ('vat0_purchase', 'purchase', 0, 'معفى / غير خاضع 0%'),
+)
 TABLE_GROUP = 'ضريبة الجدول'
 TABLE_RATE = 5
 FY_PARAM = 'nffcd_accounting_enhancement.fiscal_year_july_june'
@@ -30,8 +38,59 @@ class ResCompany(models.Model):
         VAT 14% / 0% come from the standard Egyptian chart (l10n_eg).
         """
         for company in self.sudo().search([('chart_template', '!=', False), ('parent_id', '=', False)]):
+            company._nffcd_setup_vat()
             company._nffcd_setup_withholding()
             company._nffcd_setup_extra_taxes()
+
+    def _nffcd_setup_vat(self):
+        """Testers 2026-12-13: VAT 14% and «معفى 0%» for sale and purchase, set as default taxes.
+
+        Some databases kept the generic «15%» chart taxes (archived, 15%). The
+        unused generic tax is turned into VAT 14% (or 0%); otherwise a new tax
+        is created. Default taxes are set only where empty, on all companies of
+        this root (branches read their own default on invoice lines).
+        """
+        self.ensure_one()
+        Tax = self.env['account.tax'].sudo().with_context(active_test=False)
+        accounts = {'sale': self._nffcd_account(VAT_SALE_ACCOUNT), 'purchase': self._nffcd_account(VAT_PURCHASE_ACCOUNT)}
+        vat = {}
+        for key, use, rate, name in VAT_TAXES:
+            tax = Tax.search([('company_id', '=', self.id), ('nffcd_tax_key', '=', key)], limit=1)
+            if not tax:
+                generic = Tax.search([
+                    ('company_id', '=', self.id), ('nffcd_tax_key', '=', False), ('type_tax_use', '=', use),
+                    ('amount_type', '=', 'percent'), ('nffcd_withholding', '=', False),
+                    ('amount', 'in', (14.0, 15.0) if rate else (0.0,))], limit=1)
+                if generic and not self.env['account.move.line'].sudo().search_count(
+                        [('tax_ids', 'in', generic.ids)], limit=1):
+                    generic.write({'nffcd_tax_key': key, 'name': name, 'amount': float(rate),
+                                   'description': '%s%%' % rate, 'invoice_label': name, 'active': True})
+                    generic.with_context(lang='ar_001').write({'name': name, 'invoice_label': name})
+                    if rate and accounts[use]:
+                        generic.invoice_repartition_line_ids.filtered(
+                            lambda l: l.repartition_type == 'tax').account_id = accounts[use]
+                        generic.refund_repartition_line_ids.filtered(
+                            lambda l: l.repartition_type == 'tax').account_id = accounts[use]
+                    tax = generic
+                elif not Tax.search_count([('company_id', '=', self.id), ('type_tax_use', '=', use),
+                                           ('amount', '=', float(rate)), ('active', '=', True),
+                                           ('nffcd_withholding', '=', False)]):
+                    group = self._nffcd_tax_group('ضريبة القيمة المضافة %s%%' % rate)
+                    tax = self._nffcd_create_tax(key, {
+                        'name': name, 'description': '%s%%' % rate, 'invoice_label': name,
+                        'type_tax_use': use, 'amount': float(rate), 'sequence': 10,
+                        'tax_group_id': group.id,
+                    }, accounts[use] if rate else False)
+            vat[key] = tax
+        branches = self.search([('id', 'child_of', self.id)])
+        for field, key in (('account_sale_tax_id', 'vat14_sale'), ('account_purchase_tax_id', 'vat14_purchase')):
+            if vat.get(key):
+                branches.filtered(lambda c: not c[field]).write({field: vat[key].id})
+        # A withholding tax is a deduction: it must be negative (a positive one adds to the bill).
+        for tax in Tax.search([('company_id', '=', self.id), ('nffcd_withholding', '=', True), ('amount', '>', 0)]):
+            if not self.env['account.move.line'].sudo().search_count(
+                    [('tax_ids', 'in', tax.ids), ('parent_state', '=', 'posted')], limit=1):
+                tax.amount = -tax.amount
 
     def _nffcd_tax_group(self, name):
         group = self.env['account.tax.group'].sudo().search([

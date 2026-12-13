@@ -791,7 +791,8 @@ class TestSystemDocs(TransactionCase):
         self.assertEqual(ref('action_doc_acc_alerts').res_id, alerts.id)
         anchors = set(re.findall(r'id="(g-[a-z_]+)"', str(glossary.body)))
         for key in ['g-entry', 'g-journal', 'g-account', 'g-analytic', 'g-settle', 'g-advance', 'g-pdc',
-                    'g-cashbox', 'g-post', 'g-draft', 'g-budget', 'g-sharia', 'g-bank_rec', 'g-balance']:
+                    'g-cashbox', 'g-post', 'g-draft', 'g-budget', 'g-sharia', 'g-bank_rec', 'g-balance',
+                    'g-opening_entry', 'g-catalog', 'g-company_bank', 'g-vat_exempt']:
             self.assertIn(key, anchors)
         articles = acc.child_ids.filtered(lambda a: a != glossary) | acc
         self.assertGreaterEqual(len(articles), 13)
