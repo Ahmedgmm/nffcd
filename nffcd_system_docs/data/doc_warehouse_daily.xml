@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «المخازن اليومية»: guide standard per app (warehouse). noupdate: refresh existing DBs by shell
+     (scripts/refresh_system_docs_from_xml.py). Generated layout = same 5-part tasks as «المحاسبة اليومية». -->
+<odoo noupdate="1">
+    <record id="doc_daily_wh" model="nffcd.doc.article">
+        <field name="name">المخازن اليومية</field>
+        <field name="icon">📦</field>
+        <field name="sequence">1</field>
+        <field name="parent_id" ref="doc_warehouse"/>
+        <field name="summary">كل شغل المخازن العادي خطوة بخطوة: أصناف، استلام، صرف، نقل، توصيل، مرتجع، كهنة وهالك، إعادة طلب، جرد، تقارير</field>
+        <field name="body" type="html">
+<p>ده شغل المخازن العادي في أودو، من تجهيز المخزن لحد التقارير. كل مهمة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><p><b>رحلة الصنف:</b> طلب صنف بكود ← استلام من مورد ← صرف لإدارة أو نقل أو توصيل ← مرتجع أو كهنة أو هالك ← جرد ← تقارير.</p><p>كل حركة بتتعمل في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_picking" class="nffcd_term" title="أي ورقة بتحرّك بضاعة: استلام أو صرف أو نقل. ليه رقم وحالة.">تحويل</a>، وما بتأثرش على الرصيد غير بعد <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_validate" class="nffcd_term" title="الزرار اللي بيثبّت الحركة فعلاً: الرصيد بيتغير والقيد بيتعمل لوحده، وبعده مفيش تعديل.">تصديق</a>. أنت شايف مخازنك بس، وأمين المخزن مش بيشوف <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-cost" class="nffcd_term" title="اللي الصنف كلّفنا فعلاً؛ بيه بيتقيّم المخزون.">التكلفة</a>؛ ده مقصود.</p><h4>🏗️ التجهيز</h4><ol><li><a href="/odoo/action-nffcd_system_docs.action_doc_dw_setup">«تجهيز المخزن (مرة واحدة)»</a>: المخازن والمواقع ومين يشوف أنهي مخزن</li><li><a href="/odoo/action-nffcd_system_docs.action_doc_dw_products">«الأصناف وأكواد الأصناف»</a>: طلب صنف جديد بالكود والبحث عن صنف</li></ol><h4>📦 الشغل اليومي</h4><ol><li><a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_receipt">«استلام بضاعة من مورد»</a>: الاستلام بلجنة الفحص</li><li><a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_issue">«صرف طلب صرف لإدارة»</a>: تسليم المواد للإدارة بعد اعتماد مديرها</li><li><a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_transfer">«تحويل بين المخازن»</a>: نقل بضاعة من مخزن لمخزن</li><li><a href="/odoo/action-nffcd_system_docs.action_doc_dw_delivery">«التوصيلات (خروج بضاعة لبره)»</a>: تسليم لعميل أو جهة بره</li><li><a href="/odoo/action-nffcd_system_docs.action_doc_dw_returns">«المرتجعات»</a>: رجوع بضاعة للمورد أو من عميل أو إدارة</li><li><a href="/odoo/action-nffcd_system_docs.action_doc_dw_scrap">«الكهنة والهالك»</a>: صنف تالف: كهنة ولا هالك</li></ol><h4>🗓️ المتابعة وآخر الشهر</h4><ol><li><a href="/odoo/action-nffcd_system_docs.action_doc_dw_reorder">«إعادة الطلب (الحد الأدنى)»</a>: النظام يفكّرك قبل ما الصنف يخلص</li><li><a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_count">«الجرد»</a>: عدّ المخزن وتسجيل الفروق بالاعتماد</li></ol><h4>📊 التقارير</h4><ol><li><a href="/odoo/action-nffcd_system_docs.action_doc_dw_reports">«تقارير المخزون والتقييم»</a>: رصيد كل صنف وحركته وقيمته</li></ol><h4>▶ جرّبني: جولة على الشاشة</h4><p>في أول «الأصناف وأكواد الأصناف» و«استلام بضاعة من مورد» و«تحويل بين المخازن» و«الجرد» و«تقارير المخزون والتقييم» فيه زرار <b>▶ جرّبني</b>. بيفتحلك الشاشة الحقيقية وفقاعة صغيرة بتشاور على كل خانة وزرار وتشرحه في سطر.</p><ol><li>افتح المقالة ودوس <b>▶ جرّبني</b>.</li><li>اقرا الفقاعة ودوس <b>التالي</b> (أو <b>السابق</b> لو عايز ترجع).</li><li>في الآخر دوس <b>خلصت ✔</b> ثم <b>ارجع للدليل</b>. تقدر توقف في أي وقت بـ <b>✕</b> أو زرار Esc.</li></ol><p>⚠️ التجربة للفرجة بس: الشاشة بتتقفل وإنت جواها، فمش هتكتب ولا هتحفظ ولا هتصدّق أي حاجة.</p><p>كلمة مش فاهمها؟ <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary">«قاموس المصطلحات»</a> (جزء «المخازن»). التنبيهات اللي بتوصلك: <a href="/odoo/action-nffcd_system_docs.action_doc_dw_alerts">«التنبيهات التلقائية في المخازن»</a>.</p>
+        </field>
+    </record>
+    <record id="doc_dw_setup" model="nffcd.doc.article">
+        <field name="name">تجهيز المخزن (مرة واحدة)</field>
+        <field name="icon">🏗️</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_daily_wh"/>
+        <field name="summary">المخازن والمواقع ومين يشوف أنهي مخزن: مدير المخازن بيعملها مرة</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>مرة واحدة في الأول، أو لما تفتح <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_warehouse" class="nffcd_term" title="المكان اللي فيه البضاعة؛ كل جهة ليها مخزن أو أكتر، وكل مخزن ليه مسؤول.">مخزن</a> جديد أو يتعيّن أمين مخزن جديد. ده شغل <b>مدير المخازن</b>؛ أمين المخزن مش محتاجه.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة: كل جهة ليها مخزنها الرئيسي جاهز. لمخزن جديد دوس <b>جديد</b> واكتب الاسم و<b>الاسم المختصر</b> (حروف قليلة بتظهر في أرقام الأذون) ثم <b>حفظ</b>.</li><li>النظام بيعمل لوحده <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_operation_type" class="nffcd_term" title="نوع التحويل (الإيصالات، التوصيلات، داخلي، تحويل للكهنة، طلب صرف)؛ بيحدد «من» و«إلى» لوحده.">أنواع العمليات</a> للمخزن (الإيصالات، التوصيلات، داخلي) و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_location" class="nffcd_term" title="جزء جوه المخزن (رف، مخزن الكهنة، مكان الهالك). كل حركة بتنقل البضاعة من موقع لموقع.">المواقع</a> بتاعته.</li><li>حدد <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_manager" class="nffcd_term" title="أمين المخزن المسؤول عن مخزن معيّن؛ هو اللي بيطلب اعتماد الاستلام.">مسؤول المخزن</a> على المخزن عشان الاستلام يمشي بـ<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_committee" class="nffcd_term" title="الموظفين اللي بيفحصوا البضاعة ويعتمدوا الاستلام قبل ما يترحّل.">لجنة الفحص والاستلام</a>.</li><li>حدد لكل مستخدم المخازن اللي يشوفها بس: «الإعدادات ← المستخدمون والشركات ← المستخدمون» ← المستخدم ← زرار <b>قصر على مخازن</b>.</li><li>لو عايز أماكن جوه المخزن (رفوف): «المخزون ← التهيئة ← إدارة المخازن و المستودعات ← المواقع» ← <b>جديد</b>.</li><li>متغيّرش الإعدادات المحاسبية للفئات أو الحسابات؛ دي بتاعة مدير الحسابات.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← التهيئة ← إدارة المخازن و المستودعات ← المستودعات</b> <a href="/odoo/action-stock.action_warehouse_form" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>المخزن ظاهر في «المخزون ← نظرة عامة» بكروت عملياته، وكل أمين مخزن شايف مخازنه بس.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> مستخدم مش شايف المخزن. <b>الحل:</b> ضيف المخزن لمخازنه المسموحة واطلب منه يعمل تحديث للصفحة.</li><li><b>المشكلة:</b> مش لاقي «التهيئة». <b>الحل:</b> القائمة دي لمدير المخازن بس؛ كلّم مدير النظام.</li><li><b>المشكلة:</b> زرار «طلب اعتماد الاستلام» مش ظاهر لأمين المخزن. <b>الحل:</b> حدّده «مسؤول المخزن» على المخزن ده.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_warehouse_restrict">«مين يشوف أنهي مخزن»</a> · <a href="/odoo/action-nffcd_system_docs.action_doc_warehouse_issue_setup">«تجهيز طلبات الصرف»</a> · <a href="/odoo/action-nffcd_system_docs.action_doc_warehouse_cost">«إخفاء التكلفة»</a></p>
+        </field>
+    </record>
+    <record id="doc_dw_products" model="nffcd.doc.article">
+        <field name="name">الأصناف وأكواد الأصناف</field>
+        <field name="icon">🏷️</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_daily_wh"/>
+        <field name="summary">طلب صنف جديد بالكود، والبحث عن صنف ورصيده</field>
+        <field name="body" type="html">
+<p><a href="#try-nffcd_try_wh_product_request" class="nffcd_try" title="جولة على الشاشة نفسها من غير ما تكتب أو تحفظ حاجة">▶ جرّبني</a> <small>جولة سريعة على الشاشة: بتوريك كل خانة وزرار، ومش بتكتب ولا تحفظ حاجة.</small></p><h4>🕐 إمتى؟</h4><p>لما تحتاج <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_product" class="nffcd_term" title="أي حاجة بنشتريها أو نصرفها أو نبيعها؛ ليه اسم وكود ووحدة.">صنف</a> مش موجود في النظام. متكتبش اسم صنف من عندك في أي إذن؛ اطلبه الأول عشان ياخد <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_item_code" class="nffcd_term" title="رقم ثابت لكل صنف بيتعمل لوحده من فئته (خانة «الرقم المرجعي»)؛ مفيش صنفين بنفس الكود.">كود</a>.</p><h4>👣 الخطوات</h4><ol><li>قبل ما تطلب: دوّر في «المخزون ← المنتجات ← المنتجات» بجزء من الاسم أو الكود؛ يمكن موجود.</li><li>مش موجود؟ افتح الشاشة ودوس <b>جديد</b>.</li><li>اكتب <b>اسم الصنف</b> واضح، واختار <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_category" class="nffcd_term" title="مجموعة أصناف شبه بعض (أدوات مكتبية، خامات…)؛ منها بيطلع الكود والحسابات.">الفئة</a> و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_uom" class="nffcd_term" title="بنعدّ الصنف بإيه: قطعة، كيلو، متر، علبة.">وحدة القياس</a>.</li><li>في <b>الوصف / سبب الطلب</b> اكتب هو إيه وهيستخدم في إيه.</li><li>دوس <b>إرسال للجنة التكويد</b>.</li><li>اللجنة بتدوس <b>اعتماد وتكويد</b>: الصنف بيتعمل لوحده بالكود. زرار <b>الصنف</b> بيفتحه.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← المنتجات ← طلبات الأصناف الجديدة</b> <a href="/odoo/action-nffcd_warehouse_Plus.action_nffcd_product_request" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>صنف جديد بكود ثابت (خانة «الرقم المرجعي»)، جاهز للشراء والاستلام والصرف. رصيده بتشوفه في الصنف: «الكمية في اليد».</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> الطلب اترفض. <b>الحل:</b> اقرا السبب في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-chatter" class="nffcd_term" title="الجزء اللي جنب (أو تحت) أي مستند وفيه كل اللي حصل عليه ومين عمله.">سجل الرسائل</a>، دوس <b>تعديل</b>، صحّح وابعته تاني.</li><li><b>المشكلة:</b> الصنف طلع مكرر. <b>الحل:</b> متعملش صنف تاني؛ استخدم القديم واطلب من اللجنة تأرشف المكرر.</li><li><b>المشكلة:</b> مش عارف أختار الفئة. <b>الحل:</b> اختار الأقرب واكتب في الوصف؛ اللجنة بتصححها قبل التكويد.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_warehouse_item_coding">«تكويد الأصناف»</a></p>
+        </field>
+    </record>
+    <record id="doc_dw_delivery" model="nffcd.doc.article">
+        <field name="name">التوصيلات (خروج بضاعة لبره)</field>
+        <field name="icon">🚚</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_daily_wh"/>
+        <field name="summary">تسليم بضاعة لعميل أو جهة بره من أمر بيع أو يدوي</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما بضاعة تطلع من المخزن لعميل أو جهة بره (بيع، معرض، تبرع عيني). ده <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_delivery" class="nffcd_term" title="التحويل اللي بيطلّع بضاعة من المخزن لعميل أو جهة بره.">التوصيل</a>. الصرف لإدارة جوه المؤسسة مش هنا؛ ده <a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_issue">«صرف طلب صرف لإدارة»</a>.</p><h4>👣 الخطوات</h4><ol><li>لو فيه أمر بيع: إذن التوصيل بيتعمل لوحده. افتح الشاشة واختاره (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_source" class="nffcd_term" title="رقم المستند اللي التحويل اتعمل منه: أمر شراء، أمر بيع، أو طلب صرف.">المستند المصدر</a> فيه رقم أمر البيع).</li><li>من غير أمر بيع: دوس <b>جديد</b> واختار <b>جهة الاتصال</b>، وفي تبويب <b>العمليات</b> ضيف الأصناف والكميات، ثم <b>تحديد كجاهز</b>.</li><li>لو الحالة مش <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_ready" class="nffcd_term" title="«جاهز» = الكمية موجودة ومتشالة للتحويل ده. زرار «حجز» بيدوّر على الكمية ويشيلها.">جاهز</a> دوس <b>حجز</b>.</li><li>جهّز البضاعة واكتب <b>الكمية</b> اللي خرجت فعلاً (ورقم اللوط لو الصنف متتبع).</li><li>دوس <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_validate" class="nffcd_term" title="الزرار اللي بيثبّت الحركة فعلاً: الرصيد بيتغير والقيد بيتعمل لوحده، وبعده مفيش تعديل.">تصديق</a>. لو خرّجت جزء بس اختار <b>عمل طلب للباقي</b>.</li><li>دوس <b>طباعة</b> وسلّم الإذن مع البضاعة.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← العمليات ← التحويلات ← التوصيلات</b> <a href="/odoo/action-stock.method_action_picking_tree_outgoing" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الرصيد قل، والإذن حالته «تم»، والتكلفة اتقيدت لوحدها. الباقي (لو فيه) في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_backorder" class="nffcd_term" title="لو استلمت أو صرفت جزء بس، النظام بيعمل تحويل تاني بالباقي يتنفذ بعدين.">طلب متأخر</a>.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> زرار «تصديق» بيقول الكمية مش متاحة. <b>الحل:</b> راجع الرصيد في «المخزون ← إعداد التقارير ← المخزون حسب الموقع»، أو خرّج المتاح واعمل طلب للباقي.</li><li><b>المشكلة:</b> خرّجت كمية غلط بعد التصديق. <b>الحل:</b> متعدلش؛ اعمل <a href="/odoo/action-nffcd_system_docs.action_doc_dw_returns">«المرتجعات»</a> من نفس الإذن.</li><li><b>المشكلة:</b> مش لاقي الإذن. <b>الحل:</b> شيل الفلتر من البحث، أو دوّر برقم أمر البيع.</li></ul>
+        </field>
+    </record>
+    <record id="doc_dw_returns" model="nffcd.doc.article">
+        <field name="name">المرتجعات</field>
+        <field name="icon">↩️</field>
+        <field name="sequence">40</field>
+        <field name="parent_id" ref="doc_daily_wh"/>
+        <field name="summary">رجوع بضاعة للمورد أو من عميل أو من إدارة</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما بضاعة اتسلمت ترجع للمورد (عيب، زيادة)، أو عميل يرجّع بضاعة، أو إدارة ترجّع مواد ما استخدمتهاش. <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_return" class="nffcd_term" title="تحويل عكسي بيرجّع بضاعة اتسلمت أو اتصرفت، ومربوط بالتحويل الأصلي.">المرتجع</a> دايمًا بيتعمل من التحويل الأصلي.</p><h4>👣 الخطوات</h4><ol><li>افتح التحويل الأصلي (حالته «تم») من «المخزون ← نظرة عامة» أو بالبحث برقمه.</li><li>دوس <b>إرجاع</b>.</li><li>اكتب الكمية اللي راجعة قدام كل صنف (اللي مش راجع سيبه صفر)، واختار <b>سبب الإرجاع</b>.</li><li>أكّد المرتجع، وبعد ما البضاعة تتحرك فعلاً دوس <b>تصديق</b>.</li><li>مرتجع لمورد أو من عميل؟ بلّغ المحاسب يعمل «إشعار دائن» على الفاتورة.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← إعداد التقارير ← البضاعة المرجعة</b> <a href="/odoo/action-sale_stock.action_stock_picking_return_report" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>إذن مرتجع مربوط بالإذن الأصلي (بيظهر عدّاد «البضاعة المرجعة» فوق الأصلي)، والرصيد اتعدل.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> زرار «إرجاع» مش ظاهر. <b>الحل:</b> الإذن الأصلي لسه مش «تم»؛ لو لسه ما اتصدقش عدّل الكمية فيه بدل المرتجع.</li><li><b>المشكلة:</b> الكمية اللي عايز أرجعها أكبر من الأصلي. <b>الحل:</b> مينفعش؛ المرتجع لحد الكمية اللي اتحركت بس.</li><li><b>المشكلة:</b> البضاعة الراجعة بايظة. <b>الحل:</b> رجّعها للمخزن الأول، وبعدين انقلها للكهنة أو سجّلها هالك (<a href="/odoo/action-nffcd_system_docs.action_doc_dw_scrap">«الكهنة والهالك»</a>).</li></ul>
+        </field>
+    </record>
+    <record id="doc_dw_scrap" model="nffcd.doc.article">
+        <field name="name">الكهنة والهالك</field>
+        <field name="icon">🗑️</field>
+        <field name="sequence">50</field>
+        <field name="parent_id" ref="doc_daily_wh"/>
+        <field name="summary">صنف تالف: لو له قيمة يروح الكهنة، لو باظ خلاص يتسجل هالك</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما تلاقي صنف تالف أو مستعمل. اسأل نفسك: <b>لسه ليه قيمة وممكن يتباع؟</b> يبقى <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_scrap_store" class="nffcd_term" title="أصناف تالفة أو مستعملة لسه ليها قيمة؛ بتتنقل لـ«مخزن الكهنة» لحد ما تتباع أو تتعدم.">كهنة</a>. <b>باظ خلاص؟</b> يبقى <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_waste" class="nffcd_term" title="كمية باظت خلاص ومش هتتباع؛ بتخرج لمكان «الهالك» وقيمتها بتتقيد مصروف على طول.">هالك</a>.</p><h4>👣 الخطوات</h4><ol><li><b>الكهنة:</b> «المخزون ← نظرة عامة» ← كارت <b>تحويل للكهنة</b> ← <b>جديد</b> ← الأصناف والكميات ← <b>تحديد كجاهز</b> ثم <b>تصديق</b>.</li><li><b>الهالك:</b> افتح التحويل اللي الصنف فيه (أو أمر التصنيع) ودوس <b>هالك</b> فوق.</li><li>اختار <b>المنتج</b> والكمية، واختار السبب، ودوس <b>تأكيد</b>.</li><li>هالك اتساب في المخزن من غير تحويل؟ سجّله من الشاشة دي، واختار المكان اللي هو فيه.</li><li>اللي في الكهنة: لجنة التقييم تقرر يتباع أو يتعدم (الإعدام = هالك من مكان «مخزن الكهنة»).</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← العمليات ← التعديلات ← مخلفات التصنيع</b> <a href="/odoo/action-stock.stock_scrapped_moves_action" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الكهنة: رصيدها في «مخزن الكهنة» ولسه بتتجرد. الهالك: الكمية خرجت لمكان «الهالك» وقيمتها اتقيدت مصروف، وبتظهر في «المخزون ← إعداد التقارير ← تقرير الهالك».</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> «الكمية مش موجودة في المخزن». <b>الحل:</b> اتأكد من المكان اللي الصنف فيه فعلاً، أو اعمل الجرد الأول.</li><li><b>المشكلة:</b> سجّلت هالك غلط. <b>الحل:</b> الهالك ما بيتلغاش؛ مدير المخازن يوافق على تحويل عكسي من مكان «الهالك» للمخزن.</li><li><b>المشكلة:</b> مش لاقي كارت «تحويل للكهنة». <b>الحل:</b> مدير المخازن يتأكد إن المخزن متجهز (بيتعمل لوحده لكل جهة).</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_qw_scrap_store">«مخزن الكهنة»</a> · <a href="/odoo/action-nffcd_system_docs.action_doc_mrp_waste">«الهالك»</a></p>
+        </field>
+    </record>
+    <record id="doc_dw_reorder" model="nffcd.doc.article">
+        <field name="name">إعادة الطلب (الحد الأدنى)</field>
+        <field name="icon">🔄</field>
+        <field name="sequence">60</field>
+        <field name="parent_id" ref="doc_daily_wh"/>
+        <field name="summary">النظام يفكّرك تطلب الصنف قبل ما يخلص</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>مرة وانت بتجهّز المخزن لكل صنف بيتصرف كتير، وبعدين كل أسبوع تبص على الأصناف اللي قربت تخلص. ده <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_reorder" class="nffcd_term" title="لما الرصيد ينزل تحت «الدنيا» النظام بيقترح (أو يعمل) شراء يوصّله لـ«القصوى».">قاعدة إعادة الطلب</a>.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة: فيها الأصناف اللي <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_forecast" class="nffcd_term" title="الرصيد بعد ما الاستلامات والصرف اللي جايين يتنفذوا.">الكمية المتوقعة</a> بتاعتها أقل من المطلوب.</li><li>لصنف جديد دوس <b>جديد</b>: اختار <b>المنتج</b> و<b>الموقع</b>، واكتب <b>الدنيا</b> (أقل رصيد مسموح) و<b>القصوى</b> (الرصيد اللي نرجعله).</li><li>عمود <b>بحاجة إلى الطلب</b> بيقولك الكمية المقترحة.</li><li>دوس <b>الطلب</b> قدام الصنف: بيتعمل طلب شراء يمشي في دورة المشتريات والاعتماد العادية.</li><li>صنف بيتكرر دايمًا؟ دوس <b>أتمتة</b>: النظام بيطلبه لوحده كل يوم لما ينزل عن الدنيا.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← العمليات ← الشراء ← تجديد المخزون</b> <a href="/odoo/action-stock.action_replenishment" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>طلب شراء اتعمل بالكمية الناقصة، والصنف هيرجع لرصيده بعد الاستلام. القائمة بتفضى لما الرصيد يرجع فوق الدنيا.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> الصنف مش ظاهر في القائمة. <b>الحل:</b> ملوش قاعدة؛ اعمل له واحدة بـ«جديد»، أو رصيده لسه فوق الدنيا.</li><li><b>المشكلة:</b> الكمية المقترحة كبيرة. <b>الحل:</b> عدّل «القصوى» أو اكتب الكمية في «للطلب اليدوي» قبل «الطلب».</li><li><b>المشكلة:</b> مش عايز الصنف يظهر الفترة دي. <b>الحل:</b> دوس «تأجيل» واختار المدة.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_dw_alerts">«التنبيهات التلقائية في المخازن»</a></p>
+        </field>
+    </record>
+    <record id="doc_dw_reports" model="nffcd.doc.article">
+        <field name="name">تقارير المخزون والتقييم</field>
+        <field name="icon">📊</field>
+        <field name="sequence">80</field>
+        <field name="parent_id" ref="doc_daily_wh"/>
+        <field name="summary">رصيد كل صنف وفين، حركته، وقيمة المخزون</field>
+        <field name="body" type="html">
+<p><a href="#try-nffcd_try_wh_stock" class="nffcd_try" title="جولة على الشاشة نفسها من غير ما تكتب أو تحفظ حاجة">▶ جرّبني</a> <small>جولة سريعة على الشاشة: بتوريك كل خانة وزرار، ومش بتكتب ولا تحفظ حاجة.</small></p><h4>🕐 إمتى؟</h4><p>كل يوم لو عايز تعرف رصيد صنف، وآخر الشهر لما المدير أو المحاسب يطلب <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_valuation" class="nffcd_term" title="قيمة البضاعة اللي في المخازن بالجنيه = الكمية × التكلفة.">تقييم المخزون</a>.</p><h4>👣 الخطوات</h4><ol><li>اختار الشاشة من الجدول تحت حسب سؤالك:<table class="table table-sm table-bordered"><tr><th>سؤالك</th><th>الشاشة (المخزون ← …)</th></tr><tr><td>عندي كام من الصنف ده وفين؟</td><td>إعداد التقارير ← المخزون حسب الموقع</td></tr><tr><td>رصيد كل صنف (في اليد والمتوقع)؟</td><td>إعداد التقارير ← المخزون</td></tr><tr><td>الصنف ده دخل وخرج إمتى ولمين؟</td><td>إعداد التقارير ← سجل الحركات</td></tr><tr><td>حركة الأصناف في فترة (كميات)؟</td><td>إعداد التقارير ← تحليل الحركات</td></tr><tr><td>قيمة المخزون بالجنيه؟</td><td>إعداد التقارير ← المخزون حسب الموقع (عمود «القيمة» لمين ليه صلاحية التكلفة)</td></tr><tr><td>تعديلات القيمة (فروق تكلفة)؟</td><td>إعداد التقارير ← تسويات التقييم</td></tr><tr><td>إيه اللي اترجع؟</td><td>إعداد التقارير ← البضاعة المرجعة</td></tr><tr><td>الهالك كام وليه؟</td><td>إعداد التقارير ← تقرير الهالك</td></tr><tr><td>مين معاه عهدة؟</td><td>العمليات ← دفتر العهدة</td></tr></table></li><li>اكتب اسم الصنف أو كوده في البحث فوق.</li><li>من <b>التجميع حسب</b> اختار المخزن أو الموقع أو الفئة.</li><li>عايز ملف؟ علّم السطور ودوس ⚙ ← <b>تصدير</b> (Excel).</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← إعداد التقارير ← المخزون حسب الموقع</b> <a href="/odoo/action-stock.action_view_quants" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>تعرف <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_on_hand" class="nffcd_term" title="الرصيد الموجود فعلاً في المخزن دلوقتي.">الكمية في اليد</a> و<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_reserved" class="nffcd_term" title="كمية موجودة بس متشالة لتحويل معيّن ومش متاحة لغيره.">المحجوز</a> لكل صنف في كل مكان، وقيمته لمين مسموحله يشوف <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-cost" class="nffcd_term" title="اللي الصنف كلّفنا فعلاً؛ بيه بيتقيّم المخزون.">التكلفة</a>.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> الرصيد في النظام مش زي الرف. <b>الحل:</b> فيه حركة ما اتصدقتش، أو محتاج <a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_count">«الجرد»</a>.</li><li><b>المشكلة:</b> عمود «القيمة» مش ظاهر. <b>الحل:</b> ده مقصود لأمين المخزن؛ المحاسب ومدير المخازن بس بيشوفوه.</li><li><b>المشكلة:</b> مش شايف مخزن تاني. <b>الحل:</b> إنت شايف مخازنك بس؛ ده مقصود.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_warehouse_cost">«إخفاء التكلفة»</a></p>
+        </field>
+    </record>
+    <record id="doc_dw_alerts" model="nffcd.doc.article">
+        <field name="name">التنبيهات التلقائية في المخازن</field>
+        <field name="icon">🔔</field>
+        <field name="sequence">2</field>
+        <field name="parent_id" ref="doc_warehouse"/>
+        <field name="summary">كل تنبيه في المخازن: بيظهر إمتى، لمين، فين، وتعمل إيه</field>
+        <field name="body" type="html">
+<p>دي التنبيهات اللي النظام بيعملها <b>لوحده</b> في المخازن. أغلبها بيوصل كـ<b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-activity" class="nffcd_term" title="مهمة النظام بيكلّف بيها موظف بتاريخ؛ بتظهر في أيقونة الساعة «الأنشطة» فوق، وتقفلها بـ «التعيين كمكتمل».">نشاط</a></b> في أيقونة الساعة «الأنشطة» فوق؛ لما تخلص الشغل دوس «التعيين كمكتمل».</p><h3>1) مطلوب منك اعتماد …</h3><ul><li><b>إمتى بيظهر:</b> لما مستند يوصل لدورك في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-approval" class="nffcd_term" title="موافقة المسؤول قبل ما المستند يكمل. السياسة بتحدد مين يوافق وإمتى، وبتتظبط في تطبيق «الصلاحيات».">الاعتماد</a>: استلام بلجنة، جرد، طلب صرف، طلب صنف جديد، أو تحويل عليه اعتماد.</li><li><b>مين بيوصله:</b> المعتمد في الخطوة الحالية (أو اللي مفوّض بداله).</li><li><b>تشوفه فين:</b> «الأنشطة» فوق، والمستند نفسه فيه شريط «الاعتماد التالي».</li><li><b>تعمل إيه:</b> افتح المستند وراجعه ودوس <b>اعتماد</b> أو <b>رفض</b> (اكتب السبب). لو اتأخرت عن المدة المحددة الطلب بيتصعّد لمديرك لوحده.</li></ul><h3>2) أكمل ترحيل الاستلام …</h3><ul><li><b>إمتى بيظهر:</b> آخر عضو في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_committee" class="nffcd_term" title="الموظفين اللي بيفحصوا البضاعة ويعتمدوا الاستلام قبل ما يترحّل.">لجنة الفحص والاستلام</a> اعتمد، بس النظام ما قدرش يرحّل الاستلام لوحده (مثلاً رقم لوط ناقص).</li><li><b>مين بيوصله:</b> <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_manager" class="nffcd_term" title="أمين المخزن المسؤول عن مخزن معيّن؛ هو اللي بيطلب اعتماد الاستلام.">مسؤول المخزن</a>.</li><li><b>تشوفه فين:</b> «الأنشطة» فوق، والسبب مكتوب في سجل الرسائل بتاع الإيصال: <b>المخزون ← العمليات ← التحويلات ← الإيصالات</b> <a href="/odoo/action-stock.method_action_picking_tree_incoming" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li><li><b>تعمل إيه:</b> صحّح اللي مكتوب في السبب ودوس <b>تصديق</b>.</li></ul><h3>3) تحويل متأخر (التاريخ بالأحمر)</h3><ul><li><b>إمتى بيظهر:</b> التاريخ المجدول لـ<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_picking" class="nffcd_term" title="أي ورقة بتحرّك بضاعة: استلام أو صرف أو نقل. ليه رقم وحالة.">تحويل</a> عدّى وهو لسه ما اتصدقش.</li><li><b>مين بيشوفه:</b> كل اللي شايف المخزن.</li><li><b>تشوفه فين:</b> رقم «متأخر» على كارت العملية في <b>المخزون ← نظرة عامة</b> <a href="/odoo/action-stock.stock_picking_type_action" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>، والتاريخ بالأحمر في القائمة.</li><li><b>تعمل إيه:</b> نفّذ التحويل ودوس «تصديق»، أو غيّر «التاريخ المجدول» لو اتأجل، أو «إلغاء» لو مش هيتعمل.</li></ul><h3>4) صنف نزل تحت الحد الأدنى</h3><ul><li><b>إمتى بيظهر:</b> الكمية المتوقعة لصنف ليه <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-wh_reorder" class="nffcd_term" title="لما الرصيد ينزل تحت «الدنيا» النظام بيقترح (أو يعمل) شراء يوصّله لـ«القصوى».">قاعدة إعادة الطلب</a> نزلت تحت «الدنيا».</li><li><b>مين بيشوفه:</b> أمين المخزن ومسؤول المشتريات.</li><li><b>تشوفه فين:</b> عمود «بحاجة إلى الطلب» في <b>المخزون ← العمليات ← الشراء ← تجديد المخزون</b> <a href="/odoo/action-stock.action_replenishment" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>. لو القاعدة «أتمتة» طلب الشراء بيتعمل لوحده كل يوم.</li><li><b>تعمل إيه:</b> دوس «الطلب» أو سيب الأتمتة تشتغل، وتابع طلب الشراء.</li></ul><h3>5) بضاعة أمانات: رد غير المباع وتصفية آخر السنة</h3><ul><li><b>إمتى بيظهر:</b> قبل ميعاد استحقاق بضاعة الأمانات بـ 14 يوم، وقبل آخر السنة المالية (30/6) بـ 30 يوم، لو لسه فيه رصيد ما اتباعش.</li><li><b>مين بيوصله:</b> المسؤول عن أمر شراء الأمانات.</li><li><b>تشوفه فين:</b> «الأنشطة» فوق، و«المشتريات ← التقارير ← كشف حساب بضاعة الأمانات».</li><li><b>تعمل إيه:</b> دوس «مرتجع + تسوية» للصنف اللي ما اتباعش.</li></ul><h3>6) متابعة باقي الحجز (المعارض)</h3><ul><li><b>إمتى بيظهر:</b> بعد تأكيد أمر بيع بالحجز، لما مدة الحجز تخلص.</li><li><b>مين بيوصله:</b> البائع صاحب الأمر.</li><li><b>تشوفه فين:</b> «الأنشطة» فوق، وفي أمر البيع نفسه.</li><li><b>تعمل إيه:</b> اتأكد إن العميل دفع الباقي؛ لو لأ ألغِ الأمر.</li></ul><p><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-problem" class="nffcd_term" title="رسالة النظام لما يوقفك: بتقولك الغلط فين وتعمل إيه.">المشكلة / الحل</a>:</b> مش شايف التنبيه؟ اتأكد إنك أنت المعتمد أو المسؤول على المستند، وإن الفلتر في «الأنشطة» مش مخفيه.</p>
+        </field>
+    </record>
+    <record id="action_doc_daily_wh" model="ir.actions.act_window">
+        <field name="name">المخازن اليومية</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_daily_wh"/>
+    </record>
+    <record id="action_doc_dw_setup" model="ir.actions.act_window">
+        <field name="name">تجهيز المخزن (مرة واحدة)</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dw_setup"/>
+    </record>
+    <record id="action_doc_dw_products" model="ir.actions.act_window">
+        <field name="name">الأصناف وأكواد الأصناف</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dw_products"/>
+    </record>
+    <record id="action_doc_dw_delivery" model="ir.actions.act_window">
+        <field name="name">التوصيلات (خروج بضاعة لبره)</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dw_delivery"/>
+    </record>
+    <record id="action_doc_dw_returns" model="ir.actions.act_window">
+        <field name="name">المرتجعات</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dw_returns"/>
+    </record>
+    <record id="action_doc_dw_scrap" model="ir.actions.act_window">
+        <field name="name">الكهنة والهالك</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dw_scrap"/>
+    </record>
+    <record id="action_doc_dw_reorder" model="ir.actions.act_window">
+        <field name="name">إعادة الطلب (الحد الأدنى)</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dw_reorder"/>
+    </record>
+    <record id="action_doc_dw_reports" model="ir.actions.act_window">
+        <field name="name">تقارير المخزون والتقييم</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dw_reports"/>
+    </record>
+    <record id="action_doc_dw_alerts" model="ir.actions.act_window">
+        <field name="name">التنبيهات التلقائية في المخازن</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dw_alerts"/>
+    </record>
+    <record id="action_doc_warehouse_item_coding" model="ir.actions.act_window">
+        <field name="name">تكويد الأصناف</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_warehouse_item_coding"/>
+    </record>
+    <record id="action_doc_qw_scrap_store" model="ir.actions.act_window">
+        <field name="name">مخزن الكهنة</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_qw_scrap_store"/>
+    </record>
+    <record id="action_doc_mrp_waste" model="ir.actions.act_window">
+        <field name="name">الهالك</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_mrp_waste"/>
+    </record>
+    <record id="action_doc_warehouse_restrict" model="ir.actions.act_window">
+        <field name="name">مين يشوف أنهي مخزن</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_warehouse_restrict"/>
+    </record>
+    <record id="action_doc_warehouse_issue_setup" model="ir.actions.act_window">
+        <field name="name">تجهيز طلبات الصرف</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_warehouse_issue_setup"/>
+    </record>
+    <record id="action_doc_warehouse_cost" model="ir.actions.act_window">
+        <field name="name">إخفاء التكلفة</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_warehouse_cost"/>
+    </record>
+</odoo>

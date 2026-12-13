@@ -38,7 +38,7 @@
                         <h3><field name="subject" placeholder="موضوع الشكوى" readonly="state == 'closed'"/></h3>
                     </div>
                     <group string="بيانات الشكوى">
-                        <div class="text-muted small" colspan="2">اكتب مين اشتكى ومن مين، والإدارة المعنية، ثم اضغط «بدء التحقيق».</div>
+                        <div class="text-muted small" colspan="2" invisible="state != 'new'">اكتب مين اشتكى ومن مين، والإدارة المعنية، ثم اضغط «بدء التحقيق».</div>
                         <group>
                             <field name="complainant" placeholder="اسم مقدم الشكوى" readonly="state == 'closed'"/>
                             <field name="date" readonly="state == 'closed'"/>

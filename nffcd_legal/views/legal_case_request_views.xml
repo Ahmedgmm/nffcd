@@ -17,6 +17,7 @@
                         <field name="owner_department_id" options="{'no_create': True}"/>
                         <field name="department_ids" widget="many2many_tags" options="{'no_create': True}"/>
                     </group>
+                    <separator string="طلبات الإدارات"/>
                     <field name="request_ids">
                         <list editable="bottom" decoration-danger="is_late" decoration-muted="state == 'answered'">
                             <field name="department_id" options="{'no_create': True}"/>

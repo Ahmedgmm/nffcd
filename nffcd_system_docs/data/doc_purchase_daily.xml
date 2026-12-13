@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «المشتريات اليومية»: standard Odoo purchasing + NFFCD approvals as a daily flow (guide standard per app). noupdate: refresh changed articles by shell (scripts/refresh_system_docs_from_xml.py). -->
+<odoo noupdate="1">
+    <record id="doc_daily_po" model="nffcd.doc.article">
+        <field name="name">المشتريات اليومية</field>
+        <field name="icon">🛒</field>
+        <field name="sequence">1</field>
+        <field name="parent_id" ref="doc_purchase"/>
+        <field name="summary">كل شغل المشتريات العادي خطوة بخطوة: موردين، منتجات، طلب، عروض، مقارنة، اعتماد، استلام، فاتورة، سداد، مرتجع، تقارير</field>
+        <field name="body" type="html">
+<p>ده شغل المشتريات العادي في أودو، من المورد لحد التقارير. كل مقالة ليها نفس الشكل: إمتى؟ ← الخطوات ← افتح الشاشة ← النتيجة ← لو ظهرت مشكلة.</p><p><b>رحلة الشراء:</b> مورد معتمد ← طلب الشراء ← عروض الأسعار والمقارنة ← الاعتماد ← أمر الشراء ← الاستلام بلجنة الفحص ← فاتورة المورد ← السداد.</p><ol><li>🏢 <a href="/odoo/action-nffcd_system_docs.action_doc_dp_vendor">«الموردون واعتمادهم»</a>: تسجيل مورد جديد ومستنداته واعتماده</li><li>📦 <a href="/odoo/action-nffcd_system_docs.action_doc_dp_product">«المنتجات وأسعار الموردين»</a>: الصنف اللي بنشتريه، وسعره عند كل مورد</li><li>📝 <a href="/odoo/action-nffcd_system_docs.action_doc_dp_request">«طلب الشراء»</a>: تعمل طلب شراء وتبعته للاعتماد</li><li>📨 <a href="/odoo/action-nffcd_system_docs.action_doc_dp_rfq">«عروض الأسعار ولجنة التسعير»</a>: تطلب سعر من المورد، أو تقدّر السعر بلجنة</li><li>⚖️ <a href="/odoo/action-nffcd_system_docs.action_doc_dp_compare">«مقارنة العروض والترسية»</a>: تقارن أسعار الموردين ولجنة البت تختار</li><li>✅ <a href="/odoo/action-nffcd_system_docs.action_doc_dp_approve">«اعتماد الطلب»</a>: لو أنت معتمد: تراجع وتعتمد أو ترفض</li><li>🔎 <a href="/odoo/action-nffcd_system_docs.action_doc_dp_order">«متابعة أمر الشراء»</a>: الأمر وصل لفين: استلام وفاتورة</li><li>📥 <a href="/odoo/action-nffcd_system_docs.action_doc_dp_receipt">«الاستلام بلجنة الفحص»</a>: البضاعة توصل، اللجنة تفحص، والمخزن يستلم</li><li>🧾 <a href="/odoo/action-nffcd_system_docs.action_doc_dp_bill">«فاتورة المورد»</a>: تسجيل فاتورة المورد على أمر الشراء</li><li>💳 <a href="/odoo/action-nffcd_system_docs.action_doc_dp_payment">«سداد المورد»</a>: دفع فلوس المورد وربطها بالفاتورة</li><li>↩️ <a href="/odoo/action-nffcd_system_docs.action_doc_dp_return">«المرتجع للمورد»</a>: ترجّع بضاعة للمورد وتلغي قيمتها من فاتورته</li><li>📊 <a href="/odoo/action-nffcd_system_docs.action_doc_dp_reports">«تقارير المشتريات»</a>: اشترينا إيه، من مين، وبكام</li></ol><p>🔔 <a href="/odoo/action-nffcd_system_docs.action_doc_dp_alerts">«التنبيهات التلقائية في المشتريات»</a>: كل تنبيه بيظهر إمتى ولمين وتعمل إيه.</p><h4>▶ جرّبني: جولة على الشاشة</h4><p>في أول «الموردون واعتمادهم» و«المنتجات وأسعار الموردين» و«طلب الشراء» و«اعتماد الطلب» و«تقارير المشتريات» فيه زرار <b>▶ جرّبني</b>. بيفتحلك الشاشة الحقيقية وفقاعة صغيرة بتشاور على كل خانة وزرار وتشرحه في سطر.</p><ol><li>افتح المقالة ودوس <b>▶ جرّبني</b>.</li><li>اقرا الفقاعة ودوس <b>التالي</b> (أو <b>السابق</b> لو عايز ترجع).</li><li>في الآخر دوس <b>خلصت ✔</b> ثم <b>ارجع للدليل</b>. تقدر توقف في أي وقت بـ <b>✕</b> أو زرار Esc.</li></ol><p>⚠️ التجربة للفرجة بس: الشاشة بتتقفل وإنت جواها، فمش هتكتب ولا هتحفظ ولا هتبعت أي حاجة. الزراير زي «طلب اعتماد» بتتشرح بس ومحدش بيدوسها.</p><p>كلمة مش فاهمها؟ <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary">«قاموس المصطلحات»</a> (قسم «المشتريات»).</p>
+        </field>
+    </record>
+    <record id="doc_dp_vendor" model="nffcd.doc.article">
+        <field name="name">الموردون واعتمادهم</field>
+        <field name="icon">🏢</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">تسجيل مورد جديد ومستنداته واعتماده</field>
+        <field name="body" type="html">
+<p><a href="#try-nffcd_try_po_vendor" class="nffcd_try" title="جولة على الشاشة نفسها من غير ما تكتب أو تحفظ حاجة">▶ جرّبني</a> <small>جولة سريعة على الشاشة: بتوريك كل خانة وزرار، ومش بتكتب ولا تحفظ حاجة.</small></p><h4>🕐 إمتى؟</h4><p>قبل أول شراء من <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-vendor" class="nffcd_term" title="اللي بندفع له. قائمة الموردين في النظام اسمها «المصروفات».">مورد</a> جديد، أو لما مستندات مورد قديم تخلص. مفيش طلب شراء غير لـ<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_approved_vendor" class="nffcd_term" title="مورد مدير المشتريات راجع مستنداته (سجل تجاري وبطاقة ضريبية) واعتمده؛ مفيش شراء غير منه.">مورد معتمد</a>.</p><h4>👣 الخطوات</h4><ol><li>دوّر الأول بالاسم أو الرقم الضريبي: يمكن المورد موجود. لو مش موجود دوس <b>جديد</b>.</li><li>اكتب الاسم والعنوان والتليفون والإيميل، و<b>معرف الضريبة</b> (الرقم الضريبي).</li><li>تبويب <b>المبيعات والمشتريات</b>: اختار <b>شروط سداد المورد</b> (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_payment_terms" class="nffcd_term" title="إمتى ندفع للمورد: فوري، بعد 30 يوم، على دفعات…">شروط السداد</a>).</li><li>تبويب <b>محاسبة</b>: ضيف حساب البنك بتاع المورد في <b>البنوك</b> عشان التحويل.</li><li>تبويب <b>اعتماد المورد</b>: <b>إضافة بند</b> لكل مستند (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_vendor_docs" class="nffcd_term" title="السجل التجاري والبطاقة الضريبية (إجباريين) وشهادة القيمة المضافة، كل واحد بتاريخ انتهاء.">مستندات المورد</a>): النوع، الرقم، تاريخ الانتهاء، والملف.</li><li><b>مدير المشتريات</b> يدوس <b>اعتماد المورد</b>.</li><li>مورد مش عايزين نتعامل معاه تاني: <b>إيقاف المورد</b> (بيمنع أي أمر شراء جديد له).</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الشراء ← الطلبات ← الموردون</b> <a href="/odoo/action-account.res_partner_action_supplier" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>حالة المورد «معتمد» وتقدر تعمله طلب شراء. الفلاتر «موردون معتمدون / غير معتمدين / موقوفون» بتوريك الكل.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> رسالة «المورد غير معتمد» في طلب الشراء. <b>الحل:</b> افتح المورد واعتمده الأول (مدير المشتريات).</li><li><b>المشكلة:</b> ظهر «تنبيه المستندات: ناقص… / منتهي…». <b>الحل:</b> ارفع المستند الناقص أو الجديد بتاريخ انتهاء جديد.</li><li><b>المشكلة:</b> النظام بيقول «شريك لديه نفس المعرف الضريبي». <b>الحل:</b> المورد متسجل قبل كده؛ استخدم القديم ومتعملش واحد تاني.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_qw_vendor_approval">«اعتماد الموردين»</a></p>
+        </field>
+    </record>
+    <record id="doc_dp_product" model="nffcd.doc.article">
+        <field name="name">المنتجات وأسعار الموردين</field>
+        <field name="icon">📦</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">الصنف اللي بنشتريه، وسعره عند كل مورد</field>
+        <field name="body" type="html">
+<p><a href="#try-nffcd_try_po_product" class="nffcd_try" title="جولة على الشاشة نفسها من غير ما تكتب أو تحفظ حاجة">▶ جرّبني</a> <small>جولة سريعة على الشاشة: بتوريك كل خانة وزرار، ومش بتكتب ولا تحفظ حاجة.</small></p><h4>🕐 إمتى؟</h4><p>أول مرة تشتري صنف، أو لما مورد يغيّر سعره. الأصناف الجديدة بيعملها المخزن بلجنة التكويد، وإنت بتكمّل بيانات الشراء.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة ودوّر على المنتج بالاسم أو الكود.</li><li>مش موجود؟ اطلبه من المخزن: <b>المخزون ← المنتجات ← طلبات الأصناف الجديدة</b> (الكود بيتعمل بلجنة التكويد). متعملش صنف بإيدك.</li><li>افتح المنتج واتأكد إن خانة <b>الشراء</b> متعلّم عليها.</li><li>تبويب <b>الشراء</b>: <b>إضافة بند</b> لكل مورد: المورد، السعر، الكمية الأقل، ومدة التوريد. ده <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_vendor_price" class="nffcd_term" title="سعر كل منتج عند كل مورد (والكمية الأقل ومدة التوريد)؛ منها السعر بيتملى لوحده في الطلب.">قائمة أسعار المورد</a>.</li><li>في نفس التبويب: <b>ضرائب الشراء</b> (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-vat" class="nffcd_term" title="ضريبة على البيع والشراء؛ المورد بيضيفها على الفاتورة واحنا بنضيفها على فواتيرنا للعملاء. فيه سلع وخدمات معفية (0%).">القيمة المضافة</a> 14% أو معفي)، و<b>سياسة التحكم</b> خليها على الكميات المستلمة (الفاتورة على اللي وصل بس).</li><li>كل أسعار الموردين في مكان واحد: <b>الشراء ← التهيئة ← قوائم أسعار المورد</b> <a href="/odoo/action-product.product_supplierinfo_type_action" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الشراء ← المنتجات ← المنتجات</b> <a href="/odoo/action-purchase.product_normal_action_puchased" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>لما تختار المورد والمنتج في طلب الشراء، السعر والضريبة بيتملوا لوحدهم.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> المنتج مش ظاهر وأنا بكتب الطلب. <b>الحل:</b> خانة «الشراء» مش متعلّم عليها، أو المنتج مؤرشف؛ كلّم المخزن.</li><li><b>المشكلة:</b> السعر مش بيتملى لوحده. <b>الحل:</b> مفيش سطر للمورد ده في تبويب «الشراء»، أو الكمية أقل من «الكمية الأقل».</li><li><b>المشكلة:</b> حساب المصروف أو الموازنة غلط. <b>الحل:</b> ده من <b>فئة المنتج</b>؛ المحاسب بيظبطها مرة واحدة.</li></ul><p class="text-muted">📖 تكويد الأصناف: <a href="/odoo/action-nffcd_system_docs.action_doc_po_item_coding">«تكويد الأصناف وطلب صنف جديد»</a></p>
+        </field>
+    </record>
+    <record id="doc_dp_request" model="nffcd.doc.article">
+        <field name="name">طلب الشراء</field>
+        <field name="icon">📝</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">تعمل طلب شراء وتبعته للاعتماد</field>
+        <field name="body" type="html">
+<p><a href="#try-nffcd_try_po_request" class="nffcd_try" title="جولة على الشاشة نفسها من غير ما تكتب أو تحفظ حاجة">▶ جرّبني</a> <small>جولة سريعة على الشاشة: بتوريك كل خانة وزرار، ومش بتكتب ولا تحفظ حاجة.</small></p><h4>🕐 إمتى؟</h4><p>لما إدارة محتاجة حاجة مش موجودة في المخزن. <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_rfq" class="nffcd_term" title="المستند اللي بتبدأ بيه أي شراء: المورد والأصناف والكميات. أودو بيسميه «طلب عرض سعر»، وبيفضل كده لحد آخر اعتماد.">طلب الشراء</a> هو أول خطوة في أي شراء.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة ودوس <b>جديد</b>.</li><li>اختار <b>المورد</b> (لازم معتمد). لسه مش عارف هتشتري من مين؟ اختار أي مورد معتمد، وبعدين اعمل «مقارنة العروض».</li><li><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_dept" class="nffcd_term" title="الإدارة اللي محتاجة الحاجة؛ بيتملى لوحده باسم إدارتك.">القسم الطالب للشراء</a> بيتملى لوحده. اكتب <b>الغرض من الشراء</b> واختار <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_method" class="nffcd_term" title="الأمر المباشر، الممارسة، المناقصة المحدودة، المناقصة العامة؛ كل طريقة ليها حد مبلغ في لائحة المشتريات.">طريقة الشراء</a> حسب المبلغ.</li><li>تبويب <b>المنتجات</b>: <b>إضافة منتج</b>، والكمية. السعر بيتملى من قائمة أسعار المورد (أو اكتبه).</li><li>لو المخزن له مسؤول، خانة <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_receipt_committee" class="nffcd_term" title="لجنة بتفحص البضاعة لما توصل وتعتمد الاستلام؛ بعد آخر عضو الاستلام بيترحّل لوحده.">لجنة الفحص والاستلام</a> بتظهر وبتتملى باللجنة الدائمة.</li><li>السعر مش معروف؟ <a href="/odoo/action-nffcd_system_docs.action_doc_dp_rfq">«عروض الأسعار ولجنة التسعير»</a>. أكتر من مورد؟ <a href="/odoo/action-nffcd_system_docs.action_doc_dp_compare">«مقارنة العروض والترسية»</a>.</li><li>دوس <b>طلب اعتماد</b>. محدش يدوس «تأكيد الطلب» بإيده.</li><li>للورق: <b>⚙ ← طباعة ← طلب شراء</b> (النموذج الرسمي بالترويسة والتوقيعات).</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الشراء ← الطلبات ← طلبات عروض الأسعار</b> <a href="/odoo/action-purchase.purchase_rfq" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>فوق الطلب بيظهر <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_waiting" class="nffcd_term" title="سطر فوق المستند بيقولك مين عليه الدور في الاعتماد دلوقتي.">«بانتظار: …»</a> باسم اللي عليه الدور. بعد آخر <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-approval" class="nffcd_term" title="موافقة المسؤول قبل ما المستند يكمل. السياسة بتحدد مين يوافق وإمتى، وبتتظبط في تطبيق «الصلاحيات».">اعتماد</a> الطلب بيتأكد لوحده ويبقى <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-purchase_order" class="nffcd_term" title="طلب رسمي لمورد يورّد أصناف بسعر متفق عليه؛ بعده بتيجي فاتورة المورد.">أمر شراء</a>، وإذن الاستلام بيروح للمخزن.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> رسالة «المورد غير معتمد». <b>الحل:</b> اعتمد المورد الأول من <a href="/odoo/action-nffcd_system_docs.action_doc_dp_vendor">«الموردون واعتمادهم»</a>.</li><li><b>المشكلة:</b> رسالة إن الطلب <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_overrun" class="nffcd_term" title="لما الطلب أكبر من المتاح في الموازنة: النظام بيوقفه لحد ما صاحب الصلاحية يدوس «اعتماد تجاوز الموازنة».">يتجاوز الموازنة</a> ولن يُرسل للاعتماد. <b>الحل:</b> صاحب الصلاحية يدوس «اعتماد تجاوز الموازنة»، وبعدين دوس «طلب اعتماد» تاني. <a href="/odoo/action-nffcd_system_docs.action_doc_po_budget_overrun">«تجاوز الموازنة واعتماده»</a></li><li><b>المشكلة:</b> رسالة إن المبلغ أكبر من حد طريقة الشراء. <b>الحل:</b> غيّر «طريقة الشراء» للطريقة المناسبة للمبلغ (حدود اللائحة في <a href="/odoo/action-nffcd_system_docs.action_doc_po_forms">«نماذج المشتريات وحدود طرق الشراء»</a>).</li><li><b>المشكلة:</b> زرار «طلب اعتماد» مش ظاهر. <b>الحل:</b> الطلب عليه اعتماد شغال فعلاً (شوف «بانتظار: …»)، أو لسه فيه لجنة تسعير أو مقارنة ما خلصتش.</li></ul><p class="text-muted">📖 التفاصيل: <a href="/odoo/action-nffcd_system_docs.action_doc_purchase_cycle">«طلب الشراء خطوة بخطوة»</a> · الموازنة: <a href="/odoo/action-nffcd_system_docs.action_doc_po_budget">«ربط طلب الشراء بالموازنة»</a></p>
+        </field>
+    </record>
+    <record id="doc_dp_rfq" model="nffcd.doc.article">
+        <field name="name">عروض الأسعار ولجنة التسعير</field>
+        <field name="icon">📨</field>
+        <field name="sequence">40</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">تطلب سعر من المورد، أو تقدّر السعر بلجنة</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما تحتاج سعر رسمي من المورد قبل الشراء، أو السعر مش معروف خالص.</p><h4>👣 الخطوات</h4><ol><li>افتح طلب الشراء وهو لسه مسودة.</li><li>دوس <b>إرسال طلب عرض سعر</b>: إيميل بيروح للمورد ومعاه الطلب PDF. أو اطبعه: <b>⚙ ← طباعة ← عرض أسعار</b>.</li><li>لما المورد يرد: اكتب السعر في كل سطر، واكتب رقم عرضه في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_vendor_ref" class="nffcd_term" title="رقم عرض السعر أو الفاتورة بتاعة المورد، عشان ترجعله بسهولة.">مرجع المورّد</a>، وارفع صورة العرض (📎).</li><li>السعر مش معروف؟ دوس زرار <b>لجنة التسعير</b> فوق. <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_pricing" class="nffcd_term" title="لجنة بتقدّر السعر لما يكون مش معروف قبل الشراء؛ اختيارية، ولو اتعملت لازم محضرها الموقّع.">لجنة التسعير</a> الدائمة بتتملى لوحدها (أو لجنة للطلب ده بـ 3 أعضاء ورئيس).</li><li>دوس <b>حفظ وطباعة المحضر</b>، واكتب سعر الوحدة التقديري في السطور، وبعد التوقيع ارفع <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_minutes" class="nffcd_term" title="الورقة اللي بتثبت قرار اللجنة وتوقيعات أعضائها؛ بتتطبع من النظام وترفع صورتها بعد التوقيع.">المحضر</a> الموقّع.</li><li>شراء من غير فواتير رسمية؟ <b>⚙ ← طباعة ← محضر شراء (بدون فواتير رسمية)</b> وتوقّعه لجنة من 3.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الشراء ← الطلبات ← طلبات عروض الأسعار</b> <a href="/odoo/action-purchase.purchase_rfq" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الطلب فيه سعر حقيقي ومستنده، وجاهز لـ«مقارنة العروض» أو «طلب اعتماد».</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> الإيميل مش بيتبعت. <b>الحل:</b> اكتب إيميل المورد في بطاقته، أو اطبع العرض وابعته بإيدك.</li><li><b>المشكلة:</b> زرار «لجنة التسعير» مش ظاهر. <b>الحل:</b> بيظهر بس والطلب مسودة أو مُرسل.</li><li><b>المشكلة:</b> رسالة «عدد أعضاء اللجنة أقل من الحد الأدنى». <b>الحل:</b> ضيف أعضاء لحد 3 على الأقل، واختار رئيس منهم.</li></ul><p class="text-muted">📖 التفاصيل: <a href="/odoo/action-nffcd_system_docs.action_doc_po_pricing">«لجنة التسعير»</a> · كل النماذج الورقية: <a href="/odoo/action-nffcd_system_docs.action_doc_po_forms">«نماذج المشتريات وحدود طرق الشراء»</a></p>
+        </field>
+    </record>
+    <record id="doc_dp_compare" model="nffcd.doc.article">
+        <field name="name">مقارنة العروض والترسية</field>
+        <field name="icon">⚖️</field>
+        <field name="sequence">50</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">تقارن أسعار الموردين ولجنة البت تختار</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما يكون عندك أكتر من عرض (ممارسة أو مناقصة، أو أي شراء محتاج مفاضلة).</p><h4>👣 الخطوات</h4><ol><li>افتح طلب الشراء ودوس زرار <b>مقارنة العروض</b> فوق.</li><li><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_award_committee" class="nffcd_term" title="لجنة بتقارن عروض الموردين وتختار الأفضل (الترسية).">لجنة البت</a> الدائمة بتتملى لوحدها؛ دوس <b>إنشاء المقارنة</b>.</li><li>ضيف الموردين، وتحت كل مورد اختار شروط الدفع.</li><li>اكتب سعر الوحدة لكل صنف عند كل مورد. الكمية هي المطلوبة في الطلب.</li><li>في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_comparison" class="nffcd_term" title="جدول فيه سعر كل صنف عند كل مورد؛ الأرخص بالأخضر والمختار بإطار أزرق.">المقارنة</a>: الأخضر = أفضل سعر، والإطار الأزرق = المختار. اللجنة اختارت مورد تاني لصنف؟ دوس <b>اختيار</b> تحت سعره.</li><li>اكتب الرأي الفني، واطبع <b>طباعة كشف التفريغ</b> و<b>طباعة محضر اللجنة</b> للتوقيع، وارفع المحضر الموقّع.</li><li>اختار القرار (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_award" class="nffcd_term" title="قرار لجنة البت بمين هيورّد: العرض كله لمورد واحد، أو «بالبند» كل صنف لمورده.">الترسية</a>): العرض كله لمورد واحد، أو <b>بالبند</b> كل صنف لمورده.</li><li>اطبع <b>طباعة مذكرة الترسية</b>، وكمّل بـ«طلب اعتماد» في الطلب.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الشراء ← الطلبات ← طلبات عروض الأسعار</b> <a href="/odoo/action-purchase.purchase_rfq" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الترسية بالبند بتعمل أمر شراء لكل مورد فايز بأصنافه بس، والطلب الأصلي بيتلغي ويفضل للمراجعة. لو مورد واحد كسب كله، الطلب نفسه بيتحدث.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> رسالة «عرض المورد ناقص». <b>الحل:</b> كمّل أسعاره، أو اختار الترسية بالبند.</li><li><b>المشكلة:</b> رسالة «لا يوجد سعر من أي مورد للصنف». <b>الحل:</b> اكتب سعره عند مورد واحد على الأقل، أو امسحه من الطلب.</li><li><b>المشكلة:</b> عايز تعدّل القرار بعد ما اتبعت للاعتماد. <b>الحل:</b> دوس <b>سحب القرار للتعديل</b>. عايز تلغي المقارنة كلها؟ <b>حذف المقارنة</b>.</li></ul><p class="text-muted">📖 التفاصيل والقواعد: <a href="/odoo/action-nffcd_system_docs.action_doc_alternatives">«مقارنة العروض والترسية (التفاصيل)»</a></p>
+        </field>
+    </record>
+    <record id="doc_dp_approve" model="nffcd.doc.article">
+        <field name="name">اعتماد الطلب</field>
+        <field name="icon">✅</field>
+        <field name="sequence">60</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">لو أنت معتمد: تراجع وتعتمد أو ترفض</field>
+        <field name="body" type="html">
+<p><a href="#try-nffcd_try_po_approvals" class="nffcd_try" title="جولة على الشاشة نفسها من غير ما تكتب أو تحفظ حاجة">▶ جرّبني</a> <small>جولة سريعة على الشاشة: بتوريك كل خانة وزرار، ومش بتكتب ولا تحفظ حاجة.</small></p><h4>🕐 إمتى؟</h4><p>لما يوصلك <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-activity" class="nffcd_term" title="مهمة النظام بيكلّف بيها موظف بتاريخ؛ بتظهر في أيقونة الساعة «الأنشطة» فوق، وتقفلها بـ «التعيين كمكتمل».">نشاط</a> «مطلوب منك اعتماد …» في أيقونة الساعة فوق، أو تلاقي طلبات في «بانتظار اعتمادي».</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة: قايمة بكل اللي مستني اعتمادك إنت.</li><li>افتح السطر وراجع المستند: المورد، الأصناف، الأسعار، المرفقات، و<b>مسار الاعتماد</b>.</li><li>تمام؟ دوس <b>اعتماد</b>. مش تمام؟ دوس <b>رفض</b> واكتب السبب.</li><li>الطلب فوق الموازنة؟ لو أنت في مجموعة «اعتماد تجاوز الموازنة» دوس <b>اعتماد تجاوز الموازنة</b>.</li><li>مسافر أو في إجازة؟ <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_delegation" class="nffcd_term" title="إنك تخلّي حد يعتمد بدالك لفترة محددة (إجازة أو سفر).">فوّض حد</a>: <b>الصلاحيات ← تفويضاتي</b> <a href="/odoo/action-citadel_authority.action_citadel_authority_delegation" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الصلاحيات ← بانتظار اعتمادي</b> <a href="/odoo/action-citadel_authority.action_citadel_authority_waiting" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>الدور بيروح للي بعدك. بعد آخر واحد طلب الشراء بيتأكد لوحده باسم مقدّم الطلب، وإذن الاستلام بيتعمل. الرفض بيوقف الطلب وصاحبه بيشوف السبب في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-chatter" class="nffcd_term" title="الجزء اللي جنب (أو تحت) أي مستند وفيه كل اللي حصل عليه ومين عمله.">سجل الرسائل</a>.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> مش لاقي الطلب في القايمة. <b>الحل:</b> لسه مش دورك (شوف «بانتظار: …»)، أو الشركة اللي فوق غلط.</li><li><b>المشكلة:</b> رسالة «اكتملت جميع اعتمادات … لكن تعذّر تأكيده تلقائياً». <b>الحل:</b> مقدّم الطلب بيوصله نشاط: يعالج السبب المكتوب ويدوس «تأكيد الطلب».</li><li><b>المشكلة:</b> الاعتماد اتأخر. <b>الحل:</b> بعد «مهلة الاعتماد بالساعات» النظام بيعمل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_escalation" class="nffcd_term" title="لو المعتمد اتأخر عن «مهلة الاعتماد بالساعات»، النظام بيضيف «دور التصعيد» عشان يعتمد هو كمان.">تصعيد</a> لوحده.</li></ul><p class="text-muted">📖 مين بيعتمد إيه: <a href="/odoo/action-nffcd_system_docs.action_doc_authority">«الاعتمادات (الصلاحيات)»</a> · اللجان: <a href="/odoo/action-nffcd_system_docs.action_doc_po_committees">«اللجان وتغيير الأعضاء»</a></p>
+        </field>
+    </record>
+    <record id="doc_dp_order" model="nffcd.doc.article">
+        <field name="name">متابعة أمر الشراء</field>
+        <field name="icon">🔎</field>
+        <field name="sequence">70</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">الأمر وصل لفين: استلام وفاتورة</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>بعد ما الطلب يتأكد ويبقى أمر شراء، لحد ما البضاعة توصل وتتدفع.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة: كل أوامر الشراء المؤكدة.</li><li>بص على <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_receipt_status" class="nffcd_term" title="هل البضاعة وصلت كلها، جزء منها، ولا لسه.">حالة الاستلام</a> و<b>حالة الفاتورة</b> لكل أمر.</li><li>جوه الأمر: زرار <b>استلام</b> فوق بيفتح إذن الاستلام، وزرار <b>فواتير المورد</b> بيفتح الفواتير.</li><li>ابعت <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_supply_order" class="nffcd_term" title="الورقة اللي بتتبعت للمورد بعد التأكيد عشان يورّد.">أمر التوريد</a> للمورد: <b>⚙ ← طباعة ← أمر توريد</b>، أو <b>إرسال أمر شراء</b> بالإيميل.</li><li>تابع <b>الوصول المتوقع</b>؛ لو المورد اتأخر كلّمه واكتب في سجل الرسائل.</li><li>خلص كله (استلام وفاتورة)؟ دوس <b>قفل</b> (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_lock" class="nffcd_term" title="بعد ما أمر الشراء يخلص، «قفل» بيمنع أي تعديل عليه.">قفل الأمر</a>).</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الشراء ← الطلبات ← أوامر الشراء</b> <a href="/odoo/action-purchase.purchase_form_action" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>عارف كل أمر فين: مستلم كله أو جزء أو لسه، ومتفوتر ولا لأ.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> عايز تعدّل أمر متأكد. <b>الحل:</b> التعديل بعد التأكيد لمدير المشتريات بس. لو الكميات اتغيرت، الاستلام بيحتاج اعتماد جديد من اللجنة.</li><li><b>المشكلة:</b> «إلغاء» مش راضي. <b>الحل:</b> فيه استلام اترحّل؛ اعمل <a href="/odoo/action-nffcd_system_docs.action_doc_dp_return">«المرتجع للمورد»</a> بدل الإلغاء.</li><li><b>المشكلة:</b> المورد ورّد جزء بس. <b>الحل:</b> الباقي بيتعمله <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_backorder" class="nffcd_term" title="لو المورد ورّد جزء، الباقي بيتعمله إذن استلام تاني مستني.">إذن متأخر</a> مستني لوحده؛ تابعه من «استلام».</li></ul>
+        </field>
+    </record>
+    <record id="doc_dp_receipt" model="nffcd.doc.article">
+        <field name="name">الاستلام بلجنة الفحص</field>
+        <field name="icon">📥</field>
+        <field name="sequence">80</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">البضاعة توصل، اللجنة تفحص، والمخزن يستلم</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما المورد يورّد. <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-stock_receipt" class="nffcd_term" title="مستند دخول الأصناف للمخزن.">إذن الاستلام</a> اتعمل لوحده مع تأكيد أمر الشراء.</p><h4>👣 الخطوات</h4><ol><li>مسؤول المخزن يفتح الشاشة ويفتح الإذن (المصدر = رقم أمر الشراء).</li><li>يكتب الكمية اللي وصلت فعلاً (ورقم اللوط/السيريال لو الصنف متتبع).</li><li>يدوس <b>طلب اعتماد الاستلام</b> (هو بس اللي يشوف الزرار).</li><li>أعضاء <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_receipt_committee" class="nffcd_term" title="لجنة بتفحص البضاعة لما توصل وتعتمد الاستلام؛ بعد آخر عضو الاستلام بيترحّل لوحده.">لجنة الفحص والاستلام</a> يعتمدوا من «الصلاحيات ← بانتظار اعتمادي» بأي ترتيب.</li><li>بعد آخر عضو الاستلام بيترحّل لوحده. محدش يدوس «تصديق».</li><li>اطبع <b>محضر الفحص والاستلام</b> للتوقيع.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← العمليات ← التحويلات ← الإيصالات</b> <a href="/odoo/action-stock.method_action_picking_tree_incoming" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>البضاعة دخلت المخزن ورصيدها زاد، و«حالة الاستلام» في أمر الشراء اتغيرت، والمحاسب يقدر يعمل الفاتورة.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> مسؤول المخزن مش شايف «طلب اعتماد الاستلام». <b>الحل:</b> الإذن لسه مش جاهز (البضاعة ما اتحجزتش)، أو هو مش مسؤول المخزن ده.</li><li><b>المشكلة:</b> جالك نشاط «أكمل ترحيل الاستلام». <b>الحل:</b> اللجنة اعتمدت بس الترحيل وقف؛ افتح الإذن، اقرا السبب في سجل الرسائل، صلّحه ودوس «تصديق».</li><li><b>المشكلة:</b> وصل أقل من المطلوب. <b>الحل:</b> اكتب اللي وصل بس؛ الباقي بيبقى <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_backorder" class="nffcd_term" title="لو المورد ورّد جزء، الباقي بيتعمله إذن استلام تاني مستني.">إذن متأخر</a>.</li></ul><p class="text-muted">📖 التفاصيل: <a href="/odoo/action-nffcd_system_docs.action_doc_receipt_committee">«الاستلام بلجنة الفحص (التفاصيل)»</a> · شغل المخزن: <a href="/odoo/action-nffcd_system_docs.action_doc_task_wh_receipt">«استلام بضاعة من مورد»</a></p>
+        </field>
+    </record>
+    <record id="doc_dp_bill" model="nffcd.doc.article">
+        <field name="name">فاتورة المورد</field>
+        <field name="icon">🧾</field>
+        <field name="sequence">90</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">تسجيل فاتورة المورد على أمر الشراء</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما فاتورة المورد توصل بعد الاستلام. الفاتورة بتتعمل على أمر الشراء عشان الكميات والأسعار تبقى زي ما اتطلبت واتستلمت.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة ودوس <b>جديد</b>، واختار المورد.</li><li>في خانة <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_auto_complete" class="nffcd_term" title="خانة في فاتورة المورد: تختار فيها رقم أمر الشراء فالسطور والأسعار بتتنقل لوحدها.">الإكمال التلقائي</a> اختار رقم أمر الشراء: السطور والأسعار بتتنقل لوحدها (على الكميات المستلمة).</li><li>أو من قايمة «أوامر الشراء»: علّم على الأمر ودوس <b>إنشاء الفواتير</b>.</li><li>اكتب رقم فاتورة المورد وتاريخها، وارفع صورتها (📎).</li><li>دوس <b>تأكيد</b>: الفاتورة بتفضل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-draft" class="nffcd_term" title="مستند متسجل بس لسه ما اترحّلش: بيتعدل عادي ومش بيدخل الأرصدة.">مسودة</a> وتروح للاعتماد، وبعده مدير الحسابات يرحّلها.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المحاسبة ← المصروفات ← الفواتير</b> <a href="/odoo/action-account.action_move_in_invoice" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-invoice" class="nffcd_term" title="مستند بمبلغ مستحق: فاتورة عميل (فلوس لينا) أو فاتورة مورد (فلوس علينا).">الفاتورة</a> اترحّلت والمورد له رصيد عندنا لحد ما ندفع، و«حالة الفاتورة» في أمر الشراء بقت «مفوتر بالكامل».</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> أمر الشراء مش ظاهر في «الإكمال التلقائي». <b>الحل:</b> لسه مفيش استلام مترحّل، أو الأمر متفوتر كله قبل كده.</li><li><b>المشكلة:</b> النظام بينبّه إن رقم فاتورة المورد متكرر. <b>الحل:</b> افتح الفاتورة القديمة؛ متسجلش نفس الفاتورة مرتين.</li><li><b>المشكلة:</b> الفاتورة واقفة. <b>الحل:</b> شوف «بانتظار: …» فوق وتابع مع اللي عليه الدور.</li></ul><p class="text-muted">📖 شغل المحاسب: <a href="/odoo/action-nffcd_system_docs.action_doc_da_vendor_bill">«فواتير الموردين»</a> · <a href="/odoo/action-nffcd_system_docs.action_doc_bills_payments">«فاتورة المورد والدفع»</a></p>
+        </field>
+    </record>
+    <record id="doc_dp_payment" model="nffcd.doc.article">
+        <field name="name">سداد المورد</field>
+        <field name="icon">💳</field>
+        <field name="sequence">100</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">دفع فلوس المورد وربطها بالفاتورة</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما ميعاد السداد ييجي حسب <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_payment_terms" class="nffcd_term" title="إمتى ندفع للمورد: فوري، بعد 30 يوم، على دفعات…">شروط السداد</a>.</p><h4>👣 الخطوات</h4><ol><li>افتح فاتورة المورد المرحّلة ودوس <b>الدفع</b>.</li><li>اختار اليومية (البنك أو الخزينة) والمبلغ والتاريخ. شيك بتاريخ قدّام؟ <b>تسجيل شيك آجل</b>.</li><li>الدفعة بتتعمل <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-draft" class="nffcd_term" title="مستند متسجل بس لسه ما اترحّلش: بيتعدل عادي ومش بيدخل الأرصدة.">مسودة</a> وتروح للاعتماد؛ مدير الحسابات يرحّلها.</li><li>كل المدفوعات للموردين في الشاشة دي، تقدر تفلتر بالمورد أو الحالة.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المحاسبة ← المصروفات ← الدفعات</b> <a href="/odoo/action-account.action_account_payments_payable" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-payment" class="nffcd_term" title="تسجيل فلوس دخلت أو طلعت فعلاً من بنك أو خزينة.">الدفعة</a> اترحّلت واتربطت بالفاتورة؛ الفاتورة بقت «مدفوعة» ورصيد المورد قل.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> الفاتورة لسه «غير مدفوعة» بعد الدفع. <b>الحل:</b> الدفعة لسه مسودة أو مستنية اعتماد؛ تابع مع مدير الحسابات.</li><li><b>المشكلة:</b> جهة مانحة دفعت للمورد مباشرة. <b>الحل:</b> دي بتتسجل بقيد تسوية مش بدفعة؛ شوف «فاتورة المورد والدفع».</li></ul><p class="text-muted">📖 شغل المحاسب: <a href="/odoo/action-nffcd_system_docs.action_doc_da_payments">«المدفوعات»</a></p>
+        </field>
+    </record>
+    <record id="doc_dp_return" model="nffcd.doc.article">
+        <field name="name">المرتجع للمورد</field>
+        <field name="icon">↩️</field>
+        <field name="sequence">110</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">ترجّع بضاعة للمورد وتلغي قيمتها من فاتورته</field>
+        <field name="body" type="html">
+<h4>🕐 إمتى؟</h4><p>لما بضاعة استلمناها طلعت مش مطابقة أو زيادة، واتفقت مع المورد يرجّعها.</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة وافتح إذن الاستلام المترحّل بتاع البضاعة.</li><li>دوس <b>إرجاع</b>، واكتب الكمية اللي راجعة في كل سطر (أو <b>إرجاع الكل</b>).</li><li>أكّد المرتجع: إذن جديد طالع للمورد؛ أمين المخزن يخلصه زي أي تحويل.</li><li>لو الفاتورة اتعملت: افتح الفاتورة ودوس <b>إشعار دائن</b> بقيمة المرتجع (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_credit_note" class="nffcd_term" title="مستند بيلغي فاتورة أو جزء منها (مرتجع أو خصم) بدل ما تمسحها.">الإشعار الدائن</a>). متمسحش الفاتورة.</li><li>كل الإشعارات الدائنة للموردين: <b>المحاسبة ← المصروفات ← الاستردادات</b> <a href="/odoo/action-account.action_move_in_refund_type" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>المخزون ← العمليات ← التحويلات ← الإيصالات</b> <a href="/odoo/action-stock.method_action_picking_tree_incoming" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_return" class="nffcd_term" title="إرجاع بضاعة استلمناها للمورد من إذن الاستلام بزرار «إرجاع».">المرتجع</a> خرج من المخزن، والإشعار الدائن قلّل اللي علينا للمورد (أو خلّاه مديون لينا لو كنا دفعنا).</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> زرار «إرجاع» مش ظاهر. <b>الحل:</b> الإذن لسه ما اترحّلش؛ عدّل الكمية فيه بدل المرتجع.</li><li><b>المشكلة:</b> دفعنا الفاتورة قبل المرتجع. <b>الحل:</b> الإشعار الدائن بيبقى رصيد لينا عند المورد؛ اخصمه من الفاتورة الجاية أو استرد فلوسه.</li></ul>
+        </field>
+    </record>
+    <record id="doc_dp_reports" model="nffcd.doc.article">
+        <field name="name">تقارير المشتريات</field>
+        <field name="icon">📊</field>
+        <field name="sequence">120</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">اشترينا إيه، من مين، وبكام</field>
+        <field name="body" type="html">
+<p><a href="#try-nffcd_try_po_reports" class="nffcd_try" title="جولة على الشاشة نفسها من غير ما تكتب أو تحفظ حاجة">▶ جرّبني</a> <small>جولة سريعة على الشاشة: بتوريك كل خانة وزرار، ومش بتكتب ولا تحفظ حاجة.</small></p><h4>🕐 إمتى؟</h4><p>آخر كل شهر، أو لما مديرك يسأل: صرفنا كام على إيه ومن مين؟</p><h4>👣 الخطوات</h4><ol><li>افتح الشاشة: تحليل المشتريات بالرسم والجدول.</li><li>من <b>الفلاتر</b> اختار الفترة (الشهر أو السنة) والحالة.</li><li>من <b>تجميع حسب</b> اختار المورد أو المنتج أو فئة المنتج.</li><li>بدّل بين الرسم والجدول المحوري، ونزّل Excel من زرار التنزيل.</li><li>كشف حساب مورد: افتح المورد ودوس <b>طباعة</b> أو <b>Excel</b> في تبويب «متابعة الدفع».</li><li>اللي علينا للموردين ومتأخر: تقرير «<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-aging" class="nffcd_term" title="المبالغ المستحقة لينا أو علينا مقسمة حسب قِدمها (30، 60، 90 يوم…).">أعمار الديون</a>» في المحاسبة.</li></ol><h4>🔗 افتح الشاشة</h4><p><b>الشراء ← إعداد التقارير ← الشراء</b> <a href="/odoo/action-purchase.action_purchase_order_report_all" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a></p><h4>✅ النتيجة</h4><p>رقم واضح لكل مورد وصنف وفترة تقدر تطبعه أو تبعته.</p><h4>⚠️ لو ظهرت مشكلة</h4><ul><li><b>المشكلة:</b> الأرقام مش زي ما متوقع. <b>الحل:</b> اتأكد من الفلتر (الفترة والحالة)، وإن الشركة الصح متختارة فوق.</li><li><b>المشكلة:</b> مش شايف التقرير. <b>الحل:</b> التقارير لمستخدمي الشراء بس؛ كلّم مدير النظام.</li></ul><p class="text-muted">📖 تقارير الحسابات: <a href="/odoo/action-nffcd_system_docs.action_doc_da_reports">«التقارير»</a></p>
+        </field>
+    </record>
+    <record id="doc_dp_alerts" model="nffcd.doc.article">
+        <field name="name">التنبيهات التلقائية في المشتريات</field>
+        <field name="icon">🔔</field>
+        <field name="sequence">200</field>
+        <field name="parent_id" ref="doc_daily_po"/>
+        <field name="summary">كل تنبيه مشتريات: بيظهر إمتى، لمين، فين، وتعمل إيه</field>
+        <field name="body" type="html">
+<p>دي التنبيهات اللي النظام بيعملها <b>لوحده</b> في المشتريات والاعتمادات. أغلبها بيوصل كـ<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-activity" class="nffcd_term" title="مهمة النظام بيكلّف بيها موظف بتاريخ؛ بتظهر في أيقونة الساعة «الأنشطة» فوق، وتقفلها بـ «التعيين كمكتمل».">نشاط</a> في أيقونة الساعة فوق، وبيتكتب كمان في <a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-chatter" class="nffcd_term" title="الجزء اللي جنب (أو تحت) أي مستند وفيه كل اللي حصل عليه ومين عمله.">سجل الرسائل</a> بتاع المستند. بعد ما تخلص افتح النشاط ودوس <b>«التعيين كمكتمل»</b>.</p><h3>1) مطلوب منك اعتماد</h3><ul><li><b>إمتى بيظهر:</b> أول ما مستند (طلب شراء، مقارنة، استلام، فاتورة…) يوصل لمستوى اعتماد إنت فيه.</li><li><b>مين بيوصله:</b> كل اللي ليهم الدور في المستوى ده، أو اللي متفوّض بدالهم، وبعد التصعيد دور التصعيد كمان.</li><li><b>تشوفه فين:</b> نشاط «مطلوب منك اعتماد …»، أو <b>الصلاحيات ← بانتظار اعتمادي</b> <a href="/odoo/action-citadel_authority.action_citadel_authority_waiting" target="_blank" class="nffcd_doc_open">افتح الشاشة ↗</a>.</li><li><b>تعمل إيه:</b> افتح المستند ودوس «اعتماد» أو «رفض» بسبب. النشاط بيتقفل لوحده.</li></ul><h3>2) تصعيد الاعتماد المتأخر</h3><ul><li><b>إمتى بيظهر:</b> لو مستوى الاعتماد عدّى «مهلة الاعتماد بالساعات» في السياسة (النظام بيراجع كل ساعة).</li><li><b>مين بيوصله:</b> أصحاب «دور التصعيد» في السياسة.</li><li><b>تشوفه فين:</b> نشاط اعتماد جديد، وسطر «تم تصعيد الطلب إلى …» في سجل المستند.</li><li><b>تعمل إيه:</b> اعتمد أو ارفض بنفسك، أو كلّم المعتمد المتأخر. (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_escalation" class="nffcd_term" title="لو المعتمد اتأخر عن «مهلة الاعتماد بالساعات»، النظام بيضيف «دور التصعيد» عشان يعتمد هو كمان.">التصعيد</a>)</li></ul><h3>3) أكمل تأكيد طلب الشراء</h3><ul><li><b>إمتى بيظهر:</b> كل الاعتمادات خلصت بس النظام ما قدرش يأكد الطلب لوحده (مثلاً المورد اتوقف أو الموازنة اتغيرت).</li><li><b>مين بيوصله:</b> مقدّم الطلب.</li><li><b>تشوفه فين:</b> نشاط «أكمل تأكيد طلب الشراء …» ورسالة «اكتملت جميع اعتمادات … لكن تعذّر تأكيده تلقائياً» في الطلب.</li><li><b>تعمل إيه:</b> اقرا السبب، صلّحه، ودوس «تأكيد الطلب».</li></ul><h3>4) أكمل ترحيل الاستلام</h3><ul><li><b>إمتى بيظهر:</b> لجنة الفحص اعتمدت بس ترحيل إذن الاستلام وقف.</li><li><b>مين بيوصله:</b> مسؤول المخزن.</li><li><b>تشوفه فين:</b> نشاط «أكمل ترحيل الاستلام …» والسبب في سجل الإذن.</li><li><b>تعمل إيه:</b> صلّح السبب (كمية، لوط، موقع) ودوس «تصديق».</li></ul><h3>5) تنبيه مستندات المورد</h3><ul><li><b>إمتى بيظهر:</b> لو السجل التجاري أو البطاقة الضريبية ناقصين أو تاريخ انتهائهم عدّى.</li><li><b>مين بيوصله:</b> أي حد بيفتح المورد (مدير المشتريات بيتابع).</li><li><b>تشوفه فين:</b> سطر «تنبيه المستندات: ناقص… / منتهي…» في بطاقة المورد.</li><li><b>تعمل إيه:</b> ارفع المستند الجديد في تبويب «اعتماد المورد». (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_vendor_docs" class="nffcd_term" title="السجل التجاري والبطاقة الضريبية (إجباريين) وشهادة القيمة المضافة، كل واحد بتاريخ انتهاء.">مستندات المورد</a>)</li></ul><h3>6) الشريط الأحمر: تجاوز الموازنة</h3><ul><li><b>إمتى بيظهر:</b> طلب شراء أو فاتورة مورد أكبر من المتاح في الموازنة.</li><li><b>مين بيوصله:</b> طالب الشراء، وبيوقفه قبل ما يتبعت للاعتماد.</li><li><b>تشوفه فين:</b> شريط أحمر في الطلب فيه الحساب والمتاح والمطلوب.</li><li><b>تعمل إيه:</b> صاحب الصلاحية يدوس «اعتماد تجاوز الموازنة»، وبعدين «طلب اعتماد» تاني. (<a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-po_overrun" class="nffcd_term" title="لما الطلب أكبر من المتاح في الموازنة: النظام بيوقفه لحد ما صاحب الصلاحية يدوس «اعتماد تجاوز الموازنة».">تجاوز الموازنة</a>)</li></ul><p><b><a href="/odoo/action-nffcd_system_docs.action_doc_acc_glossary#g-problem" class="nffcd_term" title="رسالة النظام لما يوقفك: بتقولك الغلط فين وتعمل إيه.">المشكلة / الحل</a>:</b> مش شايف التنبيه؟ اتأكد إن الشركة الصح متختارة فوق، وإنك فعلاً عليك الدور (شوف «بانتظار: …»). تنبيهات الحسابات: <a href="/odoo/action-nffcd_system_docs.action_doc_acc_alerts">«التنبيهات التلقائية»</a>.</p>
+        </field>
+    </record>
+    <record id="action_doc_daily_po" model="ir.actions.act_window">
+        <field name="name">المشتريات اليومية</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_daily_po"/>
+    </record>
+    <record id="action_doc_dp_vendor" model="ir.actions.act_window">
+        <field name="name">الموردون واعتمادهم</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_vendor"/>
+    </record>
+    <record id="action_doc_dp_product" model="ir.actions.act_window">
+        <field name="name">المنتجات وأسعار الموردين</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_product"/>
+    </record>
+    <record id="action_doc_dp_request" model="ir.actions.act_window">
+        <field name="name">طلب الشراء</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_request"/>
+    </record>
+    <record id="action_doc_dp_rfq" model="ir.actions.act_window">
+        <field name="name">عروض الأسعار ولجنة التسعير</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_rfq"/>
+    </record>
+    <record id="action_doc_dp_compare" model="ir.actions.act_window">
+        <field name="name">مقارنة العروض والترسية</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_compare"/>
+    </record>
+    <record id="action_doc_dp_approve" model="ir.actions.act_window">
+        <field name="name">اعتماد الطلب</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_approve"/>
+    </record>
+    <record id="action_doc_dp_order" model="ir.actions.act_window">
+        <field name="name">متابعة أمر الشراء</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_order"/>
+    </record>
+    <record id="action_doc_dp_receipt" model="ir.actions.act_window">
+        <field name="name">الاستلام بلجنة الفحص</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_receipt"/>
+    </record>
+    <record id="action_doc_dp_bill" model="ir.actions.act_window">
+        <field name="name">فاتورة المورد</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_bill"/>
+    </record>
+    <record id="action_doc_dp_payment" model="ir.actions.act_window">
+        <field name="name">سداد المورد</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_payment"/>
+    </record>
+    <record id="action_doc_dp_return" model="ir.actions.act_window">
+        <field name="name">المرتجع للمورد</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_return"/>
+    </record>
+    <record id="action_doc_dp_reports" model="ir.actions.act_window">
+        <field name="name">تقارير المشتريات</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_reports"/>
+    </record>
+    <record id="action_doc_dp_alerts" model="ir.actions.act_window">
+        <field name="name">التنبيهات التلقائية في المشتريات</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_dp_alerts"/>
+    </record>
+    <record id="action_doc_po_committees" model="ir.actions.act_window">
+        <field name="name">اللجان وتغيير الأعضاء</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_committees_engine"/>
+    </record>
+    <record id="action_doc_po_pricing" model="ir.actions.act_window">
+        <field name="name">لجنة التسعير</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_pricing_committee"/>
+    </record>
+    <record id="action_doc_po_forms" model="ir.actions.act_window">
+        <field name="name">نماذج المشتريات الورقية وحدود طرق الشراء</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_purchase_forms"/>
+    </record>
+    <record id="action_doc_po_budget" model="ir.actions.act_window">
+        <field name="name">ربط طلب الشراء بالموازنة</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_budget_po"/>
+    </record>
+    <record id="action_doc_po_budget_overrun" model="ir.actions.act_window">
+        <field name="name">تجاوز الموازنة واعتماده</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_budget_overrun"/>
+    </record>
+    <record id="action_doc_po_item_coding" model="ir.actions.act_window">
+        <field name="name">تكويد الأصناف وطلب صنف جديد</field>
+        <field name="res_model">nffcd.doc.article</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="doc_warehouse_item_coding"/>
+    </record>
+</odoo>
