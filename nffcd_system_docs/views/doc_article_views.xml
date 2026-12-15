@@ -7,6 +7,7 @@
             <search string="ابحث في الدليل">
                 <field name="name" string="العنوان"/>
                 <field name="body" string="داخل المحتوى"/>
+                <filter name="has_try" string="فيها ▶ جرّبني" domain="[('has_try', '=', True)]"/>
                 <filter name="archived" string="المؤرشف" domain="[('active', '=', False)]"/>
                 <searchpanel>
                     <field name="section_id" string="الأقسام" icon="fa-book" hierarchize="0" enable_counters="1"/>
@@ -22,12 +23,15 @@
             <kanban action="action_open_article" type="object" create="0" class="o_kanban_mobile">
                 <field name="child_count"/>
                 <field name="depth"/>
+                <field name="has_try"/>
                 <templates>
                     <t t-name="card">
                         <div class="d-flex align-items-center gap-2">
                             <span class="fs-3" t-if="record.icon.raw_value"><field name="icon"/></span>
                             <field name="name" class="fw-bold fs-5"/>
-                            <span t-if="record.depth.raw_value == 1" class="badge text-bg-primary ms-auto">قسم</span>
+                            <span t-if="record.has_try.raw_value" class="badge rounded-pill text-bg-success ms-auto nffcd_try_badge"
+                                  title="فيها جولة «▶ جرّبني» على الشاشة نفسها">▶ جرّبني</span>
+                            <span t-if="record.depth.raw_value == 1" t-attf-class="badge text-bg-primary {{ record.has_try.raw_value ? '' : 'ms-auto' }}">قسم</span>
                         </div>
                         <field name="summary" class="text-muted"/>
                         <div class="text-muted small mt-1" t-if="record.child_count.raw_value">
@@ -47,6 +51,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="complete_name"/>
                 <field name="summary"/>
+                <field name="has_try" string="▶ جرّبني" widget="boolean_icon" options="{'icon': 'fa-play-circle'}" readonly="1"/>
                 <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company" optional="hide"/>
             </list>
         </field>
@@ -93,6 +98,7 @@
                                 <field name="icon" string=" "/>
                                 <field name="name"/>
                                 <field name="summary"/>
+                                <field name="has_try" string="▶ جرّبني" widget="boolean_icon" options="{'icon': 'fa-play-circle'}" readonly="1"/>
                             </list>
                         </field>
                     </div>

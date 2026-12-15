@@ -12,6 +12,9 @@ class NffcdDocArticle(models.Model):
     name = fields.Char(string="العنوان", required=True)
     icon = fields.Char(string="أيقونة", help="رمز قصير يظهر قبل العنوان، مثل 📦")
     summary = fields.Char(string="ملخص")
+    has_try = fields.Boolean(
+        string="فيها جرّبني", compute="_compute_has_try", store=True,
+        help="المقالة فيها زرار «▶ جرّبني»: جولة على الشاشة نفسها من غير ما تكتب أو تحفظ حاجة.")
     body = fields.Html(string="المحتوى", sanitize_style=True)
     sequence = fields.Integer(string="الترتيب", default=10)
     active = fields.Boolean(string="نشط", default=True)
@@ -120,6 +123,11 @@ class NffcdDocArticle(models.Model):
                 rec.section_id = rec
             else:
                 rec.section_id = parent.section_id
+
+    @api.depends("body")
+    def _compute_has_try(self):
+        for rec in self:
+            rec.has_try = 'class="nffcd_try"' in (rec.body or "")
 
     def _compute_child_count(self):
         for rec in self:
