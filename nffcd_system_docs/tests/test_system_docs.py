@@ -185,8 +185,10 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, str(issue.body))
         for text in ['طالب صرف', 'الموظفون ← الأقسام', 'موقع الاستهلاك', 'مركز التكلفة', 'مصفوفة الصلاحيات']:
             self.assertIn(text, str(setup.body))
-        for text in ['للتجهيز والصرف', 'تم الصرف']:
-            self.assertNotIn(text, str(issue.body))
+        for text in ['طلبات الإدارة ← طلب جديد', 'المدير التنفيذي ورقيًا', 'المكتب الفني', 'مذكرة المدير',
+                     'مطلوب استيضاح', 'عند المدير التنفيذي (ورقي)', 'تسجيل قرار المدير']:
+            self.assertIn(text, str(issue.body))
+        self.assertNotIn('للتجهيز والصرف', str(issue.body))
         for text in ['الفكرة باختصار', 'المطلوب منك (خطوتين بس)', 'النظام بيعمل إيه لوحده؟',
                      'مخزن واحد باسمها', 'مخزن الخامات', 'طلب شراء مسودة', 'الحساب الافتراضي للجهة']:
             self.assertIn(text, str(setup.body))
@@ -669,9 +671,26 @@ class TestSystemDocs(TransactionCase):
 
     def test_p12_fundraising_article(self):
         body = str(self.env.ref('nffcd_system_docs.doc_p12_fundraising').body)
-        for text in ['ترخيص جمع المال', 'حالة الصنف', 'محضر تقييم تبرعات عينية', 'عن طريق فريق التنمية',
+        for text in ['ترخيص جمع المال', 'حالة الصنف', 'محضر تلقي وتقييم تبرعات عينية', 'عن طريق فريق التنمية',
                      'المحاسبة ← التبرعات ← تقرير تنمية الموارد', '12%', '45%', 'المشكلة / الحل']:
             self.assertIn(text, body)
+
+    def test_p12_donation_circulars_article(self):
+        """P1-2 D1–D7: circulars 2026 article, 5-part tasks, glossary terms, day-5 alert."""
+        ref = lambda xid: self.env.ref('nffcd_system_docs.' + xid)
+        body = str(ref('doc_p12_donation_circulars').body)
+        for text in ['منشور 6/2026', '150 ج', 'مش طبي', '2027/1/1', 'محضر تلقي وتقييم تبرعات خدمية',
+                     'المحاسبة ← التبرعات ← التبرعات الخدمية', 'سبب إلغاء الإيصال', 'تبرع تلقائي',
+                     'بالمؤسسة والشهر', 'عمود «<b>خدمي</b>»', 'تبرع إنشاءات', 'عيني + نقدي + خدمي + إنشاءات', 'دفتر الأمن على البوابة', 'ميزان على البوابة',
+                     'الصلاحيات ← اللجان ← اللجان', 'أسعار التبرعات المعتمدة', 'المشكلة / الحل']:
+            self.assertIn(text, body)
+        for part in ['إمتى تعملها', 'الخطوات', 'افتح الشاشة', 'النتيجة', 'لو ظهرت مشكلة']:
+            self.assertGreaterEqual(body.count(part), 5, part)
+        glossary = str(ref('doc_acc_glossary').body)
+        for key in ['g-approved_price', 'g-service_donation', 'g-receipt_shift', 'g-value_proof',
+                    'g-auto_donation', 'g-rd_statement']:
+            self.assertIn('id="%s"' % key, glossary)
+        self.assertIn('قبل يوم 5', str(ref('doc_acc_alerts').body))
 
     def test_hr_payroll_article(self):
         body = str(self.env.ref('nffcd_system_docs.doc_hr_payroll').body)
@@ -999,3 +1018,26 @@ class TestSystemDocs(TransactionCase):
         section = _plain(ref('doc_daily_acc').body)
         for key in ('▶ جرّبني: جولة على الشاشة', 'التالي', 'السابق', 'خلصت ✔', 'ارجع للدليل', 'مش هتكتب ولا هتحفظ'):
             self.assertIn(key, section)
+
+    def test_hr_hiring_cycle_article(self):
+        """nffcd_hr S10–S14: general info, 4 five-part tasks, glossary terms, alerts, «جرّبني»."""
+        art = self.env.ref('nffcd_system_docs.doc_hr_hiring_cycle')
+        body, text = str(art.body), _plain(art.body)
+        for key in ('طلب الوظيفة', 'تاريخ الإعلان', 'احتياطي', 'عدم تثبيت', 'تجديد العقود', 'لوحة العمل',
+                    'بانتظار اعتمادي', 'خلال 3 شهور', 'خلال 7 يوم'):
+            self.assertIn(key, text)
+        self.assertEqual(body.count('🕐 إمتى؟'), 5)
+        self.assertEqual(body.count('⚠️ لو ظهرت مشكلة'), 5)
+        for key in ('عهدة الموظف', 'تسليم لموظف', 'إقرار استلام عهدة', 'استرداد', 'تسجيل ضياع',
+                    'المبلغ على الموظف', 'خصم العهد', 'الموظفون ← العهد ← كل العهد', 'خدماتي ← عهدتي'):
+            self.assertIn(key, text)
+        self.assertIn('/odoo/action-om_hr_asset.om_hr_asset_action', body)
+        self.assertIn('id="g-hr_custody"', str(self.env.ref('nffcd_system_docs.doc_acc_glossary').body))
+        self.assertIn('hr-custody', str(self.env.ref('nffcd_system_docs.doc_hr_exit').body))
+        for tour in ('job_request', 'probation', 'renewal', 'dashboard', 'custody'):
+            self.assertIn('#try-nffcd_try_hr_%s' % tour, body)
+        glossary = str(self.env.ref('nffcd_system_docs.doc_acc_glossary').body)
+        for key in re.findall(r'action_doc_acc_glossary#(g-[a-z_]+)', body):
+            self.assertIn('id="%s"' % key, glossary)
+        self.assertIn('g-hr_probation', body)
+        self.assertIn('action_doc_hr_hiring_cycle', str(self.env.ref('nffcd_system_docs.doc_acc_alerts').body))

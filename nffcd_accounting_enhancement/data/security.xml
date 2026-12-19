@@ -4,4 +4,15 @@
         <field name="name">اعتماد تجاوز الموازنة</field>
         <field name="comment">يسمح للمستخدم باعتماد أمر شراء يتجاوز الموازنة المتاحة حتى يمكن تأكيده.</field>
     </record>
+    <!-- P1-2 D1/D6: resource development users («تنمية الموارد»); only HQ changes approved donation prices -->
+    <record id="group_resource_dev" model="res.groups">
+        <field name="name">تنمية الموارد</field>
+        <field name="comment">مسئول تنمية الموارد بالجهة: يسجل التبرعات الخدمية ويصله تذكير كشف تنمية الموارد الشهري (يوم 5).</field>
+    </record>
+    <record id="group_resource_dev_hq" model="res.groups">
+        <field name="name">تنمية الموارد - المركز الرئيسي</field>
+        <field name="comment">قسم تنمية الموارد بالمركز الرئيسي: الوحيد الذي يعدل «سعر التبرع المعتمد» (منشور أسعار الوجبات).</field>
+        <field name="implied_ids" eval="[(4, ref('group_resource_dev'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
 </odoo>

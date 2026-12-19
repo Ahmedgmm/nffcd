@@ -1,12 +1,12 @@
 {
     "name": "NFFCD HR",
-    "version": "20.0.1.4.0",
+    "version": "20.0.1.6.0",
     "category": "Human Resources",
-    "summary": "تخصيصات شئون العاملين في NFFCD: ملف التعيين وفترة الاختبار وإقرار استلام العمل، محضر نتيجة الاختبار وموافقة المدير التنفيذي، المأمورية ومصروفاتها، وأمر النقل الإداري، تقرير الكفاءة، الجزاءات، إخلاء الطرف، مستحقات التمويل على المرتب، كارت الوقود وأوامر الحركة، الحضور من إكسل والتأخير وخصمه من المرتب، المتطوعين وشهادة الإتمام",
+    "summary": "تخصيصات شئون العاملين في NFFCD: ملف التعيين وفترة الاختبار وإقرار استلام العمل، محضر نتيجة الاختبار وموافقة المدير التنفيذي، المأمورية ومصروفاتها، وأمر النقل الإداري، تقرير الكفاءة، الجزاءات، إخلاء الطرف، مستحقات التمويل على المرتب، كارت الوقود وأوامر الحركة، الحضور من إكسل والتأخير وخصمه من المرتب، المتطوعين وشهادة الإتمام، طلب شغل وظيفة واعتماده، قرار فترة الاختبار، تجديد العقود، عهدة الموظف",
     "author": "NFFCD",
     "license": "LGPL-3",
     "depends": ["hr", "hr_holidays", "hr_recruitment", "hr_recruitment_survey", "hr_expense",
-                "citadel_authority", "om_hr_exit", "om_hr_payroll_adjustment", "nffcd_l10n_eg_payroll", "fleet", "hr_timesheet", "om_hr_lateness_payroll"],
+                "citadel_authority", "om_hr_exit", "om_hr_payroll_adjustment", "nffcd_l10n_eg_payroll", "fleet", "hr_timesheet", "om_hr_lateness_payroll", "om_hr_asset"],
     "data": [
         "security/hr_security.xml",
         "security/ir.access.csv",
@@ -26,7 +26,11 @@
         "report/volunteer_certificate.xml",
         "views/volunteer_views.xml",
         "data/attendance_data.xml",
+        "views/hiring_cycle_views.xml",
+        "report/hiring_cycle_reports.xml",
+        "views/hr_dashboard_views.xml",
     ],
+    "assets": {"web.assets_backend": ["nffcd_hr/static/src/scss/hr_dashboard.scss"]},
     "installable": True,
     "application": False,
 }

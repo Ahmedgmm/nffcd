@@ -135,7 +135,7 @@ class StockPicking(models.Model):
                                       p=move.product_id.display_name))
                 if move.nffcd_inkind_condition != 'scrap' and move.price_unit <= 0:
                     raise UserError(_("المشكلة: لم تُكتب «قيمة الوحدة» للصنف %(p)s.\n"
-                                      "الحل: اكتب القيمة من مستند المتبرع، أو من محضر لجنة التقييم.",
+                                      "الحل: اكتب القيمة من مستند المتبرع، أو من محضر لجنة التسعير. لو اللجنة لم تقدر تسعّره: سيب الإذن مسودة لحد ما لجنة التسعير تحدد السعر.",
                                       p=move.product_id.display_name))
 
     def button_validate(self):

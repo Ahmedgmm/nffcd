@@ -19,3 +19,11 @@ cash_register_allocation_user,Cash register splits,account.cash.register.allocat
 donation_release_user,Donation release wizard,nffcd.donation.release,account.group_account_invoice,crud,
 donation_bill_user,Donation bill wizard,nffcd.donation.bill,account.group_account_invoice,crud,
 fundraising_report_user,Fundraising report,nffcd.fundraising.report,account.group_account_invoice,crud,
+service_donation_user,Service donations,nffcd.service.donation,account.group_account_invoice,cru,
+service_donation_rd,Service donations (resource development),nffcd.service.donation,nffcd_accounting_enhancement.group_resource_dev,cru,
+service_donation_reader,Service donations read,nffcd.service.donation,account.group_account_readonly,r,
+service_donation_manager,Service donations manage,nffcd.service.donation,account.group_account_manager,crud,
+service_donation_line_user,Service donation lines,nffcd.service.donation.line,account.group_account_invoice,crud,
+service_donation_line_rd,Service donation lines (resource development),nffcd.service.donation.line,nffcd_accounting_enhancement.group_resource_dev,crud,
+service_donation_line_reader,Service donation lines read,nffcd.service.donation.line,account.group_account_readonly,r,
+service_donation_company,Service donations by company,nffcd.service.donation,,crud,"[('company_id', 'in', company_ids)]"

@@ -9,11 +9,11 @@ from .test_system_docs import _plain
 SECTIONS = {
     'doc_daily_legal': ('doc_legal', 'doc_dl_alerts', 'lg_',
                         ['doc_dl_contract', 'doc_dl_violation', 'doc_dl_termination', 'doc_dl_opinion', 'doc_dl_complaint',
-                         'doc_dl_case', 'doc_dl_judgment', 'doc_dl_dept', 'doc_dl_review', 'doc_dl_reports']),
+                         'doc_dl_case', 'doc_dl_judgment', 'doc_dl_dept', 'doc_dl_issue', 'doc_dl_review', 'doc_dl_reports']),
     'doc_daily_office': ('doc_office', 'doc_do_alerts', 'of_',
                          ['doc_do_dashboard', 'doc_do_letter_in', 'doc_do_letter_out', 'doc_do_memo', 'doc_do_screen',
                           'doc_do_folder', 'doc_do_decision', 'doc_do_assign', 'doc_do_execute', 'doc_do_waiting',
-                          'doc_do_close', 'doc_do_archive', 'doc_do_reports']),
+                          'doc_do_close', 'doc_do_archive', 'doc_do_issue', 'doc_do_reports']),
 }
 # tour name → start url, read from the JS (listTour(...) and tours.add(...) both carry the url)
 _JS = file_open('nffcd_system_docs/static/src/js/tours/legal_office_tours.js').read()
@@ -87,7 +87,8 @@ class TestDocsLegalOffice(TransactionCase):
                          ('doc_do_decision', 'تسجيل قرار المدير'), ('doc_do_assign', 'إصدار التكليفات'),
                          ('doc_do_execute', 'تم التنفيذ'), ('doc_do_waiting', 'إرسال المستندات'),
                          ('doc_do_close', 'اعتماد التكليفات وإغلاق الملف'), ('doc_do_archive', 'طلب إتلاف'),
-                         ('doc_do_reports', 'حالة المذكرات')]:
+                         ('doc_do_reports', 'حالة المذكرات'), ('doc_dl_issue', 'إرسال للاعتماد'),
+                         ('doc_do_issue', 'عند المدير التنفيذي (ورقي)')]:
             self.assertIn(key, plain(xid), xid)
         # existing detail articles are linked from the tasks, not duplicated
         for sec_xid, (_a, _al, _p, task_xids) in SECTIONS.items():

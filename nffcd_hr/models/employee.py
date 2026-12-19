@@ -27,6 +27,8 @@ class HrVersion(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if self.env.context.get("nffcd_no_probation"):
+                break  # renewal (S12): no new trial period
             start = vals.get("contract_date_start")
             if start and not vals.get("trial_date_end"):
                 vals["trial_date_end"] = fields.Date.to_date(start) + relativedelta(months=PROBATION_MONTHS, days=-1)

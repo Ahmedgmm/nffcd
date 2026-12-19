@@ -2,11 +2,11 @@
 <odoo>
     <!-- C3: «محضر تقييم تبرعات عينية» on the warehouse in-kind receipt (art. 17) -->
     <record id="action_report_inkind_valuation" model="ir.actions.report">
-        <field name="name">محضر تقييم تبرعات عينية</field>
+        <field name="name">محضر تلقي وتقييم تبرعات عينية</field>
         <field name="model">stock.picking</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">nffcd_accounting_enhancement.report_inkind_valuation</field>
-        <field name="print_report_name">'محضر تقييم تبرعات عينية - %s' % (object.name or '')</field>
+        <field name="print_report_name">'محضر تلقي وتقييم تبرعات عينية - %s' % (object.name or '')</field>
         <field name="binding_model_id" ref="stock.model_stock_picking"/>
         <field name="binding_type">report</field>
     </record>
@@ -24,28 +24,32 @@
                     .nf-doc table.nf-line td { border: none; padding: 3px 30px 3px 0; }
                     .nf-doc h3 { text-align: center; margin: 6px 0 12px; }
                 </style>
-                <h3>محضر تقييم تبرعات عينية</h3>
+                <h3>محضر تلقي وتقييم تبرعات عينية</h3>
                 <t t-if="not o.nffcd_inkind"><table class="nf-line"><tr><td>هذا الإذن ليس استلام تبرعات عينية.</td></tr></table></t>
                 <t t-else="">
-                <t t-set="lines" t-value="o._nffcd_inkind_lines()"/>
+                <t t-set="m" t-value="o._nffcd_receipt_minutes()"/>
+                <t t-set="lines" t-value="m['lines']"/>
                 <table>
-                    <tr><th style="width: 20%;">رقم الإذن</th><td><span class="num" t-field="o.name"/></td>
+                    <tr><th style="width: 20%;">رقم المحضر</th><td><span class="num" t-field="o.name"/></td>
                         <th style="width: 15%;">التاريخ</th><td><span class="num" t-out="(o.date_done or o.scheduled_date).date()"/></td></tr>
-                    <tr><th>المتبرع</th><td t-out="o.partner_id.name or ''"/><th>المخزن</th><td t-out="o.location_dest_id.display_name"/></tr>
+                    <tr><th>المتبرع</th><td t-out="o.partner_id.name or ''"/><th>الفترة</th><td t-out="m['shift']"/></tr>
+                    <tr><th>مخصص لأبناء</th><td t-out="m['allocated']"/><th>مستند القيمة</th><td t-out="m['proof']"/></tr>
                 </table>
-                <table class="nf-line"><tr><td>اجتمعت لجنة تقييم التبرعات العينية المشكلة بقرار المدير التنفيذي، وقامت بمعاينة الأصناف التالية وتقييمها وفقاً لحالتها الفنية (القيمة من مستند المتبرع إن وُجد):</td></tr></table>
+                <table class="nf-line"><tr><td>قامت لجنة استلام وفحص التبرعات المشكلة والمعتمدة بمعرفة مدير المجمع أو الدار أو المركز باستلام الأصناف التالية وفحصها وتقييمها طبقاً لحالتها الفنية (القيمة من مستند القيمة المذكور، أو بسعر السوق بمحضر الفحص والتسعير)، وتمت إضافتها مخزنياً:</td></tr></table>
                 <table>
-                    <tr><th>م</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th><th>الحالة</th><th>قيمة الوحدة</th><th>الإجمالي</th></tr>
+                    <tr><th>م</th><th>اسم الصنف</th><th>الوحدة</th><th>الكمية</th><th>الحالة</th><th>الفئة</th><th>إجمالي السعر</th></tr>
                     <tr t-foreach="lines" t-as="l">
-                        <td t-out="l_index + 1"/><td t-out="l['product']"/><td class="num" t-out="l['qty']"/>
-                        <td t-out="l['uom']"/><td t-out="l['condition']"/>
+                        <td t-out="l_index + 1"/><td t-out="l['product']"/><td t-out="l['uom']"/>
+                        <td class="num" t-out="l['qty']"/><td t-out="l['condition']"/>
                         <td class="num" t-out="l['unit']" t-options="money"/><td class="num" t-out="l['total']" t-options="money"/>
                     </tr>
-                    <tr><th colspan="6">الإجمالي</th><th class="num" t-out="sum(l['total'] for l in lines)" t-options="money"/></tr>
+                    <tr><th colspan="6">الإجمالي</th><th class="num" t-out="m['total']" t-options="money"/></tr>
                 </table>
+                <table class="nf-line"><tr><td>الإجمالي: <t t-out="m['words']"/></td></tr></table>
                 <table>
-                    <tr><th>عضو اللجنة</th><th>عضو اللجنة</th><th>رئيس اللجنة</th><th>اعتماد المدير التنفيذي</th></tr>
-                    <tr class="sign"><td/><td/><td/><td/></tr>
+                    <tr><th t-att-colspan="max(len(m['members']), 1)">اللجنة</th><th>الحسابات</th><th>يعتمد — مدير المجمع أو الدار أو المركز</th></tr>
+                    <tr><t t-if="m['members']"><td t-foreach="m['members']" t-as="mem" t-out="mem"/></t><t t-else=""><td>١- ........ ٢- ........ ٣- ........</td></t><td/><td/></tr>
+                    <tr class="sign"><t t-if="m['members']"><td t-foreach="m['members']" t-as="mem"/></t><t t-else=""><td/></t><td/><td/></tr>
                 </table>
                 </t>
             </div>
@@ -75,6 +79,8 @@
                     .nf-doc h3 { text-align: center; margin: 6px 0 12px; }
                     .nf-doc h4 { margin: 12px 0 4px; }
                 </style>
+                <t t-if="o.layout != 'summary'" t-call="nffcd_accounting_enhancement.report_fundraising_statement"/>
+                <t t-else="">
                 <h3>تقرير تنمية الموارد</h3>
                 <table>
                     <tr><th>الفترة</th><td><span class="num" t-out="o.date_from"/> — <span class="num" t-out="o.date_to"/></td></tr>
@@ -100,6 +106,7 @@
                     <tr t-foreach="v['split']" t-as="s"><th><t t-out="s[0]"/> (<span class="num" t-out="'{:g}%'.format(s[1])"/>)</th>
                         <td class="num" t-out="s[2]" t-options="money"/></tr>
                 </table>
+                </t>
             </div>
         </t></t></t>
     </template>

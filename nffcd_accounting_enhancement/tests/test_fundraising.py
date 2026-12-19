@@ -104,6 +104,7 @@ class TestFundraising(TransactionCase):
         with self.assertRaisesRegex(UserError, 'قيمة الوحدة'):
             picking.button_validate()
         picking.move_ids.price_unit = 25.0
+        picking.nffcd_value_proof = 'pricing'   # D3: value proof required
         picking.button_validate()
         self.assertEqual(picking.state, 'done')
         self.assertAlmostEqual(picking.move_ids.price_unit, 25.0)
@@ -112,4 +113,4 @@ class TestFundraising(TransactionCase):
         html = self.env['ir.actions.report']._render_qweb_html(
             'nffcd_accounting_enhancement.report_inkind_valuation', picking.ids)[0].decode()
         self.assertIn('مستعمل صالح', html)
-        self.assertIn('محضر تقييم تبرعات عينية', html)
+        self.assertIn('محضر تلقي وتقييم تبرعات عينية', html)

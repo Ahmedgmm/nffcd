@@ -1,10 +1,11 @@
+import base64
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
 
-@tagged("post_install", "-at_install")
-class TestStockIssue(TransactionCase):
+class StockIssueCommon(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -95,6 +96,16 @@ class TestStockIssue(TransactionCase):
             "move_ids": [Command.create({"product_id": product.id, "product_uom_qty": qty}) for product, qty in lines],
         })
         return picking
+
+
+@tagged("post_install", "-at_install")
+class TestStockIssue(StockIssueCommon):
+    """Direct flow (company switch off): line manager approval confirms the request."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company.nffcd_issue_ed_paper = False
 
     # --- setup ---------------------------------------------------------------
     def test_setup_creates_type_location_cost_centre(self):
@@ -261,3 +272,88 @@ class TestStockIssue(TransactionCase):
         self.assertNotIn(self.env.ref("stock.menu_stock_root").id, visible, "requesters do not see Inventory")
         app_items = self.env["ir.ui.menu"].search([("parent_id", "=", menu.id)]).filtered(lambda m: m.id in visible)
         self.assertEqual(app_items.mapped("name"), ["طلب جديد", "طلباتي", "طلبات فريقي", "طلب صنف جديد"], "the app has only these 4 items")
+
+
+@tagged("post_install", "-at_install")
+class TestStockIssuePaper(StockIssueCommon):
+    """2026-12-19: every department request goes on paper to the executive director (G6 memo)."""
+
+    SCAN = base64.b64encode(b"%PDF-1.4 signed").decode()
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company.nffcd_issue_ed_paper = True
+        groups = cls.env.ref("base.group_user")
+        cls.office = cls.env["res.users"].with_context(no_reset_password=True).create({
+            "name": "wi.office", "login": "wi.office", "company_id": cls.company.id,
+            "company_ids": [Command.set(cls.company.ids)],
+            "group_ids": [Command.set([groups.id, cls.env.ref("nffcd_governance.group_gov_office").id])]})
+        cls.ed = cls.env["res.users"].with_context(no_reset_password=True).create({
+            "name": "wi.ed", "login": "wi.ed", "company_id": cls.company.id,
+            "company_ids": [Command.set(cls.company.ids)],
+            "group_ids": [Command.set([groups.id, cls.env.ref("nffcd_governance.group_gov_executive").id])]})
+
+    def _to_ed(self):
+        picking = self._new_request()
+        picking.with_user(self.requester).action_nffcd_issue_submit()
+        picking.with_user(self.boss).action_citadel_approve()
+        return picking
+
+    def _record(self, memo, decision, **vals):
+        memo.with_user(self.office).action_screen()
+        values = {"memo_id": memo.id, "decision": decision, "scan": self.SCAN, "scan_name": "قرار.pdf"}
+        values.update(vals)
+        self.env["nffcd.gov.memo.decision.wizard"].with_user(self.office).create(values).action_confirm()
+
+    def test_manager_approval_sends_memo_not_stock(self):
+        picking = self._to_ed()
+        memo = picking.nffcd_issue_memo_id
+        self.assertTrue(memo, "manager approval creates the ED memo")
+        self.assertEqual(memo.nffcd_issue_picking_id, picking)
+        self.assertEqual(memo.user_id, self.requester)
+        self.assertEqual(memo.department_id, self.department)
+        self.assertEqual(memo.memo_type, "purchase", "a short item makes it a purchase memo")
+        self.assertIn("WI ink", memo.body)
+        self.assertNotEqual(memo.state, "draft")
+        self.assertEqual(picking.nffcd_issue_state, "ed")
+        self.assertFalse(picking.nffcd_issue_approved)
+        self.assertEqual(picking.state, "draft", "nothing reserved or bought before the ED signs")
+        self.assertFalse(self.env["purchase.order.line"].search([("product_id", "=", self.no_stock.id)]))
+        with self.assertRaises(UserError):
+            picking.with_user(self.requester).action_nffcd_issue_submit()
+
+    def test_ed_approve_on_paper_confirms_request(self):
+        picking = self._to_ed()
+        memo = picking.nffcd_issue_memo_id
+        self._record(memo, "approve", note="موافق")
+        self.assertTrue(picking.nffcd_issue_approved)
+        self.assertEqual(picking.nffcd_issue_state, "approved")
+        self.assertEqual(memo.state, "closed")
+        self.assertEqual(memo.decided_by_id, self.ed)
+        self.assertTrue(memo.decision_attachment_ids, "signed scan kept")
+        rfq_lines = self.env["purchase.order.line"].search([("product_id", "=", self.no_stock.id)])
+        self.assertEqual(sum(rfq_lines.mapped("product_qty")), 3, "shortage bought after the ED signs")
+        self.assertEqual(picking.nffcd_issue_rfq_count, 1)
+
+    def test_ed_reject_then_resubmit(self):
+        picking = self._to_ed()
+        memo = picking.nffcd_issue_memo_id
+        self._record(memo, "reject", note="مش ضروري دلوقتي")
+        self.assertEqual(picking.nffcd_issue_state, "rejected")
+        self.assertEqual(picking.state, "draft")
+        picking.with_user(self.requester).action_nffcd_issue_submit()
+        self.assertEqual(picking.nffcd_issue_state, "pending")
+        self.assertFalse(picking.nffcd_issue_memo_id)
+        picking.with_user(self.boss).action_citadel_approve()
+        self.assertTrue(picking.nffcd_issue_memo_id)
+        self.assertNotEqual(picking.nffcd_issue_memo_id, memo, "new round = new memo")
+
+    def test_menus_inside_apps(self):
+        self.env["stock.picking"]._nffcd_issue_app_menus()
+        root = self.env.ref("nffcd_governance.menu_gov_office_root")
+        menu = self.env["ir.ui.menu"].search([("parent_id", "=", root.id), ("name", "=", "طلبات الإدارة")])
+        self.assertEqual(len(menu), 1)
+        self.assertEqual(len(menu.child_id), 3)
+        self.env["stock.picking"]._nffcd_issue_app_menus()
+        self.assertEqual(len(menu.child_id), 3, "idempotent")

@@ -8,3 +8,5 @@ from . import payroll_inputs
 from . import fleet
 from . import volunteer
 from . import attendance
+from . import hiring_cycle
+from . import hr_dashboard

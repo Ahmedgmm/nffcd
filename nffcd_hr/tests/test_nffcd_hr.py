@@ -13,7 +13,8 @@ class TestNffcdHr(TransactionCase):
         cls.company = cls.env.company
         cls.dep_a = cls.env["hr.department"].create({"name": "قسم أ", "company_id": cls.company.id})
         cls.dep_b = cls.env["hr.department"].create({"name": "قسم ب", "company_id": cls.company.id})
-        cls.job = cls.env["hr.job"].create({"name": "محاسب", "company_id": cls.company.id, "nffcd_ad_date": date(2025, 9, 21)})
+        cls.job = cls.env["hr.job"].create({"name": "محاسب", "company_id": cls.company.id, "nffcd_ad_date": date(2025, 9, 21),
+                                         "nffcd_request_approved": True})
         cls.employee = cls.env["hr.employee"].create({
             "name": "موظف تجربة", "company_id": cls.company.id, "department_id": cls.dep_a.id,
             "job_id": cls.job.id, "contract_date_start": date(2026, 1, 1),

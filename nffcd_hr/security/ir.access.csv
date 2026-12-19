@@ -18,3 +18,6 @@ access_trip_fleet,Trips: fleet manager,nffcd.fleet.trip,fleet.fleet_group_manage
 access_volunteer_assign_user,Volunteer assignments: HR officer,nffcd.hr.volunteer.assignment,hr.group_hr_user,cru,
 access_volunteer_assign_manager,Volunteer assignments: HR manager,nffcd.hr.volunteer.assignment,hr.group_hr_manager,crud,
 access_volunteer_eval_user,Volunteer evaluation lines: HR officer,nffcd.hr.volunteer.eval.line,hr.group_hr_user,crud,
+access_renewal_user,Contract renewal: HR officer,nffcd.hr.contract.renewal,hr.group_hr_user,cru,
+access_renewal_manager,Contract renewal: HR manager,nffcd.hr.contract.renewal,hr.group_hr_manager,crud,
+access_hr_dashboard_user,HR dashboard: HR officer,nffcd.hr.dashboard,hr.group_hr_user,cru,

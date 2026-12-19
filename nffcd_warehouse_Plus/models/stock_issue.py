@@ -19,7 +19,9 @@ authority_policy.DOCUMENT_MODELS["stock_issue"] = "stock.picking"
 
 ISSUE_STATES = [
     ("draft", "مسودة"),
-    ("pending", "قيد الاعتماد"),
+    ("pending", "اعتماد المدير"),
+    ("ed", "عند المدير التنفيذي (ورقي)"),
+    ("clarify", "مطلوب استيضاح"),
     ("rejected", "مرفوض"),
     ("approved", "معتمد – جاري التجهيز"),
     ("done", "تم الصرف"),
@@ -169,16 +171,24 @@ class StockPicking(models.Model):
             managers = employee.parent_id.user_id | picking.nffcd_department_id.manager_id.user_id
             picking.nffcd_team_user_ids = managers - picking.nffcd_requester_id
 
-    @api.depends("state", "nffcd_issue_approved", "citadel_authority_request_id.state")
+    @api.depends("state", "nffcd_issue_approved", "citadel_authority_request_id.state",
+                 "nffcd_issue_memo_id.state", "nffcd_issue_memo_id.decision")
     def _compute_nffcd_issue_state(self):
         for picking in self:
             request_state = picking.sudo().citadel_authority_request_id.state
+            memo = picking.sudo().nffcd_issue_memo_id
             if picking.state == "cancel":
                 picking.nffcd_issue_state = "cancel"
             elif picking.state == "done":
                 picking.nffcd_issue_state = "done"
             elif picking.nffcd_issue_approved:
                 picking.nffcd_issue_state = "approved"
+            elif memo and memo.decision == "reject":
+                picking.nffcd_issue_state = "rejected"
+            elif memo and memo.state == "draft":
+                picking.nffcd_issue_state = "clarify"
+            elif memo:
+                picking.nffcd_issue_state = "ed"
             elif request_state == "pending":
                 picking.nffcd_issue_state = "pending"
             elif request_state == "rejected":
@@ -277,6 +287,11 @@ class StockPicking(models.Model):
         for picking in self:
             if not picking.nffcd_is_issue:
                 raise UserError(_("هذا المستند ليس طلب صرف."))
+            memo = picking.sudo().nffcd_issue_memo_id
+            if memo and memo.decision != "reject":
+                raise UserError(_(
+                    "الطلب %s عند المدير التنفيذي بالفعل (مذكرة %s).\n\nالحل: تابع المذكرة من زر «مذكرة المدير» في الطلب.",
+                    picking.display_name, memo.name))
             if picking.state != "draft" or picking.nffcd_issue_approved:
                 raise UserError(_(
                     "الطلب %s أُرسل واعتُمد بالفعل.\n\nالحل: لا يلزم إرساله مرة أخرى.", picking.display_name))
@@ -315,13 +330,20 @@ class StockPicking(models.Model):
         self.env.add_to_compute(self._fields["nffcd_team_user_ids"], self)
         self.sudo().flush_recordset(["nffcd_team_user_ids"])
         for picking in self:
+            if picking.sudo().nffcd_issue_memo_id:
+                # Rejected by the ED before: a new round gets a new memo.
+                picking.sudo().nffcd_issue_memo_id = False
             picking._citadel_authority_start(require_policy=True)
         return True
 
     def _citadel_authority_on_final_approval(self):
         issues = self.filtered(lambda picking: picking.nffcd_is_issue and picking.state == "draft")
         for picking in issues:
-            picking._nffcd_issue_confirm()
+            if picking.company_id.nffcd_issue_ed_paper:
+                # Every request goes on paper to the executive director (technical office cycle).
+                picking._nffcd_issue_send_to_ed()
+            else:
+                picking._nffcd_issue_confirm()
         others = self - issues - self.filtered("nffcd_is_issue")
         if others:
             return super(StockPicking, others)._citadel_authority_on_final_approval()

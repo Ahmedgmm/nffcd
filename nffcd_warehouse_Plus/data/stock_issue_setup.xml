@@ -2,4 +2,6 @@
 <odoo>
     <!-- Runs on every install/upgrade: every company gets a warehouse and «طلب صرف» (idempotent). -->
     <function model="res.company" name="_nffcd_issue_setup_all"/>
+    <!-- «طلبات الإدارة» inside every installed app (idempotent; new apps get it on the next upgrade). -->
+    <function model="stock.picking" name="_nffcd_issue_app_menus"/>
 </odoo>

@@ -14,10 +14,13 @@
                             invisible="nffcd_issue_state != 'pending' or not citadel_authority_can_approve"/>
                     <button name="action_citadel_reject" type="object" string="رفض"
                             invisible="nffcd_issue_state != 'pending' or not citadel_authority_can_approve"/>
-                    <field name="nffcd_issue_state" widget="statusbar" statusbar_visible="draft,pending,approved,done"/>
+                    <field name="nffcd_issue_state" widget="statusbar" statusbar_visible="draft,pending,ed,approved,done"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
+                        <field name="nffcd_issue_memo_id" invisible="1"/>
+                        <button name="action_nffcd_issue_open_memo" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                string="مذكرة المدير" invisible="not nffcd_issue_memo_id"/>
                         <button name="action_nffcd_issue_open_rfqs" type="object" class="oe_stat_button" icon="fa-shopping-cart"
                                 groups="purchase.group_purchase_user" invisible="nffcd_issue_rfq_count == 0">
                             <field name="nffcd_issue_rfq_count" widget="statinfo" string="طلب الشراء"/>
@@ -25,6 +28,15 @@
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1" invisible="not id"/></h1>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="nffcd_issue_state != 'draft'">
+                        اختار الأصناف والكميات واضغط «إرسال للاعتماد». الطلب بيروح لمديرك المباشر، وبعده للمدير التنفيذي ورقيًا عن طريق المكتب الفني.
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="nffcd_issue_state != 'ed'">
+                        الطلب عند المدير التنفيذي للتوقيع الورقي (المكتب الفني بيتابعه). أول ما يوافق، المخزن بيصرف أو المشتريات بتشتري تلقائيًا.
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="nffcd_issue_state != 'clarify'">
+                        مطلوب منك توضيح: افتح «مذكرة المدير»، اكتب الرد أو ارفق المطلوب، واضغط «إرسال للمكتب الفني».
                     </div>
                     <field name="nffcd_is_issue" invisible="1"/>
                     <field name="nffcd_issue_approved" invisible="1"/>
@@ -88,10 +100,11 @@
                 <field name="nffcd_department_id"/>
                 <field name="picking_type_id" string="المخزن" optional="hide"/>
                 <field name="nffcd_issue_state" widget="badge"
-                       decoration-info="nffcd_issue_state in ('draft', 'pending')"
+                       decoration-info="nffcd_issue_state in ('draft', 'pending', 'ed')"
+                       decoration-danger="nffcd_issue_state in ('rejected', 'clarify')"
                        decoration-warning="nffcd_issue_state == 'approved'"
                        decoration-success="nffcd_issue_state == 'done'"
-                       decoration-danger="nffcd_issue_state == 'rejected'"/>
+                       />
             </list>
         </field>
     </record>
@@ -217,6 +230,21 @@
             <field name="sequence_code" position="after">
                 <field name="nffcd_is_issue" invisible="code != 'internal'"/>
             </field>
+        </field>
+    </record>
+
+    <!-- The technical office sees which department request a memo came from. -->
+    <record id="view_gov_memo_form_nffcd_issue" model="ir.ui.view">
+        <field name="name">nffcd.gov.memo.form.issue</field>
+        <field name="model">nffcd.gov.memo</field>
+        <field name="inherit_id" ref="nffcd_governance.view_gov_memo_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='subject']/.." position="after">
+                <div invisible="not nffcd_issue_picking_id" class="text-muted">
+                    طلب الإدارة: <field name="nffcd_issue_picking_id" readonly="1" class="oe_inline"
+                                       options="{'no_create': True}"/>
+                </div>
+            </xpath>
         </field>
     </record>
 </odoo>

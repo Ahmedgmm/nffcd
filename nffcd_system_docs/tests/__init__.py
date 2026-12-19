@@ -3,3 +3,4 @@ from . import test_try_tours
 from . import test_docs_purchase
 from . import test_docs_warehouse
 from . import test_docs_legal_office
+from . import test_docs_hr

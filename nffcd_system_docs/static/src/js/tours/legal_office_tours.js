@@ -267,3 +267,23 @@ tours.add("nffcd_try_office_report", {
         { trigger: ".o_control_panel .o_switch_view.o_list", content: "والزرار ده لقايمة المذكرات نفسها.", isActive: ["manual"] },
     ],
 });
+
+// ---------------------------------------------------------------- طلبات الإدارة (في كل تطبيق)
+tours.add("nffcd_try_dept_request_new", {
+    url: "/odoo/action-nffcd_warehouse_Plus.action_nffcd_issue_new",
+    steps: () => [
+        { trigger: SHEET, content: "دي شاشة «طلب جديد» لإدارتك (لابتوب، أدوات مكتبية، أي حاجة محتاجينها). التجربة بتفرّجك بس، مش هتكتب ولا تحفظ حاجة. دوس «التالي»." },
+        { trigger: F("nffcd_department_id"), content: "«الإدارة»: بتتملى لوحدها بإدارتك." },
+        { trigger: F("move_ids"), content: "الأصناف: دوس «إضافة بند»، اختار الصنف واكتب الكمية. خانة التوفر بتقولك موجود في المخزن ولا هيتشترى." },
+        { trigger: BTN("action_nffcd_issue_submit"), content: "«إرسال للاعتماد»: الطلب يروح لمديرك، وبعده للمدير التنفيذي ورقيًا عن طريق المكتب الفني. (في التجربة مش هندوسه)", isActive: ["manual"] },
+    ],
+});
+listTour("nffcd_try_dept_request_mine", "/odoo/action-nffcd_warehouse_Plus.action_nffcd_issue_mine",
+    "دي «طلباتي»: كل الطلبات اللي عملتها.",
+    [["name", "«رقم الطلب»."], ["nffcd_department_id", "«الإدارة» اللي طالبة."],
+     ["nffcd_issue_state", "«حالة الطلب»: اعتماد المدير، عند المدير التنفيذي (ورقي)، معتمد، تم الصرف، أو مطلوب استيضاح."]],
+    "افتح أي طلب عشان تشوف هو فين. لو «مطلوب استيضاح» دوس «مذكرة المدير» ورد.");
+listTour("nffcd_try_dept_request_team", "/odoo/action-nffcd_warehouse_Plus.action_nffcd_issue_team",
+    "دي «طلبات فريقي»: طلبات موظفينك، وبتفتح على «تنتظر اعتمادي».",
+    [["nffcd_requester_id", "«الطالب»: الموظف اللي طلب."], ["nffcd_issue_state", "«حالة الطلب»."]],
+    "افتح الطلب ودوس «اعتماد» أو «رفض». بعد اعتمادك بيروح للمكتب الفني لوحده.");
