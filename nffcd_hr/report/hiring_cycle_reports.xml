@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S11 «إخطار بنتيجة فترة الاختبار» (default wording, editable; customer wording pending). -->
+    <record id="action_report_nffcd_probation_decision" model="ir.actions.report">
+        <field name="name">إخطار بنتيجة فترة الاختبار</field>
+        <field name="model">nffcd.hr.appraisal</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_probation_decision</field>
+        <field name="print_report_name">'إخطار فترة اختبار - %s' % object.employee_id.name</field>
+    </record>
+    <template id="report_nffcd_probation_decision">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" dir="rtl" style="text-align:right; font-size:15px">
+                        <h3 class="text-center">إخطار بنتيجة فترة الاختبار</h3>
+                        <p>السيد / <strong t-field="o.employee_id"/> — الوظيفة: <span t-out="o.job_id.name or ''"/> — <span t-out="o.department_id.name or ''"/></p>
+                        <p>تحية طيبة وبعد،،</p>
+                        <p t-if="o.probation_decision == 'confirm'">
+                            نحيطكم علماً بأنه بعد انتهاء فترة الاختبار في <span t-field="o.trial_date_end"/> وحصولكم على تقدير
+                            «<span t-field="o.grade"/>» (<span t-out="'%g' % o.final_score"/> درجة)، تقرر تثبيتكم في الوظيفة اعتباراً من
+                            <span t-field="o.decision_date"/>.
+                        </p>
+                        <p t-else="">
+                            نحيطكم علماً بأنه بعد انتهاء فترة الاختبار في <span t-field="o.trial_date_end"/> تقرر عدم تثبيتكم في الوظيفة
+                            اعتباراً من <span t-field="o.decision_date"/>، وذلك للأسباب الآتية: <span t-field="o.decision_reason"/>.
+                        </p>
+                        <p>وتفضلوا بقبول فائق الاحترام،،</p>
+                        <div class="row mt-5">
+                            <div class="col-6">مدير شئون العاملين<br/><br/>التوقيع ................</div>
+                            <div class="col-6">يعتمد،، المدير التنفيذي<br/><br/>التوقيع ................</div>
+                        </div>
+                        <p class="mt-5">استلمت الإخطار: الاسم ........................ التوقيع ................ التاريخ ....../....../......</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- S12 «إخطار بتجديد / عدم تجديد العقد» (default wording, editable; customer wording pending). -->
+    <record id="action_report_nffcd_renewal_notice" model="ir.actions.report">
+        <field name="name">إخطار تجديد / عدم تجديد العقد</field>
+        <field name="model">nffcd.hr.contract.renewal</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_hr.report_nffcd_renewal_notice</field>
+        <field name="print_report_name">'إخطار عقد - %s' % object.employee_id.name</field>
+        <field name="binding_model_id" ref="model_nffcd_hr_contract_renewal"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_nffcd_renewal_notice">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" dir="rtl" style="text-align:right; font-size:15px">
+                        <h3 class="text-center" t-out="o.decision == 'renew' and 'إخطار بتجديد عقد العمل' or 'إخطار بعدم تجديد عقد العمل'"/>
+                        <p>السيد / <strong t-field="o.employee_id"/> — <span t-out="o.department_id.name or ''"/> — <span t-field="o.company_id"/></p>
+                        <p>تحية طيبة وبعد،،</p>
+                        <p t-if="o.decision == 'renew'">
+                            نحيطكم علماً بأنه تقرر تجديد عقد عملكم المنتهي في <span t-field="o.contract_date_end"/> لمدة
+                            <span t-out="o.duration_months"/> شهر تنتهي في <span t-field="o.new_date_end"/>، بأجر شهري
+                            <span t-field="o.new_wage"/>. برجاء الحضور لشئون العاملين لتوقيع العقد الجديد.
+                        </p>
+                        <p t-else="">
+                            نحيطكم علماً بأن عقد عملكم ينتهي في <span t-field="o.contract_date_end"/> ولن يتم تجديده، وذلك
+                            إعمالاً لشروط العقد وأحكام قانون العمل. برجاء إنهاء إجراءات إخلاء الطرف قبل هذا التاريخ.
+                        </p>
+                        <p>وتفضلوا بقبول فائق الاحترام،،</p>
+                        <div class="row mt-5">
+                            <div class="col-6">مدير شئون العاملين<br/><br/>التوقيع ................</div>
+                            <div class="col-6">يعتمد،، المدير التنفيذي<br/><br/>التوقيع ................</div>
+                        </div>
+                        <p class="mt-5">استلمت الإخطار: الاسم ........................ التوقيع ................ التاريخ ....../....../......</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

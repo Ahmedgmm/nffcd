@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- D1: approved donation price on the product (Circular 6/2026) -->
+    <record id="product_template_form_nffcd_donation_price" model="ir.ui.view">
+        <field name="name">product.template.form.nffcd.donation.price</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_information']//field[@name='categ_id']" position="after">
+                <field name="nffcd_donation_price" invisible="not nffcd_donation_price and type == 'service'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_nffcd_donation_prices" model="ir.actions.act_window">
+        <field name="name">أسعار التبرعات المعتمدة</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('nffcd_donation_price', '>', 0)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد أسعار معتمدة</p>
+            <p>أسعار ثابتة من منشورات المركز الرئيسي (مثل منشور 6/2026 للوجبات المطهية). يعدلها قسم تنمية الموارد بالمركز الرئيسي فقط.</p>
+        </field>
+    </record>
+    <record id="view_product_donation_price_list" model="ir.ui.view">
+        <field name="name">product.template.donation.price.list</field>
+        <field name="model">product.template</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="أسعار التبرعات المعتمدة" editable="bottom" create="0">
+                <field name="name" readonly="1"/>
+                <field name="categ_id" readonly="1"/>
+                <field name="nffcd_donation_price"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nffcd_donation_prices_list_view" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_product_donation_price_list"/>
+        <field name="act_window_id" ref="action_nffcd_donation_prices"/>
+    </record>
+
+    <!-- D3/D5: in-kind receipt — shift + committee, value proof, allocation, automatic; D1 fixed price locked -->
+    <record id="view_picking_form_inkind_circulars" model="ir.ui.view">
+        <field name="name">stock.picking.form.nffcd.inkind.circulars</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="nffcd_accounting_enhancement.view_picking_form_inkind"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='move_ids']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="readonly">state in ('done', 'cancel') or nffcd_fixed_price</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='move_ids']/list/field[@name='price_unit']" position="before">
+                <field name="nffcd_fixed_price" column_invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="nffcd_receipt_shift" invisible="not nffcd_inkind" readonly="state in ('done', 'cancel')"/>
+                <field name="nffcd_value_proof" invisible="not nffcd_inkind" readonly="state in ('done', 'cancel')"
+                       placeholder="يُملأ تلقائياً لو كل الأصناف بأسعار المنشور"/>
+                <field name="nffcd_allocated_to" invisible="not nffcd_inkind" readonly="state in ('done', 'cancel')"
+                       placeholder="فارغ = الجهة نفسها"/>
+                <field name="nffcd_donation_automatic" invisible="not nffcd_inkind" readonly="state in ('done', 'cancel')"/>
+                <field name="nffcd_donation_construction" invisible="not nffcd_inkind" readonly="state in ('done', 'cancel')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- D3: receipt committees carry their shift -->
+    <record id="view_citadel_committee_form_shift" model="ir.ui.view">
+        <field name="name">citadel.committee.form.nffcd.shift</field>
+        <field name="model">citadel.committee</field>
+        <field name="inherit_id" ref="citadel_authority.view_citadel_committee_form"/>
+        <field name="arch" type="xml">
+            <field name="committee_type" position="after">
+                <field name="nffcd_receipt_shift" invisible="committee_type != 'receipt'"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- D4: cancel reason on donation receipts -->
+    <record id="view_payment_donation_cancel_reason" model="ir.ui.view">
+        <field name="name">account.payment.donation.cancel.reason</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="nffcd_accounting_enhancement.view_payment_donation"/>
+        <field name="arch" type="xml">
+            <field name="nffcd_donor_anonymous" position="after">
+                <field name="nffcd_cancel_reason" invisible="nffcd_donation_type != 'receive' or state == 'draft'"
+                       placeholder="لإلغاء الإيصال فقط: المذكرة + لجنة الإلغاء، وأرفق صورة أصل الإيصال"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- D2: service donations -->
+    <record id="view_service_donation_list" model="ir.ui.view">
+        <field name="name">nffcd.service.donation.list</field>
+        <field name="model">nffcd.service.donation</field>
+        <field name="arch" type="xml">
+            <list string="التبرعات الخدمية" decoration-muted="state == 'cancel'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="donor_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="amount_total" sum="الإجمالي"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_service_donation_form" model="ir.ui.view">
+        <field name="name">nffcd.service.donation.form</field>
+        <field name="model">nffcd.service.donation</field>
+        <field name="arch" type="xml">
+            <form string="تبرع خدمي">
+                <header>
+                    <button name="action_confirm" type="object" string="اعتماد المحضر" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_print" type="object" string="طباعة المحضر" invisible="state == 'cancel'"/>
+                    <button name="action_draft" type="object" string="إرجاع لمسودة" invisible="state == 'draft'"
+                            groups="account.group_account_manager"/>
+                    <button name="action_cancel" type="object" string="إلغاء" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft'">
+                        خدمة متبرع بها (ترفيهية أو صيانة أو إنشاءات — <strong>ليست طبية</strong>). اكتب كل خدمة ووصفها وتقييم
+                        اللجنة بمبلغ، ثم «اعتماد المحضر» واطبعه للتوقيع. يُقيد في سجل التبرعات وكشف تنمية الموارد (بدون قيد محاسبي).
+                    </div>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="donor_id" readonly="state != 'draft'"/>
+                            <field name="allocated_to" readonly="state != 'draft'" placeholder="فارغ = الجهة نفسها"/>
+                        </group>
+                        <group>
+                            <field name="committee_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_total"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom">
+                            <field name="service_type"/>
+                            <field name="description"/>
+                            <field name="value" sum="الإجمالي"/>
+                            <field name="note"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="committee_opinion" readonly="state != 'draft'" placeholder="رأي اللجنة المشكلة لتقييم الخدمة"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_service_donation_search" model="ir.ui.view">
+        <field name="name">nffcd.service.donation.search</field>
+        <field name="model">nffcd.service.donation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="donor_id"/>
+                <field name="name"/>
+                <filter name="done" string="معتمد" domain="[('state', '=', 'done')]"/>
+                <filter name="draft" string="مسودة" domain="[('state', '=', 'draft')]"/>
+                <group name="group_by">
+                    <filter name="by_donor" string="المتبرع" context="{'group_by': 'donor_id'}"/>
+                    <filter name="by_month" string="الشهر" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_nffcd_service_donations" model="ir.actions.act_window">
+        <field name="name">التبرعات الخدمية</field>
+        <field name="res_model">nffcd.service.donation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">سجّل أول تبرع خدمي</p>
+            <p>خدمة ترفيهية أو صيانة أو إنشاءات تبرع بها شخص (ليست طبية). اللجنة تقيّمها بمبلغ، وتطبع
+               «محضر تلقي وتقييم تبرعات خدمية» للتوقيع. يُعمل به من 2027/1/1.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_nffcd_service_donations" action="action_nffcd_service_donations"
+              parent="menu_nffcd_donations" sequence="2"/>
+    <menuitem id="menu_nffcd_donation_prices" action="action_nffcd_donation_prices"
+              parent="menu_nffcd_donations" sequence="4"/>
+
+    <!-- D7: statement layouts on the «تقرير تنمية الموارد» wizard -->
+    <record id="view_fundraising_report_form_layouts" model="ir.ui.view">
+        <field name="name">nffcd.fundraising.report.form.layouts</field>
+        <field name="model">nffcd.fundraising.report</field>
+        <field name="inherit_id" ref="nffcd_accounting_enhancement.view_fundraising_report_form"/>
+        <field name="arch" type="xml">
+            <field name="date_from" position="before">
+                <field name="layout" widget="radio"/>
+            </field>
+            <field name="company_id" position="attributes">
+                <attribute name="invisible">layout != 'summary'</attribute>
+            </field>
+            <field name="company_id" position="after">
+                <field name="company_ids" widget="many2many_tags" invisible="layout == 'summary'"
+                       groups="base.group_multi_company" options="{'no_create': True}"/>
+            </field>
+            <xpath expr="//group/group[2]" position="attributes">
+                <attribute name="invisible">layout != 'summary'</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('alert')]" position="attributes">
+                <attribute name="invisible">layout != 'summary'</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('alert')]" position="after">
+                <div class="alert alert-light" role="status" invisible="layout == 'summary'">
+                    كشف تنمية الموارد للمركز الرئيسي: التبرعات العينية والنقدية والخدمية والإنشاءات <strong>عن طريق فريق التنمية فقط</strong>
+                    (التبرعات التلقائية مثل بنك الطعام لا تدخل). اختر كل المؤسسات للكشف المجمع. يُرسل بحد أقصى يوم 5 من كل شهر.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- D6: company manager name for the institution sheet -->
+    <record id="res_config_settings_nffcd_manager_name" model="ir.ui.view">
+        <field name="name">res.config.settings.nffcd.manager.name</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="nffcd_accounting_enhancement.res_config_settings_nffcd_donation_cap"/>
+        <field name="arch" type="xml">
+            <block name="nffcd_donations_settings" position="inside">
+                <setting string="اسم مدير الجهة" help="يظهر أمام الجهة في كشف تنمية الموارد بالمؤسسة.">
+                    <field name="nffcd_manager_name"/>
+                </setting>
+            </block>
+        </field>
+    </record>
+</odoo>

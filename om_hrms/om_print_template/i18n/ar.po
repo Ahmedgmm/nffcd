@@ -1,0 +1,841 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* om_print_template
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261017\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 04:06+0000\n"
+"PO-Revision-Date: 2026-12-19 04:06+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_template.py:0
+#: code:addons/om_print_template/models/print_template.py:0
+msgid "%s (copy)"
+msgstr "%s (نسخة)"
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/wizard/print_wizard.py:0
+#: code:addons/om_print_template/wizard/print_wizard.py:0
+msgid "%s does not print these records."
+msgstr "%s لا يطبع هذه السجلات."
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_issue.py:0
+#: code:addons/om_print_template/models/print_issue.py:0
+msgid "%s is already issued."
+msgstr "%s صادرة بالفعل."
+
+#. module: om_print_template
+#: model:ir.module.module,description:base.module_om_print_template
+msgid ""
+"===============\n"
+"Print Templates\n"
+"===============\n"
+"\n"
+"Print certificates, letters and confirmations from any record: write the\n"
+"template in the editor with the fields of the record, then print it from the\n"
+"Print menu of the record. It works for any app, e.g. salary certificates of\n"
+"employees or balance confirmations of customers.\n"
+"\n"
+"Features\n"
+"========\n"
+"\n"
+"* A template per kind of record, e.g. Employee or Contact, written in the HTML\n"
+"  editor: type ``{{`` to insert a field of the record. The subject, the\n"
+"  addressee and the language can use fields too.\n"
+"* Each template appears in the Print menu of its records, next to the reports\n"
+"  of Odoo, without any development. Untick In the Print Menu to hide it.\n"
+"* Print one record or several at once, with a preview of the text.\n"
+"* Every print gets a reference from the sequence of its template, e.g.\n"
+"  ``CERT/2026/0001``, and is kept as an issued print with its PDF.\n"
+"* The text is frozen when the print is issued: printing it again gives the same\n"
+"  PDF, whatever changed on the record since.\n"
+"* Edit the text before issuing, e.g. to add a line for an embassy.\n"
+"* Optionally, a verification QR code on the print. It opens a public page\n"
+"  stating whether the print is genuine and still valid, without showing its\n"
+"  text. Cancelling a print shows it as cancelled there.\n"
+"* The signatory, their title and a signature or stamp image on each template,\n"
+"  on the company letterhead of the document layout.\n"
+"* Users see the prints they made; the print administrators see and cancel all\n"
+"  of them.\n"
+"* With Document Expiry installed, a template can file each print as a\n"
+"  document of the record, expiring after a number of days (Print Templates:\n"
+"  Documents, installed by itself).\n"
+"\n"
+"Configuration\n"
+"=============\n"
+"\n"
+"* Give the Administrator access of Print Templates to the people who write the\n"
+"  templates and cancel prints.\n"
+"* Create the templates in Print Templates > Templates: the kind of record\n"
+"  (Applies To), the reference prefix, the text, the signature, and whether it\n"
+"  carries the verification QR code.\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"* Open a record, use Print, and choose the template: Issue & Download prints it\n"
+"  at once, Edit Before Issuing opens a draft to adjust first.\n"
+"* Print Templates > Issued Prints lists every print, to download it again or\n"
+"  cancel it.\n"
+"\n"
+"Dependencies\n"
+"============\n"
+"\n"
+"* Discuss (``mail``)\n"
+"* Web (``web``)\n"
+"\n"
+"Support\n"
+"=======\n"
+"\n"
+"Odoo Mates, odoomates@gmail.com\n"
+msgstr ""
+
+#. module: om_print_template
+#: model_terms:ir.actions.act_window,help:om_print_template.om_print_template_action
+msgid ""
+"A certificate, a confirmation, a letter: it appears in the Print menu of the"
+" records it applies to."
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__access_token
+msgid "Access Token"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__message_needaction
+msgid "Action Needed"
+msgstr "مطلوب إجراء"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__addressee
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__addressee
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__addressee
+msgid "Addressee"
+msgstr "المرسل إليه"
+
+#. module: om_print_template
+#: model:res.groups,name:om_print_template.group_print_manager
+msgid "Administrator"
+msgstr ""
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_issue.py:0
+#: code:addons/om_print_template/models/print_issue.py:0
+msgid ""
+"An issued print stays as it was printed: cancel it and print it again "
+"instead."
+msgstr "المطبوع الصادر بيفضل زي ما اتطبع: ألغيه واطبعه تاني."
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__model_id
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_search
+msgid "Applies To"
+msgstr ""
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_form
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_search
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__body_html
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__body_html
+msgid "Body"
+msgstr "النص"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.report_print_issue_document
+msgid "CANCELLED"
+msgstr "ملغي"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__can_cancel
+msgid "Can Cancel"
+msgstr ""
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_form
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_wizard_view_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__cancel_reason
+msgid "Cancel Reason"
+msgstr "سبب الإلغاء"
+
+#. module: om_print_template
+#: model:ir.model.fields.selection,name:om_print_template.selection__print_issue__state__cancelled
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_form
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_search
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid "Cancelled"
+msgstr "ملغي"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__company_id
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_form
+msgid "Content"
+msgstr "المحتوى"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__create_uid
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__create_uid
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__create_date
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__create_date
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.report_print_issue_document
+msgid "DRAFT"
+msgstr "مسودة"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__date
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_search
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.report_print_issue_document
+msgid "Date:"
+msgstr "التاريخ:"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__display_name
+#: model:ir.model.fields,field_description:om_print_template.field_print_mixin__display_name
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__display_name
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid "Document"
+msgstr "المستند"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_form
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_list
+msgid "Download"
+msgstr "تنزيل"
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_issue.py:0
+#: code:addons/om_print_template/models/print_issue.py:0
+#: model:ir.model.fields.selection,name:om_print_template.selection__print_issue__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/wizard/print_wizard.py:0
+#: code:addons/om_print_template/wizard/print_wizard.py:0
+msgid "Draft Prints"
+msgstr "مطبوعات مسودة"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_search
+msgid "Drafts"
+msgstr "المسودات"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_wizard_view_form
+msgid "Edit Before Issuing"
+msgstr "تعديل قبل الإصدار"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (جهات الاتصال)"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid "Genuine"
+msgstr "سليم"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__has_message
+msgid "Has Message"
+msgstr "به رسائل"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__id
+#: model:ir.model.fields,field_description:om_print_template.field_print_mixin__id
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__id
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_issue__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "لو متعلّمة، فيه رسائل جديدة محتاجة انتباهك."
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_issue__message_has_error
+#: model:ir.model.fields,help:om_print_template.field_print_issue__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "لو متعلّمة، فيه رسائل لم تصل."
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__print_menu
+msgid "In the Print Menu"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_form
+msgid "Issue"
+msgstr "إصدار"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_wizard_view_form
+msgid "Issue & Download"
+msgstr "إصدار وتنزيل"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__issue_count
+#: model:ir.model.fields.selection,name:om_print_template.selection__print_issue__state__issued
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_search
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_form
+msgid "Issued"
+msgstr "صادرة"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__issued_by_id
+msgid "Issued By"
+msgstr "أصدرها"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid "Issued For"
+msgstr "صادرة لـ"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__date_issued
+msgid "Issued On"
+msgstr "تاريخ الإصدار"
+
+#. module: om_print_template
+#: model:ir.model,name:om_print_template.model_print_issue
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_form
+msgid "Issued Print"
+msgstr "مطبوع صادر"
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_template.py:0
+#: code:addons/om_print_template/models/print_template.py:0
+#: model:ir.actions.act_window,name:om_print_template.om_print_issue_action
+#: model:ir.model.fields,field_description:om_print_template.field_print_mixin__print_issue_count
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__issue_ids
+#: model:ir.ui.menu,name:om_print_template.menu_om_print_issue
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_list
+msgid "Issued Prints"
+msgstr "المطبوعات الصادرة"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__lang
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__lang
+msgid "Language"
+msgstr "اللغة"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__write_uid
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__write_uid
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__write_uid
+msgid "Last Updated by"
+msgstr "آخر تعديل بواسطة"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__write_date
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__write_date
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__write_date
+msgid "Last Updated on"
+msgstr "آخر تعديل في"
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_wizard__addressee
+msgid "Leave as it is to use the addressee of the template."
+msgstr "سيبه زي ما هو عشان يستخدم المرسل إليه من النموذج."
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_template__company_id
+msgid "Leave empty to share the template with all the companies."
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في إرسال الرسالة"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__res_model
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__model
+msgid "Model"
+msgstr "الموديل"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_search
+msgid "Month"
+msgstr "الشهر"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: om_print_template
+#: model:res.groups.privilege,placeholder:om_print_template.privilege_print
+msgid "No"
+msgstr "لا"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid ""
+"No print matches this code. It may not have been issued by this company."
+msgstr "مفيش مطبوع بالكود ده. ممكن ميكونش صادر من الجهة دي."
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid "Not found"
+msgstr "غير موجود"
+
+#. module: om_print_template
+#: model_terms:ir.actions.act_window,help:om_print_template.om_print_issue_action
+msgid "Nothing printed yet"
+msgstr "لسه مفيش مطبوعات"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_issue__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل المطلوب لها إجراء"
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_issue__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي لم تصل"
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_template__print_menu
+msgid "Offer the template in the Print menu of the records it applies to."
+msgstr ""
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_issue.py:0
+#: code:addons/om_print_template/models/print_issue.py:0
+msgid "Only a draft print can be deleted: cancel an issued one instead."
+msgstr "المسودة بس اللي تتمسح: الصادر يتلغي."
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_issue.py:0
+#: code:addons/om_print_template/models/print_issue.py:0
+msgid "Only the print administrators cancel an issued print."
+msgstr "مسؤول الطباعة بس هو اللي يلغي مطبوع صادر."
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_template__lang
+msgid ""
+"Optional translation language (ISO code) to select when sending out an "
+"email. If not set, the main partner's language will be used. This should "
+"usually be a placeholder expression that provides the appropriate language, "
+"e.g. {{ object.partner_id.lang }}."
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__attachment_id
+msgid "PDF"
+msgstr "PDF"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__preview
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_form
+msgid "Preview"
+msgstr "معاينة"
+
+#. module: om_print_template
+#: model:ir.actions.report,name:om_print_template.action_report_print_issue
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_wizard_view_form
+msgid "Print"
+msgstr "طباعة"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__ref_ir_act_window
+msgid "Print Menu Action"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model,name:om_print_template.model_print_mixin
+msgid "Print Mixin"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model,name:om_print_template.model_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_form
+msgid "Print Template"
+msgstr "نموذج طباعة"
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_template.py:0
+#: code:addons/om_print_template/models/print_template.py:0
+msgid "Print Template: %s"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.actions.act_window,name:om_print_template.om_print_template_action
+#: model:ir.module.module,shortdesc:base.module_om_print_template
+#: model:ir.ui.menu,name:om_print_template.menu_om_print_root
+#: model:res.groups.privilege,name:om_print_template.privilege_print
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_list
+msgid "Print Templates"
+msgstr "نماذج الطباعة"
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_issue__show_qr
+#: model:ir.model.fields,help:om_print_template.field_print_template__show_qr
+msgid ""
+"Print a QR code that opens a public page confirming the print: its "
+"reference, date, holder and whether it is still valid. Banks and embassies "
+"use it to check a certificate."
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model,name:om_print_template.model_print_wizard
+msgid "Print a Template"
+msgstr "طباعة نموذج"
+
+#. module: om_print_template
+#: model_terms:ir.actions.act_window,help:om_print_template.om_print_issue_action
+msgid ""
+"Print a template from the Print menu of a record: each print is kept here "
+"with its reference."
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.module.module,summary:base.module_om_print_template
+msgid ""
+"Print certificates, letters and confirmations from any record: numbered, "
+"kept as printed, with a verification QR code"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__res_name
+msgid "Printed For"
+msgstr "مطبوع لـ"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_search
+msgid "Printed by Me"
+msgstr "طبعتها أنا"
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_mixin.py:0
+#: code:addons/om_print_template/models/print_mixin.py:0
+msgid "Prints of %s"
+msgstr "مطبوعات %s"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__record_count
+msgid "Record Count"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__res_id
+msgid "Record ID"
+msgstr ""
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_wizard_view_form
+msgid "Records"
+msgstr "السجلات"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.report_print_issue_document
+msgid "Ref:"
+msgstr "المرجع:"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__name
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid "Reference"
+msgstr "المرجع"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__code
+msgid "Reference Prefix"
+msgstr "بداية المرجع"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__sequence_id
+msgid "Reference Sequence"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__render_model
+msgid "Rendering Model"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__res_ids
+msgid "Res"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__res_model
+msgid "Res Model"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في إرسال الرسالة القصيرة"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.report_print_issue_document
+msgid "Scan to verify"
+msgstr "امسح للتحقق"
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/wizard/print_wizard.py:0
+#: code:addons/om_print_template/wizard/print_wizard.py:0
+msgid "Select the records to print first."
+msgstr "اختار السجلات اللي عايز تطبعها الأول."
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__sequence
+msgid "Sequence"
+msgstr "الترتيب"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_form
+msgid "Signature"
+msgstr "التوقيع"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__signature
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__signature
+msgid "Signature or Stamp"
+msgstr "التوقيع أو الختم"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__signatory_name
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__signatory_name
+msgid "Signed By"
+msgstr "الموقّع"
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_template__code
+msgid "Starts the reference of each print, e.g. CERT/."
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__subject
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__subject
+msgid "Subject"
+msgstr "العنوان"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__template_id
+#: model:ir.model.fields,field_description:om_print_template.field_print_wizard__template_id
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_search
+msgid "Template"
+msgstr "النموذج"
+
+#. module: om_print_template
+#: model:ir.ui.menu,name:om_print_template.menu_om_print_template
+msgid "Templates"
+msgstr "النماذج"
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_template__model_id
+msgid "The kind of record the template prints, e.g. Employee."
+msgstr ""
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_issue_view_form
+msgid ""
+"The print will show as cancelled when its QR code is checked. Cancel it?"
+msgstr "المطبوع هيظهر ملغي لما حد يمسح الكود. تلغيه؟"
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_issue.py:0
+#: code:addons/om_print_template/models/print_issue.py:0
+msgid "The record of %s no longer exists."
+msgstr "سجل %s مش موجود."
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_template__subject
+msgid ""
+"The title of the print, e.g. Salary Certificate. Fields of the record may be"
+" used, e.g. {{ object.name }}."
+msgstr ""
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid "This print was issued by"
+msgstr "المطبوع ده صادر من"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__signatory_title
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__signatory_title
+msgid "Title"
+msgstr "الصفة"
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_template.py:0
+#: code:addons/om_print_template/models/print_template.py:0
+msgid "To Whom It May Concern"
+msgstr "إلى من يهمه الأمر"
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid "Verification"
+msgstr "التحقق"
+
+#. module: om_print_template
+#: model:ir.model.fields,field_description:om_print_template.field_print_issue__show_qr
+#: model:ir.model.fields,field_description:om_print_template.field_print_template__show_qr
+msgid "Verification QR"
+msgstr "كود التحقق"
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_issue__can_cancel
+msgid ""
+"Whether the current user may cancel the print, as the server checks it."
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.model.fields,help:om_print_template.field_print_template__addressee
+msgid "Who the print is addressed to. It can be changed when printing."
+msgstr "المطبوع موجّه لمين. ممكن تغيّره وقت الطباعة."
+
+#. module: om_print_template
+#: model_terms:ir.actions.act_window,help:om_print_template.om_print_template_action
+msgid "Write a template to print from any record"
+msgstr ""
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_form
+msgid "Write the text. Type {{ to insert a field of the record."
+msgstr ""
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid ""
+"and has been cancelled:\n"
+"                        it is no longer valid."
+msgstr ""
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.verify_page
+msgid "and is valid."
+msgstr "وهو ساري."
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_form
+msgid "e.g. CERT/"
+msgstr ""
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_form
+msgid "e.g. Salary Certificate"
+msgstr ""
+
+#. module: om_print_template
+#: model_terms:ir.ui.view,arch_db:om_print_template.om_print_template_view_form
+msgid "e.g. {{ object.partner_id.lang }}"
+msgstr ""
+
+#. module: om_print_template
+#: model:ir.actions.report,print_report_name:om_print_template.action_report_print_issue
+msgid "object.name.replace('/', '_')"
+msgstr ""
+
+#. module: om_print_template
+#. odoo-python
+#: code:addons/om_hrms/om_print_template/models/print_template.py:0
+#: code:addons/om_print_template/models/print_template.py:0
+msgid "template_id"
+msgstr ""

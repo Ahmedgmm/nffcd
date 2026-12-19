@@ -1,0 +1,728 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* om_hr_asset
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261017\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 04:06+0000\n"
+"PO-Revision-Date: 2026-12-19 04:06+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: om_hr_asset
+#. odoo-python
+#: code:addons/om_hr_asset/wizard/hr_asset_wizard.py:0
+#: code:addons/om_hrms/om_hr_asset/wizard/hr_asset_wizard.py:0
+msgid "%s is not assigned."
+msgstr "%s مش متسلّمة لحد."
+
+#. module: om_hr_asset
+#. odoo-python
+#: code:addons/om_hr_asset/wizard/hr_asset_wizard.py:0
+#: code:addons/om_hrms/om_hr_asset/wizard/hr_asset_wizard.py:0
+msgid "%s is reported lost."
+msgstr "%s متسجّلة ضايعة."
+
+#. module: om_hr_asset
+#: model:print.template,body_html:om_hr_asset.print_template_handover
+msgid ""
+"<div>\n"
+"    <p>I, <strong t-out=\"object.employee_id.name or ''\"/>, acknowledge receiving from\n"
+"        <t t-out=\"object.company_id.name or ''\"/> on <t t-out=\"format_date(object.date_from) or ''\"/>\n"
+"        the following asset:</p>\n"
+"    <table class=\"table table-sm table-bordered\">\n"
+"        <tr><th>Asset</th><td t-out=\"object.equipment_id.name or ''\"/></tr>\n"
+"        <tr><th>Category</th><td t-out=\"object.category_id.name or ''\"/></tr>\n"
+"        <tr><th>Serial Number</th><td t-out=\"object.serial_no or ''\"/></tr>\n"
+"        <tr><th>Model</th><td t-out=\"object.equipment_id.model or ''\"/></tr>\n"
+"        <tr><th>Condition</th><td t-out=\"object.condition_out_label or ''\"/></tr>\n"
+"    </table>\n"
+"    <p>I will use it for my work, take care of it, and return it in the same condition, fair wear and tear\n"
+"        excepted, when asked or when I leave the company. I may be charged for it if it is lost or damaged\n"
+"        through my negligence.</p>\n"
+"    <p><br/></p>\n"
+"    <p>Employee signature: ______________________ &nbsp;&nbsp;&nbsp; Date: ______________</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div dir=\"rtl\" style=\"text-align: right;\">\n"
+"    <p>أقر أنا / <strong t-out=\"object.employee_id.name or ''\"/> بأنني استلمت من\n"
+"        <t t-out=\"object.company_id.name or ''\"/> بتاريخ <t t-out=\"format_date(object.date_from) or ''\"/>\n"
+"        العهدة الآتية:</p>\n"
+"    <table class=\"table table-sm table-bordered\">\n"
+"        <tr><th>العهدة</th><td t-out=\"object.equipment_id.name or ''\"/></tr>\n"
+"        <tr><th>النوع</th><td t-out=\"object.category_id.name or ''\"/></tr>\n"
+"        <tr><th>الرقم المسلسل</th><td t-out=\"object.serial_no or ''\"/></tr>\n"
+"        <tr><th>الموديل</th><td t-out=\"object.equipment_id.model or ''\"/></tr>\n"
+"        <tr><th>الحالة عند التسليم</th><td t-out=\"object.condition_out_label or ''\"/></tr>\n"
+"    </table>\n"
+"    <p>وأتعهد باستخدامها في العمل فقط والمحافظة عليها وردها بنفس الحالة (عدا الاستهلاك العادي) عند طلبها أو عند\n"
+"        ترك العمل، ويحق للجهة تحميلي بقيمتها لو ضاعت أو تلفت بسبب إهمالي.</p>\n"
+"    <p><br/></p>\n"
+"    <p>توقيع الموظف: ______________________ &nbsp;&nbsp;&nbsp; التاريخ: ______________</p>\n"
+"</div>\n"
+"            "
+
+#. module: om_hr_asset
+#: model:ir.module.module,description:base.module_om_hr_asset
+msgid ""
+"=========\n"
+"HR Assets\n"
+"=========\n"
+"\n"
+"Part of `Odoo Mates HR <https://github.com/odoomates/hr>`_, the HR suite of Odoo Mates for Odoo 20\n"
+"Community.\n"
+"\n"
+"The assets the company hands over to its employees, such as laptops, phones and\n"
+"tools, with the history of who held each one. The assets are the equipment of\n"
+"the Maintenance app, so categories, serial numbers, warranty and repairs come\n"
+"from it.\n"
+"\n"
+"Features\n"
+"========\n"
+"\n"
+"* Assign an asset to an employee, with its condition and a handover form\n"
+"  printed for the employee to sign (Asset Handover Form, numbered\n"
+"  ``ASSET/<year>/``). Reassign hands it over to another employee in one step.\n"
+"* Return it with the condition it comes back in; a damaged asset can get a\n"
+"  repair request and a charge to the employee.\n"
+"* Report an asset lost, with an optional charge to the employee; mark it found\n"
+"  if it turns up.\n"
+"* An Asset Status on every equipment (Available, Assigned, Lost), with\n"
+"  filters to find them.\n"
+"* The history of every asset and of every employee: who held what, when, and\n"
+"  in which condition. Changing the employee on the equipment directly, or the\n"
+"  departure of an employee, is kept in the history too. The employee form has\n"
+"  an Assets tab for HR officers.\n"
+"* Employees see the assets in their hands in My HR > My Assets.\n"
+"* With HR Exit, an exit is cleared only once the assets of the employee are\n"
+"  back (HR Assets in Exits). With Payroll, the charges are deducted from the\n"
+"  payslips (HR Assets in Payroll).\n"
+"\n"
+"Menus, for the equipment managers:\n"
+"\n"
+"* Employees > Assets > Assets, Available and Assignments.\n"
+"* Employees > Configuration > Employee > Asset Categories.\n"
+"\n"
+"Configuration\n"
+"=============\n"
+"\n"
+"* Give the people who hand over the assets the Equipment Manager rights of\n"
+"  Maintenance.\n"
+"* Edit the text of the handover form in the print template Asset Handover\n"
+"  Form.\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"#. Create the asset in Employees > Assets > Assets.\n"
+"#. Click Assign, choose the employee, the date and the condition; the handover\n"
+"   form opens to print.\n"
+"#. When the asset comes back, click Return and give its condition; or click\n"
+"   Report Lost.\n"
+"\n"
+"Dependencies\n"
+"============\n"
+"\n"
+"* Maintenance - HR (``hr_maintenance``)\n"
+"* HR Base (``om_hr_base``)\n"
+"* Print Templates (``om_print_template``)\n"
+"\n"
+"Support\n"
+"=======\n"
+"\n"
+"Odoo Mates, odoomates@gmail.com\n"
+msgstr ""
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_form
+msgid "Accessories handed over, damages, ..."
+msgstr "الملحقات اللي اتسلّمت، أي تلفيات، ..."
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_wizard_view_form
+msgid "Accessories, damages, circumstances of the loss, ..."
+msgstr "الملحقات، التلفيات، ظروف الضياع، ..."
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__message_needaction
+msgid "Action Needed"
+msgstr "مطلوب إجراء"
+
+#. module: om_hr_asset
+#: model_terms:ir.actions.act_window,help:om_hr_asset.om_hr_asset_action
+msgid "Add an asset"
+msgstr "أضف عهدة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__equipment_id
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__equipment_id
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_wizard_view_form
+msgid "Asset"
+msgstr "العهدة"
+
+#. module: om_hr_asset
+#: model:ir.model,name:om_hr_asset.model_hr_asset_assignment
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_form
+msgid "Asset Assignment"
+msgstr "تسليم عهدة"
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_list
+msgid "Asset Assignments"
+msgstr "تسليمات العهد"
+
+#. module: om_hr_asset
+#: model:ir.ui.menu,name:om_hr_asset.menu_om_hr_asset_category
+msgid "Asset Categories"
+msgstr "أنواع العهد"
+
+#. module: om_hr_asset
+#: model:print.template,name:om_hr_asset.print_template_handover
+#: model:print.template,subject:om_hr_asset.print_template_handover
+msgid "Asset Handover Form"
+msgstr "إقرار استلام عهدة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_maintenance_equipment__asset_state
+msgid "Asset Status"
+msgstr "حالة العهدة"
+
+#. module: om_hr_asset
+#: model:ir.actions.act_window,name:om_hr_asset.om_hr_asset_action
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_employee__asset_assignment_ids
+#: model:ir.ui.menu,name:om_hr_asset.menu_om_hr_asset_all
+#: model:ir.ui.menu,name:om_hr_asset.menu_om_hr_assets
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.hr_employee_view_form_om_asset
+msgid "Assets"
+msgstr "العهد"
+
+#. module: om_hr_asset
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_wizard__mode__assign
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.maintenance_equipment_view_form_om_asset
+msgid "Assign"
+msgstr "تسليم لموظف"
+
+#. module: om_hr_asset
+#. odoo-python
+#: code:addons/om_hr_asset/models/maintenance_equipment.py:0
+#: code:addons/om_hrms/om_hr_asset/models/maintenance_equipment.py:0
+msgid "Assign %s"
+msgstr "تسليم %s"
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_wizard_view_form
+msgid "Assign To"
+msgstr "تسليم إلى"
+
+#. module: om_hr_asset
+#: model_terms:ir.actions.act_window,help:om_hr_asset.om_hr_asset_assignment_action
+msgid ""
+"Assign an asset from its form: the handover, the return and any loss show "
+"here."
+msgstr "سلّم العهدة من شاشتها: التسليم والاسترداد وأي ضياع بيظهروا هنا."
+
+#. module: om_hr_asset
+#: model:ir.model,name:om_hr_asset.model_hr_asset_wizard
+msgid "Assign or Return an Asset"
+msgstr "تسليم أو استرداد عهدة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_assignment__state__assigned
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__maintenance_equipment__asset_state__assigned
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.maintenance_equipment_view_search_om_asset
+msgid "Assigned"
+msgstr "مع موظف"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_maintenance_equipment__assignment_count
+msgid "Assignment Count"
+msgstr "عدد مرات التسليم"
+
+#. module: om_hr_asset
+#: model:ir.actions.act_window,name:om_hr_asset.om_hr_asset_assignment_action
+#: model:ir.model.fields,field_description:om_hr_asset.field_maintenance_equipment__assignment_ids
+#: model:ir.ui.menu,name:om_hr_asset.menu_om_hr_asset_assignment
+msgid "Assignments"
+msgstr "تسليمات العهد"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: om_hr_asset
+#: model:ir.actions.act_window,name:om_hr_asset.om_hr_asset_action_available
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__maintenance_equipment__asset_state__available
+#: model:ir.ui.menu,name:om_hr_asset.menu_om_hr_asset_available
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.maintenance_equipment_view_search_om_asset
+msgid "Available"
+msgstr "متاحة في المخزن"
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_wizard_view_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__category_id
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_search
+msgid "Category"
+msgstr "النوع"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__charge_amount
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__charge_amount
+msgid "Charge to Employee"
+msgstr "المبلغ على الموظف"
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_search
+msgid "Charged"
+msgstr "عليها مبلغ"
+
+#. module: om_hr_asset
+#. odoo-python
+#: code:addons/om_hr_asset/wizard/hr_asset_wizard.py:0
+#: code:addons/om_hrms/om_hr_asset/wizard/hr_asset_wizard.py:0
+msgid "Choose the employee receiving %s."
+msgstr "اختار الموظف اللي هيستلم %s."
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__company_id
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__condition
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_wizard_view_form
+msgid "Condition"
+msgstr "الحالة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__condition_out
+msgid "Condition Handed Over"
+msgstr "الحالة عند التسليم"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__condition_in_label
+msgid "Condition In Label"
+msgstr "الحالة عند الاسترداد (نص)"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__condition_out_label
+msgid "Condition Out Label"
+msgstr "الحالة عند التسليم (نص)"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__condition_in
+msgid "Condition Returned"
+msgstr "الحالة عند الاسترداد"
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_wizard_view_form
+msgid "Confirm"
+msgstr "تأكيد"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,help:om_hr_asset.field_hr_asset_wizard__request_maintenance
+msgid "Create a maintenance request for the damaged asset."
+msgstr "يفتح طلب صيانة للعهدة التالفة."
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__create_uid
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__create_date
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__currency_id
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_assignment__condition_in__damaged
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_assignment__condition_out__damaged
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_wizard__condition__damaged
+msgid "Damaged"
+msgstr "تالفة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__department_id
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_search
+msgid "Department"
+msgstr "الإدارة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__display_name
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__display_name
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:om_hr_asset.field_maintenance_equipment__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: om_hr_asset
+#: model:ir.model,name:om_hr_asset.model_hr_employee
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__employee_id
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__employee_id
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_search
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: om_hr_asset
+#: model:ir.module.module,summary:base.module_om_hr_asset
+msgid ""
+"Employee assets and equipment: handover with a signed form, return, loss, "
+"charges and history"
+msgstr ""
+"عهد الموظفين: تسليم بإقرار موقّع، استرداد، ضياع، تحميل على الموظف، وسجل كامل"
+
+#. module: om_hr_asset
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_assignment__condition_in__fair
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_assignment__condition_out__fair
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_wizard__condition__fair
+msgid "Fair"
+msgstr "مقبولة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (جهات الاتصال)"
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.maintenance_equipment_view_form_om_asset
+msgid "Found"
+msgstr "اتلقت"
+
+#. module: om_hr_asset
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_assignment__condition_in__good
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_assignment__condition_out__good
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_wizard__condition__good
+msgid "Good"
+msgstr "سليمة"
+
+#. module: om_hr_asset
+#: model:ir.module.module,shortdesc:base.module_om_hr_asset
+msgid "HR Assets"
+msgstr "عهدة الموظف"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__handed_by_id
+msgid "Handed Over By"
+msgstr "سلّمها"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__date_from
+msgid "Handed Over On"
+msgstr "تاريخ التسليم"
+
+#. module: om_hr_asset
+#. odoo-python
+#: code:addons/om_hr_asset/wizard/hr_asset_wizard.py:0
+#: code:addons/om_hrms/om_hr_asset/wizard/hr_asset_wizard.py:0
+msgid "Handed over to %s."
+msgstr "اتسلّمت إلى %s."
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__has_message
+msgid "Has Message"
+msgstr "به رسائل"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__current_employee_id
+msgid "Held By"
+msgstr "مع"
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_search
+msgid "Held Now"
+msgstr "مع الموظفين الآن"
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.maintenance_equipment_view_form_om_asset
+msgid "History"
+msgstr "السجل"
+
+#. module: om_hr_asset
+#. odoo-python
+#: code:addons/om_hr_asset/models/maintenance_equipment.py:0
+#: code:addons/om_hrms/om_hr_asset/models/maintenance_equipment.py:0
+msgid "History of %s"
+msgstr "سجل %s"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__id
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__id
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_employee__id
+#: model:ir.model.fields,field_description:om_hr_asset.field_maintenance_equipment__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,help:om_hr_asset.field_hr_asset_assignment__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "لو متعلّمة، فيه رسائل جديدة محتاجة انتباهك."
+
+#. module: om_hr_asset
+#: model:ir.model.fields,help:om_hr_asset.field_hr_asset_assignment__message_has_error
+#: model:ir.model.fields,help:om_hr_asset.field_hr_asset_assignment__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "لو متعلّمة، فيه رسائل لم تصل."
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: om_hr_asset
+#: model:print.template,signatory_title:om_hr_asset.print_template_handover
+msgid "Issued by"
+msgstr "المسؤول عن التسليم"
+
+#. module: om_hr_asset
+#: model_terms:ir.actions.act_window,help:om_hr_asset.om_hr_asset_action
+msgid ""
+"Laptops, phones, vehicles, tools: assign them to employees and keep the "
+"history of who held them."
+msgstr ""
+"لابتوب، موبايل، عربية، أدوات: سلّمها للموظفين واحتفظ بسجل مين استلمها."
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__write_uid
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__write_uid
+msgid "Last Updated by"
+msgstr "آخر تعديل بواسطة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__write_date
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__write_date
+msgid "Last Updated on"
+msgstr "آخر تعديل في"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_maintenance_equipment__lost
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_assignment__state__lost
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__maintenance_equipment__asset_state__lost
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.maintenance_equipment_view_form_om_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.maintenance_equipment_view_search_om_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_form
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_search
+msgid "Lost"
+msgstr "ضايعة"
+
+#. module: om_hr_asset
+#: model:ir.model,name:om_hr_asset.model_maintenance_equipment
+msgid "Maintenance Equipment"
+msgstr "المعدات"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في إرسال الرسالة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__mode
+msgid "Mode"
+msgstr "العملية"
+
+#. module: om_hr_asset
+#: model:ir.actions.act_window,name:om_hr_asset.om_hr_asset_assignment_action_my
+#: model:ir.ui.menu,name:om_hr_asset.menu_om_hr_asset_my
+msgid "My Assets"
+msgstr "عهدتي"
+
+#. module: om_hr_asset
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_assignment__condition_in__new
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_assignment__condition_out__new
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_wizard__condition__new
+msgid "New"
+msgstr "جديد"
+
+#. module: om_hr_asset
+#: model_terms:ir.actions.act_window,help:om_hr_asset.om_hr_asset_assignment_action
+msgid "No asset assigned yet"
+msgstr "لسه مفيش عهدة متسلّمة"
+
+#. module: om_hr_asset
+#: model_terms:ir.actions.act_window,help:om_hr_asset.om_hr_asset_assignment_action_my
+msgid "No asset in your hands"
+msgstr "مفيش عهدة معاك"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__note
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__note
+msgid "Note"
+msgstr "ملاحظات"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,help:om_hr_asset.field_hr_asset_assignment__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل المطلوب لها إجراء"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,help:om_hr_asset.field_hr_asset_assignment__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي لم تصل"
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_form
+msgid "Print Handover Form"
+msgstr "طباعة إقرار الاستلام"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.maintenance_equipment_view_form_om_asset
+msgid "Reassign"
+msgstr "تسليم لموظف آخر"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__received_by_id
+msgid "Received By"
+msgstr "استلمها"
+
+#. module: om_hr_asset
+#. odoo-python
+#: code:addons/om_hr_asset/wizard/hr_asset_wizard.py:0
+#: code:addons/om_hrms/om_hr_asset/wizard/hr_asset_wizard.py:0
+msgid "Repair %s"
+msgstr "صيانة %s"
+
+#. module: om_hr_asset
+#. odoo-python
+#: code:addons/om_hr_asset/models/maintenance_equipment.py:0
+#: code:addons/om_hrms/om_hr_asset/models/maintenance_equipment.py:0
+msgid "Report %s Lost"
+msgstr "تسجيل ضياع %s"
+
+#. module: om_hr_asset
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_wizard__mode__lost
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.maintenance_equipment_view_form_om_asset
+msgid "Report Lost"
+msgstr "تسجيل ضياع"
+
+#. module: om_hr_asset
+#. odoo-python
+#: code:addons/om_hr_asset/wizard/hr_asset_wizard.py:0
+#: code:addons/om_hrms/om_hr_asset/wizard/hr_asset_wizard.py:0
+msgid "Reported lost by %(user)s while held by %(employee)s."
+msgstr "سجّل الضياع %(user)s وهي مع %(employee)s."
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_wizard__request_maintenance
+msgid "Request a Repair"
+msgstr "طلب صيانة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_wizard__mode__return
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.maintenance_equipment_view_form_om_asset
+msgid "Return"
+msgstr "استرداد"
+
+#. module: om_hr_asset
+#. odoo-python
+#: code:addons/om_hr_asset/models/maintenance_equipment.py:0
+#: code:addons/om_hrms/om_hr_asset/models/maintenance_equipment.py:0
+msgid "Return %s"
+msgstr "استرداد %s"
+
+#. module: om_hr_asset
+#: model:ir.model.fields.selection,name:om_hr_asset.selection__hr_asset_assignment__state__returned
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_search
+msgid "Returned"
+msgstr "اترجّعت"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__date_to
+msgid "Returned On"
+msgstr "تاريخ الاسترداد"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في إرسال الرسالة القصيرة"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__serial_no
+msgid "Serial Number"
+msgstr "الرقم المسلسل"
+
+#. module: om_hr_asset
+#: model:ir.model.fields,field_description:om_hr_asset.field_hr_asset_assignment__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: om_hr_asset
+#: model_terms:ir.actions.act_window,help:om_hr_asset.om_hr_asset_assignment_action_my
+msgid ""
+"The laptop, the phone or the tools the company hands over to you show here."
+msgstr "اللابتوب أو الموبايل أو الأدوات اللي الجهة سلّمتهالك بتظهر هنا."
+
+#. module: om_hr_asset
+#: model_terms:ir.ui.view,arch_db:om_hr_asset.om_hr_asset_assignment_view_list
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: om_hr_asset
+#. odoo-python
+#: code:addons/om_hr_asset/models/maintenance_equipment.py:0
+#: code:addons/om_hrms/om_hr_asset/models/maintenance_equipment.py:0
+msgid "Unassigned from the asset."
+msgstr "اترفعت العهدة من الموظف."
+
+#. module: om_hr_asset
+#: model:ir.model.fields,help:om_hr_asset.field_hr_asset_wizard__charge_amount
+msgid "What the employee pays for the asset lost or damaged."
+msgstr "المبلغ اللي يدفعه الموظف عن العهدة الضايعة أو التالفة."
+
+#. module: om_hr_asset
+#: model:ir.model.fields,help:om_hr_asset.field_hr_asset_assignment__charge_amount
+msgid ""
+"What the employee pays for the asset lost or damaged. With the payroll, it "
+"is deducted from their next payslip."
+msgstr ""
+"المبلغ اللي يدفعه الموظف عن العهدة الضايعة أو التالفة. بيتخصم تلقائي من أول "
+"مرتب جاي."

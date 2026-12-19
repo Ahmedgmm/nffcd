@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- D2: «محضر تلقي وتقييم تبرعات خدمية» (unified form, addendum to Circular 7/2026) -->
+    <record id="action_report_service_donation" model="ir.actions.report">
+        <field name="name">محضر تلقي وتقييم تبرعات خدمية</field>
+        <field name="model">nffcd.service.donation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_accounting_enhancement.report_service_donation</field>
+        <field name="print_report_name">'محضر تبرع خدمي - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="model_nffcd_service_donation"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_service_donation">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+            <t t-set="types" t-value="dict(o.line_ids._fields['service_type'].selection)"/>
+            <t t-set="members" t-value="o._nffcd_members()"/>
+            <div class="page nf-doc" dir="rtl">
+                <style>
+                    .nf-doc { direction: rtl; text-align: right; font-size: 13px; width: 100%; padding: 0 12px; box-sizing: border-box; }
+                    .nf-doc table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+                    .nf-doc th, .nf-doc td { border: 1px solid #444; padding: 4px 6px; vertical-align: top; }
+                    .nf-doc th { background: #f1f3f5; }
+                    .nf-doc .sign td { height: 48px; }
+                    .nf-doc .num { direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+                    .nf-doc table.nf-line td { border: none; padding: 3px 30px 3px 0; }
+                    .nf-doc h3 { text-align: center; margin: 6px 0 12px; }
+                </style>
+                <h3>محضر تلقي وتقييم تبرعات خدمية</h3>
+                <table class="nf-line">
+                    <tr><td>رقم المحضر: <span class="num" t-out="o.name"/></td></tr>
+                    <tr><td>أنه في يوم: <span class="num" t-out="o.date"/></td></tr>
+                    <tr><td>تم تلقي تبرع خدمي من السيد: <t t-out="o.donor_id.name"/></td></tr>
+                    <tr><td>لأبناء مجمع أو مؤسسة: <t t-out="o.allocated_to or o.company_id.name"/></td></tr>
+                </table>
+                <table>
+                    <tr><th>م</th><th>نوع الخدمة</th><th>الوصف</th><th>تقييم اللجنة بمبلغ</th><th>ملاحظات</th></tr>
+                    <tr t-foreach="o.line_ids" t-as="l">
+                        <td t-out="l_index + 1"/><td t-out="types.get(l.service_type, '')"/><td t-out="l.description"/>
+                        <td class="num" t-out="l.value" t-options="money"/><td t-out="l.note or ''"/>
+                    </tr>
+                    <tr><th colspan="3">الإجمالي</th><th class="num" t-out="o.amount_total" t-options="money"/><th/></tr>
+                </table>
+                <table class="nf-line"><tr><td>رأي اللجنة المشكلة لتقييم الخدمة: <t t-out="o.committee_opinion or '..........'"/></td></tr></table>
+                <table>
+                    <tr><th>اللجنة</th><th>مراجع مالي</th><th>يعتمد — مدير المجمع أو المؤسسة</th></tr>
+                    <tr class="sign">
+                        <td><t t-if="members"><t t-foreach="members" t-as="mem"><t t-out="mem_index + 1"/>- <t t-out="mem"/><br/></t></t>
+                            <t t-else="">١- ........ ٢- ........ ٣- ........</t></td>
+                        <td/><td/>
+                    </tr>
+                </table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <!-- D7: HQ resource development statements 2026 (quarter / institution / institution × month) -->
+    <template id="report_fundraising_statement">
+        <t t-set="st" t-value="o._nffcd_statement()"/>
+        <t t-set="money" t-value="{'widget': 'float', 'precision': 2}"/>
+        <style>
+            .nf-doc table.st { font-size: 11px; }
+            .nf-doc table.st th { width: auto; text-align: center; }
+        </style>
+        <h3>
+            <t t-if="o.layout == 'quarter'">التبرعات الواردة عن طريق قسم تنمية الموارد خلال الفترة</t>
+            <t t-elif="o.layout == 'institution'">التبرعات الواردة عن طريق قسم تنمية الموارد بالمؤسسة عن الفترة</t>
+            <t t-else="">التبرعات العينية والنقدية الواردة عن طريق قسم تنمية الموارد عن الفترة</t>
+            من <span class="num" t-out="o.date_from"/> حتى <span class="num" t-out="o.date_to"/>
+        </h3>
+        <table class="st" t-if="o.layout == 'quarter'">
+            <tr><th>م</th><th>الفترة</th><th>العيني</th><th>النقدي</th><th>خدمي</th><th>الإنشاءات</th><th>الإجمالي</th></tr>
+            <tr t-foreach="st['rows']" t-as="r">
+                <td t-out="r_index + 1"/><td class="num" t-out="r['label']"/>
+                <td class="num" t-out="r['inkind']" t-options="money"/><td class="num" t-out="r['cash']" t-options="money"/>
+                <td class="num" t-out="r['service']" t-options="money"/><td class="num" t-out="r['construction']" t-options="money"/><td class="num" t-out="r['total']" t-options="money"/>
+            </tr>
+            <tr><th colspan="2">الإجمالي</th>
+                <th class="num" t-out="st['totals']['inkind']" t-options="money"/><th class="num" t-out="st['totals']['cash']" t-options="money"/>
+                <th class="num" t-out="st['totals']['service']" t-options="money"/><th class="num" t-out="st['totals']['construction']" t-options="money"/><th class="num" t-out="st['totals']['total']" t-options="money"/></tr>
+        </table>
+        <table class="st" t-elif="o.layout == 'institution'">
+            <tr><th>م</th><th>المؤسسة</th><th>اسم المدير</th><th>التبرع العيني</th><th>التبرع النقدي</th><th>خدمي</th><th>إنشاءات</th><th>إجمالي عيني ونقدي وخدمي والإنشاءات</th></tr>
+            <tr t-foreach="st['rows']" t-as="r">
+                <td t-out="r_index + 1"/><td t-out="r['label']"/><td t-out="r['manager']"/>
+                <td class="num" t-out="r['inkind']" t-options="money"/><td class="num" t-out="r['cash']" t-options="money"/>
+                <td class="num" t-out="r['service']" t-options="money"/><td class="num" t-out="r['construction']" t-options="money"/><td class="num" t-out="r['total']" t-options="money"/>
+            </tr>
+            <tr><th colspan="3">الإجمالي</th>
+                <th class="num" t-out="st['totals']['inkind']" t-options="money"/><th class="num" t-out="st['totals']['cash']" t-options="money"/>
+                <th class="num" t-out="st['totals']['service']" t-options="money"/><th class="num" t-out="st['totals']['construction']" t-options="money"/><th class="num" t-out="st['totals']['total']" t-options="money"/></tr>
+        </table>
+        <table class="st" t-else="">
+            <tr><th rowspan="2">م</th><th rowspan="2">المؤسسة</th>
+                <th t-foreach="st['periods']" t-as="p" colspan="3">شهر <span class="num" t-out="p"/></th>
+                <th rowspan="2">الإنشاءات</th><th rowspan="2">إجمالي عيني</th><th rowspan="2">إجمالي نقدي</th><th rowspan="2">إجمالي خدمي</th><th rowspan="2">الإجمالي عيني ونقدي وخدمي والإنشاءات</th></tr>
+            <tr><t t-foreach="st['periods']" t-as="p"><th>عيني</th><th>نقدي</th><th>خدمي</th></t></tr>
+            <tr t-foreach="st['rows']" t-as="r">
+                <td t-out="r_index + 1"/><td t-out="r['label']"/>
+                <t t-foreach="r['months']" t-as="mm"><td class="num" t-out="mm['inkind']" t-options="money"/><td class="num" t-out="mm['cash']" t-options="money"/><td class="num" t-out="mm['service']" t-options="money"/></t>
+                <td class="num" t-out="r['construction']" t-options="money"/><td class="num" t-out="r['inkind']" t-options="money"/>
+                <td class="num" t-out="r['cash']" t-options="money"/><td class="num" t-out="r['service']" t-options="money"/><td class="num" t-out="r['total']" t-options="money"/>
+            </tr>
+            <tr><th colspan="2">الإجمالي الكلي</th>
+                <t t-foreach="st['month_totals']" t-as="mt"><th class="num" t-out="mt['inkind']" t-options="money"/><th class="num" t-out="mt['cash']" t-options="money"/><th class="num" t-out="mt['service']" t-options="money"/></t>
+                <th class="num" t-out="st['totals']['construction']" t-options="money"/><th class="num" t-out="st['totals']['inkind']" t-options="money"/>
+                <th class="num" t-out="st['totals']['cash']" t-options="money"/><th class="num" t-out="st['totals']['service']" t-options="money"/><th class="num" t-out="st['totals']['total']" t-options="money"/></tr>
+        </table>
+        <table class="nf-line"><tr><td>الإجمالي: <t t-out="st['words']"/></td></tr></table>
+        <table>
+            <tr><th>مسئول قسم تنمية الموارد</th><th>رئيس قسم تنمية الموارد</th></tr>
+            <tr style="height: 48px;"><td/><td/></tr>
+        </table>
+        <table class="nf-line"><tr><td>تحريراً في ..../..../........</td></tr></table>
+    </template>
+</odoo>

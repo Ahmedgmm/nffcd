@@ -1,0 +1,153 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* om_hr_asset_exit
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261017\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 04:06+0000\n"
+"PO-Revision-Date: 2026-12-19 04:06+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: om_hr_asset_exit
+#. odoo-python
+#: code:addons/om_hr_asset_exit/models/hr_exit.py:0
+#: code:addons/om_hrms/om_hr_asset_exit/models/hr_exit.py:0
+msgid ""
+"%s is still with the employee: return it, or report it lost, from the asset "
+"form."
+msgstr "%s لسه مع الموظف: استردّها أو سجّل ضياعها من شاشة العهدة."
+
+#. module: om_hr_asset_exit
+#: model:ir.module.module,description:base.module_om_hr_asset_exit
+msgid ""
+"==================\n"
+"HR Assets in Exits\n"
+"==================\n"
+"\n"
+"Part of `Odoo Mates HR <https://github.com/odoomates/hr>`_, the HR suite of Odoo Mates for Odoo 20\n"
+"Community.\n"
+"\n"
+"Links HR Assets to HR Exit: a leaving employee is cleared only once the assets\n"
+"in their hands are back.\n"
+"\n"
+"Features\n"
+"========\n"
+"\n"
+"* When an exit is approved, each asset the employee still holds becomes a line\n"
+"  of its clearance, e.g. \"Return: Laptop/SN123\", with a to-do for the\n"
+"  technician of the asset (or of its category).\n"
+"* The line is cleared when the asset is returned or reported lost, whoever\n"
+"  takes it back, and its to-do is marked done.\n"
+"* The line cannot be cleared by hand, nor marked not needed, while the asset is\n"
+"  still out, so the exit is closed only once everything is back.\n"
+"* The asset of each clearance line can be shown in the clearance list of the\n"
+"  exit (optional column Asset).\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"#. Approve the exit of an employee holding assets: the clearance gets a line\n"
+"   per asset.\n"
+"#. Take each asset back from its form in Employees > Assets > Assets, with\n"
+"   Return or Report Lost: its line is cleared.\n"
+"\n"
+"Dependencies\n"
+"============\n"
+"\n"
+"Installs by itself with HR Assets (``om_hr_asset``) and HR Exit\n"
+"(``om_hr_exit``).\n"
+"\n"
+"Support\n"
+"=======\n"
+"\n"
+"Odoo Mates, odoomates@gmail.com\n"
+msgstr ""
+
+#. module: om_hr_asset_exit
+#: model:ir.model.fields,field_description:om_hr_asset_exit.field_hr_exit_clearance__asset_assignment_id
+msgid "Asset"
+msgstr "العهدة"
+
+#. module: om_hr_asset_exit
+#: model:ir.model,name:om_hr_asset_exit.model_hr_asset_assignment
+msgid "Asset Assignment"
+msgstr "تسليم عهدة"
+
+#. module: om_hr_asset_exit
+#. odoo-python
+#: code:addons/om_hr_asset_exit/models/hr_exit.py:0
+#: code:addons/om_hrms/om_hr_asset_exit/models/hr_exit.py:0
+msgid "Asset reported lost"
+msgstr "العهدة متسجّلة ضايعة"
+
+#. module: om_hr_asset_exit
+#. odoo-python
+#: code:addons/om_hr_asset_exit/models/hr_exit.py:0
+#: code:addons/om_hrms/om_hr_asset_exit/models/hr_exit.py:0
+msgid "Asset returned"
+msgstr "العهدة اترجّعت"
+
+#. module: om_hr_asset_exit
+#. odoo-python
+#: code:addons/om_hr_asset_exit/models/hr_exit.py:0
+#: code:addons/om_hrms/om_hr_asset_exit/models/hr_exit.py:0
+msgid "Cleared"
+msgstr "تم الإخلاء"
+
+#. module: om_hr_asset_exit
+#: model:ir.model.fields,field_description:om_hr_asset_exit.field_hr_asset_assignment__display_name
+#: model:ir.model.fields,field_description:om_hr_asset_exit.field_hr_exit__display_name
+#: model:ir.model.fields,field_description:om_hr_asset_exit.field_hr_exit_clearance__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: om_hr_asset_exit
+#: model:ir.model,name:om_hr_asset_exit.model_hr_exit
+msgid "Employee Exit"
+msgstr "إنهاء خدمة الموظف"
+
+#. module: om_hr_asset_exit
+#: model:ir.model,name:om_hr_asset_exit.model_hr_exit_clearance
+msgid "Exit Clearance"
+msgstr "إخلاء الطرف"
+
+#. module: om_hr_asset_exit
+#: model:ir.module.module,summary:base.module_om_hr_asset_exit
+msgid ""
+"Exit clearance of the employee assets: an exit is cleared only once the "
+"assets are back"
+msgstr "إخلاء طرف العهد: إنهاء الخدمة مايكملش غير لما كل العهد ترجع"
+
+#. module: om_hr_asset_exit
+#: model:ir.module.module,shortdesc:base.module_om_hr_asset_exit
+msgid "HR Assets in Exits"
+msgstr "العهد في إخلاء الطرف"
+
+#. module: om_hr_asset_exit
+#: model:ir.model.fields,field_description:om_hr_asset_exit.field_hr_asset_assignment__id
+#: model:ir.model.fields,field_description:om_hr_asset_exit.field_hr_exit__id
+#: model:ir.model.fields,field_description:om_hr_asset_exit.field_hr_exit_clearance__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: om_hr_asset_exit
+#. odoo-python
+#: code:addons/om_hr_asset_exit/models/hr_exit.py:0
+#: code:addons/om_hrms/om_hr_asset_exit/models/hr_exit.py:0
+msgid "Return the asset, or report it lost, from the asset form."
+msgstr "استرد العهدة أو سجّل ضياعها من شاشة العهدة."
+
+#. module: om_hr_asset_exit
+#. odoo-python
+#: code:addons/om_hr_asset_exit/models/hr_exit.py:0
+#: code:addons/om_hrms/om_hr_asset_exit/models/hr_exit.py:0
+msgid "Return: %s"
+msgstr "استرداد: %s"

@@ -1,0 +1,123 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* om_hr_asset_payroll
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261017\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 04:06+0000\n"
+"PO-Revision-Date: 2026-12-19 04:06+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: om_hr_asset_payroll
+#: model:ir.module.module,description:base.module_om_hr_asset_payroll
+msgid ""
+"====================\n"
+"HR Assets in Payroll\n"
+"====================\n"
+"\n"
+"Part of `Odoo Mates HR <https://github.com/odoomates/hr>`_, the HR suite of Odoo Mates for Odoo 20\n"
+"Community.\n"
+"\n"
+"Links HR Assets to Payroll: what an employee is charged for an asset returned\n"
+"damaged or reported lost comes off their salary.\n"
+"\n"
+"Features\n"
+"========\n"
+"\n"
+"* The Asset Charges salary rule (code ``ASSET``, a deduction) deducts the\n"
+"  charges of the employee: those up to the end of the period of the payslip\n"
+"  that are not deducted yet, or all of them on the final settlement of an exit\n"
+"  (with HR Exit in Payroll).\n"
+"* The charges are read when the payslip is computed, as the input ``ASSET``.\n"
+"* Each charge is deducted once, and again only if its payslip is cancelled or\n"
+"  refunded. The assignment shows the payslip it was deducted on (Deducted On,\n"
+"  for the payroll officers).\n"
+"\n"
+"Configuration\n"
+"=============\n"
+"\n"
+"On install, the rule is added to the Base for new structures structure, so\n"
+"the structures created from then on deduct the charges. Add the rule\n"
+"(Asset Charges) to your own salary structures that should deduct them.\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"#. Set a Charge to Employee when you return an asset as damaged or report it\n"
+"   lost.\n"
+"#. Compute the next payslip of the employee: the charge is on the Asset\n"
+"   Charges line.\n"
+"\n"
+"Dependencies\n"
+"============\n"
+"\n"
+"Installs by itself with HR Assets (``om_hr_asset``) and Payroll\n"
+"(``om_hr_payroll``).\n"
+"\n"
+"Support\n"
+"=======\n"
+"\n"
+"Odoo Mates, odoomates@gmail.com\n"
+msgstr ""
+
+#. module: om_hr_asset_payroll
+#: model:ir.model,name:om_hr_asset_payroll.model_hr_asset_assignment
+msgid "Asset Assignment"
+msgstr "تسليم عهدة"
+
+#. module: om_hr_asset_payroll
+#. odoo-python
+#: code:addons/om_hr_asset_payroll/models/hr_payslip.py:0
+#: code:addons/om_hrms/om_hr_asset_payroll/models/hr_payslip.py:0
+#: model:hr.salary.rule,name:om_hr_asset_payroll.hr_rule_asset
+msgid "Asset Charges"
+msgstr "خصم العهد"
+
+#. module: om_hr_asset_payroll
+#: model:ir.module.module,summary:base.module_om_hr_asset_payroll
+msgid ""
+"Deduct from the payslip what an employee is charged for an asset lost or "
+"damaged"
+msgstr "خصم قيمة العهدة الضايعة أو التالفة من مرتب الموظف"
+
+#. module: om_hr_asset_payroll
+#: model:ir.model.fields,field_description:om_hr_asset_payroll.field_hr_asset_assignment__payslip_id
+msgid "Deducted On"
+msgstr "اتخصمت في"
+
+#. module: om_hr_asset_payroll
+#: model:ir.model.fields,field_description:om_hr_asset_payroll.field_hr_asset_assignment__display_name
+#: model:ir.model.fields,field_description:om_hr_asset_payroll.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:om_hr_asset_payroll.field_hr_salary_rule__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: om_hr_asset_payroll
+#: model:ir.module.module,shortdesc:base.module_om_hr_asset_payroll
+msgid "HR Assets in Payroll"
+msgstr "العهد في المرتبات"
+
+#. module: om_hr_asset_payroll
+#: model:ir.model.fields,field_description:om_hr_asset_payroll.field_hr_asset_assignment__id
+#: model:ir.model.fields,field_description:om_hr_asset_payroll.field_hr_payslip__id
+#: model:ir.model.fields,field_description:om_hr_asset_payroll.field_hr_salary_rule__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: om_hr_asset_payroll
+#: model:ir.model,name:om_hr_asset_payroll.model_hr_payslip
+msgid "Pay Slip"
+msgstr "قسيمة المرتب"
+
+#. module: om_hr_asset_payroll
+#: model:ir.model,name:om_hr_asset_payroll.model_hr_salary_rule
+msgid "Salary Rule"
+msgstr "قاعدة المرتب"

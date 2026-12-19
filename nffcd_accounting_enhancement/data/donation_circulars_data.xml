@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P1-2 D2 service donation minutes numbering -->
+    <record id="seq_nffcd_service_donation" model="ir.sequence">
+        <field name="name">محاضر التبرعات الخدمية</field>
+        <field name="code">nffcd.service.donation</field>
+        <field name="prefix">SRV/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- P1-2 D6: on the 1st of each month, remind resource development to send the statement by day 5 -->
+    <record id="cron_nffcd_statement_reminder" model="ir.cron">
+        <field name="name">تذكير كشف تنمية الموارد الشهري (يوم 5)</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">model._nffcd_cron_statement_reminder()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">months</field>
+        <field name="nextcall" eval="(DateTime.today().replace(day=1) + relativedelta(months=1)).strftime('%Y-%m-%d 05:00:00')"/>
+    </record>
+
+    <!-- P1-2 D1: Circular 6/2026 approved prices of donated cooked meals (HQ resource development changes them) -->
+    <data noupdate="1">
+        <record id="product_category_donated_meals" model="product.category">
+            <field name="name">وجبات مطهية متبرع بها</field>
+        </record>
+        <record id="product_donation_meal_01" model="product.product">
+            <field name="name">وجبة مطهية + سلطة فواكه (فراخ أو لحمة أو سمك + أرز + سلطة + خضار)</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">150</field>
+        </record>
+        <record id="product_donation_meal_02" model="product.product">
+            <field name="name">وجبة برجر (ساندوتش برجر + بطاطس + بيبسي + كاتشب + مايونيز)</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">150</field>
+        </record>
+        <record id="product_donation_meal_03" model="product.product">
+            <field name="name">وجبة مطهية + سلطة خضار (فراخ أو لحمة أو سمك + أرز + خضار)</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">125</field>
+        </record>
+        <record id="product_donation_meal_04" model="product.product">
+            <field name="name">وجبة محشي (باذنجان + فلفل + كوسة + بانية أو كفتة أو فراخ أو لحمة)</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">125</field>
+        </record>
+        <record id="product_donation_meal_05" model="product.product">
+            <field name="name">وجبة مكرونة + سجق أو كبدة أو بانية</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">100</field>
+        </record>
+        <record id="product_donation_meal_06" model="product.product">
+            <field name="name">وجبة سمين (كفتة + ممبار + كبدة + حلويات)</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">100</field>
+        </record>
+        <record id="product_donation_meal_07" model="product.product">
+            <field name="name">وجبة فتة لحمة + أرز + عيش</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">100</field>
+        </record>
+        <record id="product_donation_meal_08" model="product.product">
+            <field name="name">كريب (الساندوتش الواحد)</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">75</field>
+        </record>
+        <record id="product_donation_meal_09" model="product.product">
+            <field name="name">رغيف حواوشي + علبة سلطة خضراء</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">50</field>
+        </record>
+        <record id="product_donation_meal_10s" model="product.product">
+            <field name="name">وجبة كشري - علبة صغيرة</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">30</field>
+        </record>
+        <record id="product_donation_meal_10l" model="product.product">
+            <field name="name">وجبة كشري - علبة كبيرة</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">50</field>
+        </record>
+        <record id="product_donation_meal_11" model="product.product">
+            <field name="name">ساندوتش كبدة أو سجق أو كفتة</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">15</field>
+        </record>
+        <record id="product_donation_meal_12m" model="product.product">
+            <field name="name">أرز بلبن - علبة وسط</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">20</field>
+        </record>
+        <record id="product_donation_meal_12l" model="product.product">
+            <field name="name">أرز بلبن - علبة كبيرة</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="product_category_donated_meals"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="nffcd_donation_price">25</field>
+        </record>
+    </data>
+</odoo>

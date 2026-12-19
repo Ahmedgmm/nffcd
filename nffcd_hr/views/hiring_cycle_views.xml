@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S10 «طلب شغل وظيفة» on the standard job position form. -->
+    <record id="view_hr_job_form_nffcd_request" model="ir.ui.view">
+        <field name="name">hr.job.form.nffcd.request</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="citadel_authority_state" invisible="1"/>
+                <field name="citadel_authority_can_approve" invisible="1"/>
+                <field name="nffcd_request_approved" invisible="1"/>
+                <button name="action_nffcd_request_approval" type="object" string="إرسال طلب الوظيفة للاعتماد"
+                        class="btn-primary" invisible="nffcd_request_approved or citadel_authority_state == 'pending'"/>
+                <button name="action_citadel_approve" type="object" string="اعتماد الطلب" class="btn-success"
+                        invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                        invisible="not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                <field name="nffcd_request_status" widget="statusbar" statusbar_visible="draft,pending,approved"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page name="nffcd_request" string="طلب الوظيفة">
+                    <div class="text-muted mb-2">
+                        الإدارة اللي محتاجة الوظيفة تكتب البيانات دي وتضغط «إرسال طلب الوظيفة للاعتماد». الطلب بيعدّي على مدير الإدارة ← شئون العاملين ← المالية ← المدير التنفيذي. الإعلان مايتنشرش قبل آخر اعتماد.
+                    </div>
+                    <group>
+                        <group string="الوظيفة">
+                            <field name="department_id" string="الإدارة الطالبة"/>
+                            <field name="no_of_recruitment" string="العدد المطلوب"/>
+                            <field name="nffcd_monthly_cost"/>
+                        </group>
+                        <group string="الشروط">
+                            <field name="nffcd_qualification"/>
+                            <field name="nffcd_experience_years"/>
+                            <field name="nffcd_requested_by" invisible="not nffcd_requested_by"/>
+                        </group>
+                    </group>
+                    <field name="nffcd_request_reason" placeholder="سبب الطلب..."/>
+                    <div class="text-muted">«وصف العمل» = تبويب «توصيف الوظيفة».</div>
+                    <group invisible="not citadel_authority_request_id" col="1">
+                        <field name="citadel_authority_request_id" invisible="1"/>
+                        <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_recruitment_stage_form_nffcd_reserve" model="ir.ui.view">
+        <field name="name">hr.recruitment.stage.form.nffcd.reserve</field>
+        <field name="model">hr.recruitment.stage</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_recruitment_stage_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='hired_stage']" position="after">
+                <field name="nffcd_reserve"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- S11 probation report + decision on the S6 score form. -->
+    <record id="view_nffcd_hr_appraisal_form_probation" model="ir.ui.view">
+        <field name="name">nffcd.hr.appraisal.form.probation</field>
+        <field name="model">nffcd.hr.appraisal</field>
+        <field name="inherit_id" ref="nffcd_hr.view_nffcd_hr_appraisal_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_print']" position="after">
+                <button name="action_nffcd_print_decision" type="object" string="طباعة إخطار العامل"
+                        invisible="appraisal_type != 'probation' or state != 'done'"/>
+                <button name="action_nffcd_open_exit" type="object" string="فتح إجراء ترك الخدمة" class="btn-primary"
+                        invisible="probation_decision != 'not_confirm' or state != 'done'" groups="hr.group_hr_user"/>
+            </xpath>
+            <xpath expr="//field[@name='year']" position="before">
+                <field name="appraisal_type" readonly="state != 'draft'"/>
+                <field name="trial_date_end" invisible="appraisal_type != 'probation'"/>
+            </xpath>
+            <xpath expr="//field[@name='note']" position="before">
+                <group string="قرار فترة الاختبار" invisible="appraisal_type != 'probation'">
+                    <div class="text-muted" colspan="2">المدير التنفيذي يختار القرار ويكتب السبب قبل «اعتماد». مفيش تثبيت أو مد تلقائي.</div>
+                    <field name="probation_decision" widget="radio" readonly="state == 'done'"/>
+                    <field name="decision_reason" readonly="state == 'done'"/>
+                    <field name="decision_date" readonly="state == 'done'"/>
+                    <field name="exit_id" invisible="not exit_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_nffcd_hr_appraisal_list_type" model="ir.ui.view">
+        <field name="name">nffcd.hr.appraisal.list.type</field>
+        <field name="model">nffcd.hr.appraisal</field>
+        <field name="inherit_id" ref="nffcd_hr.view_nffcd_hr_appraisal_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='year']" position="after">
+                <field name="appraisal_type" widget="badge"/>
+                <field name="probation_decision" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- S12 «قرار تجديد عقد». -->
+    <record id="view_nffcd_hr_contract_renewal_form" model="ir.ui.view">
+        <field name="name">nffcd.hr.contract.renewal.form</field>
+        <field name="model">nffcd.hr.contract.renewal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="citadel_authority_state" invisible="1"/>
+                    <field name="citadel_authority_can_approve" invisible="1"/>
+                    <button name="action_submit" type="object" string="إرسال للاعتماد" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_citadel_approve" type="object" string="اعتماد" class="btn-success"
+                            invisible="state != 'approval' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_citadel_reject" type="object" string="رفض" class="btn-danger"
+                            invisible="state != 'approval' or not citadel_authority_can_approve or citadel_authority_state != 'pending'"/>
+                    <button name="action_print_notice" type="object" string="طباعة الإخطار" invisible="state != 'done'"/>
+                    <button name="action_cancel" type="object" string="إلغاء" invisible="state in ('done', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approval,done"/>
+                </header>
+                <sheet>
+                    <div class="text-muted mb-2">اختار العامل، والبرنامج بيجيب عقده الحالي وآخر تقرير كفاءة. اختار «تجديد» أو «عدم تجديد» واضغط «إرسال للاعتماد» (شئون العاملين ← القانونية ← المالية ← المدير التنفيذي). بعد آخر اعتماد: التجديد بيعمل عقد جديد، وعدم التجديد بيفتح إجراء ترك الخدمة.</div>
+                    <group>
+                        <group string="العامل والعقد الحالي">
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="department_id"/>
+                            <field name="version_id" invisible="1"/>
+                            <field name="contract_date_end"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="current_wage"/>
+                            <field name="last_appraisal_id"/>
+                            <field name="last_grade" widget="badge"/>
+                        </group>
+                        <group string="القرار">
+                            <field name="decision" widget="radio" readonly="state != 'draft'"/>
+                            <field name="duration_months" invisible="decision != 'renew'" readonly="state != 'draft'"/>
+                            <field name="new_date_end" invisible="decision != 'renew'"/>
+                            <field name="new_wage" invisible="decision != 'renew'" readonly="state != 'draft'"/>
+                            <field name="new_version_id" invisible="not new_version_id"/>
+                            <field name="exit_id" invisible="not exit_id"/>
+                        </group>
+                    </group>
+                    <field name="reason" placeholder="الأسباب / الملاحظات..." readonly="state not in ('draft',)"/>
+                    <group invisible="not citadel_authority_request_id" col="1">
+                        <field name="citadel_authority_request_id" invisible="1"/>
+                        <field name="citadel_authority_approval_timeline" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_nffcd_hr_contract_renewal_list" model="ir.ui.view">
+        <field name="name">nffcd.hr.contract.renewal.list</field>
+        <field name="model">nffcd.hr.contract.renewal</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="contract_date_end"/>
+                <field name="decision" widget="badge" decoration-success="decision == 'renew'" decoration-danger="decision == 'not_renew'"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'approval'"
+                       decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nffcd_hr_contract_renewal" model="ir.actions.act_window">
+        <field name="name">تجديد العقود</field>
+        <field name="res_model">nffcd.hr.contract.renewal</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">مفيش قرارات تجديد لسه</p>
+            <p>البرنامج بينبهك قبل نهاية أي عقد بـ 3 شهور. اضغط «جديد» واختار العامل.</p>
+        </field>
+    </record>
+    <menuitem id="menu_nffcd_hr_contract_renewal" name="تجديد العقود" parent="hr.menu_hr_employee_payroll"
+              action="action_nffcd_hr_contract_renewal" sequence="62" groups="hr.group_hr_user"/>
+
+    <!-- Daily alerts: probation 30/7 days, contracts ending ≤ 3 months. -->
+    <record id="ir_cron_nffcd_hr_alerts" model="ir.cron">
+        <field name="name">شئون العاملين: تنبيهات فترة الاختبار ونهاية العقود</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_nffcd_hr_alerts()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <data noupdate="1">
+        <record id="stage_reserve" model="hr.recruitment.stage">
+            <field name="name">احتياطي</field>
+            <field name="sequence">8</field>
+            <field name="fold" eval="True"/>
+            <field name="nffcd_reserve" eval="True"/>
+        </record>
+    </data>
+</odoo>

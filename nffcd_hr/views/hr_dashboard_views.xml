@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S14 «لوحة شئون العاملين» (dashboard template: soft navy/gold, tiles + cards). -->
+    <record id="view_nffcd_hr_dashboard_form" model="ir.ui.view">
+        <field name="name">nffcd.hr.dashboard.form</field>
+        <field name="model">nffcd.hr.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="لوحة شئون العاملين" create="false" delete="false" class="o_nffcd_hrdash">
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <div class="o_nffcd_hrdash_head">
+                        <div>
+                            <h1 class="mb-0"><i class="oi me-2" data-icon="badge"/>لوحة شئون العاملين</h1>
+                            <div class="o_nffcd_hrdash_hint">اضغط أي رقم عشان تفتح القائمة بتاعته.</div>
+                        </div>
+                        <button name="action_refresh" type="object" string="تحديث" icon="fa-refresh" class="btn-light border"/>
+                    </div>
+                    <div class="o_nffcd_hrdash_journey">
+                        <span>طلب وظيفة</span><i class="oi" data-icon="chevron_left"/><span>إعلان</span><i class="oi" data-icon="chevron_left"/>
+                        <span>متقدمين ومقابلات</span><i class="oi" data-icon="chevron_left"/><span>موافقة المدير التنفيذي</span><i class="oi" data-icon="chevron_left"/>
+                        <span>عقد واستلام عمل</span><i class="oi" data-icon="chevron_left"/><span>فترة اختبار</span><i class="oi" data-icon="chevron_left"/>
+                        <span>تثبيت</span><i class="oi" data-icon="chevron_left"/><span>تقييم سنوي وتجديد</span>
+                    </div>
+                    <div class="o_nffcd_hrdash_tiles">
+                        <button name="action_open_card" type="object" context="{'card': 'job_requests'}" class="o_nffcd_tile o_nffcd_tile_new">
+                            <i class="oi" data-icon="person_add"/><span class="o_nffcd_tile_label">طلبات وظائف مفتوحة</span>
+                            <span class="o_nffcd_tile_num"><field name="job_requests"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'probation'}" class="o_nffcd_tile o_nffcd_tile_wait">
+                            <i class="oi" data-icon="hourglass_top"/><span class="o_nffcd_tile_label">فترة اختبار تنتهي خلال 30 يوم</span>
+                            <span class="o_nffcd_tile_num"><field name="probation"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'contracts'}" class="o_nffcd_tile o_nffcd_tile_late">
+                            <i class="oi" data-icon="event"/><span class="o_nffcd_tile_label">عقود تنتهي خلال 3 شهور</span>
+                            <span class="o_nffcd_tile_num"><field name="contracts"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'approvals'}" class="o_nffcd_tile o_nffcd_tile_prep">
+                            <i class="oi" data-icon="approval"/><span class="o_nffcd_tile_label">بانتظار الاعتماد</span>
+                            <span class="o_nffcd_tile_num"><field name="approvals"/></span>
+                        </button>
+                    </div>
+                    <div class="o_nffcd_hrdash_card">
+                        <div class="o_nffcd_hrdash_card_title"><i class="oi me-2" data-icon="fact_check"/>تقارير فترة الاختبار المفتوحة</div>
+                        <div class="o_nffcd_hrdash_hint">التقارير اللي لسه ما اتعتمدش قرارها (تثبيت / عدم تثبيت).</div>
+                        <field name="probation_report_ids" readonly="1" nolabel="1">
+                            <list>
+                                <field name="employee_id"/>
+                                <field name="department_id"/>
+                                <field name="trial_date_end"/>
+                                <field name="final_score"/>
+                                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'ed'"/>
+                            </list>
+                        </field>
+                    </div>
+                    <div class="o_nffcd_hrdash_card">
+                        <div class="o_nffcd_hrdash_card_title"><i class="oi me-2" data-icon="description"/>قرارات التجديد المفتوحة</div>
+                        <div class="o_nffcd_hrdash_hint">قرارات تجديد / عدم تجديد لسه في الاعتماد.</div>
+                        <field name="renewal_ids" readonly="1" nolabel="1">
+                            <list>
+                                <field name="employee_id"/>
+                                <field name="contract_date_end"/>
+                                <field name="decision" widget="badge" decoration-success="decision == 'renew'" decoration-danger="decision == 'not_renew'"/>
+                                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'approval'"/>
+                            </list>
+                        </field>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_nffcd_hr_dashboard" model="ir.actions.server">
+        <field name="name">لوحة شئون العاملين</field>
+        <field name="model_id" ref="model_nffcd_hr_dashboard"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_dashboard()</field>
+    </record>
+    <menuitem id="menu_nffcd_hr_dashboard" name="لوحة العمل" parent="hr.menu_hr_root"
+              action="action_nffcd_hr_dashboard" sequence="1" groups="hr.group_hr_user"/>
+
+    <!-- HR-11 employee 360°: smart buttons (versions, time off, transfers are standard / S5). -->
+    <record id="view_employee_form_nffcd_360" model="ir.ui.view">
+        <field name="name">hr.employee.form.nffcd.360</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_nffcd_open_appraisals" type="object" class="oe_stat_button" icon="fa-star"
+                        groups="hr.group_hr_user">
+                    <field name="nffcd_appraisal_count" widget="statinfo" string="تقارير الكفاءة"/>
+                </button>
+                <button name="action_nffcd_open_penalties" type="object" class="oe_stat_button" icon="fa-gavel"
+                        groups="hr.group_hr_user" invisible="not nffcd_penalty_count">
+                    <field name="nffcd_penalty_count" widget="statinfo" string="الجزاءات"/>
+                </button>
+                <button name="action_nffcd_open_renewals" type="object" class="oe_stat_button" icon="fa-refresh"
+                        groups="hr.group_hr_user" invisible="not nffcd_renewal_count">
+                    <field name="nffcd_renewal_count" widget="statinfo" string="تجديد العقود"/>
+                </button>
+                <button name="action_nffcd_open_assets" type="object" class="oe_stat_button" icon="fa-laptop"
+                        groups="hr.group_hr_user">
+                    <field name="nffcd_asset_count" widget="statinfo" string="العهد"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+    <!-- «العهد» (om_hr_asset): plain Arabic name for the all-assets sub-menu -->
+    <record id="om_hr_asset.menu_om_hr_asset_all" model="ir.ui.menu" context="{'lang': 'ar_001'}">
+        <field name="name">كل العهد</field>
+    </record>
+</odoo>
