@@ -922,7 +922,7 @@ class TestSystemDocs(TransactionCase):
     def test_egypt_taxes_fiscal_year_article(self):
         """Tax review 2026-12-10: all Egyptian taxes, July–June year, «النشاط» wording."""
         taxes = _plain(self.env.ref('nffcd_system_docs.doc_acc_taxes').body)
-        for text in ('14%', '1%', '3%', '5%', 'ضريبة الجدول', '1/7 لـ 30/6'):
+        for text in ('14%', '1%', '3%', '5%', 'ضريبة الجدول', '1/7 لـ 30/6', 'معفى / غير خاضع 0%', 'تصدير 0%', 'استيراد - قيمة البضاعة 0%', 'قيمة مضافة جمارك 14%'):
             self.assertIn(text, taxes)
         glossary = _plain(self.env.ref('nffcd_system_docs.doc_acc_glossary').body)
         self.assertIn('من 1/7 لـ 30/6', glossary)

@@ -67,6 +67,57 @@ class TestP12Settings(TransactionCase):
         self.assertEqual(Tax.search_count([('company_id', '=', self.company.id),
                                            ('nffcd_tax_key', '=like', 'vat%')]), 4)
 
+    def test_egypt_vat_country_and_positions(self):
+        """Tax review 2026-12-20: US-country VAT was hidden; 0% must not replace 14% for Egyptians."""
+        company, egypt, usa = self.company, self.env.ref('base.eg'), self.env.ref('base.us')
+        company.account_fiscal_country_id = egypt
+        Tax = self.env['account.tax'].with_context(active_test=False)
+        Position = self.env['account.fiscal.position']
+        Position.search([('company_id', '=', company.id)]).unlink()
+        domestic = Position.create({'name': 'Domestic', 'company_id': company.id, 'auto_apply': True,
+                                    'country_id': usa.id, 'sequence': 1})
+        foreign = Position.create({'name': 'Foreign', 'company_id': company.id, 'auto_apply': True, 'sequence': 2})
+        for code, kind in (('2107', 'liability_current'), ('11206', 'asset_current')):
+            self.env['account.account'].create({'name': code, 'code': code, 'account_type': kind,
+                                                'company_ids': [Command.set(company.ids)]})
+        us_group = self.env['account.tax.group'].create({
+            'name': 'Tax 15%', 'company_id': company.id, 'country_id': usa.id})
+        taxes = {}
+        for key, use, amount in (('vat14_sale', 'sale', 14), ('vat14_purchase', 'purchase', 14),
+                                 ('vat0_sale', 'sale', 0), ('vat0_purchase', 'purchase', 0)):
+            taxes[key] = Tax.create({
+                'name': 'T%s' % amount, 'amount': amount, 'type_tax_use': use, 'company_id': company.id,
+                'nffcd_tax_key': key, 'country_id': usa.id, 'tax_group_id': us_group.id})
+        for use in ('sale', 'purchase'):
+            taxes['vat0_' + use].write({'original_tax_ids': [Command.set(taxes['vat14_' + use].ids)],
+                                        'fiscal_position_ids': [Command.set(foreign.ids)]})
+        company.write({'account_sale_tax_id': taxes['vat14_sale'].id,
+                       'account_purchase_tax_id': taxes['vat14_purchase'].id})
+        for dummy in range(2):
+            company._nffcd_setup_withholding()
+            company._nffcd_align_egypt_taxes()
+        ours = Tax.search([('company_id', '=', company.id), ('nffcd_tax_key', '!=', False)])
+        self.assertEqual(ours.country_id, egypt)
+        self.assertNotIn(us_group, ours.tax_group_id)
+        self.assertEqual(domestic.country_id, egypt)
+        self.assertEqual(len(ours), len(set(ours.mapped('nffcd_tax_key'))), 'no tax is created twice')
+        by_key = {t.nffcd_tax_key: t for t in ours}
+        for use, abroad in (('sale', 'export0_sale'), ('purchase', 'import_base')):
+            vat = taxes['vat14_' + use]
+            self.assertEqual(domestic.map_tax(vat), vat)
+            self.assertEqual(foreign.map_tax(vat), by_key[abroad])
+            self.assertEqual(domestic.map_tax(taxes['vat0_' + use]), taxes['vat0_' + use])
+        self.assertEqual(by_key['import14'].compute_all(140)['total_excluded'], 0.0)
+        self.assertFalse(any(by_key['wht1'].invoice_repartition_line_ids.mapped('use_in_tax_closing')))
+        self.env['account.journal'].create({
+            'name': 'P12 Bills', 'code': 'P12B', 'type': 'purchase', 'company_id': company.id})
+        bill = self.env['account.move'].create({
+            'move_type': 'in_invoice', 'partner_id': self.env['res.partner'].create({
+                'name': 'مورد', 'country_id': egypt.id}).id})
+        line = self.env['account.move.line'].with_context(from_invoice_tab=True).new({
+            'move_id': bill.id, 'display_type': 'product'})
+        self.assertEqual(line.tax_ids._origin, taxes['vat14_purchase'])
+
     def test_egypt_withholding_rates_and_table_tax(self):
         """Tax review 2026-12-10: WHT 1/3/5% and table tax before VAT, created once."""
         self.company._nffcd_setup_withholding()

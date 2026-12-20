@@ -21,6 +21,15 @@ VAT_TAXES = (
 )
 TABLE_GROUP = 'ضريبة الجدول'
 TABLE_RATE = 5
+# Standard l10n_eg tax-return boxes per tax: (base tag, tax tag).
+EG_TAGS = {
+    'vat14_sale': ('1b', '1t'), 'vat0_sale': ('3b', False), 'export0_sale': ('4b', False),
+    'vat14_purchase': ('6b', '6t'), 'vat0_purchase': ('8b', False),
+    'import_base': ('9b', False), 'import14': (False, '9t'),
+    'wht1': ('1B_W_D', '1T_W_D'), 'wht3': ('2B_W_D', '2T_W_D'), 'wht5': ('3B_W_D', '3T_W_D'),
+}
+# e-invoice (ETA) codes of the sale taxes.
+EG_ETA = {'vat14_sale': 't1_v009', 'vat0_sale': 't1_v003', 'export0_sale': 't1_v001', 'table_sale': 't2_tbl01'}
 FY_PARAM = 'nffcd_accounting_enhancement.fiscal_year_july_june'
 FY_YEARS = (2024, 2025, 2026)
 
@@ -41,6 +50,7 @@ class ResCompany(models.Model):
             company._nffcd_setup_vat()
             company._nffcd_setup_withholding()
             company._nffcd_setup_extra_taxes()
+            company._nffcd_align_egypt_taxes()
 
     def _nffcd_setup_vat(self):
         """Testers 2026-12-13: VAT 14% and «معفى 0%» for sale and purchase, set as default taxes.
@@ -111,7 +121,7 @@ class ResCompany(models.Model):
             (0, 0, {'repartition_type': 'base'}),
             (0, 0, {'repartition_type': 'tax', 'account_id': account and account.id}),
         ]
-        return Tax.create(dict(vals, company_id=self.id, nffcd_tax_key=key, amount_type='percent',
+        return Tax.create(dict({'amount_type': 'percent'}, **vals, company_id=self.id, nffcd_tax_key=key,
                                invoice_repartition_line_ids=repartition,
                                refund_repartition_line_ids=repartition))
 
@@ -167,6 +177,82 @@ class ResCompany(models.Model):
                 'include_base_amount': True,
                 'tax_group_id': group.id,
             }, account)
+
+    def _nffcd_align_egypt_taxes(self):
+        """Tax review 2026-12-20: make our taxes behave like standard Egypt (l10n_eg). Idempotent.
+
+        The VAT taxes were made from the generic US chart taxes and kept the
+        country «US», so Odoo hid them on invoices/bills and refused to save.
+        Their 0% was also the generic *export* tax: it replaced 14% for every
+        Egyptian partner. Country, fiscal position and 0% are fixed together.
+        """
+        self.ensure_one()
+        egypt = self.account_fiscal_country_id
+        if egypt.code != 'EG':
+            return
+        Tax = self.env['account.tax'].sudo().with_context(active_test=False)
+        Position = self.env['account.fiscal.position'].sudo().with_context(active_test=False)
+        ours = [('company_id', '=', self.id), ('nffcd_tax_key', '!=', False)]
+
+        # 1. Country + a correctly named group (the old group printed «Tax 15%»).
+        for tax in Tax.search(ours + [('country_id', '!=', egypt.id)]):
+            group = self._nffcd_tax_group('ضريبة القيمة المضافة %s%%' % int(tax.amount))
+            tax.write({'country_id': egypt.id, 'tax_group_id': group.id})
+
+        # 2. The generic «Domestic» position pointed to the US.
+        Position.search([('company_id', '=', self.id), ('country_id.code', '=', 'US'),
+                         ('auto_apply', '=', True)]).country_id = egypt
+        domestic = Position.search([('company_id', '=', self.id), ('country_id', '=', egypt.id)], limit=1)
+        foreign = Position.search([('company_id', '=', self.id), ('country_id', '=', False),
+                                   ('country_group_id', '=', False), ('auto_apply', '=', True)], limit=1)
+        by_key = {tax.nffcd_tax_key: tax for tax in Tax.search(ours)}
+
+        # 3. «معفى 0%» is a choice for any partner, never an automatic replacement of 14%.
+        for key in ('vat0_sale', 'vat0_purchase'):
+            if by_key.get(key) and by_key[key].original_tax_ids:
+                by_key[key].write({'original_tax_ids': [(5,)], 'fiscal_position_ids': [(5,)]})
+
+        # 4. Export / import taxes for foreign partners.
+        if foreign and domestic:
+            for key, use, name, replaced in (
+                    ('export0_sale', 'sale', 'تصدير 0%', 'vat14_sale'),
+                    ('import_base', 'purchase', 'استيراد - قيمة البضاعة 0%', 'vat14_purchase')):
+                if key not in by_key and by_key.get(replaced):
+                    by_key[key] = self._nffcd_create_tax(key, {
+                        'name': name, 'description': '0%', 'invoice_label': name, 'type_tax_use': use,
+                        'amount': 0.0, 'sequence': 12,
+                        'tax_group_id': self._nffcd_tax_group('ضريبة القيمة المضافة 0%').id,
+                        'fiscal_position_ids': [(6, 0, foreign.ids)],
+                        'original_tax_ids': [(6, 0, by_key[replaced].ids)]})
+                    if domestic not in by_key[replaced].fiscal_position_ids:
+                        by_key[replaced].fiscal_position_ids = [(4, domestic.id)]
+        account = self._nffcd_account(VAT_PURCHASE_ACCOUNT)
+        if 'import14' not in by_key and account:
+            # Customs bill: the whole line amount is the VAT paid at customs.
+            by_key['import14'] = self._nffcd_create_tax('import14', {
+                'name': 'قيمة مضافة جمارك 14% (السطر كله ضريبة)', 'description': 'VAT جمارك',
+                'invoice_label': 'قيمة مضافة استيراد 14%', 'type_tax_use': 'purchase',
+                'amount_type': 'division', 'amount': 100.0, 'price_include_override': 'tax_included',
+                'sequence': 13,
+                'tax_group_id': self._nffcd_tax_group('قيمة مضافة استيراد 14%').id}, account)
+
+        # 5. Tax-return boxes, e-invoice codes, withholding outside the VAT closing.
+        Tag = self.env['account.account.tag'].sudo().with_context(lang='en_US')
+        for key, tax in by_key.items():
+            lines = tax.invoice_repartition_line_ids | tax.refund_repartition_line_ids
+            for kind, name in zip(('base', 'tax'), EG_TAGS.get(key, (False, False))):
+                tag = name and Tag.search([('name', '=', name), ('applicability', '=', 'taxes'),
+                                           ('country_id', '=', egypt.id)], limit=1)
+                if tag:
+                    lines.filtered(lambda l: l.repartition_type == kind and not l.tag_ids).tag_ids = tag
+            if 'l10n_eg_eta_code' in tax._fields and EG_ETA.get(key) and not tax.l10n_eg_eta_code:
+                tax.l10n_eg_eta_code = EG_ETA[key]
+            if tax.nffcd_withholding:
+                lines.filtered('use_in_tax_closing').use_in_tax_closing = False
+
+        # 6. Egyptian e-invoice rounds each line; companies were mixed.
+        self.search([('id', 'child_of', self.id), ('tax_calculation_rounding_method', '!=', 'round_per_line')
+                     ]).tax_calculation_rounding_method = 'round_per_line'
 
     @api.model
     def _nffcd_setup_fiscal_year_july_june(self):
@@ -243,3 +329,18 @@ class AccountTax(models.Model):
 
     nffcd_withholding = fields.Boolean(copy=False, readonly=True)
     nffcd_tax_key = fields.Char(copy=False, readonly=True, index=True)
+
+
+class AccountMoveLine(models.Model):
+    _inherit = 'account.move.line'
+
+    def _get_computed_taxes(self):
+        """Vendor bill line typed without a product: start with the default 14%, as on customer invoices."""
+        taxes = super()._get_computed_taxes()
+        move = self.move_id
+        if (not taxes and not self.product_id and self.env.context.get('from_invoice_tab')
+                and move.is_purchase_document(include_receipts=True) and not move.quick_edit_mode):
+            taxes = self.company_id.account_purchase_tax_id
+            if taxes and move.fiscal_position_id:
+                taxes = move.fiscal_position_id.map_tax(taxes)
+        return taxes
