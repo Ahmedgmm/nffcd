@@ -1,6 +1,6 @@
 {
     "name": "NFFCD System Guide",
-    "version": "20.0.1.107.0",
+    "version": "20.0.1.108.0",
     "category": "Productivity",
     "summary": "دليل النظام: مقالات بالعربي تشرح كل أجزاء نظام NFFCD للمستخدمين والإدارة",
     "author": "NFFCD",
@@ -15,6 +15,7 @@
         "data/doc_warehouse_daily.xml",
         "data/doc_purchase_daily.xml",
         "data/doc_legal_office_daily.xml",
+        "data/doc_resource_dev.xml",
     ],
     "post_init_hook": "post_init_hook",
     "assets": {
@@ -26,6 +27,7 @@
             "nffcd_system_docs/static/src/js/tours/purchase_tours.js",
             "nffcd_system_docs/static/src/js/tours/legal_office_tours.js",
             "nffcd_system_docs/static/src/js/tours/hr_tours.js",
+            "nffcd_system_docs/static/src/js/tours/resource_dev_tours.js",
             "nffcd_system_docs/static/src/js/try_tour.js",
             "nffcd_system_docs/static/src/scss/try_tour.scss",
         ],

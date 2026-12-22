@@ -68,6 +68,9 @@
             <t t-else="">التبرعات العينية والنقدية الواردة عن طريق قسم تنمية الموارد عن الفترة</t>
             من <span class="num" t-out="o.date_from"/> حتى <span class="num" t-out="o.date_to"/>
         </h3>
+        <t t-set="incomplete" t-value="o._rd_incomplete()"/>
+        <table class="nf-line" t-if="incomplete"><tr><td><strong>تنبيه: شهور لم تُعتمد كشوفها بعد (الأرقام غير نهائية):</strong>
+            <t t-out="' - '.join(incomplete)"/></td></tr></table>
         <table class="st" t-if="o.layout == 'quarter'">
             <tr><th>م</th><th>الفترة</th><th>العيني</th><th>النقدي</th><th>خدمي</th><th>الإنشاءات</th><th>الإجمالي</th></tr>
             <tr t-foreach="st['rows']" t-as="r">

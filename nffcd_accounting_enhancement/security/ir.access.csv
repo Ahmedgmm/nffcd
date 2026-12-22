@@ -27,3 +27,34 @@ service_donation_line_user,Service donation lines,nffcd.service.donation.line,ac
 service_donation_line_rd,Service donation lines (resource development),nffcd.service.donation.line,nffcd_accounting_enhancement.group_resource_dev,crud,
 service_donation_line_reader,Service donation lines read,nffcd.service.donation.line,account.group_account_readonly,r,
 service_donation_company,Service donations by company,nffcd.service.donation,,crud,"[('company_id', 'in', company_ids)]"
+rd_register_rd,nffcd.donation.register rd,nffcd.donation.register,nffcd_accounting_enhancement.group_resource_dev,r,"[('company_id', 'in', company_ids)]"
+rd_register_hq,nffcd.donation.register hq,nffcd.donation.register,nffcd_accounting_enhancement.group_resource_dev_hq,r,"[('company_id', 'in', user.company_ids.ids)]"
+rd_register_inv,nffcd.donation.register inv,nffcd.donation.register,account.group_account_invoice,r,"[('company_id', 'in', company_ids)]"
+rd_register_ro,nffcd.donation.register ro,nffcd.donation.register,account.group_account_readonly,r,"[('company_id', 'in', company_ids)]"
+rd_statement_rd,nffcd.donation.statement rd,nffcd.donation.statement,nffcd_accounting_enhancement.group_resource_dev,ru,"[('company_id', 'in', company_ids)]"
+rd_statement_hq,nffcd.donation.statement hq,nffcd.donation.statement,nffcd_accounting_enhancement.group_resource_dev_hq,cru,"[('company_id', 'in', user.company_ids.ids)]"
+rd_statement_ro,nffcd.donation.statement ro,nffcd.donation.statement,account.group_account_readonly,r,"[('company_id', 'in', company_ids)]"
+rd_statement_inv,nffcd.donation.statement inv,nffcd.donation.statement,account.group_account_invoice,r,"[('company_id', 'in', company_ids)]"
+rd_alloc_rd,nffcd.donation.allocation rd,nffcd.donation.allocation,nffcd_accounting_enhancement.group_resource_dev,cru,"['|', ('company_id', 'in', company_ids), ('dest_company_id', 'in', company_ids)]"
+rd_alloc_hq,nffcd.donation.allocation hq,nffcd.donation.allocation,nffcd_accounting_enhancement.group_resource_dev_hq,cru,"['|', ('company_id', 'in', user.company_ids.ids), ('dest_company_id', 'in', user.company_ids.ids)]"
+rd_note_rd,nffcd.donation.note rd,nffcd.donation.note,nffcd_accounting_enhancement.group_resource_dev,cru,"[('company_id', 'in', company_ids)]"
+rd_note_hq,nffcd.donation.note hq,nffcd.donation.note,nffcd_accounting_enhancement.group_resource_dev_hq,cru,"[('company_id', 'in', user.company_ids.ids)]"
+rd_visit_rd,nffcd.donation.visit rd,nffcd.donation.visit,nffcd_accounting_enhancement.group_resource_dev,r,"[('company_id', 'in', company_ids)]"
+rd_visit_hq,nffcd.donation.visit hq,nffcd.donation.visit,nffcd_accounting_enhancement.group_resource_dev_hq,crud,"[('company_id', 'in', user.company_ids.ids)]"
+rd_book_rd,nffcd.receipt.book rd,nffcd.receipt.book,nffcd_accounting_enhancement.group_resource_dev,crud,"[('company_id', 'in', company_ids)]"
+rd_book_hq,nffcd.receipt.book hq,nffcd.receipt.book,nffcd_accounting_enhancement.group_resource_dev_hq,crud,"[('company_id', 'in', user.company_ids.ids)]"
+rd_void_rd,nffcd.receipt.book.void rd,nffcd.receipt.book.void,nffcd_accounting_enhancement.group_resource_dev,crud,"[('company_id', 'in', company_ids)]"
+rd_void_hq,nffcd.receipt.book.void hq,nffcd.receipt.book.void,nffcd_accounting_enhancement.group_resource_dev_hq,crud,"[('company_id', 'in', user.company_ids.ids)]"
+rd_circular_rd,nffcd.donation.circular rd,nffcd.donation.circular,nffcd_accounting_enhancement.group_resource_dev,r,
+rd_circular_hq,nffcd.donation.circular hq,nffcd.donation.circular,nffcd_accounting_enhancement.group_resource_dev_hq,crud,
+rd_circular_line_rd,nffcd.donation.circular.line rd,nffcd.donation.circular.line,nffcd_accounting_enhancement.group_resource_dev,r,
+rd_circular_line_hq,nffcd.donation.circular.line hq,nffcd.donation.circular.line,nffcd_accounting_enhancement.group_resource_dev_hq,crud,
+rd_incentive_rd,nffcd.donation.incentive rd,nffcd.donation.incentive,nffcd_accounting_enhancement.group_resource_dev,r,"[('company_id', 'in', company_ids)]"
+rd_incentive_hq,nffcd.donation.incentive hq,nffcd.donation.incentive,nffcd_accounting_enhancement.group_resource_dev_hq,crud,"[('company_id', 'in', user.company_ids.ids)]"
+rd_incentive_mgr,nffcd.donation.incentive mgr,nffcd.donation.incentive,account.group_account_manager,ru,"[('company_id', 'in', company_ids)]"
+rd_incentive_line_rd,nffcd.donation.incentive.line rd,nffcd.donation.incentive.line,nffcd_accounting_enhancement.group_resource_dev,r,"[('incentive_id.company_id', 'in', company_ids)]"
+rd_incentive_line_hq,nffcd.donation.incentive.line hq,nffcd.donation.incentive.line,nffcd_accounting_enhancement.group_resource_dev_hq,r,"[('incentive_id.company_id', 'in', user.company_ids.ids)]"
+rd_incentive_line_mgr,nffcd.donation.incentive.line mgr,nffcd.donation.incentive.line,account.group_account_manager,r,"[('incentive_id.company_id', 'in', company_ids)]"
+rd_pricing_rd,nffcd.donation.pricing rd,nffcd.donation.pricing,nffcd_accounting_enhancement.group_resource_dev,crud,
+rd_dashboard_rd,nffcd.rd.dashboard rd,nffcd.rd.dashboard,nffcd_accounting_enhancement.group_resource_dev,crud,
+rd_report_rd,nffcd.fundraising.report rd,nffcd.fundraising.report,nffcd_accounting_enhancement.group_resource_dev,crud,

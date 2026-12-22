@@ -30,6 +30,7 @@ HOME_SEQUENCE = [
     "nffcd_warehouse_Plus.menu_nffcd_issue_root", "mrp.menu_mrp_root", "sale.sale_menu_root",
     "point_of_sale.menu_point_root", "citadel_authority.menu_citadel_authority_root",
     # programs
+    "nffcd_accounting_enhancement.menu_rd_root",
     "nffcd_funding.menu_funding_root", "nffcd_social_care.menu_care_root", "nffcd_governance.menu_gov_root",
     "nffcd_governance.menu_gov_office_root", "nffcd_legal.menu_legal_root", "project.menu_main_pm",
     # HR

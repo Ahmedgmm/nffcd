@@ -6,3 +6,4 @@ from . import test_p12_settings
 from . import test_fundraising
 from . import test_budget_department
 from . import test_donation_circulars
+from . import test_resource_dev

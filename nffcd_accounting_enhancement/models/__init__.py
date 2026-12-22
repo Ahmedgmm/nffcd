@@ -9,3 +9,4 @@ from . import withholding
 from . import vouchers
 from . import fundraising
 from . import donation_circulars
+from . import resource_dev

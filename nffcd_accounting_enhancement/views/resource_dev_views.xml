@@ -1,0 +1,1080 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_donation_register_list" model="ir.ui.view">
+        <field name="name">view.donation.register.list</field>
+        <field name="model">nffcd.donation.register</field>
+        <field name="arch" type="xml">
+            <list string="سجل التبرعات" create="0" edit="0" delete="0" decoration-muted="state == 'cancel'" decoration-warning="state == 'pending'">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="donor_name"/>
+                <field name="kind" widget="badge" decoration-info="kind == 'cash'" decoration-success="kind == 'inkind'" decoration-warning="kind in ('service', 'construction')"/>
+                <field name="product_id" optional="show"/>
+                <field name="description" optional="hide"/>
+                <field name="quantity" optional="show"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="book_amount" optional="hide" sum="الإجمالي"/>
+                <field name="difference" optional="hide" sum="الإجمالي" decoration-danger="match_state == 'diff'"/>
+                <field name="match_state" optional="hide" widget="badge" decoration-success="match_state == 'ok'" decoration-danger="match_state == 'diff'" decoration-warning="match_state == 'pending'"/>
+                <field name="solicited" optional="hide"/>
+                <field name="allocated_to" optional="hide"/>
+                <field name="open_notes" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'pending'" decoration-info="state == 'draft'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_price" type="object" string="تسجيل السعر" class="btn-primary" invisible="state != 'pending'"
+                        groups="nffcd_accounting_enhancement.group_resource_dev"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_donation_register_form" model="ir.ui.view">
+        <field name="name">view.donation.register.form</field>
+        <field name="model">nffcd.donation.register</field>
+        <field name="arch" type="xml">
+            <form string="تبرع" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_price" type="object" string="تسجيل السعر" class="btn-primary" invisible="state != 'pending'"
+                            groups="nffcd_accounting_enhancement.group_resource_dev"/>
+                    <button name="action_open_source" type="object" string="فتح المستند"/>
+                    <button name="action_allocate" type="object" string="تخصيص لجهة" invisible="state not in ('done', 'pending') or kind not in ('cash', 'inkind')"
+                            groups="nffcd_accounting_enhancement.group_resource_dev"/>
+                    <button name="action_note" type="object" string="تسجيل ملاحظة" groups="nffcd_accounting_enhancement.group_resource_dev"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="state != 'pending'">الصنف دخل المخزن بدون سعر. لما لجنة التسعير تحدد السعر اضغط «تسجيل السعر».</div>
+                    <div class="alert alert-danger" role="alert" invisible="match_state != 'diff'">
+                        قيمة المستند لا تساوي القيمة في الدفاتر. اضغط «تسجيل ملاحظة» لمتابعة الفرق؛ السجل لا يعدل القيود.</div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="التبرع">
+                            <field name="date"/>
+                            <field name="donor_name"/>
+                            <field name="kind"/>
+                            <field name="description"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="allocated_to" invisible="not allocated_to"/>
+                            <field name="solicited"/>
+                        </group>
+                        <group string="القيمة والمطابقة">
+                            <field name="product_id" invisible="not product_id" options="{'no_open': True}"/>
+                            <field name="quantity" invisible="not product_id"/>
+                            <field name="amount"/>
+                            <field name="book_amount"/>
+                            <field name="difference"/>
+                            <field name="match_state" widget="badge" decoration-success="match_state == 'ok'" decoration-danger="match_state == 'diff'" decoration-warning="match_state == 'pending'"/>
+                            <field name="open_notes"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_donation_register_search" model="ir.ui.view">
+        <field name="name">view.donation.register.search</field>
+        <field name="model">nffcd.donation.register</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="donor_name"/>
+                <field name="company_id"/>
+                <field name="product_id"/>
+                <filter name="valid" string="بدون الملغي والمسودة" domain="[('state', 'in', ('done', 'pending'))]"/>
+                <filter name="cancelled" string="إيصالات ملغاة" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="solicited" string="عن طريق فريق التنمية" domain="[('solicited', '=', True)]"/>
+                <filter name="automatic" string="تلقائي" domain="[('solicited', '=', False)]"/>
+                <separator/>
+                <filter name="diff" string="يوجد فرق" domain="[('match_state', '=', 'diff')]"/>
+                <filter name="with_notes" string="عليه ملاحظات" domain="[('open_notes', '>', 0)]"/>
+                <separator/>
+                <filter name="date" date="date" string="التاريخ"/>
+                <group name="group_by">
+                    <filter name="by_donor" string="المتبرع" context="{'group_by': 'donor_name'}"/>
+                    <filter name="by_company" string="الجهة" context="{'group_by': 'company_id'}"/>
+                    <filter name="by_kind" string="النوع" context="{'group_by': 'kind'}"/>
+                    <filter name="by_match" string="المطابقة" context="{'group_by': 'match_state'}"/>
+                    <filter name="by_month" string="الشهر" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_rd_register" model="ir.actions.act_window">
+        <field name="name">سجل التبرعات المركزي</field>
+        <field name="res_model">nffcd.donation.register</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_valid': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد تبرعات هنا</p>
+            <p>السجل يتجمع وحده من الإيصالات النقدية ومحاضر الاستلام العينية والمحاضر الخدمية. لا يوجد إدخال هنا.</p>
+        </field>
+    </record>
+
+    <record id="action_rd_cash" model="ir.actions.act_window">
+        <field name="name">التبرعات النقدية</field>
+        <field name="res_model">nffcd.donation.register</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('kind', '=', 'cash')]</field>
+        <field name="context">{'search_default_valid': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد تبرعات هنا</p>
+            <p>السجل يتجمع وحده من الإيصالات النقدية ومحاضر الاستلام العينية والمحاضر الخدمية. لا يوجد إدخال هنا.</p>
+        </field>
+    </record>
+
+    <record id="action_rd_inkind" model="ir.actions.act_window">
+        <field name="name">التبرعات العينية</field>
+        <field name="res_model">nffcd.donation.register</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('kind', '=', 'inkind')]</field>
+        <field name="context">{'search_default_valid': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد تبرعات هنا</p>
+            <p>السجل يتجمع وحده من الإيصالات النقدية ومحاضر الاستلام العينية والمحاضر الخدمية. لا يوجد إدخال هنا.</p>
+        </field>
+    </record>
+
+    <record id="action_rd_construction" model="ir.actions.act_window">
+        <field name="name">مواد الإنشاءات المتبرع بها</field>
+        <field name="res_model">nffcd.donation.register</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('kind', '=', 'construction')]</field>
+        <field name="context">{'search_default_valid': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد تبرعات هنا</p>
+            <p>علّم «تبرع إنشاءات» في الاستلام العيني ليظهر هنا.</p>
+        </field>
+    </record>
+
+    <record id="action_rd_donors" model="ir.actions.act_window">
+        <field name="name">المتبرعون الفعليون</field>
+        <field name="res_model">nffcd.donation.register</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', 'in', ('done', 'pending'))]</field>
+        <field name="context">{'search_default_by_donor': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد تبرعات هنا</p>
+            <p>كل متبرع وتاريخ تبرعاته الفعلية. من طلب عدم ذكر اسمه يظهر «فاعل خير».</p>
+        </field>
+    </record>
+
+    <record id="action_rd_pending" model="ir.actions.act_window">
+        <field name="name">معلقة للتسعير</field>
+        <field name="res_model">nffcd.donation.register</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'pending')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا يوجد تبرع معلق للتسعير</p>
+            <p>تظهر هنا الأصناف التي دخلت المخزن بعلامة «السعر لاحقاً». اضغط «تسجيل السعر» بعد محضر اللجنة.</p>
+        </field>
+    </record>
+
+    <record id="action_rd_matching" model="ir.actions.act_window">
+        <field name="name">المطابقة المالية والمخزنية</field>
+        <field name="res_model">nffcd.donation.register</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'done'), ('match_state', '!=', 'na')]</field>
+        <field name="context">{'search_default_by_match': 1, 'rd_matching': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد تبرعات هنا</p>
+            <p>النظام يقارن قيمة كل تبرع بقيمته في الحسابات أو المخزن. الأحمر = يوجد فرق.</p>
+        </field>
+    </record>
+
+    <record id="view_donation_register_match_list" model="ir.ui.view">
+        <field name="name">view.donation.register.match.list</field>
+        <field name="model">nffcd.donation.register</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="المطابقة" create="0" edit="0" delete="0" decoration-danger="match_state == 'diff'">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="kind"/>
+                <field name="product_id" optional="show"/>
+                <field name="amount" string="قيمة المستند" sum="الإجمالي"/>
+                <field name="book_amount" sum="الإجمالي"/>
+                <field name="difference" sum="الإجمالي"/>
+                <field name="match_state" widget="badge" decoration-success="match_state == 'ok'" decoration-danger="match_state == 'diff'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_note" type="object" string="تسجيل ملاحظة" invisible="match_state != 'diff'" groups="nffcd_accounting_enhancement.group_resource_dev"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rd_matching_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_donation_register_match_list"/>
+        <field name="act_window_id" ref="action_rd_matching"/>
+    </record>
+
+    <record id="view_donation_pricing_form" model="ir.ui.view">
+        <field name="name">view.donation.pricing.form</field>
+        <field name="model">nffcd.donation.pricing</field>
+        <field name="arch" type="xml">
+            <form string="تسجيل سعر اللجنة">
+                <p class="text-muted">اكتب سعر الوحدة من محضر لجنة التسعير؛ قيمة المخزون تتحدث وحدها.</p>
+                <group>
+                    <field name="register_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="product_id"/>
+                    <field name="quantity"/>
+                    <field name="price"/>
+                    <field name="proof"/>
+                    <field name="total"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="حفظ السعر" class="btn-primary"/>
+                    <button special="cancel" string="إلغاء"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_picking_form_pricing_later" model="ir.ui.view">
+        <field name="name">view.picking.form.pricing.later</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="nffcd_accounting_enhancement.view_picking_form_inkind_circulars"/>
+        <field name="arch" type="xml">
+            <field name="nffcd_value_proof" position="before">
+                <field name="nffcd_pricing_later" invisible="not nffcd_inkind" readonly="state in ('done', 'cancel')"/>
+            </field>
+            <field name="nffcd_value_proof" position="attributes">
+                <attribute name="invisible">not nffcd_inkind or (nffcd_pricing_later and not nffcd_value_proof)</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_donation_statement_list" model="ir.ui.view">
+        <field name="name">view.donation.statement.list</field>
+        <field name="model">nffcd.donation.statement</field>
+        <field name="arch" type="xml">
+            <list string="الكشوف الشهرية" create="0" delete="0" decoration-danger="days_late &gt; 0 and state in ('draft', 'returned')">
+                <field name="month" string="الشهر"/>
+                <field name="company_id"/>
+                <field name="amount_inkind" invisible="state == 'draft'" sum="الإجمالي"/>
+                <field name="amount_cash" invisible="state == 'draft'" sum="الإجمالي"/>
+                <field name="amount_service" invisible="state == 'draft'" sum="الإجمالي" optional="show"/>
+                <field name="amount_construction" invisible="state == 'draft'" sum="الإجمالي" optional="show"/>
+                <field name="amount_total" sum="الإجمالي" invisible="state == 'draft'"/>
+                <field name="deadline" optional="hide"/>
+                <field name="date_sent"/>
+                <field name="days_late"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'sent'" decoration-danger="state == 'returned'" decoration-info="state == 'draft'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_remind" type="object" string="تنبيه" invisible="state not in ('draft', 'returned') or days_late == 0" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_donation_statement_form" model="ir.ui.view">
+        <field name="name">view.donation.statement.form</field>
+        <field name="model">nffcd.donation.statement</field>
+        <field name="arch" type="xml">
+            <form string="كشف تنمية الموارد الشهري" create="0" delete="0">
+                <header>
+                    <button name="action_send" type="object" string="اعتماد الجهة وإرسال" class="btn-primary" invisible="state not in ('draft', 'returned')"/>
+                    <button name="action_approve" type="object" string="اعتماد للتجميع" class="btn-primary" invisible="state != 'sent'" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                    <button name="action_return" type="object" string="إعادة للجهة" invisible="state != 'sent'" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                    <button name="action_remind" type="object" string="تنبيه الجهة" invisible="state not in ('draft', 'returned')" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                    <button name="action_note" type="object" string="تسجيل ملاحظة" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                    <button name="action_print" type="object" string="طباعة الكشف"/>
+                    <button name="action_reopen" type="object" string="إعادة فتح" invisible="state != 'approved'" groups="nffcd_accounting_enhancement.group_resource_dev_hq" confirm="إعادة فتح كشف معتمد؟"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,sent,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_donations" type="object" class="oe_stat_button" icon="fa-list"><span>تبرعات الكشف</span></button>
+                        <button name="action_open_pending" type="object" class="oe_stat_button" icon="fa-tag"><field name="pending_count" widget="statinfo"/></button>
+                        <button name="action_open_diffs" type="object" class="oe_stat_button" icon="fa-balance-scale"><field name="diff_count" widget="statinfo"/></button>
+                        <button name="action_open_notes" type="object" class="oe_stat_button" icon="fa-flag"><field name="note_count" widget="statinfo"/></button>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft'">راجع التبرعات من زر «تبرعات الكشف»، أرفق المستندات، ثم اضغط «اعتماد الجهة وإرسال». الأرقام تُحسب وحدها. آخر موعد يوم 5.</div>
+                    <div class="alert alert-info" role="status" invisible="state != 'returned'">المركز الرئيسي أعاد الكشف. نفّذ «المطلوب استكماله» ثم أرسله مرة أخرى.</div>
+                    <div class="oe_title"><h1><field name="display_name"/></h1></div>
+                    <group>
+                        <group string="أرقام الكشف (عن طريق فريق التنمية)">
+                            <field name="live_inkind" invisible="state not in ('draft', 'returned')"/>
+                            <field name="amount_inkind" invisible="state in ('draft', 'returned')"/>
+                            <field name="live_cash" invisible="state not in ('draft', 'returned')"/>
+                            <field name="amount_cash" invisible="state in ('draft', 'returned')"/>
+                            <field name="live_service" invisible="state not in ('draft', 'returned')"/>
+                            <field name="amount_service" invisible="state in ('draft', 'returned')"/>
+                            <field name="live_construction" invisible="state not in ('draft', 'returned')"/>
+                            <field name="amount_construction" invisible="state in ('draft', 'returned')"/>
+                            <field name="live_total" invisible="state not in ('draft', 'returned')"/>
+                            <field name="amount_total" invisible="state in ('draft', 'returned')"/>
+                            <field name="live_difference" invisible="live_difference == 0 or state in ('draft', 'returned')"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="الموعد">
+                            <field name="company_id" invisible="1"/>
+                            <field name="month" invisible="1"/>
+                            <field name="deadline"/>
+                            <field name="date_sent"/>
+                            <field name="days_late"/>
+                            <field name="approved_by_id" invisible="state != 'approved'"/>
+                        </group>
+                    </group>
+                    <group string="المرفقات والمراجعة">
+                        <field name="is_hq" invisible="1"/>
+                        <field name="attachment_ids" widget="many2many_binary" readonly="state in ('sent', 'approved')"/>
+                        <field name="return_reason" readonly="not is_hq or state != 'sent'" invisible="state == 'draft' or (not return_reason and not is_hq)"
+                               placeholder="اكتبه قبل «إعادة للجهة»"/>
+                        <field name="exception_reason" readonly="not is_hq or state != 'sent'" invisible="state == 'draft' or (not exception_reason and not is_hq)"
+                               placeholder="فقط لو ستعتمد الكشف رغم وجود فروق أو ملاحظات"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_donation_statement_search" model="ir.ui.view">
+        <field name="name">view.donation.statement.search</field>
+        <field name="model">nffcd.donation.statement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <filter name="to_send" string="لم يُرسل" domain="[('state', 'in', ('draft', 'returned'))]"/>
+                <filter name="to_review" string="تحت المراجعة" domain="[('state', '=', 'sent')]"/>
+                <filter name="approved" string="معتمد" domain="[('state', '=', 'approved')]"/>
+                <separator/>
+                <filter name="late" string="متأخر" domain="[('state', 'in', ('draft', 'returned')), ('deadline', '&lt;', 'today')]"/>
+                <separator/>
+                <filter name="month" date="month" string="الشهر"/>
+                <group name="group_by">
+                    <filter name="by_company" string="الجهة" context="{'group_by': 'company_id'}"/>
+                    <filter name="by_state" string="الحالة" context="{'group_by': 'state'}"/>
+                    <filter name="by_month" string="الشهر" context="{'group_by': 'month:month'}"/>
+                    <filter name="by_quarter" string="الربع" context="{'group_by': 'month:quarter'}"/>
+                    <filter name="by_year" string="السنة" context="{'group_by': 'month:year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_donation_statement_pivot" model="ir.ui.view">
+        <field name="name">view.donation.statement.pivot</field>
+        <field name="model">nffcd.donation.statement</field>
+        <field name="arch" type="xml">
+            <pivot string="التقرير المجمع">
+                <field name="company_id" type="row"/>
+                <field name="month" interval="month" type="col"/>
+                <field name="amount_inkind" type="measure"/>
+                <field name="amount_cash" type="measure"/>
+                <field name="amount_total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_donation_statement_graph" model="ir.ui.view">
+        <field name="name">view.donation.statement.graph</field>
+        <field name="model">nffcd.donation.statement</field>
+        <field name="arch" type="xml">
+            <graph string="مقارنة المؤسسات" type="bar" stacked="0">
+                <field name="company_id"/>
+                <field name="month" interval="month"/>
+                <field name="amount_total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_rd_statements" model="ir.actions.act_window">
+        <field name="name">الكشوف الشهرية</field>
+        <field name="res_model">nffcd.donation.statement</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد كشوف بعد</p>
+            <p>النظام يجهز كشف كل جهة أول الشهر. من المركز الرئيسي: لوحة المتابعة ← «تجهيز كشوف الشهر».</p>
+        </field>
+    </record>
+
+    <record id="action_rd_report_month" model="ir.actions.act_window">
+        <field name="name">التقرير الشهري المجمع</field>
+        <field name="res_model">nffcd.donation.statement</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="domain">[('state', '=', 'approved')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد كشوف معتمدة</p>
+            <p>التقرير من الكشوف المعتمدة فقط.</p>
+        </field>
+    </record>
+
+    <record id="action_rd_report_period" model="ir.actions.act_window">
+        <field name="name">التقرير الربع سنوي والسنوي</field>
+        <field name="res_model">nffcd.donation.statement</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="context">{'pivot_row_groupby': ['month:quarter', 'company_id'], 'pivot_column_groupby': ['state'], 'pivot_measures': ['amount_total', '__count']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد كشوف</p>
+            <p>عمود «الحالة» يوضح الشهور غير المكتملة، فلا تُحسب صفراً.</p>
+        </field>
+    </record>
+
+    <record id="action_rd_compare" model="ir.actions.act_window">
+        <field name="name">مقارنة المؤسسات</field>
+        <field name="res_model">nffcd.donation.statement</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="domain">[('state', '=', 'approved')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد كشوف معتمدة</p>
+            <p>مقارنة حركة التبرعات بين الجهات. القيمة وحدها ليست مقياس كفاءة الموظفين.</p>
+        </field>
+    </record>
+
+    <record id="view_donation_allocation_list" model="ir.ui.view">
+        <field name="name">view.donation.allocation.list</field>
+        <field name="model">nffcd.donation.allocation</field>
+        <field name="arch" type="xml">
+            <list string="تخصيص وتوزيع التبرعات" create="0">
+                <field name="date"/>
+                <field name="source_name"/>
+                <field name="source_label"/>
+                <field name="company_id"/>
+                <field name="dest_company_id"/>
+                <field name="quantity"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'received'" decoration-warning="state == 'sent'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_donation_allocation_form" model="ir.ui.view">
+        <field name="name">view.donation.allocation.form</field>
+        <field name="model">nffcd.donation.allocation</field>
+        <field name="arch" type="xml">
+            <form string="تخصيص تبرع" create="0">
+                <header>
+                    <button name="action_send" type="object" string="إرسال للجهة" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_receive" type="object" string="تأكيد الاستلام" class="btn-primary" invisible="state != 'sent'"/>
+                    <button name="action_cancel" type="object" string="إلغاء" invisible="state not in ('draft', 'sent')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,sent,received"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft'">التوزيع ليس تبرعاً جديداً: مجموع التخصيصات لا يزيد عن التبرع الأصلي. نقل الأصناف نفسه من المخزون.</div>
+                    <group>
+                        <group string="التبرع الأصلي">
+                            <field name="register_id" invisible="1"/>
+                            <field name="by_quantity" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="source_name"/>
+                            <field name="source_label"/>
+                            <field name="company_id" readonly="1" force_save="1"/>
+                            <field name="remaining"/>
+                        </group>
+                        <group string="التخصيص">
+                            <field name="dest_company_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="beneficiary" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="quantity" invisible="not by_quantity" readonly="state != 'draft'"/>
+                            <field name="amount" readonly="by_quantity or state != 'draft'"/>
+                            <field name="received_by_id" invisible="state != 'received'"/>
+                            <field name="date_received" invisible="state != 'received'"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rd_allocations" model="ir.actions.act_window">
+        <field name="name">تخصيص وتوزيع التبرعات</field>
+        <field name="res_model">nffcd.donation.allocation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا يوجد تخصيص</p>
+            <p>افتح التبرع من «سجل التبرعات» واضغط «تخصيص لجهة».</p>
+        </field>
+    </record>
+
+    <record id="view_donation_note_list" model="ir.ui.view">
+        <field name="name">view.donation.note.list</field>
+        <field name="model">nffcd.donation.note</field>
+        <field name="arch" type="xml">
+            <list string="الملاحظات والمخالفات" decoration-danger="is_late">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="company_id"/>
+                <field name="note_type"/>
+                <field name="subject"/>
+                <field name="responsible_id"/>
+                <field name="date_due"/>
+                <field name="is_late" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'closed'" decoration-warning="state == 'corrected'" decoration-danger="state == 'open'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_donation_note_form" model="ir.ui.view">
+        <field name="name">view.donation.note.form</field>
+        <field name="model">nffcd.donation.note</field>
+        <field name="arch" type="xml">
+            <form string="ملاحظة">
+                <header>
+                    <button name="action_corrected" type="object" string="تم التصحيح" class="btn-primary" invisible="state != 'open' or not id"/>
+                    <button name="action_close" type="object" string="إغلاق" class="btn-primary" invisible="state != 'corrected'" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                    <button name="action_return" type="object" string="إعادة للتصحيح" invisible="state == 'open'" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                    <button name="action_escalate" type="object" string="إحالة للمكتب الفني" invisible="state == 'closed' or deviation_id or not id" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="state != 'open'">الجهة تكتب «ما تم تصحيحه» وترفق الدليل ثم «تم التصحيح». المركز الرئيسي يراجع ويغلق.</div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="الملاحظة">
+                            <field name="subject" readonly="state != 'open'"/>
+                            <field name="note_type" readonly="state != 'open'"/>
+                            <field name="company_id" readonly="state != 'open' or register_id or statement_id or visit_id" force_save="1" options="{'no_create': True}"/>
+                            <field name="register_id" invisible="not register_id" readonly="1" force_save="1"/>
+                            <field name="statement_id" invisible="not statement_id" readonly="1" force_save="1"/>
+                            <field name="visit_id" invisible="not visit_id" readonly="1" force_save="1"/>
+                        </group>
+                        <group string="المتابعة">
+                            <field name="date" readonly="state != 'open'"/>
+                            <field name="responsible_id" readonly="state != 'open'" options="{'no_create': True}"/>
+                            <field name="date_due" readonly="state != 'open'"/>
+                            <field name="is_late" invisible="not is_late"/>
+                        </group>
+                    </group>
+                    <group><field name="description" readonly="state != 'open'" placeholder="اشرح المشكلة باختصار"/></group>
+                    <group string="التصحيح" invisible="not id">
+                        <field name="correction" readonly="state == 'closed'"/>
+                        <field name="attachment_ids" widget="many2many_binary" readonly="state == 'closed'"/>
+                    </group>
+                    <group string="المكتب الفني" invisible="not deviation_id">
+                        <field name="deviation_id" options="{'no_open': True}"/>
+                        <field name="referral_state"/>
+                        <field name="referral_decision" invisible="not referral_decision"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_donation_note_search" model="ir.ui.view">
+        <field name="name">view.donation.note.search</field>
+        <field name="model">nffcd.donation.note</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="company_id"/>
+                <filter name="not_closed" string="غير مغلقة" domain="[('state', '!=', 'closed')]"/>
+                <filter name="late" string="متأخرة" domain="[('is_late', '=', True)]"/>
+                <filter name="violations" string="مخالفات" domain="[('note_type', '=', 'violation')]"/>
+                <group name="group_by">
+                    <filter name="by_company" string="الجهة" context="{'group_by': 'company_id'}"/>
+                    <filter name="by_state" string="الحالة" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_donation_note_referral_list" model="ir.ui.view">
+        <field name="name">view.donation.note.referral.list</field>
+        <field name="model">nffcd.donation.note</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="الإحالات" create="0">
+                <field name="deviation_id" string="رقم الإحالة"/>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="subject"/>
+                <field name="referral_state" widget="badge" decoration-success="referral_state == 'closed'" decoration-warning="referral_state in ('reported', 'correcting')"/>
+                <field name="referral_decision"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rd_notes" model="ir.actions.act_window">
+        <field name="name">الملاحظات والمخالفات</field>
+        <field name="res_model">nffcd.donation.note</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_not_closed': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد ملاحظات</p>
+            <p>سجّل الملاحظة من التبرع أو الكشف أو الزيارة، أو اضغط «جديد».</p>
+        </field>
+    </record>
+
+    <record id="action_rd_referrals" model="ir.actions.act_window">
+        <field name="name">الإحالات للمكتب الفني</field>
+        <field name="res_model">nffcd.donation.note</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('deviation_id', '!=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد إحالات</p>
+            <p>افتح ملاحظة واضغط «إحالة للمكتب الفني»؛ الرد يظهر هنا وحده.</p>
+        </field>
+    </record>
+
+    <record id="action_rd_referrals_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_donation_note_referral_list"/>
+        <field name="act_window_id" ref="action_rd_referrals"/>
+    </record>
+
+    <record id="view_donation_visit_list" model="ir.ui.view">
+        <field name="name">view.donation.visit.list</field>
+        <field name="model">nffcd.donation.visit</field>
+        <field name="arch" type="xml">
+            <list string="الزيارات الرقابية">
+                <field name="date"/>
+                <field name="company_id"/>
+                <field name="user_id"/>
+                <field name="place"/>
+                <field name="open_note_count"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'planned'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_donation_visit_form" model="ir.ui.view">
+        <field name="name">view.donation.visit.form</field>
+        <field name="model">nffcd.donation.visit</field>
+        <field name="arch" type="xml">
+            <form string="زيارة رقابية">
+                <header>
+                    <button name="action_done" type="object" string="إنهاء الزيارة" class="btn-primary" invisible="state != 'planned'" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="الزيارة">
+                            <field name="company_id" readonly="state == 'done'" options="{'no_create': True}"/>
+                            <field name="date" readonly="state == 'done'"/>
+                            <field name="user_id" readonly="state == 'done'" options="{'no_create': True}"/>
+                            <field name="place" readonly="state == 'done'"/>
+                        </group>
+                        <group string="تمت مراجعته">
+                            <field name="check_books" readonly="state == 'done'"/>
+                            <field name="check_minutes" readonly="state == 'done'"/>
+                            <field name="check_stock" readonly="state == 'done'"/>
+                            <field name="check_scale" readonly="state == 'done'"/>
+                        </group>
+                    </group>
+                    <group><field name="result" readonly="state == 'done'" placeholder="ملخص قصير لما وجدته"/></group>
+                    <separator string="الملاحظات"/>
+                    <field name="note_ids" context="{'default_company_id': company_id}">
+                        <list editable="bottom" delete="0">
+                            <field name="name" readonly="1"/>
+                            <field name="company_id" column_invisible="1"/>
+                            <field name="note_type"/>
+                            <field name="subject"/>
+                            <field name="responsible_id" options="{'no_create': True}"/>
+                            <field name="date_due"/>
+                            <field name="state" widget="badge" decoration-success="state == 'closed'" decoration-warning="state == 'corrected'" decoration-danger="state == 'open'"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_donation_visit_calendar" model="ir.ui.view">
+        <field name="name">view.donation.visit.calendar</field>
+        <field name="model">nffcd.donation.visit</field>
+        <field name="arch" type="xml">
+            <calendar string="الزيارات" date_start="date" color="company_id" mode="month">
+                <field name="company_id"/>
+                <field name="user_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="action_rd_visits" model="ir.actions.act_window">
+        <field name="name">الزيارات الرقابية</field>
+        <field name="res_model">nffcd.donation.visit</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد زيارات</p>
+            <p>سجّل زيارة للجهة، وعلّم ما راجعته، واكتب الملاحظات في نفس الشاشة.</p>
+        </field>
+    </record>
+
+    <record id="view_receipt_book_list" model="ir.ui.view">
+        <field name="name">view.receipt.book.list</field>
+        <field name="model">nffcd.receipt.book</field>
+        <field name="arch" type="xml">
+            <list string="دفاتر الإيصالات">
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="kind"/>
+                <field name="serial_from"/>
+                <field name="serial_to"/>
+                <field name="last_used"/>
+                <field name="left_count"/>
+                <field name="void_count"/>
+                <field name="state" widget="badge" decoration-success="state == 'open'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_receipt_book_form" model="ir.ui.view">
+        <field name="name">view.receipt.book.form</field>
+        <field name="model">nffcd.receipt.book</field>
+        <field name="arch" type="xml">
+            <form string="دفتر إيصالات">
+                <header>
+                    <button name="action_open" type="object" string="فتح الدفتر" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_close" type="object" string="غلق الدفتر" class="btn-primary" invisible="state != 'open'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft'">الدفتر الورقي يُفتح ويُغلق بلجنة بعد مراجعة التسلسل والطباعة وختم الإيصالات (منشور 7/2026).</div>
+                    <group>
+                        <group string="الدفتر">
+                            <field name="name" readonly="state != 'draft'"/>
+                            <field name="kind" readonly="state != 'draft'"/>
+                            <field name="serial_from" readonly="state != 'draft'"/>
+                            <field name="serial_to" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'" options="{'no_create': True}"/>
+                        </group>
+                        <group string="الفتح والغلق">
+                            <field name="committee_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="checked" readonly="state != 'draft'"/>
+                            <field name="date_open" invisible="not date_open"/>
+                            <field name="last_used" invisible="state == 'draft'" readonly="state == 'closed'"/>
+                            <field name="left_count" invisible="state == 'draft'"/>
+                            <field name="date_close" invisible="not date_close"/>
+                        </group>
+                    </group>
+                    <separator string="إيصالات ملغاة"/>
+                    <div class="text-muted small">لا يُلغى إيصال إلا بأصله: اكتب السبب وأرفق صورة الأصل.</div>
+                    <field name="void_ids" readonly="state == 'closed'">
+                        <list editable="bottom">
+                            <field name="serial"/>
+                            <field name="date"/>
+                            <field name="reason"/>
+                            <field name="original" widget="binary" filename="original_name"/>
+                            <field name="original_name" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rd_books" model="ir.actions.act_window">
+        <field name="name">دفاتر الإيصالات</field>
+        <field name="res_model">nffcd.receipt.book</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد دفاتر</p>
+            <p>سجّل كل دفتر ورقي بأرقامه، ثم «فتح الدفتر» باللجنة.</p>
+        </field>
+    </record>
+
+    <record id="view_donation_circular_list" model="ir.ui.view">
+        <field name="name">view.donation.circular.list</field>
+        <field name="model">nffcd.donation.circular</field>
+        <field name="arch" type="xml">
+            <list string="منشورات الأسعار">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="date_effective"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-warning="state == 'waiting'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_donation_circular_form" model="ir.ui.view">
+        <field name="name">view.donation.circular.form</field>
+        <field name="model">nffcd.donation.circular</field>
+        <field name="arch" type="xml">
+            <form string="منشور أسعار">
+                <header>
+                    <button name="action_approve" type="object" string="اعتماد المنشور" class="btn-primary" invisible="state != 'draft'" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft'">السعر الجديد يسري من تاريخه فقط. التبرعات المسجلة قبله لا تتغير.</div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="state != 'draft'" placeholder="مثلاً: منشور 6 لسنة 2026"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="date_effective" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="note" readonly="state != 'draft'"/>
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom">
+                            <field name="circular_state" column_invisible="1"/>
+                            <field name="product_id" options="{'no_open': True, 'no_create': True}"/>
+                            <field name="uom_id" options="{'no_open': True}"/>
+                            <field name="current_price" optional="show"/>
+                            <field name="old_price" optional="hide"/>
+                            <field name="price"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rd_circulars" model="ir.actions.act_window">
+        <field name="name">الأسعار والمنشورات</field>
+        <field name="res_model">nffcd.donation.circular</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد منشورات</p>
+            <p>أضف المنشور بأسعاره وتاريخ سريانه؛ الأسعار تتحدث وحدها في يومها.</p>
+        </field>
+    </record>
+
+    <record id="view_donation_incentive_list" model="ir.ui.view">
+        <field name="name">view.donation.incentive.list</field>
+        <field name="model">nffcd.donation.incentive</field>
+        <field name="arch" type="xml">
+            <list string="مستحقات تنمية الموارد">
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="company_id"/>
+                <field name="base"/>
+                <field name="amount" sum="الإجمالي"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'review'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_donation_incentive_form" model="ir.ui.view">
+        <field name="name">view.donation.incentive.form</field>
+        <field name="model">nffcd.donation.incentive</field>
+        <field name="arch" type="xml">
+            <form string="مستحقات تنمية الموارد">
+                <header>
+                    <button name="action_compute" type="object" string="احتساب مبدئي" class="btn-primary" invisible="state != 'draft'" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                    <button name="action_send" type="object" string="إحالة للمالية" invisible="state != 'draft' or not amount" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                    <button name="action_approve" type="object" string="اعتماد المالية" class="btn-primary" invisible="state != 'review'" groups="account.group_account_manager"/>
+                    <button name="action_return" type="object" string="إعادة" invisible="state != 'review'" groups="account.group_account_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status">مادة 34: نسبة من التبرعات عن طريق فريق التنمية فقط، والتلقائي مستبعد. لا صرف قبل اعتماد المالية.</div>
+                    <div class="alert alert-warning" role="alert" invisible="not missing_months or state != 'draft'">شهور بدون كشف معتمد: <field name="missing_months" class="d-inline"/></div>
+                    <group>
+                        <group>
+                            <field name="company_id" readonly="state != 'draft' or amount" options="{'no_create': True}"/>
+                            <field name="date_from" readonly="state != 'draft' or amount"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group>
+                            <field name="base"/>
+                            <field name="pct"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="approved_by_id" invisible="state != 'approved'"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="pct"/>
+                            <field name="amount" sum="الإجمالي"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <group><field name="return_reason" readonly="state != 'review'" invisible="state == 'draft' and not return_reason"/></group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rd_incentives" model="ir.actions.act_window">
+        <field name="name">مستحقات تنمية الموارد</field>
+        <field name="res_model">nffcd.donation.incentive</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا يوجد احتساب</p>
+            <p>اضغط «جديد»، اختر الجهة والربع، ثم «احتساب مبدئي».</p>
+        </field>
+    </record>
+
+    <record id="view_service_donation_form_construction" model="ir.ui.view">
+        <field name="name">view.service.donation.form.construction</field>
+        <field name="model">nffcd.service.donation</field>
+        <field name="inherit_id" ref="nffcd_accounting_enhancement.view_service_donation_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_ids']" position="after">
+                <field name="nffcd_has_construction" invisible="1"/>
+                <group string="متابعة الأعمال الإنشائية" invisible="not nffcd_has_construction">
+                    <field name="nffcd_site"/>
+                    <field name="nffcd_execution"/>
+                    <field name="nffcd_technical_note" placeholder="رأي المهندس في الأعمال المنفذة فعلياً"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_rd_construction_services" model="ir.actions.act_window">
+        <field name="name">أعمال إنشائية متبرع بها</field>
+        <field name="res_model">nffcd.service.donation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('line_ids.service_type', '=', 'construction')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">لا توجد أعمال إنشائية</p>
+            <p>سجّل تبرعاً خدمياً بنوع «إنشاءات»، ثم تابع التنفيذ والإفادة الفنية هنا.</p>
+        </field>
+    </record>
+
+    <record id="view_rd_dashboard_form" model="ir.ui.view">
+        <field name="name">view.rd.dashboard.form</field>
+        <field name="model">nffcd.rd.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="لوحة المتابعة" create="false" delete="false" class="o_nffcd_rd">
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="month" invisible="1"/>
+                    <div class="o_nffcd_rd_head">
+                        <div>
+                            <h1 class="mb-0"><i class="oi me-2" data-icon="favorite"/>لوحة متابعة التبرعات</h1>
+                            <div class="o_nffcd_rd_hint">اضغط أي رقم عشان تفتح القائمة بتاعته.</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button name="action_previous" type="object" string="الشهر السابق" class="btn-light border"/>
+                            <strong><field name="month_label"/></strong>
+                            <button name="action_next" type="object" string="الشهر التالي" class="btn-light border"/>
+                        </div>
+                    </div>
+                    <div class="o_nffcd_rd_journey">
+                        <span>تسجيل التبرع</span><i class="oi" data-icon="chevron_left"/><span>اعتماد الجهة وإرسال</span><i class="oi" data-icon="chevron_left"/><span>مراجعة تنمية الموارد</span><i class="oi" data-icon="chevron_left"/><span>المطابقة</span><i class="oi" data-icon="chevron_left"/><span>التقارير</span><i class="oi" data-icon="chevron_left"/><span>العرض على الإدارة</span>
+                    </div>
+                    <div class="o_nffcd_rd_tiles">
+                        <button name="action_open_card" type="object" context="{'card': 'total'}" class="o_nffcd_tile o_nffcd_tile_new o_nffcd_tile_money">
+                            <i class="oi" data-icon="favorite"/><span class="o_nffcd_tile_label">إجمالي التبرعات</span>
+                            <span class="o_nffcd_tile_num"><field name="total"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'cash'}" class="o_nffcd_tile o_nffcd_tile_prep o_nffcd_tile_money">
+                            <i class="oi" data-icon="payments"/><span class="o_nffcd_tile_label">نقدي</span>
+                            <span class="o_nffcd_tile_num"><field name="cash"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'inkind'}" class="o_nffcd_tile o_nffcd_tile_prep o_nffcd_tile_money">
+                            <i class="oi" data-icon="inventory_2"/><span class="o_nffcd_tile_label">عيني</span>
+                            <span class="o_nffcd_tile_num"><field name="inkind"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'other'}" class="o_nffcd_tile o_nffcd_tile_prep o_nffcd_tile_money">
+                            <i class="oi" data-icon="build"/><span class="o_nffcd_tile_label">خدمي وإنشاءات</span>
+                            <span class="o_nffcd_tile_num"><field name="other"/></span>
+                        </button>
+                    </div>
+                    <div class="o_nffcd_rd_hint">الأرقام من التبرعات المعتمدة عن طريق فريق التنمية. تلقائي خارج الكشف: <field name="automatic" class="d-inline"/></div>
+                    <div class="o_nffcd_rd_tiles">
+                        <button name="action_open_card" type="object" context="{'card': 'to_review'}" class="o_nffcd_tile o_nffcd_tile_new">
+                            <i class="oi" data-icon="inbox"/><span class="o_nffcd_tile_label">كشوف للمراجعة</span>
+                            <span class="o_nffcd_tile_num"><field name="to_review"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'pending'}" class="o_nffcd_tile o_nffcd_tile_wait">
+                            <i class="oi" data-icon="schedule"/><span class="o_nffcd_tile_label">معلقة للتسعير</span>
+                            <span class="o_nffcd_tile_num"><field name="pending"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'late'}" class="o_nffcd_tile o_nffcd_tile_late">
+                            <i class="oi" data-icon="warning"/><span class="o_nffcd_tile_label">كشوف متأخرة</span>
+                            <span class="o_nffcd_tile_num"><field name="late"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'diffs'}" class="o_nffcd_tile o_nffcd_tile_late">
+                            <i class="oi" data-icon="balance"/><span class="o_nffcd_tile_label">فروق مطابقة</span>
+                            <span class="o_nffcd_tile_num"><field name="diffs"/></span>
+                        </button>
+                        <button name="action_open_card" type="object" context="{'card': 'notes'}" class="o_nffcd_tile o_nffcd_tile_wait">
+                            <i class="oi" data-icon="flag"/><span class="o_nffcd_tile_label">ملاحظات مفتوحة</span>
+                            <span class="o_nffcd_tile_num"><field name="notes"/></span>
+                        </button>
+                    </div>
+                    <div class="o_nffcd_rd_card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="o_nffcd_rd_card_title"><i class="oi me-2" data-icon="description"/>كشوف الشهر</div>
+                            <button name="action_prepare" type="object" string="تجهيز كشوف الشهر" class="btn-light border" groups="nffcd_accounting_enhancement.group_resource_dev_hq"/>
+                        </div>
+                        <div class="o_nffcd_rd_hint">كل جهة ترسل كشفها بحد أقصى يوم 5 من الشهر التالي.</div>
+                        <field name="statement_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="company_id"/>
+                                <field name="amount_total" invisible="state == 'draft'"/>
+                                <field name="date_sent"/>
+                                <field name="days_late"/>
+                                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'sent'" decoration-danger="state == 'returned'" decoration-info="state == 'draft'"/>
+                                <field name="currency_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </div>
+                    <div class="o_nffcd_rd_card">
+                        <div class="o_nffcd_rd_card_title"><i class="oi me-2" data-icon="flag"/>أحدث الملاحظات المفتوحة</div>
+                        <field name="note_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="name"/>
+                                <field name="company_id"/>
+                                <field name="subject"/>
+                                <field name="date_due"/>
+                                <field name="state" widget="badge" decoration-success="state == 'closed'" decoration-warning="state == 'corrected'" decoration-danger="state == 'open'"/>
+                            </list>
+                        </field>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rd_dashboard" model="ir.actions.server">
+        <field name="name">لوحة المتابعة</field>
+        <field name="model_id" ref="model_nffcd_rd_dashboard"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_dashboard()</field>
+    </record>
+
+    <!-- ===================================================== app «تنمية الموارد» -->
+    <menuitem id="menu_rd_root" name="تنمية الموارد" sequence="10" groups="nffcd_accounting_enhancement.group_resource_dev"
+              web_icon="nffcd_accounting_enhancement,static/description/resource_dev_icon.png">
+        <menuitem id="menu_rd_dashboard" name="لوحة المتابعة" action="action_rd_dashboard" sequence="1"/>
+        <menuitem id="menu_rd_register" name="سجل التبرعات" sequence="2">
+            <menuitem id="menu_rd_register_all" action="action_rd_register" sequence="1"/>
+            <menuitem id="menu_rd_cash" action="action_rd_cash" sequence="2"/>
+            <menuitem id="menu_rd_inkind" action="action_rd_inkind" sequence="3"/>
+            <menuitem id="menu_rd_service" action="action_nffcd_service_donations" sequence="4"/>
+            <menuitem id="menu_rd_construction_services" action="action_rd_construction_services" sequence="5"/>
+            <menuitem id="menu_rd_construction" action="action_rd_construction" sequence="6"/>
+            <menuitem id="menu_rd_donors" action="action_rd_donors" sequence="7"/>
+        </menuitem>
+        <menuitem id="menu_rd_review" name="المراجعة والرقابة" sequence="3">
+            <menuitem id="menu_rd_pending" action="action_rd_pending" sequence="1"/>
+            <menuitem id="menu_rd_matching" action="action_rd_matching" sequence="2"/>
+            <menuitem id="menu_rd_notes" action="action_rd_notes" sequence="3"/>
+            <menuitem id="menu_rd_visits" action="action_rd_visits" sequence="4"/>
+            <menuitem id="menu_rd_allocations" action="action_rd_allocations" sequence="5"/>
+            <menuitem id="menu_rd_books" action="action_rd_books" sequence="6"/>
+            <menuitem id="menu_rd_circulars" action="action_rd_circulars" sequence="7"/>
+        </menuitem>
+        <menuitem id="menu_rd_reports" name="المستحقات والتقارير" sequence="4">
+            <menuitem id="menu_rd_statements" action="action_rd_statements" sequence="1"/>
+            <menuitem id="menu_rd_report_month" action="action_rd_report_month" sequence="2"/>
+            <menuitem id="menu_rd_report_period" action="action_rd_report_period" sequence="3"/>
+            <menuitem id="menu_rd_compare" action="action_rd_compare" sequence="4"/>
+            <menuitem id="menu_rd_print" name="طباعة الكشوف" action="action_nffcd_fundraising_report" sequence="5"/>
+            <menuitem id="menu_rd_incentives" action="action_rd_incentives" sequence="6"/>
+        </menuitem>
+        <menuitem id="menu_rd_office" name="المكتب الفني" sequence="5">
+            <menuitem id="menu_rd_referrals" action="action_rd_referrals" sequence="1"/>
+        </menuitem>
+    </menuitem>
+    <!-- finance approves the entitlement from its own app -->
+    <menuitem id="menu_nffcd_donation_incentives" action="action_rd_incentives" parent="menu_nffcd_donations" sequence="5"
+              groups="account.group_account_manager"/>
+</odoo>

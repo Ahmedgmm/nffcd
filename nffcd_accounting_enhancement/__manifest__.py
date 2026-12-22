@@ -1,12 +1,12 @@
 {
     'name': 'NFFCD Accounting Enhancement',
-    'version': '20.0.1.16.0',
+    'version': '20.0.1.17.0',
     'summary': 'Safe classifications, split allocations, fund statements and internal transfers',
     'category': 'Accounting/Accounting',
     'author': 'NFFCD',
     'license': 'LGPL-3',
     'icon': '/nffcd_accounting_enhancement/static/description/icon.svg',
-    'depends': ['account', 'purchase', 'sale_stock', 'stock_account', 'eh_account_budget_pro', 'citadel_authority', 'base_automation'],
+    'depends': ['account', 'purchase', 'sale_stock', 'stock_account', 'eh_account_budget_pro', 'citadel_authority', 'base_automation', 'nffcd_governance'],
     'data': [
         'data/security.xml',
         'security/ir.access.csv',
@@ -27,6 +27,8 @@
         'data/donation_circulars_data.xml',
         'views/donation_circulars_views.xml',
         'report/donation_circulars.xml',
+        'data/resource_dev_data.xml',
+        'views/resource_dev_views.xml',
         'views/budget_report_views.xml',
         'report/budget_department.xml',
         'report/std_report_fixes.xml',
@@ -34,6 +36,7 @@
     'assets': {
         'web.assets_backend': [
             'nffcd_accounting_enhancement/static/src/scss/payment_form.scss',
+            'nffcd_accounting_enhancement/static/src/scss/resource_dev_dashboard.scss',
         ],
     },
     'post_init_hook': 'post_init_hook',

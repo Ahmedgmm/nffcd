@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_nffcd_donation_note" model="ir.sequence">
+        <field name="name">ملاحظات التبرعات</field>
+        <field name="code">nffcd.donation.note</field>
+        <field name="prefix">OBS/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <!-- 10: a circular approved with a later date starts by itself on its day -->
+    <record id="cron_nffcd_circular_apply" model="ir.cron">
+        <field name="name">تفعيل منشورات أسعار التبرعات في تاريخها</field>
+        <field name="model_id" ref="model_nffcd_donation_circular"/>
+        <field name="state">code</field>
+        <field name="code">model._rd_cron_apply()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+    <data noupdate="1">
+        <record id="circular_6_2026" model="nffcd.donation.circular">
+            <field name="name">منشور 6 لسنة 2026</field>
+            <field name="date">2026-11-30</field>
+            <field name="date_effective">2026-11-30</field>
+            <field name="note">توحيد أسعار الوجبات المطهية المتبرع بها. أي إضافات تُسعّر وحدها بسعر السوق من لجنة التسعير.</field>
+            <field name="state">active</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'product_id': ref('product_donation_meal_01'), 'price': 150, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_02'), 'price': 150, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_03'), 'price': 125, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_04'), 'price': 125, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_05'), 'price': 100, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_06'), 'price': 100, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_07'), 'price': 100, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_08'), 'price': 75, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_09'), 'price': 50, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_10s'), 'price': 30, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_10l'), 'price': 50, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_11'), 'price': 15, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_12m'), 'price': 20, 'old_price': 0}),
+                (0, 0, {'product_id': ref('product_donation_meal_12l'), 'price': 25, 'old_price': 0}),
+            ]"/>
+        </record>
+    </data>
+</odoo>
