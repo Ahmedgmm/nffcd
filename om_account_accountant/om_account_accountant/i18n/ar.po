@@ -181,7 +181,7 @@ msgid "Open Items"
 msgstr "العناصر المفتوحة"
 
 #. module: om_account_accountant
-#: model:res.groups,name:om_account_accountant.group_credit_limit_override
+#: model:res.groups.privilege,name:om_account_accountant.privilege_credit_limit_override
 msgid "Override the Credit Limit"
 msgstr "تجاوز الحد الائتماني"
 
@@ -328,3 +328,13 @@ msgstr "فروق العملات غير المحققة"
 #: model:ir.model.fields,field_description:om_account_accountant.field_res_config_settings__anglo_saxon_accounting
 msgid "Use anglo-saxon accounting"
 msgstr "استخدام طريقة المحاسبة الأنجلو-ساكسونية"
+
+#. module: om_account_accountant
+#: model:res.groups,name:om_account_accountant.group_credit_limit_override
+msgid "Yes"
+msgstr "نعم"
+
+#. module: om_account_accountant
+#: model:res.groups.privilege,placeholder:om_account_accountant.privilege_credit_limit_override
+msgid "No"
+msgstr "لا"

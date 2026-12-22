@@ -1,16 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="group_budget_overrun_approver" model="res.groups">
+    <!-- «المحاسبة» as clear levels: مراجع ← فوترة ← محاسب ← مدير. Display only: no rights are added. -->
+    <record id="account.group_account_readonly" model="res.groups">
+        <field name="privilege_id" ref="account.res_groups_privilege_accounting"/>
+        <field name="sequence">10</field>
+    </record>
+    <record id="account.group_account_user" model="res.groups">
+        <field name="privilege_id" ref="account.res_groups_privilege_accounting"/>
+        <field name="sequence">40</field>
+    </record>
+    <record id="account.group_account_basic" model="res.groups">
+        <field name="privilege_id" eval="False"/>
+    </record>
+    <!-- The EH groups open budgets and advanced reports: a separate list right under «المحاسبة». -->
+    <record id="eh_account_base.privilege_eh_accounting" model="res.groups.privilege">
+        <field name="category_id" ref="base.module_category_accounting"/>
+        <field name="sequence">8</field>
+    </record>
+    <record id="eh_account_base.group_eh_auditor" model="res.groups">
+        <field name="sequence">10</field>
+    </record>
+    <record id="eh_account_base.group_eh_user" model="res.groups">
+        <field name="sequence">20</field>
+    </record>
+    <record id="eh_account_base.group_eh_manager" model="res.groups">
+        <field name="sequence">30</field>
+    </record>
+    <record id="privilege_resource_dev" model="res.groups.privilege">
+        <field name="name">تنمية الموارد</field>
+        <field name="category_id" ref="base.module_category_accounting"/>
+        <field name="sequence">9</field>
+        <field name="placeholder">لا يوجد</field>
+        <field name="description">التبرعات الخدمية وأسعار التبرع المعتمدة.</field>
+    </record>
+    <record id="privilege_budget_overrun" model="res.groups.privilege">
         <field name="name">اعتماد تجاوز الموازنة</field>
+        <field name="category_id" ref="base.module_category_extra"/>
+        <field name="sequence">30</field>
+        <field name="placeholder">لا</field>
+        <field name="description">يعتمد أمر شراء أو فاتورة فوق الموازنة المتاحة.</field>
+    </record>
+    <record id="group_budget_overrun_approver" model="res.groups">
+        <field name="name">نعم</field>
+        <field name="privilege_id" ref="privilege_budget_overrun"/>
+        <field name="sequence">10</field>
         <field name="comment">يسمح للمستخدم باعتماد أمر شراء يتجاوز الموازنة المتاحة حتى يمكن تأكيده.</field>
     </record>
     <!-- P1-2 D1/D6: resource development users («تنمية الموارد»); only HQ changes approved donation prices -->
     <record id="group_resource_dev" model="res.groups">
-        <field name="name">تنمية الموارد</field>
+        <field name="name">مسئول تنمية الموارد بالجهة</field>
+        <field name="privilege_id" ref="privilege_resource_dev"/>
+        <field name="sequence">10</field>
         <field name="comment">مسئول تنمية الموارد بالجهة: يسجل التبرعات الخدمية ويصله تذكير كشف تنمية الموارد الشهري (يوم 5).</field>
     </record>
     <record id="group_resource_dev_hq" model="res.groups">
         <field name="name">تنمية الموارد - المركز الرئيسي</field>
+        <field name="privilege_id" ref="privilege_resource_dev"/>
+        <field name="sequence">20</field>
         <field name="comment">قسم تنمية الموارد بالمركز الرئيسي: الوحيد الذي يعدل «سعر التبرع المعتمد» (منشور أسعار الوجبات).</field>
         <field name="implied_ids" eval="[(4, ref('group_resource_dev'))]"/>
         <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>

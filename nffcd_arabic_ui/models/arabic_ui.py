@@ -11,6 +11,7 @@ STOCK_LOCATION_NAMES = {
     "stock.stock_location_suppliers": "الموردون",
     "stock.stock_location_customers": "العملاء",
 }
+PRIVILEGE_PLACEHOLDERS = {"No": "لا يوجد", "View": "عرض فقط"}
 PAYMENT_METHOD_LINE_NAMES = {
     "Manual Payment": "الدفع اليدوي",
     "Manual": "الدفع اليدوي",
@@ -68,6 +69,10 @@ class NffcdArabicUi(models.AbstractModel):
             importer = TranslationImporter(self.env.cr, verbose=False)
             importer.load_file(file_path("nffcd_arabic_ui/i18n/ar_001.po"), "ar_001")
             importer.save(overwrite=True, force_overwrite=True)
+            # Empty choice of each permission list on the user form.
+            for privilege in self.env["res.groups.privilege"].sudo().with_context(lang="ar_001").search([]):
+                if privilege.placeholder in PRIVILEGE_PLACEHOLDERS:
+                    privilege.placeholder = PRIVILEGE_PLACEHOLDERS[privilege.placeholder]
         for xmlid, name in STOCK_LOCATION_NAMES.items():
             location = self.env.ref(xmlid, raise_if_not_found=False)
             if location and location.name != name:

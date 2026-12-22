@@ -1164,3 +1164,63 @@ msgstr "تسوياتي"
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
 msgid "Branches"
 msgstr "الأنشطة"
+
+#. module: base
+#: model:ir.module.category,name:base.module_category_extra
+msgctxt "base.module_category_extra"
+msgid "Other Extra Rights"
+msgstr "صلاحيات خاصة"
+
+#. module: account
+#: model:res.groups,name:account.group_account_readonly
+msgctxt "account.group_account_readonly"
+msgid "Auditor"
+msgstr "مراجع (قراءة فقط)"
+
+#. module: account
+#: model:res.groups,name:account.group_account_user
+msgctxt "account.group_account_user"
+msgid "Accountant"
+msgstr "محاسب"
+
+#. module: account
+#: model:res.groups,name:account.group_account_manager
+msgctxt "account.group_account_manager"
+msgid "Advisor"
+msgstr "مدير الحسابات"
+
+#. module: eh_account_base
+#: model:res.groups.privilege,name:eh_account_base.privilege_eh_accounting
+msgctxt "eh_account_base.privilege_eh_accounting"
+msgid "ERP Heritage Accounting Suite"
+msgstr "الموازنات والتقارير المتقدمة"
+
+#. module: eh_account_base
+#: model:res.groups,name:eh_account_base.group_eh_auditor
+msgctxt "eh_account_base.group_eh_auditor"
+msgid "EH Accounting Auditor (read-only)"
+msgstr "مراجع (قراءة فقط)"
+
+#. module: eh_account_base
+#: model:res.groups,name:eh_account_base.group_eh_user
+msgctxt "eh_account_base.group_eh_user"
+msgid "EH Accounting User"
+msgstr "مستخدم"
+
+#. module: eh_account_base
+#: model:res.groups,name:eh_account_base.group_eh_manager
+msgctxt "eh_account_base.group_eh_manager"
+msgid "EH Accounting Manager"
+msgstr "مدير"
+
+#. module: om_account_accountant
+#: model:res.groups.privilege,name:om_account_accountant.privilege_credit_limit_override
+msgctxt "om_account_accountant.privilege_credit_limit_override"
+msgid "Override the Credit Limit"
+msgstr "تجاوز الحد الائتماني"
+
+#. module: om_account_accountant
+#: model:res.groups,name:om_account_accountant.group_credit_limit_override
+msgctxt "om_account_accountant.group_credit_limit_override"
+msgid "Yes"
+msgstr "نعم"

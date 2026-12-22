@@ -1,17 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="privilege_gov" model="res.groups.privilege">
+        <field name="name">الحوكمة</field>
+        <field name="category_id" ref="citadel_authority.module_category_nffcd_programs"/>
+        <field name="sequence">30</field>
+        <field name="placeholder">لا يوجد</field>
+        <field name="description">صلاحية المستخدم في مجالس ولجان الحوكمة.</field>
+    </record>
     <record id="group_gov_member" model="res.groups">
         <field name="name">عضو مجلس</field>
+        <field name="privilege_id" ref="privilege_gov"/>
+        <field name="sequence">10</field>
         <field name="comment">يشوف اجتماعات مجالسه وجدول الأعمال والملفات والمحاضر. بيتضاف لوحده لما يتختار عضو في المجلس.</field>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
     <record id="group_gov_secretary" model="res.groups">
         <field name="name">أمين سر المجلس</field>
+        <field name="privilege_id" ref="privilege_gov"/>
+        <field name="sequence">20</field>
         <field name="comment">يجهز الاجتماعات: جدول الأعمال، الدعوة، الحضور، المحضر. بيتضاف لوحده لما يتختار أمين سر.</field>
         <field name="implied_ids" eval="[(4, ref('group_gov_member'))]"/>
     </record>
     <record id="group_gov_manager" model="res.groups">
         <field name="name">مدير الحوكمة</field>
+        <field name="privilege_id" ref="privilege_gov"/>
+        <field name="sequence">30</field>
         <field name="comment">ينشئ المجالس واللجان ويختار الأعضاء، ويقدر يكمل أي خطوة بدل أمين السر أو الرئيس.</field>
         <field name="implied_ids" eval="[(4, ref('group_gov_secretary'))]"/>
         <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
@@ -19,7 +32,8 @@
 
     <record id="privilege_gov_memo" model="res.groups.privilege">
         <field name="name">مذكرات العرض</field>
-        <field name="sequence">60</field>
+        <field name="category_id" ref="citadel_authority.module_category_nffcd_programs"/>
+        <field name="sequence">40</field>
         <field name="placeholder">موظف عادي</field>
         <field name="description">مين بيراجع مذكرات العرض (المكتب الفني) ومين بيقرر فيها (المدير التنفيذي). أي موظف يكتب مذكرة من غير صلاحية.</field>
     </record>
@@ -36,5 +50,9 @@
         <field name="name">المدير التنفيذي</field>
         <field name="comment">يقرر في مذكرات العرض: اعتماد أو تحويل لإدارة أو رفض أو استيضاح، ويشوف كل المذكرات.</field>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <!-- «الإدارة العليا» (one choice on the user) gives this module's approval group. -->
+    <record id="citadel_authority.group_top_executive" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_gov_executive'))]"/>
     </record>
 </odoo>

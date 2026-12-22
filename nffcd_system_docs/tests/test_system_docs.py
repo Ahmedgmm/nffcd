@@ -136,14 +136,14 @@ class TestSystemDocs(TransactionCase):
         for art, texts in [
             (section, ['14 يوم', '48 ساعة', 'المدير التنفيذي']),
             (sell, ['فتح الكاشير', 'إغلاق الكاشير', 'استرداد الأموال', 'نقطة البيع ← إعداد التقارير ← تقرير الجلسة']),
-            (transfer, ['إرسال للاعتماد', 'المعارض: المدير التنفيذي', 'الصلاحيات ← بانتظار اعتمادي']),
+            (transfer, ['إرسال للاعتماد', 'الإدارة العليا', 'الصلاحيات ← بانتظار اعتمادي']),
             (setup, ['نقطة البيع ← التهيئة ← إضافة معرض', 'إنشاء المعرض', 'مبيعات المعارض', 'قائمة الأسعار الافتراضية']),
             (self.env.ref('nffcd_system_docs.doc_exhibitions_consignment'),
              ['نوع الأمر', 'أمانة – 3 شهور', 'بضاعة أمانات', 'مخزون بضاعة أمانات', 'مرتجع + تسوية',
               'الشراء ← الطلبات ← كشف حساب بضاعة الأمانات', 'كشف الأسرة', '100 جنيه',
               'مدير الحسابات', 'حسب أرقام الدفعات', 'مورد معتمد']),
             (self.env.ref('nffcd_system_docs.doc_exhibitions_scrap'),
-             ['إعدام بضاعة المعارض', 'مجلس الأمناء', 'المعارض: مجلس الأمناء', 'إرسال للاعتماد']),
+             ['إعدام بضاعة المعارض', 'مجلس الأمناء', 'الإدارة العليا', 'إرسال للاعتماد']),
             (self.env.ref('nffcd_system_docs.doc_exhibitions_sales_rules'),
              ['المبيعات ← الطلبات ← عروض الأسعار', 'متابعة باقي الحجز', 'مصاريف تقسيط',
               'المحاسبة ← التهيئة ← الفوترة ← شروط السداد', 'دفعة مقدمة']),
@@ -251,14 +251,14 @@ class TestSystemDocs(TransactionCase):
         self.assertEqual(early.parent_id, section)
         for text in ['سداد معجل', 'رسم السداد المعجل %', '5%', 'العائد المُعفى', 'المدير التنفيذي',
                      'إرسال للمدير التنفيذي', 'الصلاحيات ← بانتظار اعتمادي', 'تسجيل سداد', 'المشكلة / الحل',
-                     'تمويل الجمعيات ← تقارير ← السداد المعجل والفوائد المعفاة', 'المدير التنفيذي - التمويل']:
+                     'تمويل الجمعيات ← تقارير ← السداد المعجل والفوائد المعفاة', 'الإدارة العليا']:
             self.assertIn(text, str(early.body))
         provision = self.env.ref('nffcd_system_docs.doc_funding_provision')
         self.assertEqual(provision.parent_id, section)
         for text in ['حكم أول درجة', '24 شهر', '100%', 'تاريخ حكم أول درجة', 'المخصص والديون',
                      'تسوية / إعدام الدين', 'اللجنة العليا لبرامج التمويل', 'مجلس الأمناء', 'إرسال للاعتماد',
                      'الصلاحيات ← بانتظار اعتمادي', 'المشكلة / الحل', 'رد الاضمحلال',
-                     'تمويل الجمعيات ← تقارير ← مخصصات اضمحلال القروض', 'مجلس الأمناء - إعدام الديون']:
+                     'تمويل الجمعيات ← تقارير ← مخصصات اضمحلال القروض', 'الإدارة العليا']:
             self.assertIn(text, str(provision.body))
         grant = self.env.ref('nffcd_system_docs.doc_funding_grant')
         self.assertEqual(grant.parent_id, section)
@@ -1041,3 +1041,10 @@ class TestSystemDocs(TransactionCase):
             self.assertIn('id="%s"' % key, glossary)
         self.assertIn('g-hr_probation', body)
         self.assertIn('action_doc_hr_hiring_cycle', str(self.env.ref('nffcd_system_docs.doc_acc_alerts').body))
+
+    def test_user_permissions_article(self):
+        """One list of levels per app, «الإدارة العليا» and the yes/no special permissions."""
+        text = _plain(self.env.ref('nffcd_system_docs.doc_admin_groups').body)
+        for key in ('قائمة واحدة', 'مدير الحسابات', 'الموازنات والتقارير المتقدمة', 'تمويل الجمعيات', 'الشئون القانونية',
+                    'الإدارة العليا', 'اللجنة العليا', 'صلاحيات خاصة', 'إظهار التكلفة', 'لو ظهرت مشكلة'):
+            self.assertIn(key, text)

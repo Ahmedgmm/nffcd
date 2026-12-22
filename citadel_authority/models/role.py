@@ -88,6 +88,6 @@ class CitadelAuthorityRole(models.Model):
             lambda user: user.active and not user.share and document.company_id in user.company_ids
         )
         if self.required_group_id:
-            users = users.filtered(lambda user: self.required_group_id in user.group_ids)
+            users = users.filtered(lambda user: self.required_group_id in user.sudo().all_group_ids)
         return users
 

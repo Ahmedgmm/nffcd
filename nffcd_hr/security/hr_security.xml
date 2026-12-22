@@ -6,4 +6,13 @@
         <field name="name">شئون العاملين: المدير التنفيذي</field>
         <field name="implied_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
     </record>
+    <!-- «الإدارة العليا» (one choice on the user) gives this module's approval group. -->
+    <record id="citadel_authority.group_top_executive" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_hr_executive'))]"/>
+    </record>
+    <!-- «المرتبات» sits with the other HR apps (function: the payroll security data is noupdate). -->
+    <function model="res.groups.privilege" name="write">
+        <value eval="[ref('om_hr_payroll.privilege_payroll')]"/>
+        <value eval="{'category_id': ref('base.module_category_human_resources')}"/>
+    </function>
 </odoo>
