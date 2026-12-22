@@ -936,7 +936,7 @@ class TestSystemDocs(TransactionCase):
         ref = lambda xid: self.env.ref('nffcd_system_docs.' + xid)
         section = ref('doc_daily_acc')
         self.assertEqual(section.parent_id, ref('doc_accounting'))
-        xids = ['doc_da_customer_invoice', 'doc_da_vendor_bill', 'doc_da_payments', 'doc_da_bank', 'doc_da_manual_entry',
+        xids = ['doc_da_customer_invoice', 'doc_da_vendor_bill', 'doc_da_payments', 'doc_da_cheque_cycle', 'doc_da_bank', 'doc_da_manual_entry',
                 'doc_da_assets', 'doc_da_taxes', 'doc_da_budget', 'doc_da_close', 'doc_da_reports']
         tasks = self.env['nffcd.doc.article'].browse([ref(x).id for x in xids])
         self.assertEqual(section.child_ids.sorted('sequence'), tasks)

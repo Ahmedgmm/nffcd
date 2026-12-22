@@ -1,0 +1,59 @@
+<odoo>
+    <!-- «إيصال صرف نقدية»: the supplier / delegate signs that the cash left the safe -->
+    <record id="action_report_cash_receipt" model="ir.actions.report">
+        <field name="name">إيصال صرف نقدية</field>
+        <field name="model">account.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_accounting_enhancement.report_cash_receipt</field>
+        <field name="print_report_name">'إيصال صرف نقدية - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="account.model_account_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_cash_receipt">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="v" t-value="o._nffcd_voucher_values()"/>
+            <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+            <div class="page nf-doc" dir="rtl">
+                <style>
+                    .nf-doc { direction: rtl; text-align: right; font-size: 14px; width: 100%; padding: 0 12px; box-sizing: border-box; }
+                    .nf-doc table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+                    .nf-doc th, .nf-doc td { border: 1px solid #444; padding: 6px 8px; vertical-align: top; }
+                    .nf-doc th { background: #f1f3f5; width: 22%; }
+                    .nf-doc .sign td { height: 56px; }
+                    .nf-doc .num { direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+                    .nf-doc h3 { text-align: center; margin: 6px 0 12px; }
+                </style>
+                <h3>إيصال صرف نقدية</h3>
+                <t t-if="o.payment_type != 'outbound' or o.journal_id.type != 'cash'">
+                    <p>هذه الدفعة ليست صرفاً نقدياً من خزينة. لشيك البنك استخدم «إذن صرف بنك».</p>
+                </t>
+                <t t-else="">
+                    <table>
+                        <tr><th>رقم الإيصال</th><td><span class="num" t-field="o.name"/></td></tr>
+                        <tr><th>استلمت أنا</th><td t-out="v['receiver'] or '..............................'"/></tr>
+                        <tr><th>من خزينة</th><td t-out="o.company_id.name"/></tr>
+                        <tr><th>مبلغ</th><td><span class="num" t-out="o.amount" t-options="money"/> — <span t-out="v['words']"/></td></tr>
+                        <tr><th>بتاريخ</th><td><span class="num" t-field="o.date"/></td></tr>
+                        <tr><th>وذلك قيمة</th><td t-out="v['statement']"/></tr>
+                        <tr><th>من تصنيف</th><td t-out="o.cash_fund_id.name or ''"/></tr>
+                        <tr><th>العنوان</th><td>..............................</td></tr>
+                        <tr><th>رقم البطاقة</th><td>.............................. جهة صدورها: ....................</td></tr>
+                    </table>
+                    <table>
+                        <tr><th style="width:33%">توقيع المستلم (المورد نفسه)</th><th style="width:33%">أمين الخزينة</th><th>يعتمد</th></tr>
+                        <tr class="sign"><td/><td/><td/></tr>
+                    </table>
+                </t>
+            </div>
+        </t></t></t>
+    </template>
+
+    <!-- Opens an internal transfer straight away: used by the guide to give / return an advance -->
+    <record id="action_advance_transfer" model="ir.actions.act_window">
+        <field name="name">صرف سلفة أو رد باقيها</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('cash_is_internal_transfer', '=', True)]</field>
+        <field name="context">{'default_payment_type': 'outbound', 'default_cash_is_internal_transfer': True}</field>
+    </record>
+</odoo>

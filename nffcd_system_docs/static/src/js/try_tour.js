@@ -3,14 +3,21 @@
 // over its fields/buttons with a bubble («التالي / السابق / إنهاء»). The screen is covered by a
 // transparent shield while the tour runs, so nothing can be typed, clicked or saved.
 // Tour definitions live in registry "web_tour.tours" (see tours/accounting_tours.js).
+//
+// Cycles (registry "nffcd_try_cycles", see tours/cheque_cycle_tours.js) chain several screens:
+//   "#try-<cycle>"        look-only: plays the tour of each stage, one screen after the other;
+//   "#do-<cycle>[-<n>]"   hands-on: the screen stays open for typing, the bubble sits in the corner and
+//                         says what to do; the user saves real documents and moves on when ready.
 import { registry } from "@web/core/registry";
 
 const KEY = "nffcd_try_tour";
 const MAX_AGE = 30 * 60 * 1000;
 const WAIT_MS = 6000;
+const MAX_AGE_DO = 12 * 60 * 60 * 1000; // hands-on work can wait for an approval
 const tours = registry.category("web_tour.tours");
+const cycles = registry.category("nffcd_try_cycles");
 
-let state = null; // {name, i, dir, back, t}
+let state = null; // {name, i, dir, back, t} + in a cycle {cycle, stage, mode: "look" | "do"}
 let ui = null;
 let timer = null;
 let token = 0;
@@ -28,7 +35,18 @@ function save() {
     }
 }
 
+function stages() {
+    return (state && state.cycle && cycles.get(state.cycle, null)?.stages) || [];
+}
+
+function handsOn() {
+    return Boolean(state && state.mode === "do");
+}
+
 function steps() {
+    if (handsOn()) {
+        return stages()[state.stage]?.do || [];
+    }
     const tour = state && tours.get(state.name, null);
     if (!tour) {
         return [];
@@ -69,13 +87,14 @@ function buildUi() {
     bubble.setAttribute("dir", "rtl");
     const close = el("button", "nffcd_try_close", "✕");
     close.title = "إنهاء التجربة";
+    const stage = el("div", "nffcd_try_stage");
     const text = el("div", "nffcd_try_text");
     const foot = el("div", "nffcd_try_foot");
     const count = el("span", "nffcd_try_count");
     const prev = el("button", "btn btn-light btn-sm nffcd_try_prev", "السابق");
     const next = el("button", "btn btn-primary btn-sm nffcd_try_next", "التالي");
     foot.append(count, prev, next);
-    bubble.append(close, text, foot);
+    bubble.append(close, stage, text, foot);
     document.body.append(shield, hole, bubble);
     close.addEventListener("click", () => finish(false));
     prev.addEventListener("click", () => go(-1));
@@ -83,12 +102,16 @@ function buildUi() {
         if (!state) {
             backToGuide();
         } else if (next.dataset.end) {
-            finish(true);
+            if (state.cycle && state.stage < stages().length - 1) {
+                goStage(state.stage + 1);
+            } else {
+                finish(true);
+            }
         } else {
             go(1);
         }
     });
-    ui = { shield, hole, bubble, text, count, prev, next };
+    ui = { shield, hole, bubble, stage, text, count, prev, next };
     return ui;
 }
 
@@ -108,6 +131,18 @@ function place(target) {
         return;
     }
     const { hole, bubble } = ui;
+    if (bubble.classList.contains("nffcd_try_docked")) {
+        // hands-on: the bubble stays in its corner (CSS), only the frame follows the field
+        hole.style.display = target ? "block" : "none";
+        if (target) {
+            const box = target.getBoundingClientRect();
+            hole.style.left = `${box.left - 4}px`;
+            hole.style.top = `${box.top - 4}px`;
+            hole.style.width = `${box.width + 8}px`;
+            hole.style.height = `${box.height + 8}px`;
+        }
+        return;
+    }
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const bw = bubble.offsetWidth;
@@ -138,11 +173,25 @@ function place(target) {
 
 function render(content, target, i, total) {
     const u = buildUi();
+    const doing = handsOn();
+    const all = stages();
+    u.shield.style.display = doing ? "none" : "";
+    u.hole.classList.toggle("nffcd_try_hole_do", doing);
+    u.bubble.classList.toggle("nffcd_try_docked", doing);
+    if (doing) {
+        u.bubble.style.left = u.bubble.style.top = "";
+    }
+    u.stage.textContent = all.length
+        ? `${doing ? "✍️" : "👀"} المرحلة ${state.stage + 1} من ${all.length}: ${all[state.stage].title}`
+        : "";
     u.text.textContent = content;
     u.count.textContent = total ? `${i + 1} / ${total}` : "";
     u.prev.style.visibility = i > 0 && total ? "visible" : "hidden";
     const last = !total || i >= total - 1;
     u.next.textContent = total ? (last ? "خلصت ✔" : "التالي") : "ارجع للدليل";
+    if (total && last && all.length && state.stage < all.length - 1) {
+        u.next.textContent = doing ? "خلّصت المرحلة، اللي بعدها" : "المرحلة اللي بعدها";
+    }
     u.next.dataset.end = last ? "1" : "";
     if (target) {
         target.scrollIntoView({ block: "center", inline: "nearest" });
@@ -166,6 +215,14 @@ async function show() {
         state.i = list.length - 1;
     }
     const step = list[state.i];
+    if (handsOn()) {
+        // the user moves freely between screens: never skip a step, frame the field when it shows up
+        const first = find(step.trigger);
+        render(step.content, first, state.i, list.length);
+        clearInterval(timer);
+        timer = setInterval(() => place(find(step.trigger)), 250);
+        return;
+    }
     render("لحظة…", null, state.i, list.length);
     const start = Date.now();
     let target = find(step.trigger);
@@ -197,7 +254,7 @@ function go(dir) {
     const list = steps();
     const step = list[state.i];
     state.dir = dir;
-    if (dir > 0 && step && step.run === "click") {
+    if (!handsOn() && dir > 0 && step && step.run === "click") {
         const target = find(step.trigger);
         state.i += 1;
         save();
@@ -211,7 +268,19 @@ function go(dir) {
     show();
 }
 
+function goStage(n) {
+    const stage = stages()[n];
+    state.stage = n;
+    state.name = stage.tour;
+    state.i = 0;
+    state.dir = 1;
+    state.t = Date.now();
+    save();
+    nav.go((handsOn() && stage.doUrl) || tours.get(stage.tour).url);
+}
+
 function finish(done) {
+    const doing = handsOn();
     lastBack = state && state.back;
     token++;
     state = null;
@@ -220,7 +289,12 @@ function finish(done) {
         removeUi();
         return;
     }
-    render("خلصت التجربة 👍 دلوقتي تقدر تعمل ده بنفسك. ارجع للدليل لو محتاج الخطوات تاني.", null, 0, 0);
+    render(
+        doing
+            ? "مبروك 🎉 خلّصت الدورة كلها بنفسك. ارجع للدليل لو محتاج أي مرحلة تاني."
+            : "خلصت التجربة 👍 دلوقتي تقدر تعمل ده بنفسك. ارجع للدليل لو محتاج الخطوات تاني.",
+        null, 0, 0
+    );
 }
 
 function backToGuide() {
@@ -250,14 +324,38 @@ export function startTryTour(name, { here = false } = {}) {
     return true;
 }
 
+// Start a cycle at a stage (0 = first). mode "look" locks the screen, "do" leaves it open for typing.
+export function startTryCycle(name, { mode = "look", stage = 0 } = {}) {
+    const cycle = cycles.get(name, null);
+    if (!cycle || !cycle.stages[stage]) {
+        return false;
+    }
+    state = { cycle: name, mode, back: window.location.pathname + window.location.search };
+    goStage(stage);
+    return true;
+}
+
+// replay the saved step on this page, the way a page load does (tests)
+export function resumeTry() {
+    show();
+}
+
 document.addEventListener(
     "click",
     (ev) => {
-        const link = ev.target.closest && ev.target.closest("a[href*='#try-']");
+        const link = ev.target.closest && ev.target.closest("a[href*='#try-'], a[href*='#do-']");
         if (!link) {
             return;
         }
-        const name = new URL(link.href, window.location.href).hash.slice(5);
+        const hash = new URL(link.href, window.location.href).hash;
+        const [, kind, key, stage] = hash.match(/^#(try|do)-(\w+)(?:-(\d+))?$/) || [];
+        if (key && cycles.contains(key)) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            startTryCycle(key, { mode: kind === "do" ? "do" : "look", stage: stage ? Number(stage) - 1 : 0 });
+            return;
+        }
+        const name = hash.slice(5);
         if (name && tours.contains(name)) {
             ev.preventDefault();
             ev.stopPropagation();
@@ -271,7 +369,7 @@ document.addEventListener(
 document.addEventListener(
     "keydown",
     (ev) => {
-        if (!ui || ev.target.closest?.(".nffcd_try_bubble")) {
+        if (!ui || handsOn() || ev.target.closest?.(".nffcd_try_bubble")) {
             return;
         }
         ev.preventDefault();
@@ -288,7 +386,7 @@ try {
 } catch {
     state = null;
 }
-if (state && Date.now() - state.t > MAX_AGE) {
+if (state && Date.now() - state.t > (state.mode === "do" ? MAX_AGE_DO : MAX_AGE)) {
     state = null;
     save();
 }

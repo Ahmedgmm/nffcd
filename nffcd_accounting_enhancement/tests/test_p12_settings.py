@@ -235,3 +235,9 @@ class TestP12Settings(TransactionCase):
         html = Report._render_qweb_html(
             'nffcd_accounting_enhancement.report_advance_settlement', self.advance.ids)[0].decode()
         self.assertIn('فيوبال التونسر', html)
+        paid = first._get_reconciled_payments()
+        html = Report._render_qweb_html('nffcd_accounting_enhancement.report_cash_receipt', paid.ids)[0].decode()
+        self.assertIn('استلمت أنا', html)
+        self.assertIn('الإخلاص للتوريدات', html)
+        html = Report._render_qweb_html('nffcd_accounting_enhancement.report_cash_receipt', cheque.ids)[0].decode()
+        self.assertIn('ليست صرفاً نقدياً', html)

@@ -53,6 +53,26 @@
         font-size: 13px;
     }
 }
+.nffcd_try_stage {
+    margin-bottom: 6px;
+    margin-inline-end: 18px;
+    font-weight: bold;
+    color: #8a6a10;
+    &:empty { display: none; }
+}
+// hands-on mode: no dimming, bubble parked in the corner so the user can type
+.nffcd_try_hole.nffcd_try_hole_do {
+    box-shadow: 0 0 0 4px rgba(212, 167, 44, 0.25);
+}
+.nffcd_try_bubble.nffcd_try_docked {
+    left: 16px;
+    bottom: 16px;
+    top: auto;
+}
+a.nffcd_try.nffcd_try_do {
+    background: #1f2d4a;
+    color: #fff !important;
+}
 // the «جرّبني» link inside guide articles
 a.nffcd_try {
     display: inline-block;

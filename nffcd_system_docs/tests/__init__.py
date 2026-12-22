@@ -5,3 +5,4 @@ from . import test_docs_warehouse
 from . import test_docs_legal_office
 from . import test_docs_hr
 from . import test_docs_resource_dev
+from . import test_cheque_cycle
