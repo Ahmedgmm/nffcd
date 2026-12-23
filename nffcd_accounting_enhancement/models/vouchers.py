@@ -53,7 +53,7 @@ class AccountPayment(models.Model):
             'statement': self.memo or self.cash_destination_fund_id.name or '',
             'lines': [l for l in lines if l['debit']] + [l for l in lines if l['credit']],
             'words': amount_words_ar(self.amount, currency),
-            'cheque': (self['check_number'] if 'check_number' in self._fields else False) or '',
+            'cheque': self.pdc_id.ref or (self['check_number'] if 'check_number' in self._fields else False) or '',
             'bank': bank_account.bank_name or self.journal_id.name,
             'bank_account': bank_account.account_number or '',
             'signer1': self.journal_id.nffcd_signer1 or '',

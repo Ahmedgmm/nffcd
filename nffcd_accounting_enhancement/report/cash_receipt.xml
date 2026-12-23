@@ -24,7 +24,7 @@
                     .nf-doc h3 { text-align: center; margin: 6px 0 12px; }
                 </style>
                 <h3>إيصال صرف نقدية</h3>
-                <t t-if="o.payment_type != 'outbound' or o.journal_id.type != 'cash'">
+                <t t-if="o._name == 'account.payment' and (o.payment_type != 'outbound' or o.journal_id.type != 'cash')">
                     <p>هذه الدفعة ليست صرفاً نقدياً من خزينة. لشيك البنك استخدم «إذن صرف بنك».</p>
                 </t>
                 <t t-else="">
@@ -35,7 +35,7 @@
                         <tr><th>مبلغ</th><td><span class="num" t-out="o.amount" t-options="money"/> — <span t-out="v['words']"/></td></tr>
                         <tr><th>بتاريخ</th><td><span class="num" t-field="o.date"/></td></tr>
                         <tr><th>وذلك قيمة</th><td t-out="v['statement']"/></tr>
-                        <tr><th>من تصنيف</th><td t-out="o.cash_fund_id.name or ''"/></tr>
+                        <tr><th>من تصنيف</th><td t-out="v.get('source') or o.cash_fund_id.name or ''"/></tr>
                         <tr><th>العنوان</th><td>..............................</td></tr>
                         <tr><th>رقم البطاقة</th><td>.............................. جهة صدورها: ....................</td></tr>
                     </table>
@@ -47,13 +47,4 @@
             </div>
         </t></t></t>
     </template>
-
-    <!-- Opens an internal transfer straight away: used by the guide to give / return an advance -->
-    <record id="action_advance_transfer" model="ir.actions.act_window">
-        <field name="name">صرف سلفة أو رد باقيها</field>
-        <field name="res_model">account.payment</field>
-        <field name="view_mode">list,form</field>
-        <field name="domain">[('cash_is_internal_transfer', '=', True)]</field>
-        <field name="context">{'default_payment_type': 'outbound', 'default_cash_is_internal_transfer': True}</field>
-    </record>
 </odoo>

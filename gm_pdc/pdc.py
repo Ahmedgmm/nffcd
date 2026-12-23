@@ -174,6 +174,16 @@ class AccountPDC(models.Model):
             'context': {'create': False},
         }
 
+    # --- hooks for other modules (advance cheques) ---
+    def _pdc_extra_payment_vals(self):
+        return {}
+
+    def _pdc_move_date(self, target_state):
+        return fields.Date.context_today(self)
+
+    def _pdc_done_from(self):
+        return ('deposited',)
+
     # --- ACTION REGISTER ---
     def action_register(self):
         self.ensure_one()
@@ -215,6 +225,7 @@ class AccountPDC(models.Model):
                 'currency_id': self.currency_id.id,
             }
 
+            payment_vals.update(self._pdc_extra_payment_vals())
             payment = self.env['account.payment'].create(payment_vals)
             if payment.outstanding_account_id != registered_account:
                 payment.outstanding_account_id = registered_account.id
@@ -269,7 +280,7 @@ class AccountPDC(models.Model):
             self.amount,
             company.currency_id,
             company,
-            fields.Date.context_today(self),
+            self._pdc_move_date(target_state),
         )
 
         debit_account = dest_account_id if self.payment_type == 'inbound' else source_account_id
@@ -277,7 +288,7 @@ class AccountPDC(models.Model):
 
         move_vals = {
             'ref': f'{self.name} - {stage_label}',
-            'date': fields.Date.context_today(self),
+            'date': self._pdc_move_date(target_state),
             'journal_id': self.journal_id.id,
             'currency_id': self.currency_id.id,
             'move_type': 'entry',
@@ -326,9 +337,9 @@ class AccountPDC(models.Model):
         self._create_move('bounced', self.journal_id._get_pdc_stage_account('bounced', self.payment_type), self.journal_id.pdc_bounced_active)
 
     def action_done(self):
-        self._check_state(('deposited',))
+        self._check_state(self._pdc_done_from())
         self._create_move('done', self.journal_id._get_pdc_stage_account('done', self.payment_type), self.journal_id.pdc_done_active)
-        self.write({'done_date': fields.Date.context_today(self)})
+        self.write({'done_date': self._pdc_move_date('done')})
         (self.payment_id.reconciled_invoice_ids | self.payment_id.reconciled_bill_ids)._compute_payment_state()
 
     def action_cancel(self):

@@ -6,9 +6,14 @@
 //
 // Cycles (registry "nffcd_try_cycles", see tours/cheque_cycle_tours.js) chain several screens:
 //   "#try-<cycle>"        look-only: plays the tour of each stage, one screen after the other;
+//                         a stage with `real` opens the finished example record instead of an empty screen
+//                         (looked up by domain; not found or no access = the empty screen);
 //   "#do-<cycle>[-<n>]"   hands-on: the screen stays open for typing, the bubble sits in the corner and
 //                         says what to do; the user saves real documents and moves on when ready.
+import { cookie } from "@web/core/browser/cookie";
+import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
+import { session } from "@web/session";
 
 const KEY = "nffcd_try_tour";
 const MAX_AGE = 30 * 60 * 1000;
@@ -46,6 +51,9 @@ function handsOn() {
 function steps() {
     if (handsOn()) {
         return stages()[state.stage]?.do || [];
+    }
+    if (state && state.real) {
+        return stages()[state.stage]?.real.steps || [];
     }
     const tour = state && tours.get(state.name, null);
     if (!tour) {
@@ -275,18 +283,75 @@ function goStage(n) {
     state.i = 0;
     state.dir = 1;
     state.t = Date.now();
+    state.real = false;
+    if (!handsOn() && stage.real) {
+        openReal(stage);
+        return;
+    }
     save();
     nav.go((handsOn() && stage.doUrl) || tours.get(stage.tour).url);
+}
+
+// The example record can belong to a company the user has access to but did not select now:
+// it is selected for the demo only, and put back when the demo ends.
+async function openReal(stage) {
+    const my = state;
+    const allowed = Object.keys(session.user_companies?.allowed_companies || {}).map(Number);
+    let record = null;
+    try {
+        const found = await rpc(`/web/dataset/call_kw/${stage.real.model}/search_read`, {
+            model: stage.real.model,
+            method: "search_read",
+            args: [stage.real.domain, ["company_id"]],
+            kwargs: { limit: 1, order: "id desc", context: { allowed_company_ids: allowed } },
+        }, { silent: true });
+        record = found[0] || null;
+    } catch {
+        record = null; // no access to this app: show the empty screen
+    }
+    if (state !== my) {
+        return;
+    }
+    if (!record) {
+        save();
+        nav.go(tours.get(stage.tour).url);
+        return;
+    }
+    const company = record.company_id && record.company_id[0];
+    const current = String(cookie.get("cids") || "");
+    if (company && Number(current.split("-")[0]) !== company) {
+        state.cids ??= current;
+        cookie.set("cids", String(company));
+    }
+    state.real = true;
+    save();
+    nav.go(`${stage.real.url}/${record.id}`);
+}
+
+function restoreCompany() {
+    if (state && state.cids !== undefined) {
+        if (state.cids) {
+            cookie.set("cids", state.cids);
+        } else {
+            cookie.delete("cids");
+        }
+        return true;
+    }
+    return false;
 }
 
 function finish(done) {
     const doing = handsOn();
     lastBack = state && state.back;
+    const switched = restoreCompany();
     token++;
     state = null;
     save();
     if (!done) {
         removeUi();
+        if (switched) {
+            nav.go(lastBack || "/odoo"); // the page still shows the example's company
+        }
         return;
     }
     render(
@@ -387,6 +452,7 @@ try {
     state = null;
 }
 if (state && Date.now() - state.t > (state.mode === "do" ? MAX_AGE_DO : MAX_AGE)) {
+    restoreCompany();
     state = null;
     save();
 }

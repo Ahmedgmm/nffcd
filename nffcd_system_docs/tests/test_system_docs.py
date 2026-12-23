@@ -647,7 +647,7 @@ class TestSystemDocs(TransactionCase):
 
     def test_p12_advance_wht_article(self):
         body = _plain(self.env.ref('nffcd_system_docs.doc_p12_advance_wht').body)
-        for text in ['سلفة مؤقتة', 'خصم تحت حساب الضريبة 1%', 'كشف الحركة', 'التصنيف المستلم',
+        for text in ['السلفة المؤقتة', 'خصم تحت حساب الضريبة 1%', 'شيكات السلف', 'دفع فاتورة من السلفة', 'رد الباقي للبنك',
                      'دفتر النقدية', 'فروق نقدية', 'التنبيهات التلقائية']:
             self.assertIn(text, body)
 

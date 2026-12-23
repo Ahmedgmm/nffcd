@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- same papers as the safe advances, printed from the advance cheque -->
+    <record id="action_report_pdc_settlement" model="ir.actions.report">
+        <field name="name">بيان تسوية السلفة</field>
+        <field name="model">account.pdc</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_accounting_enhancement.report_pdc_settlement</field>
+        <field name="print_report_name">'بيان تسوية - %s' % (object.ref or object.name)</field>
+        <field name="binding_model_id" ref="gm_pdc.model_account_pdc"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_pdc_settlement"><t t-call="nffcd_accounting_enhancement.report_advance_settlement"/></template>
+
+    <record id="action_report_pdc_receipt" model="ir.actions.report">
+        <field name="name">إيصال صرف نقدية</field>
+        <field name="model">nffcd.pdc.advance.line</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nffcd_accounting_enhancement.report_pdc_receipt</field>
+        <field name="print_report_name">'إيصال صرف نقدية - %s' % (object.ref or '')</field>
+    </record>
+    <template id="report_pdc_receipt"><t t-call="nffcd_accounting_enhancement.report_cash_receipt"/></template>
+</odoo>

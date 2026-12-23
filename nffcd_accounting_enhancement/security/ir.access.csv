@@ -58,3 +58,6 @@ rd_incentive_line_mgr,nffcd.donation.incentive.line mgr,nffcd.donation.incentive
 rd_pricing_rd,nffcd.donation.pricing rd,nffcd.donation.pricing,nffcd_accounting_enhancement.group_resource_dev,crud,
 rd_dashboard_rd,nffcd.rd.dashboard rd,nffcd.rd.dashboard,nffcd_accounting_enhancement.group_resource_dev,crud,
 rd_report_rd,nffcd.fundraising.report rd,nffcd.fundraising.report,nffcd_accounting_enhancement.group_resource_dev,crud,
+pdc_adv_line_user,Advance cheque settlement lines,nffcd.pdc.advance.line,account.group_account_user,cru,
+pdc_adv_line_company,Advance cheque settlement lines by company,nffcd.pdc.advance.line,,crud,"[('company_id', 'in', company_ids)]"
+pdc_adv_wizard_user,Advance cheque settlement dialog,nffcd.pdc.advance.wizard,account.group_account_user,crud,

@@ -97,7 +97,7 @@
                     .nf-doc table.nf-line td { border: none; padding: 3px 30px 3px 0; }
                     .nf-doc h3 { text-align: center; margin: 6px 0 12px; }
                 </style>
-                <h3 class="text-center">بيان تسوية السلفة: <span t-field="o.name"/></h3>
+                <h3 class="text-center">بيان تسوية السلفة: <span t-out="s.get('title') or o.name"/></h3>
                 <table class="nf-line"><tr><td>
                     <t t-foreach="s['received']" t-as="r">الشيك/التحويل <strong t-out="r.memo or r.name"/> بتاريخ <span t-field="r.date"/> — </t>
                     بمبلغ <strong t-out="s['advance']" t-options="money"/> (<span t-out="s['advance_words']"/>)، وهو كالآتي:

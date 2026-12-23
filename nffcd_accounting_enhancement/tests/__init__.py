@@ -7,3 +7,4 @@ from . import test_fundraising
 from . import test_budget_department
 from . import test_donation_circulars
 from . import test_resource_dev
+from . import test_pdc_advance

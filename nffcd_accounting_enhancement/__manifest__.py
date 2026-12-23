@@ -1,12 +1,12 @@
 {
     'name': 'NFFCD Accounting Enhancement',
-    'version': '20.0.1.18.0',
+    'version': '20.0.1.19.0',
     'summary': 'Safe classifications, split allocations, fund statements and internal transfers',
     'category': 'Accounting/Accounting',
     'author': 'NFFCD',
     'license': 'LGPL-3',
     'icon': '/nffcd_accounting_enhancement/static/description/icon.svg',
-    'depends': ['account', 'purchase', 'sale_stock', 'stock_account', 'eh_account_budget_pro', 'citadel_authority', 'base_automation', 'nffcd_governance'],
+    'depends': ['account', 'purchase', 'sale_stock', 'stock_account', 'eh_account_budget_pro', 'citadel_authority', 'base_automation', 'nffcd_governance', 'gm_pdc'],
     'data': [
         'data/security.xml',
         'security/ir.access.csv',
@@ -23,6 +23,7 @@
         'report/statement.xml',
         'data/p12_settings.xml',
         'report/vouchers.xml', 'report/cash_receipt.xml',
+        'views/pdc_advance_views.xml', 'report/pdc_advance.xml',
         'report/fundraising.xml',
         'data/donation_circulars_data.xml',
         'views/donation_circulars_views.xml',
