@@ -936,7 +936,7 @@ class TestSystemDocs(TransactionCase):
         ref = lambda xid: self.env.ref('nffcd_system_docs.' + xid)
         section = ref('doc_daily_acc')
         self.assertEqual(section.parent_id, ref('doc_accounting'))
-        xids = ['doc_da_customer_invoice', 'doc_da_vendor_bill', 'doc_da_payments', 'doc_da_cheque_cycle', 'doc_da_bank', 'doc_da_manual_entry',
+        xids = ['doc_da_customer_invoice', 'doc_da_vendor_bill', 'doc_da_payments', 'doc_da_bank', 'doc_da_manual_entry',
                 'doc_da_assets', 'doc_da_taxes', 'doc_da_budget', 'doc_da_close', 'doc_da_reports']
         tasks = self.env['nffcd.doc.article'].browse([ref(x).id for x in xids])
         self.assertEqual(section.child_ids.sorted('sequence'), tasks)
@@ -1048,3 +1048,39 @@ class TestSystemDocs(TransactionCase):
         for key in ('قائمة واحدة', 'مدير الحسابات', 'الموازنات والتقارير المتقدمة', 'تمويل الجمعيات', 'الشئون القانونية',
                     'الإدارة العليا', 'اللجنة العليا', 'صلاحيات خاصة', 'إظهار التكلفة', 'لو ظهرت مشكلة'):
             self.assertIn(key, text)
+
+    def test_case_care_donation_article(self):
+        """Example case 2: sub-institution → accreditation → 4 donation kinds → «تقرير تنمية الموارد»."""
+        article = self.env.ref('nffcd_system_docs.doc_case_care_donation')
+        body = str(article.body)
+        text = _plain(article.body)
+        for key in ('CARE/0004', 'DON00001', 'DON00002', 'SRV/2026/0001', 'تبرع إنشاءات', 'استلام تبرع', 'كفالة',
+                    'تقرير تنمية الموارد', 'طلب اعتماد', 'اعتماد المحضر', 'المشكلة', 'الحل', '1,487,000'):
+            self.assertIn(key, text)
+        for part in ('إمتى تعملها', 'الخطوات', 'افتح الشاشة', 'النتيجة', 'لو ظهرت مشكلة'):
+            self.assertEqual(text.count(part), 5, part)
+        glossary = str(self.env.ref('nffcd_system_docs.doc_acc_glossary').body)
+        for key in re.findall(r'action_doc_acc_glossary#(g-[a-z_]+)', body):
+            self.assertIn('id="%s"' % key, glossary)
+        for xid in re.findall(r'/odoo/action-([a-z_]+\.[a-z_]+)', body):
+            self.assertTrue(self.env.ref(xid, raise_if_not_found=False), xid)
+
+    def test_examples_section_and_dept_request_case(self):
+        """«أمثلة و تجارب» holds the cheque cycle and the 16-stage department-request case."""
+        examples = self.env.ref('nffcd_system_docs.doc_examples')
+        self.assertEqual(examples.parent_id, self.env.ref('nffcd_system_docs.doc_root'))
+        cheque = self.env.ref('nffcd_system_docs.doc_da_cheque_cycle')
+        self.assertEqual((cheque.parent_id, cheque.name), (examples, 'دورة شيك السلفة'))
+        article = self.env.ref('nffcd_system_docs.doc_case_dept_request')
+        self.assertEqual(article.parent_id, examples)
+        body, text = str(article.body), _plain(article.body)
+        for key in ('AMRF/ISS/00010', 'MEMO/2026/0016', 'P00022', 'مناقصة محدودة', 'BILL/2026/12/0020', 'PDC/2026/0005',
+                    'CNT/2026/0003', 'عمل طلب للباقي', 'المدفوعات الصادرة', '15,075.00', '5,925'):
+            self.assertIn(key, text)
+        for part in ('إمتى؟', 'الخطوات', '🔗 افتح الشاشة', 'النتيجة', 'لو ظهرت مشكلة'):
+            self.assertEqual(text.count(part), 16, part)
+        glossary = str(self.env.ref('nffcd_system_docs.doc_acc_glossary').body)
+        for key in re.findall(r'action_doc_acc_glossary#(g-[a-z_]+)', body):
+            self.assertIn('id="%s"' % key, glossary)
+        for xid in re.findall(r'/odoo/action-([a-zA-Z_]+\.[a-z_]+)', body):
+            self.assertTrue(self.env.ref(xid, raise_if_not_found=False), xid)

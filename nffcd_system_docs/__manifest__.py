@@ -1,6 +1,6 @@
 {
     "name": "NFFCD System Guide",
-    "version": "20.0.1.110.0",
+    "version": "20.0.1.111.0",
     "category": "Productivity",
     "summary": "دليل النظام: مقالات بالعربي تشرح كل أجزاء نظام NFFCD للمستخدمين والإدارة",
     "author": "NFFCD",
@@ -16,7 +16,10 @@
         "data/doc_purchase_daily.xml",
         "data/doc_legal_office_daily.xml",
         "data/doc_resource_dev.xml",
+        "data/doc_examples.xml",
         "data/doc_cheque_cycle.xml",
+        "data/doc_case_dept_request.xml",
+        "data/doc_case_care_donation.xml",
     ],
     "post_init_hook": "post_init_hook",
     "assets": {

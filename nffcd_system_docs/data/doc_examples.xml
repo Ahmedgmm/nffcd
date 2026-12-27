@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="doc_examples" model="nffcd.doc.article">
+        <field name="name">أمثلة و تجارب</field>
+        <field name="icon">🧪</field>
+        <field name="sequence">2</field>
+        <field name="parent_id" ref="doc_root"/>
+        <field name="summary">دورات كاملة اتعملت على النظام بمثال حقيقي، خطوة بخطوة</field>
+        <field name="body" type="html">
+<p>هنا دورات كاملة اتجربت على النظام من الأول للآخر بأرقام ومستندات حقيقية. اقرا الدورة اللي تشبه شغلك وامشي على خطواتها.</p>
+        </field>
+    </record>
+</odoo>

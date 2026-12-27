@@ -1,5 +1,5 @@
 /** @odoo-module **/
-// «دورة شيك السلفة من الأول للآخر»: 11 stages chained by try_tour.js as one cycle.
+// «دورة شيك السلفة»: 11 stages chained by try_tour.js as one cycle.
 // Each stage has a look-only tour (screen locked, checked by tests/test_cheque_cycle.py) and a `do` list:
 // what the user types / presses when he works the same stage hands-on with his own example.
 // `real` = the finished Helwan example (scripts/remote_demo/cheque_cycle): look-only opens those records.
