@@ -226,11 +226,24 @@ class AccountPDC(models.Model):
             }
 
             payment_vals.update(self._pdc_extra_payment_vals())
-            payment = self.env['account.payment'].create(payment_vals)
+            held = self.payment_id.filtered(lambda p: p.state == 'draft')
+            payment = held or self.env['account.payment'].create(payment_vals)
             if payment.outstanding_account_id != registered_account:
                 payment.outstanding_account_id = registered_account.id
             payment.write({'pdc_id': self.id})
             payment.action_post()
+            if payment.state == 'draft':
+                # An approval policy held the payment: never post the cheque around it.
+                if held:
+                    raise UserError(_(
+                        "المشكلة: دفعة الشيك %s لسه مستنية الاعتماد.\n"
+                        "الحل: المعتمدين يعتمدوها من «بانتظار اعتمادي»، وبعدها دوس «تسجيل الشيك» تاني.") % payment.display_name)
+                self.write({'payment_id': payment.id})
+                message = _("دفعة الشيك %s اتبعتت للاعتماد. بعد آخر اعتماد دوس «تسجيل الشيك» تاني.") % payment.display_name
+                self.message_post(body=message)
+                return {'type': 'ir.actions.client', 'tag': 'display_notification',
+                        'params': {'type': 'warning', 'sticky': True, 'message': message,
+                                   'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}}}
 
             if not payment.move_id:
                 if not payment.outstanding_account_id:

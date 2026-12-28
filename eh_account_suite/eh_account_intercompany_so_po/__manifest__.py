@@ -19,7 +19,7 @@ Reuses the inter-company configuration and destination-company resolution from e
     'website': 'https://www.erpheritage.com.au/',
     'license': 'LGPL-3',
     'category': 'Accounting/Accounting',
-    'version': '20.0.1.1.4',
+    'version': '20.0.1.1.5',
     # Alternate SO delivery addresses become real PO dropship destinations;
     # depend on the core route so purchase_stock cannot silently clear them.
     'depends': [

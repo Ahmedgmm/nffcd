@@ -181,6 +181,11 @@ class PurchaseOrder(models.Model):
         })
         result = super(PurchaseOrder, engine_orders).button_confirm()
         for order, sale, purchase in pairs:
+            # An approval gate (citadel_authority) may keep the order in
+            # draft; mirror only once it is really confirmed — the final
+            # approval calls button_confirm again.
+            if order.state not in ('purchase', 'done'):
+                continue
             order._eh_ic_create_mirror_so()
             if sale:
                 order._eh_ic_sync_pair_lock_after_confirmation(

@@ -104,6 +104,20 @@ class AccountJournal(models.Model):
 
     cash_fund_ids = fields.One2many('account.cash.fund', 'journal_id', string='Cash Classifications')
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        journals = super().create(vals_list)
+        journals._nffcd_bank_payment_accounts()
+        return journals
+
+    def _nffcd_bank_payment_accounts(self):
+        """A new bank posts its payments straight to its own account (no waiting for a statement):
+        empty «المدفوعات الواردة/الصادرة» lines get the bank account. Cheque lines are left alone."""
+        for journal in self.filtered(lambda j: j.type == 'bank' and j.default_account_id):
+            lines = (journal.inbound_payment_method_line_ids | journal.outbound_payment_method_line_ids).filtered(
+                lambda l: not l.payment_account_id and l.payment_method_id.code == 'manual')
+            lines.payment_account_id = journal.default_account_id
+
     @api.constrains('type', 'default_account_id', 'company_id')
     def _check_cash_account_unique(self):
         for journal in self.filtered(lambda j: j.type == 'cash' and j.default_account_id):

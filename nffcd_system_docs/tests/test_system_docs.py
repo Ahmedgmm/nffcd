@@ -1084,3 +1084,16 @@ class TestSystemDocs(TransactionCase):
             self.assertIn('id="%s"' % key, glossary)
         for xid in re.findall(r'/odoo/action-([a-zA-Z_]+\.[a-z_]+)', body):
             self.assertTrue(self.env.ref(xid, raise_if_not_found=False), xid)
+
+    def test_purchase_intercompany_article(self):
+        """Sister-company purchase: confirmed PO → draft SO at seller → draft bill at buyer."""
+        article = self.env.ref('nffcd_system_docs.doc_purchase_intercompany')
+        self.assertEqual(article.parent_id, self.env.ref('nffcd_system_docs.doc_purchase'))
+        text = _plain(article.body)
+        for key in ('أمر بيع', 'مسودة', 'فواتير البيع', 'فواتير الموردين', 'تأكيد الطلب',
+                    'الشراء ← الطلبات ← طلبات عروض الأسعار', 'المحاسبة ← المصروفات ← الفواتير'):
+            self.assertIn(key, text)
+        for part in ('إمتى تعملها', 'الخطوات', 'افتح الشاشة', 'النتيجة', 'لو ظهرت مشكلة'):
+            self.assertEqual(text.count(part), 3, part)
+        for xid in re.findall(r'/odoo/action-([a-z_]+\.[a-z_]+)', str(article.body)):
+            self.assertTrue(self.env.ref(xid, raise_if_not_found=False), xid)
