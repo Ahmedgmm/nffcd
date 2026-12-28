@@ -352,7 +352,7 @@ class TestCitadelAuthorityWorkflow(TransactionCase):
         self.assertEqual(payment.citadel_authority_request_id.state, "pending")
         self.assertEqual(bill.payment_state, "not_paid")
         payment.citadel_authority_request_id.with_user(self.approver_1).action_approve()
-        payment.action_post()
+        # The last approval posts the payment itself; no second click by the requester.
         self.assertEqual(payment.citadel_authority_request_id.state, "completed")
         self.assertTrue(payment.move_id and payment.move_id.state == "posted")
         self.assertIn(bill.payment_state, ("paid", "in_payment"))

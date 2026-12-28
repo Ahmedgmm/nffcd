@@ -1,4 +1,5 @@
-from odoo import fields, models
+from odoo import _, fields, models
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class AccountPayment(models.Model):
@@ -10,6 +11,8 @@ class AccountPayment(models.Model):
         "partner_type", "journal_id", "payment_method_line_id", "partner_bank_id",
     }
     _citadel_amount_fields = {"amount", "currency_id"}
+    # The last approval posts the payment (incl. internal transfers); no second click by the requester.
+    _citadel_auto_execute = True
 
     def _citadel_authority_document_type(self):
         return "payment"
@@ -54,6 +57,39 @@ class AccountPayment(models.Model):
         posted._citadel_reconcile_matched_invoices()
         posted._citadel_authority_complete()
         return result
+
+    def _citadel_authority_on_final_approval(self):
+        """Post the payment automatically after its last approval, as the requester."""
+        for payment in self.sudo():
+            if payment.state not in (False, "draft"):
+                continue
+            requester = payment._citadel_authority_requester()
+            as_requester = self.browse(payment.id).with_user(requester).with_company(payment.company_id)
+            reason = False
+            try:
+                with self.env.cr.savepoint():
+                    as_requester.action_post()
+                    if payment.state in (False, "draft"):
+                        raise UserError(_("يحتاج الدفع إلى خطوة إضافية قبل الترحيل."))
+            except (UserError, ValidationError, AccessError) as error:
+                reason = error.args[0] if error.args else str(error)
+            if reason:
+                note = _(
+                    "اكتملت جميع اعتمادات %(payment)s لكن تعذّر ترحيله تلقائياً: %(reason)s"
+                    "\n\nالحل: يفتح مقدّم الطلب %(requester)s الدفع ويعالج السبب أعلاه، ثم يضغط «ترحيل».",
+                    payment=payment.display_name, reason=reason, requester=requester.display_name,
+                )
+                payment.message_post(body=note)
+                payment.activity_schedule(
+                    "mail.mail_activity_data_todo", user_id=requester.id,
+                    summary=_("أكمل ترحيل الدفع %s", payment.display_name), note=note,
+                )
+                continue
+            payment.message_post(body=_(
+                "تم ترحيل الدفع تلقائياً بعد اكتمال جميع الاعتمادات، باسم مقدّم الطلب %s.",
+                requester.display_name,
+            ))
+        return True
 
     def _citadel_reconcile_matched_invoices(self):
         """Settle the bills/invoices a payment was registered for once it is posted after approval.

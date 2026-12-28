@@ -77,6 +77,10 @@ class TestSystemDocs(TransactionCase):
             self.assertIn(text, link)
         self.assertIn('المبلغ المتاح', str(self.env.ref('nffcd_system_docs.doc_budget_follow').body))
 
+    def test_payment_auto_post_after_approval(self):
+        body = self.env.ref('nffcd_system_docs.doc_da_payments').body
+        self.assertIn('بعد آخر موافقة النظام بيرحّلها لوحده', body)
+
     def test_search_in_body(self):
         found = self.Article.with_user(self.reader).search([('body', 'ilike', 'طلب اعتماد الاستلام')])
         self.assertIn(self.env.ref('nffcd_system_docs.doc_receipt_committee'), found)
@@ -1075,7 +1079,7 @@ class TestSystemDocs(TransactionCase):
         self.assertEqual(article.parent_id, examples)
         body, text = str(article.body), _plain(article.body)
         for key in ('AMRF/ISS/00010', 'MEMO/2026/0016', 'P00022', 'مناقصة محدودة', 'BILL/2026/12/0020', 'PDC/2026/0005',
-                    'CNT/2026/0003', 'عمل طلب للباقي', 'المدفوعات الصادرة', '15,075.00', '5,925'):
+                    'CNT/2026/0003', 'عمل طلب للباقي', 'المدفوعات الصادرة', 'مستنية الاعتماد', 'بيتملى لوحده بحساب البنك', '15,075.00', '5,925'):
             self.assertIn(key, text)
         for part in ('إمتى؟', 'الخطوات', '🔗 افتح الشاشة', 'النتيجة', 'لو ظهرت مشكلة'):
             self.assertEqual(text.count(part), 16, part)
@@ -1090,7 +1094,7 @@ class TestSystemDocs(TransactionCase):
         article = self.env.ref('nffcd_system_docs.doc_purchase_intercompany')
         self.assertEqual(article.parent_id, self.env.ref('nffcd_system_docs.doc_purchase'))
         text = _plain(article.body)
-        for key in ('أمر بيع', 'مسودة', 'فواتير البيع', 'فواتير الموردين', 'تأكيد الطلب',
+        for key in ('أمر بيع', 'مسودة', 'دعم عيني', 'أمر تصنيع', 'فواتير البيع', 'فواتير الموردين', 'تأكيد الطلب',
                     'الشراء ← الطلبات ← طلبات عروض الأسعار', 'المحاسبة ← المصروفات ← الفواتير'):
             self.assertIn(key, text)
         for part in ('إمتى تعملها', 'الخطوات', 'افتح الشاشة', 'النتيجة', 'لو ظهرت مشكلة'):
